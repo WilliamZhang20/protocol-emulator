@@ -1,0 +1,57 @@
+{
+ "schema": "fit-oracle.requirement.v0",
+ "program": "quadrature_decoder",
+ "family": "quadrature",
+ "source": "origin/arch/spatial8x4@88c0237 test/cocotb_tests/protocols.py",
+ "provenance": "extracted: resources the 8x4 program allocates (an upper bound, not a minimum)",
+ "resources": {
+  "timer": 0,
+  "shifter": 2,
+  "coder": 0,
+  "counter": 0,
+  "crc": 0,
+  "logic_cell": 6,
+  "edge_cell": 0,
+  "byte_tile": 0,
+  "control_actor": 0,
+  "input_pins": 2,
+  "output_pins": 0,
+  "bidirectional_pins": 0
+ },
+ "parameters": {
+  "timer_reload_max": 0,
+  "timer_reload_min": 0,
+  "shifter_width_max": 1,
+  "crc_width_max": 0,
+  "logic_inputs_max": 4,
+  "logic_inputs_total": 13,
+  "logic_cell_inputs": [
+   4,
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "byte_tile_modes": []
+ },
+ "features": [
+  "shifter.end_on_sample",
+  "shifter.parallel_load_from_line",
+  "shifter.stream_io"
+ ],
+ "temporal": {
+  "event_waits": 0,
+  "fires": 0,
+  "data_dependent_branches": 0,
+  "counted_loops": 0,
+  "fabric_reads": 0,
+  "memory_reads": 0,
+  "host_fifo_ops": 0,
+  "runtime_config_writes": 0,
+  "runtime_config_words": 0,
+  "runtime_config_regions": [],
+  "control_program_bytes": 102
+ },
+ "temporal_needs": []
+}

@@ -1,0 +1,166 @@
+{
+ "schema": "fit-oracle.additions.v0",
+ "cost_basis": "synthesised um^2, ROUGH: 8x4 measured tiles (timer 15.1k, shifter 26.3k, counter 7.9k, CRC 19.7k, byte tile 14.8k) + ~2.1k grid switch/config per new cell; unmeasured items marked est. Treat as relative weights, not budgets.",
+ "additions": {
+  "timer": {
+   "cost": 17.2,
+   "add": {
+    "timer": 1
+   }
+  },
+  "shifter": {
+   "cost": 28.4,
+   "add": {
+    "shifter": 1
+   }
+  },
+  "lut2": {
+   "cost": 2.6,
+   "add": {
+    "lut2": 1
+   },
+   "note": "est"
+  },
+  "counter": {
+   "cost": 10.0,
+   "add": {
+    "counter": 1
+   },
+   "features": [
+    "counter.run_mode"
+   ]
+  },
+  "line_coder": {
+   "cost": 20.0,
+   "set_min": {
+    "coder": 2
+   },
+   "features": [
+    "coder.bit_stuff",
+    "coder.nrzi",
+    "coder.manchester",
+    "coder.crc_tail",
+    "coder.sof_wait",
+    "coder.rx",
+    "coder",
+    "crc.coder_link"
+   ],
+   "note": "est: one per shifter"
+  },
+  "crc": {
+   "cost": 21.8,
+   "add": {
+    "crc": 1
+   }
+  },
+  "crc_gates": {
+   "cost": 1.0,
+   "features": [
+    "crc.gates"
+   ],
+   "note": "est"
+  },
+  "edge_cells": {
+   "cost": 5.0,
+   "set_min": {
+    "edge_cell": 8
+   },
+   "features": [
+    "edge.gated",
+    "edge.both_or_multiple_per_pin"
+   ],
+   "note": "est"
+  },
+  "byte_tile": {
+   "cost": 16.9,
+   "add": {
+    "byte_tile": 1
+   }
+  },
+  "timer_features": {
+   "cost": 2.0,
+   "features": [
+    "timer.resync",
+    "timer.idle_level"
+   ],
+   "note": "est"
+  },
+  "shifter_features": {
+   "cost": 6.0,
+   "features": [
+    "shifter.parity",
+    "shifter.lead",
+    "shifter.end_on_sample",
+    "shifter.idle_level",
+    "shifter.burst",
+    "shifter.abort",
+    "shifter.parallel_load_from_line"
+   ],
+   "note": "est"
+  },
+  "logic_state": {
+   "cost": 1.0,
+   "features": [
+    "logic.stateful"
+   ],
+   "note": "est"
+  },
+  "input_pin": {
+   "cost": 1.0,
+   "add": {
+    "input_pins": 1
+   },
+   "max": {
+    "input_pins": 8
+   },
+   "note": "est"
+  },
+  "output_pin": {
+   "cost": 1.0,
+   "add": {
+    "output_pins": 1
+   },
+   "max": {
+    "output_pins": 8
+   },
+   "note": "est"
+  },
+  "sequencer": {
+   "cost": 15.0,
+   "temporal": [
+    "event_sequencing",
+    "data_dependent_branch"
+   ],
+   "note": "est: one descriptor sequencer lane"
+  },
+  "contexts": {
+   "cost": 10.0,
+   "temporal": [
+    "runtime_reconfiguration",
+    "hardware_contexts_or_actors"
+   ],
+   "features": [
+    "contexts",
+    "control_actor"
+   ],
+   "note": "est: shadow registers for per-phase deltas, library in SRAM"
+  },
+  "lut4": {
+   "cost": 4.5,
+   "add": {
+    "lut4": 1
+   },
+   "note": "est: 4 input selectors + 16-bit table + switch share"
+  },
+  "sequencer_byte_ops": {
+   "cost": 5.0,
+   "temporal": [
+    "byte_ops"
+   ],
+   "requires_temporal": [
+    "event_sequencing"
+   ],
+   "note": "est: escape/tag/check/match as sequencer operations at byte rate instead of spatial byte tiles"
+  }
+ }
+}

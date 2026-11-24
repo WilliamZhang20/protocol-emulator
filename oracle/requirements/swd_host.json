@@ -1,0 +1,57 @@
+{
+ "schema": "fit-oracle.requirement.v0",
+ "program": "swd_host",
+ "family": "swd",
+ "source": "origin/arch/spatial8x4@88c0237 test/cocotb_tests/protocols.py",
+ "provenance": "extracted: resources the 8x4 program allocates (an upper bound, not a minimum)",
+ "resources": {
+  "timer": 1,
+  "shifter": 1,
+  "coder": 0,
+  "counter": 0,
+  "crc": 0,
+  "logic_cell": 0,
+  "edge_cell": 0,
+  "byte_tile": 0,
+  "control_actor": 0,
+  "input_pins": 0,
+  "output_pins": 2,
+  "bidirectional_pins": 1
+ },
+ "parameters": {
+  "timer_reload_max": 4,
+  "timer_reload_min": 4,
+  "shifter_width_max": 0,
+  "crc_width_max": 0,
+  "logic_inputs_max": 0,
+  "logic_inputs_total": 0,
+  "logic_cell_inputs": [],
+  "byte_tile_modes": []
+ },
+ "features": [
+  "contexts",
+  "shifter.parallel_load_from_line"
+ ],
+ "temporal": {
+  "event_waits": 3,
+  "fires": 3,
+  "data_dependent_branches": 0,
+  "counted_loops": 0,
+  "fabric_reads": 2,
+  "memory_reads": 0,
+  "host_fifo_ops": 2,
+  "runtime_config_writes": 8,
+  "runtime_config_words": 3,
+  "runtime_config_regions": [
+   "flags",
+   "shifter"
+  ],
+  "control_program_bytes": 99
+ },
+ "temporal_needs": [
+  "event_sequencing",
+  "data_dependent_branch",
+  "runtime_reconfiguration",
+  "hardware_contexts_or_actors"
+ ]
+}

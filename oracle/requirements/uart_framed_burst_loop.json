@@ -1,0 +1,55 @@
+{
+ "schema": "fit-oracle.requirement.v0",
+ "program": "uart_framed_burst_loop",
+ "family": "uart",
+ "source": "origin/arch/spatial8x4@88c0237 test/cocotb_tests/protocols.py",
+ "provenance": "extracted: resources the 8x4 program allocates (an upper bound, not a minimum)",
+ "resources": {
+  "timer": 2,
+  "shifter": 2,
+  "coder": 0,
+  "counter": 2,
+  "crc": 0,
+  "logic_cell": 0,
+  "edge_cell": 1,
+  "byte_tile": 0,
+  "control_actor": 0,
+  "input_pins": 1,
+  "output_pins": 1,
+  "bidirectional_pins": 0
+ },
+ "parameters": {
+  "timer_reload_max": 23,
+  "timer_reload_min": 23,
+  "shifter_width_max": 8,
+  "crc_width_max": 0,
+  "logic_inputs_max": 0,
+  "logic_inputs_total": 0,
+  "logic_cell_inputs": [],
+  "byte_tile_modes": []
+ },
+ "features": [
+  "counter",
+  "shifter.burst",
+  "shifter.frame_bits",
+  "shifter.idle_level",
+  "shifter.parallel_load_from_line",
+  "shifter.parity",
+  "shifter.stream_io",
+  "timer.pulse"
+ ],
+ "temporal": {
+  "event_waits": 0,
+  "fires": 0,
+  "data_dependent_branches": 0,
+  "counted_loops": 0,
+  "fabric_reads": 0,
+  "memory_reads": 0,
+  "host_fifo_ops": 0,
+  "runtime_config_writes": 0,
+  "runtime_config_words": 0,
+  "runtime_config_regions": [],
+  "control_program_bytes": 84
+ },
+ "temporal_needs": []
+}

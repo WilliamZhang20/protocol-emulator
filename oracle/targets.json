@@ -1,0 +1,33 @@
+{
+ "schema": "fit-oracle.targets.v0",
+ "note": "Each target is satisfied by ANY one of its alternative programs. 'core' = the redesign acceptance list (SPI, UART, I2C, JTAG, USB, Ethernet).",
+ "targets": {
+  "uart":               {"core": true,  "alternatives": ["uart_full_duplex"]},
+  "uart_parity_rx":     {"core": false, "alternatives": ["uart_receiver_parity"]},
+  "uart_packet_framing":{"core": false, "alternatives": ["uart_packet_link"]},
+  "uart_addressed_rx":  {"core": false, "alternatives": ["uart_idle_framed_receiver"]},
+  "spi_master":         {"core": true,  "alternatives": ["spi_master"]},
+  "spi_slave":          {"core": false, "alternatives": ["spi_slave"]},
+  "gpio_expander":      {"core": false, "alternatives": ["gpio_expander"]},
+  "i2c_master":         {"core": true,  "alternatives": ["i2c_write_then_read"]},
+  "i2c_slave":          {"core": false, "alternatives": ["i2c_slave"]},
+  "jtag":               {"core": true,  "alternatives": ["jtag_master"]},
+  "swd":                {"core": false, "alternatives": ["swd_host"]},
+  "usb_ls_tx":          {"core": true,  "alternatives": ["usb_ls_transmit", "usb_ls_transmit_coded"]},
+  "usb_ls_rx":          {"core": true,  "alternatives": ["usb_ls_receive", "usb_ls_receive_coded"]},
+  "ethernet_tx":        {"core": true,  "alternatives": ["ethernet_10baset_link", "ethernet_10baset_link_coded"]},
+  "ethernet_rx":        {"core": true,  "alternatives": ["ethernet_10baset_receive"]},
+  "can_tx":             {"core": false, "alternatives": ["can_transmit", "can_transmit_coded"]},
+  "can_rx":             {"core": false, "alternatives": ["can_receive", "can_receive_coded"]},
+  "hdlc_tx":            {"core": false, "alternatives": ["hdlc_transmit", "hdlc_transmit_coded"]},
+  "hdlc_rx":            {"core": false, "alternatives": ["hdlc_receive", "hdlc_receive_coded"]},
+  "onewire":            {"core": false, "alternatives": ["onewire_master"]},
+  "ps2_rx":             {"core": false, "alternatives": ["ps2_receive"]},
+  "ps2_host":           {"core": false, "alternatives": ["ps2_host"]},
+  "ws2812":             {"core": false, "alternatives": ["ws2812_transmit"]},
+  "i2s":                {"core": false, "alternatives": ["i2s_transmit"]},
+  "dmx512":             {"core": false, "alternatives": ["dmx512_transmit"]},
+  "quadrature":         {"core": false, "alternatives": ["quadrature_decoder"]},
+  "vga":                {"core": false, "alternatives": ["vga", "vga_framebuffer"]}
+ }
+}

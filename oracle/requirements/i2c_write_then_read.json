@@ -1,0 +1,69 @@
+{
+ "schema": "fit-oracle.requirement.v0",
+ "program": "i2c_write_then_read",
+ "family": "i2c",
+ "source": "origin/arch/spatial8x4@88c0237 test/cocotb_tests/protocols.py",
+ "provenance": "extracted: resources the 8x4 program allocates (an upper bound, not a minimum)",
+ "resources": {
+  "timer": 2,
+  "shifter": 2,
+  "coder": 0,
+  "counter": 0,
+  "crc": 0,
+  "logic_cell": 6,
+  "edge_cell": 1,
+  "byte_tile": 0,
+  "control_actor": 0,
+  "input_pins": 0,
+  "output_pins": 2,
+  "bidirectional_pins": 2
+ },
+ "parameters": {
+  "timer_reload_max": 9,
+  "timer_reload_min": 9,
+  "shifter_width_max": 8,
+  "crc_width_max": 0,
+  "logic_inputs_max": 4,
+  "logic_inputs_total": 15,
+  "logic_cell_inputs": [
+   4,
+   3,
+   2,
+   2,
+   2,
+   2
+  ],
+  "byte_tile_modes": []
+ },
+ "features": [
+  "logic.stateful",
+  "pin.open_drain",
+  "shifter.frame_bits",
+  "shifter.idle_level",
+  "shifter.parallel_load_from_line",
+  "timer.hold",
+  "timer.idle_level",
+  "timer.pulse"
+ ],
+ "temporal": {
+  "event_waits": 12,
+  "fires": 9,
+  "data_dependent_branches": 0,
+  "counted_loops": 0,
+  "fabric_reads": 6,
+  "memory_reads": 0,
+  "host_fifo_ops": 6,
+  "runtime_config_writes": 37,
+  "runtime_config_words": 7,
+  "runtime_config_regions": [
+   "edge",
+   "shifter"
+  ],
+  "control_program_bytes": 318
+ },
+ "temporal_needs": [
+  "event_sequencing",
+  "data_dependent_branch",
+  "runtime_reconfiguration"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "schema": "fit-oracle.requirement.v0",
+ "program": "can_transmit_coded",
+ "family": "can",
+ "source": "origin/arch/spatial8x4@88c0237 test/cocotb_tests/protocols.py",
+ "provenance": "extracted: resources the 8x4 program allocates (an upper bound, not a minimum)",
+ "resources": {
+  "timer": 1,
+  "shifter": 1,
+  "coder": 1,
+  "counter": 0,
+  "crc": 1,
+  "logic_cell": 0,
+  "edge_cell": 0,
+  "byte_tile": 0,
+  "control_actor": 0,
+  "input_pins": 0,
+  "output_pins": 1,
+  "bidirectional_pins": 0
+ },
+ "parameters": {
+  "timer_reload_max": 19,
+  "timer_reload_min": 19,
+  "shifter_width_max": 8,
+  "crc_width_max": 15,
+  "logic_inputs_max": 0,
+  "logic_inputs_total": 0,
+  "logic_cell_inputs": [],
+  "byte_tile_modes": []
+ },
+ "features": [
+  "coder",
+  "coder.bit_stuff",
+  "coder.crc_tail",
+  "coder.sof_wait",
+  "crc.coder_link",
+  "shifter.burst",
+  "shifter.idle_level",
+  "shifter.stream_io",
+  "timer.pulse"
+ ],
+ "temporal": {
+  "event_waits": 14,
+  "fires": 0,
+  "data_dependent_branches": 0,
+  "counted_loops": 0,
+  "fabric_reads": 0,
+  "memory_reads": 0,
+  "host_fifo_ops": 0,
+  "runtime_config_writes": 0,
+  "runtime_config_words": 0,
+  "runtime_config_regions": [],
+  "control_program_bytes": 82
+ },
+ "temporal_needs": [
+  "event_sequencing"
+ ]
+}

@@ -1,0 +1,1552 @@
+{
+ "fabric": "grid_3x3 (experiment/two-sram-placement @ 4feed15)",
+ "targets": {
+  "uart": {
+   "core": true,
+   "program": "uart_full_duplex",
+   "verdict": "validated",
+   "gaps": [],
+   "partial": null
+  },
+  "uart_parity_rx": {
+   "core": false,
+   "program": "uart_receiver_parity",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "feature",
+     "item": "shifter.parity"
+    }
+   ],
+   "partial": null
+  },
+  "uart_packet_framing": {
+   "core": false,
+   "program": "uart_packet_link",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "byte_tile",
+     "need": 4,
+     "have": 0
+    },
+    {
+     "type": "feature",
+     "item": "byte_tile"
+    }
+   ],
+   "partial": null
+  },
+  "uart_addressed_rx": {
+   "core": false,
+   "program": "uart_idle_framed_receiver",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "byte_tile",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "feature",
+     "item": "byte_tile"
+    },
+    {
+     "type": "feature",
+     "item": "edge.both_or_multiple_per_pin"
+    },
+    {
+     "type": "feature",
+     "item": "timer.resync"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": null
+  },
+  "spi_master": {
+   "core": true,
+   "program": "spi_master",
+   "verdict": "validated",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 6,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    }
+   ],
+   "partial": null
+  },
+  "spi_slave": {
+   "core": false,
+   "program": "spi_slave",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "input_pins",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "feature",
+     "item": "contexts"
+    },
+    {
+     "type": "feature",
+     "item": "edge.both_or_multiple_per_pin"
+    },
+    {
+     "type": "temporal",
+     "item": "hardware_contexts_or_actors"
+    }
+   ],
+   "partial": null
+  },
+  "gpio_expander": {
+   "core": false,
+   "program": "gpio_expander",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 8,
+     "have": 1
+    },
+    {
+     "type": "count",
+     "item": "output_pins",
+     "need": 4,
+     "have": 3
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    }
+   ],
+   "partial": null
+  },
+  "i2c_master": {
+   "core": true,
+   "program": "i2c_write_then_read",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 9,
+     "have": 1
+    },
+    {
+     "type": "count",
+     "item": "output_pins",
+     "need": 4,
+     "have": 3
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "feature",
+     "item": "timer.idle_level"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": "byte phase with ACK/NACK and clock stretch; no transaction"
+  },
+  "i2c_slave": {
+   "core": false,
+   "program": "i2c_slave",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "edge_cell",
+     "need": 5,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 8,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "edge.both_or_multiple_per_pin"
+    },
+    {
+     "type": "feature",
+     "item": "edge.gated"
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.abort"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": null
+  },
+  "jtag": {
+   "core": true,
+   "program": "jtag_master",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": "scan8 component only"
+  },
+  "swd": {
+   "core": false,
+   "program": "swd_host",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "feature",
+     "item": "contexts"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    },
+    {
+     "type": "temporal",
+     "item": "hardware_contexts_or_actors"
+    }
+   ],
+   "partial": null
+  },
+  "usb_ls_tx": {
+   "core": true,
+   "program": "usb_ls_transmit",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 15,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": null
+  },
+  "usb_ls_rx": {
+   "core": true,
+   "program": "usb_ls_receive_coded",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "coder",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "feature",
+     "item": "coder"
+    },
+    {
+     "type": "feature",
+     "item": "crc.coder_link"
+    },
+    {
+     "type": "feature",
+     "item": "edge.both_or_multiple_per_pin"
+    },
+    {
+     "type": "feature",
+     "item": "timer.resync"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    }
+   ],
+   "partial": null
+  },
+  "ethernet_tx": {
+   "core": true,
+   "program": "ethernet_10baset_link",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 4,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 14,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "contexts"
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "crc.gates"
+    },
+    {
+     "type": "feature",
+     "item": "timer.idle_level"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    },
+    {
+     "type": "temporal",
+     "item": "hardware_contexts_or_actors"
+    }
+   ],
+   "partial": null
+  },
+  "ethernet_rx": {
+   "core": true,
+   "program": "ethernet_10baset_receive",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "byte_tile",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 12,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "byte_tile"
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.abort"
+    },
+    {
+     "type": "feature",
+     "item": "timer.resync"
+    }
+   ],
+   "partial": null
+  },
+  "can_tx": {
+   "core": false,
+   "program": "can_transmit_coded",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "coder",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "feature",
+     "item": "coder"
+    },
+    {
+     "type": "feature",
+     "item": "crc.coder_link"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.burst"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    }
+   ],
+   "partial": null
+  },
+  "can_rx": {
+   "core": false,
+   "program": "can_receive",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "byte_tile",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 16,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "byte_tile"
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "crc.gates"
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.abort"
+    },
+    {
+     "type": "feature",
+     "item": "timer.resync"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    }
+   ],
+   "partial": null
+  },
+  "hdlc_tx": {
+   "core": false,
+   "program": "hdlc_transmit",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 16,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "crc.gates"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.burst"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    }
+   ],
+   "partial": null
+  },
+  "hdlc_rx": {
+   "core": false,
+   "program": "hdlc_receive",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "counter",
+     "need": 2,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "byte_tile",
+     "need": 1,
+     "have": 0
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 5,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "byte_tile"
+    },
+    {
+     "type": "feature",
+     "item": "counter"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.abort"
+    }
+   ],
+   "partial": null
+  },
+  "onewire": {
+   "core": false,
+   "program": "onewire_master",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 4,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 4,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "contexts"
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.end_on_sample"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.lead"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    },
+    {
+     "type": "temporal",
+     "item": "hardware_contexts_or_actors"
+    }
+   ],
+   "partial": null
+  },
+  "ps2_rx": {
+   "core": false,
+   "program": "ps2_receive",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "feature",
+     "item": "shifter.parity"
+    }
+   ],
+   "partial": null
+  },
+  "ps2_host": {
+   "core": false,
+   "program": "ps2_host",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "output_pins",
+     "need": 4,
+     "have": 3
+    },
+    {
+     "type": "feature",
+     "item": "edge.both_or_multiple_per_pin"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.parity"
+    },
+    {
+     "type": "feature",
+     "item": "timer.idle_level"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "data_dependent_branch"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": null
+  },
+  "ws2812": {
+   "core": false,
+   "program": "ws2812_transmit",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 3,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "shifter.burst"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.end_on_sample"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.lead"
+    }
+   ],
+   "partial": null
+  },
+  "i2s": {
+   "core": false,
+   "program": "i2s_transmit",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "feature",
+     "item": "shifter.burst"
+    },
+    {
+     "type": "feature",
+     "item": "timer.idle_level"
+    }
+   ],
+   "partial": null
+  },
+  "dmx512": {
+   "core": false,
+   "program": "dmx512_transmit",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 3,
+     "have": 2
+    },
+    {
+     "type": "feature",
+     "item": "contexts"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    },
+    {
+     "type": "temporal",
+     "item": "hardware_contexts_or_actors"
+    }
+   ],
+   "partial": null
+  },
+  "quadrature": {
+   "core": false,
+   "program": "quadrature_decoder",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 10,
+     "have": 1
+    },
+    {
+     "type": "feature",
+     "item": "shifter.end_on_sample"
+    }
+   ],
+   "partial": null
+  },
+  "vga": {
+   "core": false,
+   "program": "vga",
+   "verdict": "missing",
+   "gaps": [
+    {
+     "type": "count",
+     "item": "timer",
+     "need": 4,
+     "have": 2
+    },
+    {
+     "type": "count",
+     "item": "logic_lut2_eq",
+     "need": 4,
+     "have": 1
+    },
+    {
+     "type": "count",
+     "item": "output_pins",
+     "need": 8,
+     "have": 3
+    },
+    {
+     "type": "feature",
+     "item": "logic.stateful"
+    },
+    {
+     "type": "feature",
+     "item": "shifter.burst"
+    },
+    {
+     "type": "temporal",
+     "item": "event_sequencing"
+    },
+    {
+     "type": "temporal",
+     "item": "runtime_reconfiguration"
+    }
+   ],
+   "partial": null
+  }
+ },
+ "minimum_fabric_8x4_mapping": {
+  "timer": {
+   "max_need": 4,
+   "driven_by": "ethernet_tx"
+  },
+  "shifter": {
+   "max_need": 2,
+   "driven_by": "uart"
+  },
+  "coder": {
+   "max_need": 0,
+   "driven_by": null
+  },
+  "counter": {
+   "max_need": 2,
+   "driven_by": "i2c_slave"
+  },
+  "crc": {
+   "max_need": 1,
+   "driven_by": "usb_ls_tx"
+  },
+  "logic_cell": {
+   "max_need": 7,
+   "driven_by": "can_rx"
+  },
+  "edge_cell": {
+   "max_need": 5,
+   "driven_by": "i2c_slave"
+  },
+  "byte_tile": {
+   "max_need": 4,
+   "driven_by": "uart_packet_framing"
+  },
+  "control_actor": {
+   "max_need": 0,
+   "driven_by": null
+  },
+  "input_pins": {
+   "max_need": 3,
+   "driven_by": "spi_slave"
+  },
+  "output_pins": {
+   "max_need": 8,
+   "driven_by": "vga"
+  },
+  "bidirectional_pins": {
+   "max_need": 2,
+   "driven_by": "i2c_master"
+  }
+ },
+ "greedy_core": [
+  {
+   "add": "timer_features",
+   "cumulative_cost_k_um2": 2.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 2,
+   "of": 8
+  },
+  {
+   "add": "crc_gates",
+   "cumulative_cost_k_um2": 3.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 2,
+   "of": 8
+  },
+  {
+   "add": "logic_state",
+   "cumulative_cost_k_um2": 4.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 2,
+   "of": 8
+  },
+  {
+   "add": "contexts",
+   "cumulative_cost_k_um2": 14.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 2,
+   "of": 8
+  },
+  {
+   "add": "sequencer",
+   "cumulative_cost_k_um2": 29.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 3,
+   "of": 8
+  },
+  {
+   "add": "counter",
+   "cumulative_cost_k_um2": 39.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 3,
+   "of": 8
+  },
+  {
+   "add": "sequencer_byte_ops",
+   "cumulative_cost_k_um2": 44.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 3,
+   "of": 8
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 48.5,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 3,
+   "of": 8
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 53.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 3,
+   "of": 8
+  },
+  {
+   "add": "edge_cells",
+   "cumulative_cost_k_um2": 58.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 4,
+   "of": 8
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 59.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 4,
+   "of": 8
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 63.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 5,
+   "of": 8
+  },
+  {
+   "add": "shifter_features",
+   "cumulative_cost_k_um2": 69.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 5,
+   "of": 8
+  },
+  {
+   "add": "line_coder",
+   "cumulative_cost_k_um2": 89.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 6,
+   "of": 8
+  },
+  {
+   "add": "counter",
+   "cumulative_cost_k_um2": 99.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 6,
+   "of": 8
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 104.0,
+   "core_covered": [
+    "ethernet_rx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 7,
+   "of": 8
+  },
+  {
+   "add": "timer",
+   "cumulative_cost_k_um2": 121.2,
+   "core_covered": [
+    "ethernet_rx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 7,
+   "of": 8
+  },
+  {
+   "add": "timer",
+   "cumulative_cost_k_um2": 138.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 8,
+   "of": 8
+  }
+ ],
+ "greedy_all": [
+  {
+   "add": "shifter_features",
+   "cumulative_cost_k_um2": 6.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 4,
+   "of": 27
+  },
+  {
+   "add": "timer_features",
+   "cumulative_cost_k_um2": 8.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 5,
+   "of": 27
+  },
+  {
+   "add": "logic_state",
+   "cumulative_cost_k_um2": 9.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 5,
+   "of": 27
+  },
+  {
+   "add": "crc_gates",
+   "cumulative_cost_k_um2": 10.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 5,
+   "of": 27
+  },
+  {
+   "add": "contexts",
+   "cumulative_cost_k_um2": 20.0,
+   "core_covered": [
+    "spi_master",
+    "uart"
+   ],
+   "covered": 5,
+   "of": 27
+  },
+  {
+   "add": "sequencer",
+   "cumulative_cost_k_um2": 35.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 7,
+   "of": 27
+  },
+  {
+   "add": "sequencer_byte_ops",
+   "cumulative_cost_k_um2": 40.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 8,
+   "of": 27
+  },
+  {
+   "add": "edge_cells",
+   "cumulative_cost_k_um2": 45.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 9,
+   "of": 27
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 46.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 10,
+   "of": 27
+  },
+  {
+   "add": "input_pin",
+   "cumulative_cost_k_um2": 47.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart"
+   ],
+   "covered": 11,
+   "of": 27
+  },
+  {
+   "add": "line_coder",
+   "cumulative_cost_k_um2": 67.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 13,
+   "of": 27
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 71.5,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx"
+   ],
+   "covered": 13,
+   "of": 27
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 76.0,
+   "core_covered": [
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 15,
+   "of": 27
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 80.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 17,
+   "of": 27
+  },
+  {
+   "add": "counter",
+   "cumulative_cost_k_um2": 90.5,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 18,
+   "of": 27
+  },
+  {
+   "add": "timer",
+   "cumulative_cost_k_um2": 107.7,
+   "core_covered": [
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 21,
+   "of": 27
+  },
+  {
+   "add": "timer",
+   "cumulative_cost_k_um2": 124.9,
+   "core_covered": [
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 23,
+   "of": 27
+  },
+  {
+   "add": "lut4",
+   "cumulative_cost_k_um2": 129.4,
+   "core_covered": [
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 24,
+   "of": 27
+  },
+  {
+   "add": "counter",
+   "cumulative_cost_k_um2": 139.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 26,
+   "of": 27
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 140.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 26,
+   "of": 27
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 141.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 26,
+   "of": 27
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 142.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 26,
+   "of": 27
+  },
+  {
+   "add": "output_pin",
+   "cumulative_cost_k_um2": 143.4,
+   "core_covered": [
+    "ethernet_rx",
+    "ethernet_tx",
+    "i2c_master",
+    "jtag",
+    "spi_master",
+    "uart",
+    "usb_ls_rx",
+    "usb_ls_tx"
+   ],
+   "covered": 27,
+   "of": 27
+  }
+ ],
+ "greedy_all_uncovered": {},
+ "greedy_all_final_fabric": {
+  "schema": "fit-oracle.fabric.v0",
+  "name": "grid_3x3 (experiment/two-sram-placement @ 4feed15)",
+  "evidence": "architecture/grid_3x3.json, src/fabric_v2_tiles.v, src/grid_core.v",
+  "resources": {
+   "timer": 4,
+   "shifter": 2,
+   "coder": 2,
+   "counter": 2,
+   "crc": 1,
+   "edge_cell": 8,
+   "byte_tile": 0,
+   "input_pins": 3,
+   "output_pins": 8,
+   "lut2": 1,
+   "lut4": 4
+  },
+  "limits": {
+   "timer_reload_bits": 16,
+   "shifter_width_max": 16,
+   "crc_width_max": 32
+  },
+  "features": [
+   "coder",
+   "coder.bit_stuff",
+   "coder.crc_tail",
+   "coder.manchester",
+   "coder.nrzi",
+   "coder.rx",
+   "coder.sof_wait",
+   "contexts",
+   "control_actor",
+   "counter.run_mode",
+   "crc.coder_link",
+   "crc.gates",
+   "edge.both_or_multiple_per_pin",
+   "edge.gated",
+   "logic.stateful",
+   "pin.open_drain",
+   "shifter.abort",
+   "shifter.burst",
+   "shifter.end_on_sample",
+   "shifter.frame_bits",
+   "shifter.idle_level",
+   "shifter.lead",
+   "shifter.parallel_load_from_line",
+   "shifter.parity",
+   "shifter.stream_io",
+   "timer.hold",
+   "timer.idle_level",
+   "timer.pulse",
+   "timer.resync"
+  ],
+  "feature_notes": {
+   "timer.pulse": "tick output exists",
+   "shifter.frame_bits": "emulated: start/stop bits via the scheduler's tx_or_mask (word 64) and widened shifts",
+   "shifter.stream_io": "only through the fixed frame scheduler (read_frame/write_frame)",
+   "pin.open_drain": "per-pin open-drain enable, cfg[4][5:3]",
+   "edge_cell": "one edge per synchronized input pin, single polarity (cfg[4][7:6]); no gating",
+   "shifter.idle_level": "calibration: serial_or_idle output (UART idles high on the grid)",
+   "shifter.parallel_load_from_line": "calibration: TX words come from the SRAM stream via the scheduler"
+  },
+  "bidirectional_pins_cost": {
+   "input_pins": 1,
+   "output_pins": 1
+  },
+  "temporal": [
+   "byte_ops",
+   "data_dependent_branch",
+   "event_sequencing",
+   "hardware_contexts_or_actors",
+   "memory_stream",
+   "runtime_reconfiguration"
+  ],
+  "temporal_notes": "fixed_frame_scheduler: read_frame, fire_shifters, wait_shifters, write_frame, repeat, autonomous_receive; no branching, no runtime reconfiguration",
+  "validated_on_fabric": {
+   "uart_full_duplex": "validated: concurrent UART TX/RX, compiler images, RTL + GL",
+   "spi_master": "validated: 12-bit memory-backed SPI component (not the 8x4 multi-byte CS program)"
+  },
+  "partial_on_fabric": {
+   "jtag_master": "scan8 component only",
+   "i2c_write_then_read": "byte phase with ACK/NACK and clock stretch; no transaction"
+  }
+ }
+}

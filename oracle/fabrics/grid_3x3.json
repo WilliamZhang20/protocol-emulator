@@ -1,0 +1,57 @@
+{
+ "schema": "fit-oracle.fabric.v0",
+ "name": "grid_3x3 (experiment/two-sram-placement @ 4feed15)",
+ "evidence": "architecture/grid_3x3.json, src/fabric_v2_tiles.v, src/grid_core.v",
+ "resources": {
+  "timer": 2,
+  "shifter": 2,
+  "coder": 0,
+  "counter": 0,
+  "crc": 1,
+  "edge_cell": 2,
+  "byte_tile": 0,
+  "input_pins": 2,
+  "output_pins": 3,
+  "lut2": 1,
+  "lut4": 0
+ },
+ "limits": {
+  "timer_reload_bits": 16,
+  "shifter_width_max": 16,
+  "crc_width_max": 32
+ },
+ "features": [
+  "pin.open_drain",
+  "shifter.frame_bits",
+  "shifter.idle_level",
+  "shifter.parallel_load_from_line",
+  "shifter.stream_io",
+  "timer.hold",
+  "timer.pulse"
+ ],
+ "feature_notes": {
+  "timer.pulse": "tick output exists",
+  "shifter.frame_bits": "emulated: start/stop bits via the scheduler's tx_or_mask (word 64) and widened shifts",
+  "shifter.stream_io": "only through the fixed frame scheduler (read_frame/write_frame)",
+  "pin.open_drain": "per-pin open-drain enable, cfg[4][5:3]",
+  "edge_cell": "one edge per synchronized input pin, single polarity (cfg[4][7:6]); no gating",
+  "shifter.idle_level": "calibration: serial_or_idle output (UART idles high on the grid)",
+  "shifter.parallel_load_from_line": "calibration: TX words come from the SRAM stream via the scheduler"
+ },
+ "bidirectional_pins_cost": {
+  "input_pins": 1,
+  "output_pins": 1
+ },
+ "temporal": [
+  "memory_stream"
+ ],
+ "temporal_notes": "fixed_frame_scheduler: read_frame, fire_shifters, wait_shifters, write_frame, repeat, autonomous_receive; no branching, no runtime reconfiguration",
+ "validated_on_fabric": {
+  "uart_full_duplex": "validated: concurrent UART TX/RX, compiler images, RTL + GL",
+  "spi_master": "validated: 12-bit memory-backed SPI component (not the 8x4 multi-byte CS program)"
+ },
+ "partial_on_fabric": {
+  "jtag_master": "scan8 component only",
+  "i2c_write_then_read": "byte phase with ACK/NACK and clock stretch; no transaction"
+ }
+}
