@@ -10,8 +10,10 @@ while the frame registers the function read were written later. Synthesis
 and verilator are unaffected, so only simulation lies, and only sometimes.
 
 The rule, by construction: a function body may use only its arguments, its
-own local variables, its own name, and parameters/localparams/genvars. Pass
-anything else in (a packed bundle keeps call sites short).
+own local variables, its own name, parameters/localparams/genvars, and
+calls to the file's other functions (each checked by the same rule, so a
+call is pure: what it reads arrives through its arguments). Pass anything
+else in (a packed bundle keeps call sites short).
 """
 import re
 import sys
@@ -64,11 +66,13 @@ def constants(text):
 def check(path):
     text = strip_literals(strip_comments(Path(path).read_text()))
     consts = constants(text)
+    head = r'\s*(?:automatic\s+)?(?:signed\s+)?(?:integer\s+)?(?:\[[^\]]*\]\s*)?([A-Za-z_]\w*)'
+    funcs = {re.match(head, m.group(1)).group(1) for m in FUNC.finditer(text)}
     problems = []
     for m in FUNC.finditer(text):
         body = m.group(1)
         line_no = text[:m.start()].count('\n') + 1
-        header = re.match(r'\s*(?:automatic\s+)?(?:signed\s+)?(?:\[[^\]]*\]\s*)?([A-Za-z_]\w*)', body)
+        header = re.match(head, body)
         name = header.group(1)
         local = {name}
         for decl in LOCAL_DECL.findall(body):
@@ -79,7 +83,7 @@ def check(path):
             for port in re.split(r',\s*(?=input\b)', paren.group(1)):
                 local |= declared_names(port)
         used = {n for n in IDENT.findall(body) if not n.startswith('$')}
-        bad = sorted(used - local - consts - KEYWORDS)
+        bad = sorted(used - local - consts - KEYWORDS - funcs)
         if bad:
             problems.append(f'{path}:{line_no}: function {name} reads module signal(s) {", ".join(bad)}; '
                             'pass them as arguments')

@@ -112,6 +112,16 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // port's output select [10] of its register 6 are still read from the
   // tile. 0, the load sequence copies them from the tile.
   parameter PE_HELD=0,
+  // GROUP (protocol-emulator-compiler circt_lab/switch_study/README.md,
+  // fabric_group.py: the encoding): 1, one switch per 2 x 2 block of cells
+  // instead of a ctx_switch per cell (static: one context). A member's
+  // sinks select any local of its group or any wire entering it; GT wires
+  // each way join neighbouring groups, keep their track index and turn by
+  // the mesh's rule (onto a vertical output only for t < GSPLIT), so they
+  // form no loop. Sink selectors stay in each cell's sink field; a group's
+  // outgoing-wire selectors take 5 bits each, nine per member, in its
+  // members' context-0 track fields.
+  parameter GROUP=0, GT=3, GSPLIT=1,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
@@ -131,6 +141,52 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   localparam IO=0, TIMER=1, SHIFTER=2, CRC=3, COUNTER=4, LOGIC_K=5, NONE_K=6;
   function integer kind(input integer c); kind = NONE[c] ? NONE_K : LOGIC[c] ? LOGIC_K : CNT[c] ? COUNTER : {30'd0, KINDS[2*c+:2]}; endfunction
   function integer contexts(input integer c); contexts = CTX4[c] && !LOGIC[c] ? 4 : 1; endfunction
+  // Groups (GROUP=1): 2 x 2 blocks, ragged at the edge; members ascending.
+  localparam GR=(ROWS+1)/2, GC=(COLS+1)/2, NG=GR*GC;
+  function integer gmem(input integer gi, input integer m);   // member m's cell, or -1
+    integer k, r, q, cnt;
+    begin
+      gmem=-1; cnt=0;
+      for(k=0;k<4;k=k+1) begin
+        r=2*(gi/GC)+k/2; q=2*(gi%GC)+k%2;
+        if(r<ROWS && q<COLS) begin if(cnt==m) gmem=r*COLS+q; cnt=cnt+1; end
+      end
+    end
+  endfunction
+  function integer gnm(input integer gi);
+    integer m; begin gnm=0; for(m=0;m<4;m=m+1) if(gmem(gi,m)>=0) gnm=gnm+1; end
+  endfunction
+  // Sides 0 N, 1 S, 2 W, 3 E.
+  function integer gnb(input integer gi, input integer sd);   // neighbouring group, or -1
+    integer r, q;
+    begin
+      r=gi/GC; q=gi%GC;
+      case(sd)
+        0: gnb= r>0 ? gi-GC : -1;
+        1: gnb= r<GR-1 ? gi+GC : -1;
+        2: gnb= q>0 ? gi-1 : -1;
+        default: gnb= q<GC-1 ? gi+1 : -1;
+      endcase
+    end
+  endfunction
+  function integer gsrank(input integer gi, input integer sd); // rank of side sd among existing sides, or -1
+    integer k; begin gsrank= gnb(gi,sd)<0 ? -1 : 0; if(gsrank==0) for(k=0;k<sd;k=k+1) if(gnb(gi,k)>=0) gsrank=gsrank+1; end
+  endfunction
+  function integer gnside(input integer gi);
+    integer k; begin gnside=0; for(k=0;k<4;k=k+1) if(gnb(gi,k)>=0) gnside=gnside+1; end
+  endfunction
+  // Outgoing (d, t) may take the wire entering from side sd (same t)?
+  function gpass(input integer gi, input integer d, input integer t, input integer sd);
+    begin
+      gpass = gnb(gi,sd)>=0 && sd!=d && (sd==(d^1) || ((t<GSPLIT) == (d<2)));
+    end
+  endfunction
+  function integer galw(input integer gi, input integer d, input integer t, input integer sd); // index among (d,t)'s legal inputs, or -1
+    integer k; begin galw= gpass(gi,d,t,sd) ? 0 : -1; if(galw==0) for(k=0;k<sd;k=k+1) if(gpass(gi,d,t,k)) galw=galw+1; end
+  endfunction
+  function integer gnalw(input integer gi, input integer d, input integer t);
+    integer k; begin gnalw=0; for(k=0;k<4;k=k+1) if(gpass(gi,d,t,k)) gnalw=gnalw+1; end
+  endfunction
 
   // Configuration load: shifter registers 1..6 and CRC registers 0..7
   // written over eight clocks.
@@ -143,6 +199,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
 
   wire [3:0] n_out[0:N-1], s_out[0:N-1], w_out[0:N-1], e_out[0:N-1], local_out[0:N-1];
   wire [5:0] sinks[0:N-1];
+  wire [7:0] gsink[0:N-1];                  // GROUP: each cell's sinks, from its group's switch
   wire [7:0] oe[0:N-1], ov[0:N-1];
   // Shifter FIFO ports, CRC links and the word network's bit pins.
   wire [7:0] rx_byte[0:N-1]; wire [N-1:0] rx_req, rx_grant, tx_req, tx_grant, held_grant;
@@ -180,7 +237,10 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     wire [55:0] trans = contexts(c)>1 ? cc[TRANS_LSB+:56] : 56'b0;
     wire [1:0] ctx;
     wire [3:0] no,so,wo,eo; wire [5:0] sk; wire [1:0] xk;
-    if(ACTOR && kind(c)==LOGIC_K) begin: sw8
+    if(GROUP) begin: swg
+      assign {no,so,wo,eo}=16'b0; assign ctx=2'b0;
+      assign sk=gsink[c][5:0]; assign xk= ACTOR && kind(c)==LOGIC_K ? gsink[c][7:6] : 2'b0;
+    end else if(ACTOR && kind(c)==LOGIC_K) begin: sw8
       // An actor-capable logic cell has eight sinks; sinks 6-7 sit where
       // context 1's sinks 0-1 would be (one context: those bits are free).
       wire [7:0] s8;
@@ -318,6 +378,73 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     pad_oe=0; pad_out=0;
     for(p=0;p<N;p=p+1) begin pad_oe=pad_oe|oe[p]; pad_out=pad_out|ov[p]; end
   end
+
+  // GROUP: the group switches. gout[g][4 sd + t]... as {E,W,S,N}[GT each].
+  wire [4*GT-1:0] gout[0:NG-1];
+  genvar gi, gm, gk, gd, gt, gs;
+  generate if(GROUP) begin: groups
+    for(gi=0;gi<NG;gi=gi+1) begin: g
+      localparam NM=gnm(gi);
+      // Locals, member order; incoming wires W_in (sides N, S, W, E that
+      // exist, GT each).
+      wire [15:0] loc; wire [4*GT-1:0] win;
+      for(gm=0;gm<4;gm=gm+1) begin: lm
+        if(gm<NM) begin: y assign loc[4*gm+:4]=local_out[gmem(gi,gm)]; end
+        else begin: n assign loc[4*gm+:4]=4'b0; end
+      end
+      for(gs=0;gs<4;gs=gs+1) begin: wi
+        if(gnb(gi,gs)>=0) begin: y assign win[GT*gsrank(gi,gs)+:GT]=gout[gnb(gi,gs)][GT*(gs^1)+:GT]; end
+      end
+      for(gs=0;gs<4;gs=gs+1) begin: wz            // the unused top of W_in
+        if(gs>=gnside(gi)) begin: z assign win[GT*gs+:GT]={GT{1'b0}}; end
+      end
+      // Sinks: 0 zero, 1 one, 2 + 4m + k local, 2 + 4 NM + j W_in[j].
+      wire [31:0] sall={{(30-4*NM-4*GT){1'b0}}, win, loc[4*NM-1:0], 1'b1, 1'b0};
+      localparam integer SLIM=2+4*NM+GT*gnside(gi);
+      for(gm=0;gm<NM;gm=gm+1) begin: sm
+        localparam CM=gmem(gi,gm);
+        localparam NS= ACTOR && kind(CM)==LOGIC_K ? 8 : 6;
+        localparam SBASE=CM*CELL_BITS+SINK_LSB;
+        for(gk=0;gk<8;gk=gk+1) begin: sk
+          if(gk<NS && kind(CM)!=NONE_K) begin: y
+            wire [4:0] v=cfg[SBASE+5*gk+:5];
+            assign gsink[CM][gk]= {27'b0,v} < SLIM ? sall[v] : 1'b0;
+          end else begin: n
+            assign gsink[CM][gk]=1'b0;
+          end
+        end
+      end
+      // Outgoing wires: 0 zero, 1 + 4m + k local, 1 + 4 NM + j the j-th
+      // legal incoming wire of the same track (straight, or a turn the
+      // rule allows); selector q (sides that exist, then t) in member
+      // q / 9's track field, bits [5 (q % 9) +: 5].
+      for(gd=0;gd<4;gd=gd+1) begin: od
+        for(gt=0;gt<GT;gt=gt+1) begin: ot
+          if(gnb(gi,gd)>=0) begin: y
+            localparam Q=GT*gsrank(gi,gd)+gt;
+            localparam CS=gmem(gi,Q/9);
+            localparam WBASE=CS*CELL_BITS+TRACK_LSB+5*(Q%9);
+            wire [4:0] v=cfg[WBASE+:5];
+            wire [3:0] alw;
+            for(gs=0;gs<4;gs=gs+1) begin: al
+              if(galw(gi,gd,gt,gs)>=0) begin: y assign alw[galw(gi,gd,gt,gs)]=win[GT*gsrank(gi,gs)+gt]; end
+            end
+            for(gs=0;gs<4;gs=gs+1) begin: az
+              if(gs>=gnalw(gi,gd,gt)) begin: z assign alw[gs]=1'b0; end
+            end
+            wire [31:0] wall={{(27-4*NM){1'b0}}, alw, loc[4*NM-1:0], 1'b0};
+            localparam integer WLIM=1+4*NM+gnalw(gi,gd,gt);
+            assign gout[gi][GT*gd+gt]= {27'b0,v} < WLIM ? wall[v] : 1'b0;
+          end else begin: n
+            assign gout[gi][GT*gd+gt]=1'b0;
+          end
+        end
+      end
+    end
+  end else begin: nogroups
+    for(gi=0;gi<NG;gi=gi+1) begin: g assign gout[gi]={4*GT{1'b0}}; end
+    for(gi=0;gi<N;gi=gi+1) begin: s assign gsink[gi]=8'b0; end
+  end endgenerate
 
   wire [7:0] wrx=rx_byte[rx_cell<N ? rx_cell : 0];
   wire wrx_v= rx_cell<N && rx_req[rx_cell<N ? rx_cell : 0];

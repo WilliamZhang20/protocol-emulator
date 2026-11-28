@@ -49,7 +49,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = 'mesh_3x5_A3B'          # the chip's mesh (src/project.v)
+CONTRACT = 'mesh_3x5_A3G'          # the chip's mesh (src/project.v)
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6

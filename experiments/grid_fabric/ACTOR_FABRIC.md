@@ -719,3 +719,42 @@ flops: ~388 flops, ~10k um^2 more) needs a live parameter write to go
 through the store while the mesh runs and the latch -> PE paths timed
 instead of false; the formal-checked shifter and CRC would read their
 settings as inputs.
+
+## 15. Group switches and the spare CRC (A3G candidate, 2026-11-28)
+
+The baseline A3B passed GDS at 0e4a170 (setup WS +0.485 ns, hold WS
++0.105 ns, 0 DRC, LVS clean; stdcell 475,629 um^2, utilization 47.5%).
+The study behind this candidate is in the compiler repository,
+`circt_lab/switch_study/README.md`. In short:
+
+- The per-cell switch costs ~5.6k um^2. 60% of its logic is the 22:1
+  sink selectors. The whole interconnect is ~63k um^2, and the workload
+  uses at most 56 of its 176 track segments.
+- One switch per 2 x 2 group of cells routes all 26 programs. It has 3
+  wires each way between neighbouring groups that keep their track index
+  and turn by the mesh's rule (track 0 onto vertical outputs, 1-2 onto
+  horizontal), so they form no loop. Every member keeps its own sink
+  selectors: a crossbar over the group's locals and incoming wires, so
+  PEs are assigned independently and nothing is ganged.
+- Modelled interconnect area is 40.5k um^2 against 63.2k. The worst route
+  is 13.1 mux levels and 3 wire hops, against 19.5 and 5.
+- Fewer tracks on the per-cell mesh do worse for the area: 3 tracks loses
+  i2c_target and i2c_uart_tx. Exact SAT routing shows no routing on their
+  20 best placements, so that is a resource limit, not a router miss.
+- The second CRC (cell 8) is unused by every program, and all 26 place
+  and route without it. It is now tileless (NONE). The more useful
+  replacement, a second stream reader/writer pair per SRAM bank, is the
+  next experiment (README part 2).
+
+RTL: `mesh.v` GROUP=1 (GT, GSPLIT; the encoding is the comment in
+`fabric_group.py`, implemented the same way here). Compiler: contract
+`mesh_3x5_A3G`, `fabric_group.GroupRRG` (routing and placement in group
+distance), and `GroupSim`, an independent decoder for `check`.
+
+Measured (local synthesis, CI liberty): **322,570 um^2**, against A3B's
+376,324 and PE-held's 362,583 (-14.3% against A3B). Latches 2,017 vs
+2,781, flops 1,506 vs 1,717 (the removed CRC). Yosys finds no loop
+(`make chip-synth-check`). All 26 programs pass at the mesh's pins
+(`Makefile.mesh`, A3G) and at the chip's pins (`test_chip`, 64 tests).
+This branch builds on PE_HELD (section 14). Whether the group switches
+congest the routed die is for its GDS run to show, against A3B's run.
