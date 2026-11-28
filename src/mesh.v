@@ -104,6 +104,14 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   parameter [3:0] CTX_TRACKS=4'b1111, // with DSLOTS=0: tracks held per context (the fixed split)
   parameter REG=1,
   parameter ACTOR=0,       // 1: logic cells also offer the control-actor mode (ACTOR_FABRIC.md A2)
+  // PE_HELD (ACTOR_FABRIC.md section 14): 1, a shifter's and a CRC's
+  // registers are written only over the parameter port (the host loads them
+  // after the hold is released, before run) and their tile fields are not
+  // read, so the configuration store need not hold them (mesh_cfg PE_HELD):
+  // one copy of each setting, in the PE. A CRC's link [7:6] and the word
+  // port's output select [10] of its register 6 are still read from the
+  // tile. 0, the load sequence copies them from the tile.
+  parameter PE_HELD=0,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
@@ -244,7 +252,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         else if(loaded && pw && param_addr==3'd7) begin held<=param_data[7:0]; full<=1; end
         else if(held_grant[c]) full<=0;
       assign held_grant[c]= tx_cell!=c && tx_req[c] && full;
-      fabric_shifter t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we((!loaded && load<6) || (loaded && pw)),
+      fabric_shifter t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we((!PE_HELD && !loaded && load<6) || (loaded && pw)),
         .cfg_addr(loaded ? param_addr : sh_addr),.cfg_data(loaded ? param_data : tw[load]),.cfg_bank(2'b11),.ctx_next(1'b0),.lines(lines),.pulls(nc[0]),
         .tx_request(tx_req[c]),.tx_grant(tx_grant[c]),.tx_data(tx_cell==c ? wn_tx[7:0] : held),.tx_eop(tx_cell==c && wn_tx[8]),.tx_err(1'b0),
         .rx_request(rx_req[c]),.rx_grant(rx_grant[c]),.crc_in(crc_in),.crc_ok(crc_ok),.rx_byte(rx_byte[c]),.rx_eop(rx_eop[c]),
@@ -280,7 +288,10 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       wire [1:0] la={(COL<COLS-1 && kind(NB_E)==SHIFTER) ? l_absorb[NB_E] : 1'b0, (COL>0 && kind(NB_W)==SHIFTER) ? l_absorb[NB_W] : 1'b0};
       wire [1:0] lb={(COL<COLS-1 && kind(NB_E)==SHIFTER) ? l_bit[NB_E] : 1'b0, (COL>0 && kind(NB_W)==SHIFTER) ? l_bit[NB_W] : 1'b0};
       wire [1:0] le={(COL<COLS-1 && kind(NB_E)==SHIFTER) ? l_emit[NB_E] : 1'b0, (COL>0 && kind(NB_W)==SHIFTER) ? l_emit[NB_W] : 1'b0};
-      fabric_crc t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we(!loaded),.cfg_addr(load),.cfg_data(tw[load]),
+      // PE_HELD: the host writes its registers (the parameter port, once loaded).
+      wire pw=param_we && param_cell==c;
+      fabric_crc t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we(PE_HELD ? loaded && pw : !loaded),
+        .cfg_addr(PE_HELD ? param_addr : load),.cfg_data(PE_HELD ? param_data : tw[load]),
         .lines(lines),.link_absorb(la),.link_bit(lb),.link_emit(le),.out(out),.tail_out(tl),.ok(ok),.value(value));
       assign tail[c]=tl; assign cok[c]=ok;
       // At the word port local 1 is the reader's data-available, or the

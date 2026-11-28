@@ -30,6 +30,10 @@ module tt_um_protocol_emulator (
   localparam [2*N-1:0] KINDS=30'd357808453;
   localparam [N-1:0] CTX4=15'd0, CNT=15'd0, LOGIC=15'd4106, NONE=15'd1;
   localparam ACTOR=1;
+  // PE_HELD: shifter and CRC settings live only in their PEs' registers; the
+  // host writes them over the parameter port after releasing the hold
+  // (ACTOR_FABRIC.md section 14).
+  localparam PE_HELD=1;
   // Static switches: no contexts, so the split parameters are unused.
   localparam DSLOTS=0;
   localparam [3:0] CTX_TRACKS=4'b1111;
@@ -58,14 +62,14 @@ module tt_um_protocol_emulator (
 
   // CFG_LATCH: the configuration store's storage (mesh_cfg LATCH).
   localparam CFG_LATCH=1;
-  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR)) store(
+  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD)) store(
     clk, reset_n, cfg_clear, cfg_we, cfg_addr, cfg_data, cfg_busy, cfg);
 
   // Pads 0-3 on uio 0, 5, 6, 7; unbonded pads read high (idle).
   wire [7:0] pad_oe, pad_out;
   wire [7:0] pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
   wire [N-1:0] host_valid; wire [8*N-1:0] host_byte;
-  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR)) fabric(
+  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD)) fabric(
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),

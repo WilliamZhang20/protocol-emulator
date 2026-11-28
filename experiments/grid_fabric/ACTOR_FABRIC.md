@@ -664,3 +664,58 @@ false path, with the argument written beside it.
 **Tests.** Every program passes at the mesh pins on `mesh_3x5_A3B` (26 of
 26) and on A3, and the chip-pin test (`test_chip`, the chip top with every
 A3B program) runs in the pre-commit hook.
+
+## 14. Where the configuration bits go; PE-held settings (2026-11-28)
+
+**Inventory.** The A3B chip's store keeps 2,731 latches after CI
+synthesis (b06ffd1, `06-yosys-synthesis`; local flow 2,781) out of the
+3,191 bits `mesh_cfg` addresses: synthesis drops selectors whose output
+nothing reads (tracks facing the die edge, sink slots a kind ignores).
+Per field, with how many of the 26 A3B programs ever set a bit:
+
+| field | kept | never 1 | verdict |
+|---|---|---|---|
+| shifter + CRC tile (4 cells) | 398 | 276 | duplicate: the PE copies them into its own registers (below) |
+| tracks, context 0 (15 cells) | 504 | 202 | read every clock: keep |
+| sinks | 350 | 131 | read every clock: keep |
+| logic LUTs (tracks c1-3 + transitions, 3 cells) | 531 | 387 | `usb` uses 50 in one cell: keep |
+| logic tile | 432 | 201 | keep (same) |
+| timer tile (5 cells) | 295 | 199 | read every clock (`LIVE=0`); a flop copy costs more: keep |
+| io tile | 104 | 70 | keep |
+| word network | 117 | 88 | escape fields (32-71) are `byte_framing`'s: keep |
+
+"Never 1" is evidence, not a licence: a field goes only with a reason in
+the hardware, and only one field has one. A shifter's six and a CRC's
+eight 16-bit registers live in `config_bank`/register flops in the PE
+(86 and 108 flops; `config_bank`'s shadow copies are already optimized
+away, `ctx_next` is tied off) and the load sequence copied the tile
+words into them after the hold was released: every shifter and CRC
+setting was held twice.
+
+**SRAM storage** does not help the rest: a byte-wide macro (49,419 um^2
+per 8 Kib, ~6 um^2/bit against a latch's 27) reads one byte a clock, and
+every remaining field is read in parallel on every clock (selectors,
+LUTs, timer values), so it would need a time-multiplexed fabric, which
+costs protocol latency. The settings that are loaded once are exactly
+the PE-held ones, and the host can write those without an SRAM.
+
+**PE_HELD (chip: `src/project.v` PE_HELD=1).** Shifter and CRC settings
+live only in their PEs: `mesh_cfg` does not store their tile fields
+(except a CRC's link [7:6] and word-port select [10] of register 6,
+which the mesh reads) and `mesh` takes their registers only from the
+parameter port (`PE_HELD`; the mesh-level contracts keep the load
+sequence, `PE_HELD=0`). The host loader (`test_chip.py` `start`, from
+`pe_held_cells()`) writes each nonzero tile word after the release and
+the load-done flag, before `run`: setup takes four more host writes per
+word; the PE's registers at run time are the same values, so no protocol
+timing changes. Result (local synthesis, CI liberty): 2,781 -> 2,338
+latches, 376,324 -> 362,583 um^2 (-3.7%), flops unchanged; every A3B
+program passes at the chip's pins (64 tests). Fewer latches also means
+fewer of the store's enable-gate and latch endpoints, the paths section
+13's signoff hold came from.
+
+Further, not done: the opposite choice (keep the latch, drop the PE's
+flops: ~388 flops, ~10k um^2 more) needs a live parameter write to go
+through the store while the mesh runs and the latch -> PE paths timed
+instead of false; the formal-checked shifter and CRC would read their
+settings as inputs.

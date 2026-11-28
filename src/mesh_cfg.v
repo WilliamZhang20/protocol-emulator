@@ -34,6 +34,7 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
   parameter ACTOR=0,        // logic cells with the control-actor mode: sinks 6-7 stored (mesh.v)
   parameter DSLOTS=0,       // ctx_switch split: a contexted cell stores context 0 and DSLOTS slots
   parameter [3:0] CTX_TRACKS=4'b1111, // with DSLOTS=0: tracks stored per context
+  parameter PE_HELD=0,      // shifter and CRC registers live in the PE (mesh PE_HELD): their tile fields are not stored
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS,
   parameter ABITS=10,
@@ -60,6 +61,8 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
         else if(o < 192) used = o < 48 || (CTX4[c] && (DSLOTS == 0 ? CTX_TRACKS[(o % 12) / 3] : o - 48 < 20*DSLOTS)); // tracks: 48 bits per context (CTX_TRACKS), or slots
         else if(o < 312) used = (CTX4[c] && DSLOTS == 0) || o - 192 < 30; // sinks: 30 bits per context, or context 0
         else if(o < 368) used = CTX4[c];                           // transitions
+        else if(PE_HELD && k==SHIFTER) used = 0;                  // held in the shifter's registers
+        else if(PE_HELD && k==CRC) used = o==368+16*6+6 || o==368+16*6+7 || o==368+16*6+10; // the link and word-port select
         else             used = o - 368 < width;                   // tile
       end
     end

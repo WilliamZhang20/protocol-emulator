@@ -21,6 +21,34 @@ from cocotb_tests.test_mesh_compiled import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+
+
+def pe_held_cells():
+    """The chip's PE-held cells (src/project.v PE_HELD; mesh.v): {cell:
+    first register} for each shifter (tile word w is register w + 1) and CRC
+    (register w), whose registers the host writes over the parameter port.
+    Empty without PE_HELD. Read from project.v, the one place the chip's
+    kinds are set."""
+    import re
+    src = (ROOT / 'src/project.v').read_text()
+    held = re.search(r'localparam PE_HELD=(\d+);', src)
+    if not held or not int(held.group(1)):
+        return {}
+    num = lambda name: int(re.search(rf'\b{name}=(\d+)\'d(\d+)', src).group(2))
+    kinds, logic, none, cnt = num('KINDS'), num('LOGIC'), num('NONE'), num('CNT')
+    out = {}
+    for c in range(15):
+        if (logic | none | cnt) >> c & 1:
+            continue
+        k = kinds >> 2 * c & 3
+        if k == 2:
+            out[c] = 1
+        elif k == 3:
+            out[c] = 0
+    return out
+
+
+PE_HELD = pe_held_cells()
 CONTRACT = 'mesh_3x5_A3B'          # the chip's mesh (src/project.v)
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
@@ -139,8 +167,17 @@ class ChipPort:
         await self.write(CTL + 0x00, 0)                  # release the hold: the mesh loads its tiles
         for _ in range(16):
             if await self.read(CTL + 0x01) & 0x80:
-                return
-        raise Failure('the mesh did not finish loading its configuration')
+                break
+        else:
+            raise Failure('the mesh did not finish loading its configuration')
+        # PE-held settings: a shifter's and a CRC's tile words go to their
+        # registers over the parameter port, now the mesh has loaded and
+        # before it runs (cleared by the release: zero words are skipped).
+        for cell, first in PE_HELD.items():
+            for w in range(8 if first == 0 else 6):
+                word = self.vector >> (cell * 512 + 368 + 16 * w) & 0xffff
+                if word:
+                    await self.param(cell, first + w, word)
 
     async def mem(self, addr, data=None):
         if data is None:
