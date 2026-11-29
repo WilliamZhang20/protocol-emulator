@@ -758,3 +758,21 @@ Measured (local synthesis, CI liberty): **322,570 um^2**, against A3B's
 (`Makefile.mesh`, A3G) and at the chip's pins (`test_chip`, 64 tests).
 This branch builds on PE_HELD (section 14). Whether the group switches
 congest the routed die is for its GDS run to show, against A3B's run.
+
+**GDS (8ae6b71, 2026-11-28): passed, with gl_test and precheck.**
+
+| | A3B 0e4a170 | PE-held 1a8e307 | A3G 8ae6b71 |
+|---|---|---|---|
+| stdcell area | 475,629 um^2 | 459,751 | **407,503 (-14.3%)** |
+| utilization | 47.5% | 46.2% | 41.9% |
+| wirelength | 1.86 m | 1.83 m | 1.61 m |
+| setup WS (slow corner) | +0.485 ns | +0.982 | +0.173 |
+| hold WS (fast corner) | +0.105 ns | +0.110 | +0.088 |
+| detailed routing, first pass / time to 0 | 21,468 / 1 h 52 | 21,892 / 1 h 14 | 17,628 / 1 h 31 |
+| DRC / LVS | 0 / clean | 0 / clean | 0 / clean |
+
+The group switches do not congest the die: A3G starts detailed routing
+with the fewest violations of the three. Its cost is setup margin: the
+worst path, from logic cell 12's LUT state through the group switches,
+leaves +0.17 ns at the slow corner, the smallest of the three. That
+margin is what to watch as anything is added.
