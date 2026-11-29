@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 import cocotb
-from cocotb.triggers import ClockCycles, FallingEdge, Timer
+from cocotb.triggers import ClockCycles, FallingEdge, Lock, RisingEdge, Timer
 
 from cocotb_tests.test_compiled import Failure
 from cocotb_tests.test_mesh_compiled import run_program
@@ -113,15 +113,30 @@ class ChipPort:
     def __init__(self, dut, vector, interface):
         self.dut, self.vector, self.interface = dut, vector, interface
         self.link, self.addr, self.got = Link(dut), None, {}
-        if any(s['port'] == 'host' for s in interface['streams'].values()):
-            raise Failure('the chip has no direct host byte ports; this program needs one')
+        self.lock, self.held_queues, self.feeders = Lock(), {}, []
+        self.host_streams = {s['cell']: name for name, s in interface['streams'].items() if s['port'] == 'host'}
 
     def bus(self, wires):
         self.link.bus = ChipBus(self.dut, wires, self.link)
         return self.link.bus
 
     def tasks(self):
-        return []
+        return [self._receive()] if self.host_streams else []
+
+    async def _receive(self):
+        """Receive streams outside the word network, over the pins: poll the
+        receive registers (CTL 0x22/0x23), read each full one at 0x30 + cell
+        (the read empties it); an overrun (0x24/0x25) lost a byte."""
+        for name in self.host_streams.values():
+            self.got.setdefault(name, [])
+        while True:
+            full = await self.read(CTL + 0x22) | await self.read(CTL + 0x23) << 8
+            for cell, name in self.host_streams.items():
+                if full >> cell & 1:
+                    self.got[name].append(await self.read(CTL + 0x30 + cell))
+            over = await self.read(CTL + 0x24) | await self.read(CTL + 0x25) << 8
+            if any(over >> c & 1 for c in self.host_streams):
+                raise Failure('a receive register overran: the host read too slowly for the line')
 
     async def command(self, op, data=0):
         dut = self.dut
@@ -140,16 +155,21 @@ class ChipPort:
         self.addr = addr
 
     async def write(self, addr, value):
+        async with self.lock:               # a host-fed stream shares the link
+            await self._write(addr, value)
+
+    async def _write(self, addr, value):
         await self.at(addr)
         await self.command(2, value & 0xff)
         self.addr = addr + 1
 
     async def read(self, addr):
-        await self.at(addr)
-        await self.command(3)
-        self.addr = addr + 1
-        await ClockCycles(self.dut.clk, READ_WAIT)
-        return int(self.dut.uo_out.value)
+        async with self.lock:
+            await self.at(addr)
+            await self.command(3)
+            self.addr = addr + 1
+            await ClockCycles(self.dut.clk, READ_WAIT)
+            return int(self.dut.uo_out.value)
 
     async def start(self):
         dut = self.dut
@@ -229,22 +249,43 @@ class ChipPort:
         return await self.read(CTL + 0x10 + index // 8) >> index % 8 & 1
 
     async def clear(self):
-        await self.command(5)
+        async with self.lock:
+            await self.command(5)
 
     async def fire(self, index):
-        await self.command(4, 1 << index)
+        async with self.lock:
+            await self.command(4, 1 << index)
 
     async def param(self, cell, addr, value):
-        await self.write(CTL + 0x18, cell); await self.write(CTL + 0x19, addr)
-        await self.write(CTL + 0x1A, value & 0xff)
-        await self.write(CTL + 0x1B, value >> 8 & 0xff)    # this write writes the parameter
+        async with self.lock:               # the four writes are one parameter write
+            await self._write(CTL + 0x18, cell); await self._write(CTL + 0x19, addr)
+            await self._write(CTL + 0x1A, value & 0xff)
+            await self._write(CTL + 0x1B, value >> 8 & 0xff)    # this write writes the parameter
+
+    def held(self, name, cell, data):
+        """A host-fed stream (test_mesh_compiled MeshPort.held) over the
+        pins: poll the holding registers' occupancy (CTL 0x20/0x21) and
+        write the next byte to parameter register 7 when it is clear."""
+        if name not in self.held_queues:
+            self.held_queues[name] = []
+            self.feeders.append(cocotb.start_soon(self._feed(self.held_queues[name], cell)))
+        self.held_queues[name].extend(data)
+
+    async def _feed(self, queue, cell):
+        while True:
+            if not queue:
+                await RisingEdge(self.dut.clk)
+                continue
+            if not await self.read(CTL + 0x20 + cell // 8) >> cell % 8 & 1:
+                await self.param(cell, 7, queue.pop(0))
 
 
 # Under gate-level simulation (GATES=yes) a subset that still covers every
 # path: the host link and configuration (all), SRAM streams both ways
 # (uart), the autonomous wire-timed target (i2c_target) and the
-# host-sequenced function (spi, without the host-delay repeat).
-GL_PROGRAMS = ('i2c_target', 'spi', 'uart', 'usb')
+# host-sequenced function (spi, without the host-delay repeat), and the
+# host-fed holding and receive registers (uart_pair_tx, uart_pair_rx).
+GL_PROGRAMS = ('i2c_target', 'spi', 'uart', 'usb', 'uart_pair_tx', 'uart_pair_rx')
 # Programs whose source tests run for tens of milliseconds (Ethernet's three
 # 16 ms link sessions per call): no host-delay replay at the chip's pins.
 # The replay runs at the mesh's pins (test/Makefile.mesh, SIM=verilator).

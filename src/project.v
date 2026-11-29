@@ -49,10 +49,11 @@ module tt_um_protocol_emulator (
   wire mesh_hold, run_req, ready;
   wire rd_start, rd_active, rd_done, wr_start, wr_active, wr_done; wire [10:0] rd_base, rd_length, wr_base, wr_length, wr_count;
   wire [2:0] pk_count; wire [10:0] pk_end; wire pk_err, pk_overflow, pk_pop;
-  wire [3:0] host_ev; wire [4*N-1:0] seen; wire seen_clear;
+  wire [3:0] host_ev; wire [4*N-1:0] seen; wire seen_clear; wire [N-1:0] held_full;
+  wire [N-1:0] rx_pop, rx_full, rx_over; wire [8*N-1:0] rx_hold;
   wire param_we; wire [3:0] param_cell; wire [2:0] param_addr; wire [15:0] param_data;
 
-  mesh_host #(.CFG_ABITS(10), .SEEN_BITS(4*N)) host(
+  mesh_host #(.CFG_ABITS(10), .SEEN_BITS(4*N), .CELLS(N)) host(
     .clk(clk), .rst_n(reset_n), .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(uo_out),
     .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .mem_wdata(mem_wdata),
     .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
@@ -61,7 +62,8 @@ module tt_um_protocol_emulator (
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
-    .pk_pop(pk_pop), .host_ev(host_ev), .seen(seen), .seen_clear(seen_clear),
+    .pk_pop(pk_pop), .host_ev(host_ev), .seen(seen), .seen_clear(seen_clear), .held_full(held_full),
+    .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold), .rx_pop(rx_pop),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data));
 
   // CFG_LATCH: the configuration store's storage (mesh_cfg LATCH).
@@ -83,7 +85,8 @@ module tt_um_protocol_emulator (
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
-    .pk_pop(pk_pop), .host_valid(host_valid), .host_byte(host_byte));
+    .pk_pop(pk_pop), .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
+    .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 
   assign uio_out = {pad_out[3], pad_out[2], pad_out[1], 4'b0, pad_out[0]};
   assign uio_oe  = {pad_oe[3],  pad_oe[2],  pad_oe[1],  4'b0, pad_oe[0]};

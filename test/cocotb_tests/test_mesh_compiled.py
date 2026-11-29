@@ -111,6 +111,8 @@ class DirectPort:
         self.dut, self.vector, self.interface = dut, vector, interface
         self.got = {name: [] for name, s in interface['streams'].items() if s['port'] == 'host'}
         self.lock = Lock()
+        self.param_lock = Lock()
+        self.held_queues, self.feeders = {}, []
 
     def bus(self, wires):
         return MeshBus(self.dut, wires)
@@ -248,7 +250,28 @@ class DirectPort:
         await self._strobe(host_ev=1 << index)
 
     async def param(self, cell, addr, value):
-        await self._strobe(param_we=1, param_cell=cell, param_addr=addr, param_data=value & 0xffff)
+        async with self.param_lock:          # a host-fed stream writes params concurrently
+            await self._strobe(param_we=1, param_cell=cell, param_addr=addr, param_data=value & 0xffff)
+
+    def held(self, name, cell, data):
+        """Queue bytes for a host-fed stream: one at a time into the
+        shifter's holding register (parameter 7), each written once the
+        register shows empty (mesh held_full; mesh_host 0x20/0x21)."""
+        if name not in self.held_queues:
+            self.held_queues[name] = []
+            self.feeders.append(cocotb.start_soon(self._feed(self.held_queues[name], cell)))
+        self.held_queues[name].extend(data)
+
+    def held_idle(self, name):
+        return not self.held_queues.get(name)
+
+    async def _feed(self, queue, cell):
+        dut = self.dut
+        while True:
+            await RisingEdge(dut.clk)
+            if queue and not int(dut.held_full.value) >> cell & 1:
+                await self.param(cell, 7, queue[0])
+                queue.pop(0)
 
 
 async def until(dut, clock_ns, check, timeout):
@@ -363,7 +386,12 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             # one to leave.
             if step['op'] in ('write', 'write_packet') and 'stream' in step['target']:
                 name = step['target']['stream']
-                if interface['streams'].get(name, {}).get('port') != 'reader':
+                s = interface['streams'].get(name, {})
+                if s.get('port') == 'held':
+                    port.held(name, s['cell'], step['bytes'])
+                    check_rules(line)
+                    continue
+                if s.get('port') != 'reader':
                     raise Failure(f'line {line}: stream {name} is not a host -> mesh stream')
                 if step is not staged:
                     if not await until(dut, clock_ns, port.reader_finished, timeout):
@@ -448,7 +476,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             if hasattr(peer, 'finish'):
                 peer.finish()
     finally:
-        for task in tasks:
+        for task in tasks + getattr(port, 'feeders', []):
             task.cancel()
         clock.cancel()
 

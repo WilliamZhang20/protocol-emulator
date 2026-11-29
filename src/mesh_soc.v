@@ -56,12 +56,14 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   output wire [10:0] wr_count,
   output wire [2:0] pk_count, output wire [10:0] pk_end, output wire pk_err, output reg pk_overflow,
   input wire pk_pop,
-  output wire [ROWS*COLS-1:0] host_valid, output wire [8*ROWS*COLS-1:0] host_byte);
+  output wire [ROWS*COLS-1:0] host_valid, output wire [8*ROWS*COLS-1:0] host_byte,
+  output wire [ROWS*COLS-1:0] held_full,
+  input wire [ROWS*COLS-1:0] rx_pop, output wire [ROWS*COLS-1:0] rx_full, rx_over, output wire [8*ROWS*COLS-1:0] rx_hold);
   // Mesh <-> word-network endpoints.
   wire [15:0] m_rd_data, m_wr_data; wire m_rd_valid, m_rd_ready, m_wr_valid, m_wr_ready;
   mesh #(.ROWS(ROWS),.COLS(COLS),.WORD_PORT(WORD_PORT),.KINDS(KINDS),.CTX4(CTX4),.CNT(CNT),.LOGIC(LOGIC),.NONE(NONE),.DSLOTS(DSLOTS),.CTX_TRACKS(CTX_TRACKS),.REG(REG),.ACTOR(ACTOR),.PE_HELD(PE_HELD),.GROUP(GROUP),.GT(GT),.GSPLIT(GSPLIT)) fabric(
     clk,rst_n && !mesh_hold,run_req,host_ev,seen,seen_clear,param_we,param_cell,param_addr,param_data,cfg,pins,pad_oe,pad_out,ready,m_rd_data,m_rd_valid,m_rd_ready,
-    m_wr_data,m_wr_valid,m_wr_ready,host_valid,host_byte);
+    m_wr_data,m_wr_valid,m_wr_ready,host_valid,host_byte,held_full,rx_pop,rx_full,rx_over,rx_hold);
 
   // Host bank route: rewritten while the memory is disarmed for one clock.
   reg host_bank, mem_off;

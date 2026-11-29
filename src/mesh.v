@@ -62,7 +62,10 @@
 //              1..6 (the frame is register 1) and 7 (a loaded value: the
 //              byte the shifter sends when its transaction starts, if the word
 //              network does not feed it). The compiler only emits one while
-//              the tile is idle.
+//              the tile is idle, except into register 7 of a host-fed
+//              stream, which the host writes whenever held_full shows it
+//              empty (the shifter may be mid-frame: it takes the byte at its
+//              next word).
 // Configuration (CELL_BITS per cell, then the word network):
 //   [0,192) track_cfg, [192,312) sink_cfg (6 sinks), [312,368) trans_cfg,
 //   [368,512) tile:
@@ -135,7 +138,14 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   input wire [15:0] rd_data, input wire rd_valid, output wire rd_ready,   // reader (SRAM side)
   output wire [15:0] wr_data, output wire wr_valid, input wire wr_ready,  // writer
   output wire [ROWS*COLS-1:0] host_valid, // receive bytes of shifters outside the word network
-  output wire [8*ROWS*COLS-1:0] host_byte);
+  output wire [8*ROWS*COLS-1:0] host_byte,
+  output wire [ROWS*COLS-1:0] held_full, // a shifter's holding register (param 7) not yet taken
+  // A shifter outside the word network delivers each received byte to a
+  // one-byte host register (host_byte/host_valid are its input): full until
+  // the host pops it; a byte arriving while full is dropped and sets over.
+  input wire [ROWS*COLS-1:0] rx_pop,
+  output wire [ROWS*COLS-1:0] rx_full, output wire [ROWS*COLS-1:0] rx_over,
+  output wire [8*ROWS*COLS-1:0] rx_hold);
   localparam N=ROWS*COLS, TRACK_LSB=0, SINK_LSB=192, TRANS_LSB=312, TILE_LSB=368;
   localparam WNET_LSB=N*CELL_BITS;
   localparam IO=0, TIMER=1, SHIFTER=2, CRC=3, COUNTER=4, LOGIC_K=5, NONE_K=6;
@@ -276,7 +286,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       wire ea=run && fa[0] && sinks[c][1] && (fa[4] || !va), eb=run && fb[0] && sinks[c][3] && (fb[4] || !vb);
       assign oe[c]=(ea ? 8'd1<<fa[3:1] : 8'd0) | (eb ? 8'd1<<fb[3:1] : 8'd0);
       assign ov[c]=(ea && fa[4] && va ? 8'd1<<fa[3:1] : 8'd0) | (eb && fb[4] && vb ? 8'd1<<fb[3:1] : 8'd0);
-      assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0; assign tail[c]=0; assign cok[c]=0;
     end else if(kind(c)==TIMER) begin: tm
       wire tick, running, configured, level, rise, fall; wire [15:0] cap;
@@ -287,7 +297,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         sinks[c][0],sinks[c][1],sinks[c][2],tick,running,configured,level,rise,fall,cap);
       // As a counter its locals are fabric_counter's: at_least (level), reached (tick).
       assign lraw= tile[34] ? {2'b0,tick,level} : {fall,rise,level,tick};
-      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0; assign tail[c]=0; assign cok[c]=0;
     end else if(kind(c)==SHIFTER) begin: sh
       wire word, stop, out, active; wire [2:0] nc; wire [15:0] rxd, st;
@@ -312,6 +322,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         else if(loaded && pw && param_addr==3'd7) begin held<=param_data[7:0]; full<=1; end
         else if(held_grant[c]) full<=0;
       assign held_grant[c]= tx_cell!=c && tx_req[c] && full;
+      assign held_full[c]=full;   // host-visible occupancy: a host-fed stream refills when it clears
       fabric_shifter t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we((!PE_HELD && !loaded && load<6) || (loaded && pw)),
         .cfg_addr(loaded ? param_addr : sh_addr),.cfg_data(loaded ? param_data : tw[load]),.cfg_bank(2'b11),.ctx_next(1'b0),.lines(lines),.pulls(nc[0]),
         .tx_request(tx_req[c]),.tx_grant(tx_grant[c]),.tx_data(tx_cell==c ? wn_tx[7:0] : held),.tx_eop(tx_cell==c && wn_tx[8]),.tx_err(1'b0),
@@ -328,19 +339,19 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         .cfg_addr(loaded ? param_addr[1:0] : load[1:0]),.cfg_data(loaded ? param_data[12:0] : tw[load][12:0]),
         .cfg_bank(2'b11),.ctx_next(1'b0),.lines(lines),.ge(ge),.hit(hit),.count(count));
       assign lraw={2'b0,hit,ge};
-      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0; assign tail[c]=0; assign cok[c]=0;
     end else if(kind(c)==NONE_K) begin: nn
       // A switch-only cell: nothing local.
       assign lraw=4'b0;
-      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0; assign tail[c]=0; assign cok[c]=0;
     end else if(kind(c)==LOGIC_K) begin: lg
       wire [3:0] lo;
       mesh_logic #(.ACTOR(ACTOR)) t(.clk(clk),.rst_n(rst_n),.run(run),.cfg({cc[TRANS_LSB+:56],cc[TRACK_LSB+48+:144],tile}),
         .in({xk,sinks[c]}),.hw(param_we && param_cell==c),.hdata(param_data[3:0]),.hmask(param_data[7:4]),.loc(lo));
       assign lraw=lo;
-      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0; assign tail[c]=0; assign cok[c]=0;
     end else begin: cr
       wire ok, out, tl; wire [31:0] value;
@@ -358,7 +369,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       // serial out when bit 10 of the shape word (crc register 6; fabric_crc
       // keeps bits 9:0) selects it.
       assign lraw= c==WORD_PORT ? {tap_mismatch,tap_match,tile[16*6+10] ? out : rd_valid,ok} : {2'b0,out,ok};
-      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0;
+      assign oe[c]=0; assign ov[c]=0; assign rx_req[c]=0; assign rx_byte[c]=0; assign rx_eop[c]=0; assign rx_err[c]=0; assign tx_req[c]=0; assign held_grant[c]=0; assign held_full[c]=0;
       assign l_absorb[c]=0; assign l_bit[c]=0; assign l_emit[c]=0;
     end
     // A shifter's FIFOs connect to the word network if it is the
@@ -371,6 +382,16 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     always @(posedge clk) if(!run || seen_clear) seen_r<=0; else seen_r<=seen_r|local_out[c];
     assign seen[4*c+:4]=seen_r;
     assign host_byte[8*c+:8]=rx_byte[c];
+    // The host's receive register for this cell (pruned where rx_req is 0).
+    reg [7:0] rxh; reg rxf, rxo;
+    always @(posedge clk)
+      if(!run) begin rxf<=0; rxo<=0; end
+      else if(host_valid[c] && (!rxf || rx_pop[c])) begin rxh<=rx_byte[c]; rxf<=1; end
+      else begin
+        if(host_valid[c]) rxo<=1;
+        if(rx_pop[c]) rxf<=0;
+      end
+    assign rx_full[c]=rxf; assign rx_over[c]=rxo; assign rx_hold[8*c+:8]=rxh;
   end endgenerate
 
   integer p;

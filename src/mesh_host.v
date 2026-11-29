@@ -34,7 +34,14 @@
 //     18 parameter cell, 19 parameter register, 1A/1B parameter value;
 //        writing 1B writes the parameter (mesh param port) a clock later
 //     1C write: host events data[3:0]   1D write: clear the sticky flags
-module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60)(
+//     20/21 holding registers full (read), one bit per cell: a host-fed
+//        stream writes its next byte (parameter register 7) when clear
+//     22/23 receive registers full (read), one bit per cell: a byte from a
+//        shifter outside the word network waits there
+//     24/25 receive overrun (read): a byte came while the register was full
+//        (dropped); cleared when the mesh stops
+//     30+c  cell c's received byte (read); the read empties the register
+module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   input wire clk, rst_n,
   input wire [7:0] data, input wire [2:0] op, input wire strobe,
   output reg [7:0] read_data,
@@ -51,6 +58,8 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60)(
   input wire [10:0] wr_count,
   input wire [2:0] pk_count, input wire [10:0] pk_end, input wire pk_err, pk_overflow, output wire pk_pop,
   output wire [3:0] host_ev, input wire [SEEN_BITS-1:0] seen, output wire seen_clear,
+  input wire [CELLS-1:0] held_full,
+  input wire [CELLS-1:0] rx_full, rx_over, input wire [8*CELLS-1:0] rx_hold, output wire [CELLS-1:0] rx_pop,
   output reg param_we, output reg [3:0] param_cell, output reg [2:0] param_addr, output reg [15:0] param_data);
 
   reg s1, s2, s_prev;
@@ -83,6 +92,14 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60)(
   assign seen_clear = (go && c_op == 3'd5) || (ctl_wr && reg_a == 8'h1D);
 
   wire [63:0] seen64 = {{(64-SEEN_BITS){1'b0}}, seen};
+  wire [15:0] held16 = {{(16-CELLS){1'b0}}, held_full};
+  wire [15:0] rxf16 = {{(16-CELLS){1'b0}}, rx_full}, rxo16 = {{(16-CELLS){1'b0}}, rx_over};
+  // 0x30 + cell: that cell's received byte; the read pops it.
+  wire rx_sel = reg_a[7:4] == 4'h3 && reg_a[3:0] < CELLS;
+  genvar gc;
+  generate for(gc=0; gc<CELLS; gc=gc+1) begin: pop
+    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && reg_a[3:0] == gc;
+  end endgenerate
   reg [7:0] ctl_q;
   always @* begin
     case(reg_a)
@@ -101,7 +118,10 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60)(
       8'h16: ctl_q = seen64[55:48];  8'h17: ctl_q = seen64[63:56];
       8'h18: ctl_q = {4'b0, param_cell}; 8'h19: ctl_q = {5'b0, param_addr};
       8'h1A: ctl_q = param_data[7:0];    8'h1B: ctl_q = param_data[15:8];
-      default: ctl_q = 8'd0;
+      8'h20: ctl_q = held16[7:0];        8'h21: ctl_q = held16[15:8];
+      8'h22: ctl_q = rxf16[7:0];         8'h23: ctl_q = rxf16[15:8];
+      8'h24: ctl_q = rxo16[7:0];         8'h25: ctl_q = rxo16[15:8];
+      default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
     endcase
   end
 
