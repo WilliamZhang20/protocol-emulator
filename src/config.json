@@ -43,7 +43,10 @@
 
   "//": "Two routed runs at 0.1 ns post-GRT hold margin failed the fast-corner hold check.",
   "//": "Use 0.25 ns to leave room for delay changes during detailed routing.",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "//": "With RUN_POST_GRT_RESIZER_TIMING off (below) the GRT margin is unused, so the",
+  "//": "post-placement margin must carry it: A3H 8a6b974 (run 46284908066) failed",
+  "//": "fast-corner hold by -0.112 ns on 4 flop->SRAM A_ADDR paths at 0.1 ns.",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.25,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.25,
 
   "//": "Setup margin and a post-route repair pass. Signoff gates only the typical",
