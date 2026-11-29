@@ -39,7 +39,7 @@
       },
       "b": 1
      },
-     "cell": 13,
+     "cell": 14,
      "addr": 0
     },
     {
@@ -61,12 +61,12 @@
     {
      "op": "wait",
      "signal": "cs_off.tick",
-     "flag": 40
+     "flag": 44
     },
     {
      "op": "wait",
      "signal": "gap.tick",
-     "flag": 44
+     "flag": 40
     },
     {
      "op": "reply"
