@@ -13,6 +13,11 @@ framing). Written from the coding definitions alone, not from any program:
   bits after the sync bytes in wire order, sent as its complement, most
   significant bit first.
 
+It also sends (`to_chip`, `write(payload)`): the same frame built from
+the same definitions, for a chip that receives coded frames. `flip` = n corrupts payload bit
+n of every frame sent after its CRC is computed (a line error the
+receiver's CRC must catch).
+
 The line idles at `idle`; a frame starts with the first change away from
 it, at a bit boundary (the sync's first bit must make one). The device
 samples every bit in the middle of its half (Manchester: both halves).
@@ -24,8 +29,8 @@ from cocotb.triggers import RisingEdge
 
 
 class CodedDevice:
-    def __init__(self, bus, dut, name, from_chip, bit, length, code="nrz", stuff=0, idle=1,
-                 sync=1, width=16, poly=0x8005, init_ones=1):
+    def __init__(self, bus, dut, name, from_chip=None, bit=8, length=1, code="nrz", stuff=0, idle=1,
+                 sync=1, width=16, poly=0x8005, init_ones=1, to_chip=None, flip=-1):
         if isinstance(code, list):
             code = bytes(code).decode("utf-8")
         if code not in ("nrz", "nrzi", "manchester"):
@@ -37,12 +42,59 @@ class CodedDevice:
         self.stuff, self.idle, self.sync = stuff, idle, sync
         self.width, self.poly, self.init_ones = width, poly, init_ones
         self.received, self.problems = [], []
+        self.to_chip, self.out_frames, self.flip = to_chip, [], flip
 
     def tasks(self):
-        return [self._listen()]
+        return ([self._listen()] if self.pad is not None else []) + ([self._send()] if self.to_chip is not None else [])
+
+    def line_bits(self, payload):
+        """The levels of one frame, one per half bit (Manchester) or bit."""
+        bits = []
+        for byte in [0x80] * self.sync + payload:
+            bits += [(byte >> i) & 1 for i in range(8)]
+        bits += self._crc_tail(bits[8 * self.sync:])
+        if self.flip >= 0:                      # a line error: one payload bit, after the CRC
+            bits[8 * self.sync + self.flip] ^= 1
+        if self.stuff:
+            out, ones = [], 0
+            for b in bits:
+                out.append(b)
+                ones = ones + 1 if b else 0
+                if ones == self.stuff:
+                    out.append(0)
+                    ones = 0
+            bits = out
+        if self.code == "nrzi":
+            level, out = self.idle, []
+            for b in bits:
+                level = level if b else 1 - level
+                out.append(level)
+            return out
+        if self.code == "manchester":
+            return [x for b in bits for x in ((0, 1) if b else (1, 0))]
+        return bits
+
+    async def _send(self):
+        self.bus.drive[(self.to_chip, self.name)] = self.idle
+        while True:
+            await RisingEdge(self.dut.clk)
+            if not self.out_frames:
+                continue
+            step = self.bit // 2 if self.code == "manchester" else self.bit
+            for level in self.line_bits(self.out_frames.pop(0)):
+                self.bus.drive[(self.to_chip, self.name)] = level
+                for _ in range(step):
+                    await RisingEdge(self.dut.clk)
+            self.bus.drive[(self.to_chip, self.name)] = self.idle
+            for _ in range(3 * self.bit):
+                await RisingEdge(self.dut.clk)
 
     def write(self, data):
-        self.problems.append("coded_device only receives")
+        """Queue one frame to send to the chip: the sync bytes (0x80 each),
+        `data` as the payload, the CRC tail; coded, stuffed and framed by
+        the same definitions the receiver checks. The line idles at `idle`
+        before and for three bit times after."""
+        self.out_frames.append(list(data))
 
     async def _listen(self):
         while True:
