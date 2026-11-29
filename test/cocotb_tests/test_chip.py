@@ -49,7 +49,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = 'mesh_3x5_A3G'          # the chip's mesh (src/project.v)
+CONTRACT = 'mesh_3x5_A3H'          # the chip's mesh (src/project.v)
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -284,8 +284,9 @@ class ChipPort:
 # path: the host link and configuration (all), SRAM streams both ways
 # (uart), the autonomous wire-timed target (i2c_target) and the
 # host-sequenced function (spi, without the host-delay repeat), and the
-# host-fed holding and receive registers (uart_pair_tx, uart_pair_rx).
-GL_PROGRAMS = ('i2c_target', 'spi', 'uart', 'usb', 'uart_pair_tx', 'uart_pair_rx')
+# host-fed holding and receive registers (uart_pair_tx, uart_pair_rx), and
+# three shifters at once (uart_trio: A3H's shifter in cell 0).
+GL_PROGRAMS = ('i2c_target', 'spi', 'uart', 'usb', 'uart_pair_tx', 'uart_pair_rx', 'uart_trio')
 # Programs whose source tests run for tens of milliseconds (Ethernet's three
 # 16 ms link sessions per call): no host-delay replay at the chip's pins.
 # The replay runs at the mesh's pins (test/Makefile.mesh, SIM=verilator).

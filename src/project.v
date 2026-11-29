@@ -29,8 +29,11 @@ module tt_um_protocol_emulator (
     output wire [7:0] uio_oe, input wire ena, input wire clk, input wire rst_n
 );
   localparam ROWS=3, COLS=5, N=ROWS*COLS, WORD_PORT=6;
-  localparam [2*N-1:0] KINDS=30'd357677381;
-  localparam [N-1:0] CTX4=15'd0, CNT=15'd0, LOGIC=15'd4106, NONE=15'd257;
+  // mesh_3x5_A3H: A3G's switch-only cells 0 and 8 hold a shifter and a
+  // timer, the two resources combined protocols run out of first (compiler
+  // circt/heldout/README.md, Family 3).
+  localparam [2*N-1:0] KINDS=30'd357677382;
+  localparam [N-1:0] CTX4=15'd0, CNT=15'd0, LOGIC=15'd4106, NONE=15'd0;
   localparam ACTOR=1;
   // PE_HELD: shifter and CRC settings live only in their PEs' registers; the
   // host writes them over the parameter port after releasing the hold
