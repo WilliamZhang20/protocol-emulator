@@ -23,8 +23,8 @@ LEF = ROOT / "macro" / "RM_IHPSG13_1P_1024x8_c2_bm_bist" / "RM_IHPSG13_1P_1024x8
 
 # The two stream-bank macros (config.json MACROS, R0) and their wrappers.
 BANKS = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory": (42.0, 81.0),
-    "fabric.memory.row2_col2.bank.macro_bank.memory": (1535.28, 81.0),
+    "fabric.memory.row2_col0.bank.macro_bank.memory": (2.88, 81.0),
+    "fabric.memory.row2_col2.bank.macro_bank.memory": (1574.4, 81.0),
 }
 # Core rows (13-openroad-floorplan: core from y 3.78, rows 3.78 high on a
 # 0.48 site grid from x 2.88); row n starts at 3.78 * (n + 1), even rows N.
