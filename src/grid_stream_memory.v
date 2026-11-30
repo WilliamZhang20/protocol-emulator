@@ -26,11 +26,15 @@ module grid_stream_bank #(parameter USE_MACRO=0)(
   wire [9:0] selected_addr=choice==0 ? addr[9:0] : choice==1 ? addr[19:10] : addr[29:20];
   wire [7:0] selected_data=choice==0 ? wdata[7:0] : choice==1 ? wdata[15:8] : wdata[23:16];
   wire selected_we=|(ready & we);
-  experiment_memory_bank #(.USE_MACRO(USE_MACRO)) bank(clk,|ready,selected_we,selected_addr,selected_data,rdata);
+  // With the macro, its pins are registered (program_memory PIN_REG): read
+  // data returns one clock later, and rvalid with it.
+  experiment_memory_bank #(.USE_MACRO(USE_MACRO),.PIN_REG(USE_MACRO)) bank(clk,|ready,selected_we,selected_addr,selected_data,rdata);
+  reg [2:0] issued;
   always @(posedge clk) begin
-    if(!rst_n) begin next_priority<=0;rvalid<=0;end
+    if(!rst_n) begin next_priority<=0;rvalid<=0;issued<=0;end
     else begin
-      rvalid<=ready & ~we;
+      issued<=ready & ~we;
+      rvalid<=USE_MACRO!=0 ? issued : ready & ~we;
       if(|ready) next_priority<=choice==2 ? 0 : choice+1'b1;
     end
   end

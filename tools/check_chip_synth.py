@@ -45,8 +45,9 @@ def main(yosys):
         elif line.strip() and not line.strip().startswith('#'):
             break
     files = ' '.join(str(SRC / f) for f in sources)
-    script = (f'read_verilog -lib {ROOT}/tools/blackbox/sg13cmos5l_dlhrq_1.v; '
-              f'read_verilog -lib {ROOT}/tools/blackbox/sg13cmos5l_buf_1.v; '
+    cells = ''.join(f'read_verilog -lib {f}; '
+                    for f in sorted((ROOT / 'tools' / 'blackbox').glob('*.v')))
+    script = (cells +
               f'read_verilog -lib {SRC}/RM_IHPSG13_1P_1024x8_c2_bm_bist.v; '
               f'read_verilog -sv -D__librelane__ {files}; '
               'hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check')

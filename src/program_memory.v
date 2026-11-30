@@ -7,7 +7,18 @@
 // Wraps the foundry 1024-by-8 single-port SRAM macro.
 // Presents explicit read, write, and bit-mask controls.
 // Keeps BIST pins inactive until a test controller is added.
-module program_memory (
+//
+// PIN_REG=1 (the chip's stream banks): every SRAM input comes from a flop
+// and every output leaves through a buffer, each a kept IHP cell that
+// config.json MANUAL_GLOBAL_PLACEMENTS puts beside its macro pin, so the
+// nets on the macro's pins are short by construction. The SRAM's input
+// pins accept 0.595 ns of slew (slow corner); A3H signoff (run
+// 46299805149) found 1.13 ns on A_ADDR/A_MEN, reached through long
+// repeated wires from the bank's request mux, and 0.080 pF on A_DOUT[6]
+// (limit 0.064). The flops add one clock of read latency: the bank's
+// rvalid follows (grid_stream_bank), and every client already accepts any
+// return latency (reader inflight count, mesh_host mem_wait).
+module program_memory #(parameter PIN_REG = 0) (
     input  wire       clk,
     input  wire       enable,
     input  wire       write_enable,
@@ -18,15 +29,35 @@ module program_memory (
     output wire [7:0] read_data
 );
 
+  wire       men, wen, ren;
+  wire [9:0] addr;
+  wire [7:0] din, dout;
+  generate if (PIN_REG != 0) begin : pin
+    // {men, wen, ren, address, write_data}: 21 flops.
+    wire [20:0] d = {enable, write_enable, read_enable, address, write_data};
+    wire [20:0] q;
+    genvar k;
+    for (k = 0; k < 21; k = k + 1) begin : in
+      sram_pin_ff ff(.clk(clk), .d(d[k]), .q(q[k]));
+    end
+    for (k = 0; k < 8; k = k + 1) begin : out
+      sram_pin_buf buf_(.a(dout[k]), .x(read_data[k]));
+    end
+    assign {men, wen, ren, addr, din} = q;
+  end else begin : direct
+    assign {men, wen, ren, addr, din} = {enable, write_enable, read_enable, address, write_data};
+    assign read_data = dout;
+  end endgenerate
+
   (* keep *) RM_IHPSG13_1P_1024x8_c2_bm_bist sram (
       .A_CLK(clk),
-      .A_MEN(enable),
-      .A_WEN(write_enable),
-      .A_REN(read_enable),
-      .A_ADDR(address),
-      .A_DIN(write_data),
+      .A_MEN(men),
+      .A_WEN(wen),
+      .A_REN(ren),
+      .A_ADDR(addr),
+      .A_DIN(din),
       .A_DLY(1'b1),
-      .A_DOUT(read_data),
+      .A_DOUT(dout),
       .A_BM(write_mask),
       .A_BIST_CLK(1'b0),
       .A_BIST_EN(1'b0),
@@ -38,6 +69,27 @@ module program_memory (
       .A_BIST_BM(8'b0)
   );
 
+endmodule
+
+// A kept IHP flop / buffer at an SRAM pin (placed by config.json
+// MANUAL_GLOBAL_PLACEMENTS, kept by RSZ_DONT_TOUCH_RX); plain logic in
+// simulation.
+module sram_pin_ff(input wire clk, input wire d, output wire q);
+`ifdef SYNTHESIS
+  (* keep *) sg13cmos5l_dfrbpq_1 sram_pin_cell(.CLK(clk), .D(d), .RESET_B(1'b1), .Q(q));
+`else
+  reg r;
+  always @(posedge clk) r <= d;
+  assign q = r;
+`endif
+endmodule
+
+module sram_pin_buf(input wire a, output wire x);
+`ifdef SYNTHESIS
+  (* keep *) sg13cmos5l_buf_4 sram_pin_cell(.A(a), .X(x));
+`else
+  assign x = a;
+`endif
 endmodule
 
 `default_nettype wire

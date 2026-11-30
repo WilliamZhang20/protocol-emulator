@@ -3,12 +3,12 @@
 // One synchronous, single-port 1024 x 8 bank. A read accepted at a rising
 // edge returns data and valid during the following cycle. Writes acknowledge
 // at acceptance and do not produce a response. Memory contents are not reset.
-module experiment_memory_bank #(parameter USE_MACRO = 0)(
+module experiment_memory_bank #(parameter USE_MACRO = 0, parameter PIN_REG = 0)(
     input wire clk, input wire enable, input wire write_enable,
     input wire [9:0] address, input wire [7:0] write_data,
     output wire [7:0] read_data);
   generate if (USE_MACRO != 0) begin : macro_bank
-    program_memory memory(clk, enable, write_enable, !write_enable,
+    program_memory #(.PIN_REG(PIN_REG)) memory(clk, enable, write_enable, !write_enable,
                           address, write_data, 8'hff, read_data);
   end else begin : model_bank
     reg [7:0] words [0:1023];

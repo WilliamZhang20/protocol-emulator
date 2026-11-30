@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import struct
+import sys
 from pathlib import Path
 
 
@@ -171,6 +172,15 @@ def main() -> None:
         placement = macro["instances"][instance]
         require(placement.get("orientation") == "R0", f"{instance} must use R0")
         require(placement.get("location") == location, f"{instance} has unexpected placement")
+    # The kept cells at the SRAM pins (src/program_memory.v PIN_REG) sit
+    # beside their pins, before design repair runs on the pin nets.
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sram_pin_placement
+    require(config.get("MANUAL_GLOBAL_PLACEMENTS") == sram_pin_placement.placements(),
+            "MANUAL_GLOBAL_PLACEMENTS differs from tools/sram_pin_placement.py (run it with --write)")
+    require(config.get("meta", {}).get("substituting_steps", {}).get("-OpenROAD.RepairDesignPostGPL")
+            == "Odb.ManualGlobalPlacement", "the SRAM pin cells must be placed before RepairDesignPostGPL")
+    require("sram_pin_cell" in config.get("RSZ_DONT_TOUCH_RX", ""), "the resizer must keep the SRAM pin cells")
     positions = list(INSTANCES.values())
     require(positions[0][0] + 146.88 < positions[1][0], "the SRAM macro footprints overlap")
     fp_obstructions = config.get("FP_OBSTRUCTIONS", [])
