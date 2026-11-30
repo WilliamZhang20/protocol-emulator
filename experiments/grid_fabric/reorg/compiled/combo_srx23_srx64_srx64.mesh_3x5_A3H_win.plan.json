@@ -1,0 +1,332 @@
+{
+ "calls": {
+  "channel": null,
+  "fails": [],
+  "functions": {}
+ },
+ "clock_hz": 50000000,
+ "invariants": [],
+ "pins": {
+  "u0_rx": 0,
+  "u1_rx": 1,
+  "u2_rx": 2
+ },
+ "tests": [
+  {
+   "line": 23,
+   "name": "u0_ receives",
+   "peers": [
+    {
+     "args": {
+      "bit": 23,
+      "bits": 8,
+      "from_chip": {
+       "pin": 0
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 0
+      }
+     },
+     "kind": "serial_device",
+     "line": 24,
+     "name": "u0_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      40,
+      91
+     ],
+     "line": 25,
+     "op": "write",
+     "target": {
+      "peer": "u0_dev"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      40,
+      91
+     ],
+     "line": 26,
+     "op": "read",
+     "target": {
+      "stream": "u0_recv"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 29,
+   "name": "u1_ receives",
+   "peers": [
+    {
+     "args": {
+      "bit": 64,
+      "bits": 8,
+      "from_chip": {
+       "pin": 1
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 1
+      }
+     },
+     "kind": "serial_device",
+     "line": 30,
+     "name": "u1_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      139,
+      119
+     ],
+     "line": 31,
+     "op": "write",
+     "target": {
+      "peer": "u1_dev"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      139,
+      119
+     ],
+     "line": 32,
+     "op": "read",
+     "target": {
+      "stream": "u1_recv"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 35,
+   "name": "u2_ receives",
+   "peers": [
+    {
+     "args": {
+      "bit": 64,
+      "bits": 8,
+      "from_chip": {
+       "pin": 2
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 2
+      }
+     },
+     "kind": "serial_device",
+     "line": 36,
+     "name": "u2_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      20,
+      86
+     ],
+     "line": 37,
+     "op": "write",
+     "target": {
+      "peer": "u2_dev"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      20,
+      86
+     ],
+     "line": 38,
+     "op": "read",
+     "target": {
+      "stream": "u2_recv"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 41,
+   "name": "every port at once",
+   "peers": [
+    {
+     "args": {
+      "bit": 23,
+      "bits": 8,
+      "from_chip": {
+       "pin": 0
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 0
+      }
+     },
+     "kind": "serial_device",
+     "line": 42,
+     "name": "u0_dev"
+    },
+    {
+     "args": {
+      "bit": 64,
+      "bits": 8,
+      "from_chip": {
+       "pin": 1
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 1
+      }
+     },
+     "kind": "serial_device",
+     "line": 43,
+     "name": "u1_dev"
+    },
+    {
+     "args": {
+      "bit": 64,
+      "bits": 8,
+      "from_chip": {
+       "pin": 2
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 2
+      }
+     },
+     "kind": "serial_device",
+     "line": 44,
+     "name": "u2_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      112,
+      234,
+      90,
+      164
+     ],
+     "line": 45,
+     "op": "write",
+     "target": {
+      "peer": "u0_dev"
+     }
+    },
+    {
+     "bytes": [
+      95,
+      126,
+      241,
+      148
+     ],
+     "line": 46,
+     "op": "write",
+     "target": {
+      "peer": "u1_dev"
+     }
+    },
+    {
+     "bytes": [
+      152,
+      19,
+      126,
+      42
+     ],
+     "line": 47,
+     "op": "write",
+     "target": {
+      "peer": "u2_dev"
+     }
+    },
+    {
+     "count": 4,
+     "expect": [
+      112,
+      234,
+      90,
+      164
+     ],
+     "line": 48,
+     "op": "read",
+     "target": {
+      "stream": "u0_recv"
+     }
+    },
+    {
+     "count": 4,
+     "expect": [
+      95,
+      126,
+      241,
+      148
+     ],
+     "line": 49,
+     "op": "read",
+     "target": {
+      "stream": "u1_recv"
+     }
+    },
+    {
+     "count": 4,
+     "expect": [
+      152,
+      19,
+      126,
+      42
+     ],
+     "line": 50,
+     "op": "read",
+     "target": {
+      "stream": "u2_recv"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ]
+}

@@ -34,6 +34,7 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
   parameter ACTOR=0,        // logic cells with the control-actor mode: sinks 6-7 stored (mesh.v)
   parameter DSLOTS=0,       // ctx_switch split: a contexted cell stores context 0 and DSLOTS slots
   parameter [3:0] CTX_TRACKS=4'b1111, // with DSLOTS=0: tracks stored per context
+  parameter OVL=0,          // mesh GROUP=2: sinks up to 6 bits, no track fields, wire selectors after the word network
   parameter PE_HELD=0,      // shifter and CRC registers live in the PE (mesh PE_HELD): their tile fields are not stored
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS,
@@ -50,12 +51,15 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
   function used(input integer i);
     integer c, o, k, width;
     begin
-      if(i >= N*CELL_BITS) used = i - N*CELL_BITS < 117;
+      if(i >= N*CELL_BITS+WNET_BITS) used = OVL != 0;            // GROUP=2 wire selectors
+      else if(i >= N*CELL_BITS) used = i - N*CELL_BITS < 117;
       else begin
         c = i / CELL_BITS; o = i % CELL_BITS;
         k = LOGIC[c] ? 5 : CNT[c] ? COUNTER : {30'd0, KINDS[2*c+:2]};
         width = k==IO ? 52 : k==TIMER ? 64 : k==SHIFTER ? 96 : k==CRC ? 128 : k==COUNTER ? 48 : 144;
-        if(NONE[c])      used = o < 48;                            // a switch-only cell: context 0's tracks
+        if(OVL != 0 && o < 48) used = 0;                          // GROUP=2: no per-cell track field
+        else if(OVL != 0 && o >= 192 && o < 312) used = o - 192 < (LOGIC[c] && ACTOR != 0 ? 48 : 36); // 6-bit sinks
+        else if(NONE[c])      used = o < 48;                            // a switch-only cell: context 0's tracks
         else if(LOGIC[c]) used = o < 192 || o - 192 < (ACTOR != 0 ? 40 : 30) || o >= 312; // a logic cell's LUTs use the
                                                                     // tracks of contexts 1-3 and transitions
         else if(o < 192) used = o < 48 || (CTX4[c] && (DSLOTS == 0 ? CTX_TRACKS[(o % 12) / 3] : o - 48 < 20*DSLOTS)); // tracks: 48 bits per context (CTX_TRACKS), or slots

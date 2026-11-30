@@ -125,6 +125,11 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // outgoing-wire selectors take 5 bits each, nine per member, in its
   // members' context-0 track fields.
   parameter GROUP=0, GT=3, GSPLIT=1,
+  // GROUP=2: overlapping group switches (protocol-emulator-compiler
+  // circt/fabric_overlap.py, whose docstring is the encoding): GNG groups,
+  // group g's cells at GCELLS[16 g + 4 m +: 4] (ascending, 15 none); the
+  // wire selectors follow the word network in cfg (5 bits each).
+  parameter [127:0] GCELLS=0, parameter GNG=0,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
@@ -198,6 +203,80 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     integer k; begin gnalw=0; for(k=0;k<4;k=k+1) if(gpass(gi,d,t,k)) gnalw=gnalw+1; end
   endfunction
 
+  // GROUP=2 (fabric_overlap.py): members, adjacency, wire indices, and the
+  // sink and wire source lists as codes (4 x + k local k of cell x; 64 + w
+  // wire w).
+  function integer om(input integer gi, input integer m);     // member m of group gi, or -1
+    begin om = GCELLS[16*gi+4*m+:4]==4'd15 ? -1 : {28'd0, GCELLS[16*gi+4*m+:4]}; end
+  endfunction
+  function oin(input integer x, input integer gi);
+    integer m; begin oin=0; for(m=0;m<4;m=m+1) if(om(gi,m)==x) oin=1; end
+  endfunction
+  function integer cnb(input integer a, input integer d);     // grid neighbour of cell a, or -1
+    begin
+      case(d)
+        0: cnb= a/COLS>0 ? a-COLS : -1;
+        1: cnb= a/COLS<ROWS-1 ? a+COLS : -1;
+        2: cnb= a%COLS>0 ? a-1 : -1;
+        default: cnb= a%COLS<COLS-1 ? a+1 : -1;
+      endcase
+    end
+  endfunction
+  function integer odir(input integer i, input integer j);    // wires i -> j: their direction, or -1
+    integer m, a, d, b;
+    begin
+      odir=-1;
+      if(i!=j) for(m=0;m<4;m=m+1) begin
+        a=om(i,m);
+        if(a>=0 && !oin(a,j)) for(d=0;d<4;d=d+1) begin
+          b=cnb(a,d);
+          if(odir<0 && b>=0 && oin(b,j) && !oin(b,i)) odir=d;
+        end
+      end
+    end
+  endfunction
+  function integer opair(input integer i, input integer j);   // adjacent pairs before (i, j)
+    integer a, b; begin opair=0; for(a=0;a<GNG;a=a+1) for(b=0;b<GNG;b=b+1) if((a<i || (a==i && b<j)) && odir(a,b)>=0) opair=opair+1; end
+  endfunction
+  function opass(input integer din, input integer dout, input integer t);
+    begin opass = din==dout || (din!=(dout^1) && ((t<GSPLIT) == (dout<2))); end
+  endfunction
+  function oseen(input integer c, input integer gi, input integer x); // x's locals listed by an earlier group of c
+    integer g; begin oseen=0; for(g=0;g<gi;g=g+1) if(oin(c,g) && oin(x,g)) oseen=1; end
+  endfunction
+  function integer ssrc(input integer c, input integer n);    // entry n of cell c's sink list, or -1
+    integer g, m, x, k, h, t, cnt;
+    begin
+      ssrc=-1; cnt=0;
+      for(g=0;g<GNG;g=g+1) if(oin(c,g)) begin
+        for(m=0;m<4;m=m+1) begin
+          x=om(g,m);
+          if(x>=0 && !oseen(c,g,x)) for(k=0;k<4;k=k+1) begin if(cnt==n) ssrc=4*x+k; cnt=cnt+1; end
+        end
+        for(h=0;h<GNG;h=h+1) if(odir(h,g)>=0) for(t=0;t<GT;t=t+1) begin if(cnt==n) ssrc=64+GT*opair(h,g)+t; cnt=cnt+1; end
+      end
+    end
+  endfunction
+  function integer slen(input integer c);
+    integer n; begin slen=0; for(n=0;n<64;n=n+1) if(ssrc(c,n)>=0) slen=n+1; end
+  endfunction
+  function integer wsrc(input integer i, input integer j, input integer t, input integer n); // entry n of wire (i, j, t)'s list, or -1
+    integer m, x, k, h, cnt;
+    begin
+      wsrc=-1; cnt=0;
+      for(m=0;m<4;m=m+1) begin
+        x=om(i,m);
+        if(x>=0) for(k=0;k<4;k=k+1) begin if(cnt==n) wsrc=4*x+k; cnt=cnt+1; end
+      end
+      for(h=0;h<GNG;h=h+1)
+        if(h!=j && odir(h,i)>=0 && opass(odir(h,i),odir(i,j),t)) begin if(cnt==n) wsrc=64+GT*opair(h,i)+t; cnt=cnt+1; end
+    end
+  endfunction
+  function integer wlen(input integer i, input integer j, input integer t);
+    integer n; begin wlen=0; for(n=0;n<32;n=n+1) if(wsrc(i,j,t,n)>=0) wlen=n+1; end
+  endfunction
+  localparam ONW = GROUP==2 ? GT*opair(GNG,0) : 1;            // wires (all pairs)
+
   // Configuration load: shifter registers 1..6 and CRC registers 0..7
   // written over eight clocks.
   reg [2:0] load; reg loaded;
@@ -247,7 +326,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     wire [55:0] trans = contexts(c)>1 ? cc[TRANS_LSB+:56] : 56'b0;
     wire [1:0] ctx;
     wire [3:0] no,so,wo,eo; wire [5:0] sk; wire [1:0] xk;
-    if(GROUP) begin: swg
+    if(GROUP != 0) begin: swg
       assign {no,so,wo,eo}=16'b0; assign ctx=2'b0;
       assign sk=gsink[c][5:0]; assign xk= ACTOR != 0 && kind(c)==LOGIC_K ? gsink[c][7:6] : 2'b0;
     end else if(ACTOR != 0 && kind(c)==LOGIC_K) begin: sw8
@@ -403,7 +482,57 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // GROUP: the group switches. gout[g][4 sd + t]... as {E,W,S,N}[GT each].
   wire [4*GT-1:0] gout[0:NG-1];
   genvar gi, gm, gk, gd, gt, gs;
-  generate if(GROUP) begin: groups
+  generate if(GROUP==2) begin: overlap
+    // Wires: wire (i, j, t) selects entry v-1 of its list (0 zero).
+    wire [ONW-1:0] ow;
+    genvar oi, oj, on, oc;
+    for(oi=0;oi<GNG;oi=oi+1) begin: wi
+      for(oj=0;oj<GNG;oj=oj+1) begin: wj
+        for(gt=0;gt<GT;gt=gt+1) begin: wt
+          if(odir(oi,oj)>=0) begin: y
+            localparam W=GT*opair(oi,oj)+gt, L=wlen(oi,oj,gt);
+            localparam WBASE=N*CELL_BITS+WNET_BITS+5*W;
+            wire [4:0] v=cfg[WBASE+:5];
+            wire [31:0] wall;
+            assign wall[0]=1'b0;
+            for(on=0;on<31;on=on+1) begin: e
+              localparam integer CODE= on<L ? wsrc(oi,oj,gt,on) : -1;
+              if(CODE>=64) begin: w assign wall[1+on]=ow[CODE-64]; end
+              else if(CODE>=0) begin: l assign wall[1+on]=local_out[CODE/4][CODE%4]; end
+              else begin: z assign wall[1+on]=1'b0; end
+            end
+            assign ow[W]= {27'b0,v} < 1+L ? wall[v] : 1'b0;
+          end
+        end
+      end
+    end
+    // Sinks: cell c's sink k selects entry v-2 of its list (0 zero, 1 one),
+    // SB bits wide (6 when the list exceeds 30 entries).
+    for(oc=0;oc<N;oc=oc+1) begin: sc
+      localparam L=slen(oc), SB= 2+L>32 ? 6 : 5;
+      localparam NS= ACTOR != 0 && kind(oc)==LOGIC_K ? 8 : 6;
+      localparam SBASE=oc*CELL_BITS+SINK_LSB;
+      wire [63:0] sall;
+      assign sall[1:0]=2'b10;
+      for(on=0;on<62;on=on+1) begin: e
+        localparam integer CODE= on<L ? ssrc(oc,on) : -1;
+        if(CODE>=64) begin: w assign sall[2+on]=ow[CODE-64]; end
+        else if(CODE>=0) begin: l assign sall[2+on]=local_out[CODE/4][CODE%4]; end
+        else begin: z assign sall[2+on]=1'b0; end
+      end
+      for(gk=0;gk<8;gk=gk+1) begin: sk
+        if(gk<NS && kind(oc)!=NONE_K) begin: y
+          wire [SB-1:0] v=cfg[SBASE+SB*gk+:SB];
+          wire [5:0] vi;
+          if(SB==6) begin: w6 assign vi=v; end else begin: w5 assign vi={1'b0,v}; end
+          assign gsink[oc][gk]= {26'b0,vi} < 2+L ? sall[vi] : 1'b0;
+        end else begin: n
+          assign gsink[oc][gk]=1'b0;
+        end
+      end
+    end
+    for(gi=0;gi<NG;gi=gi+1) begin: g assign gout[gi]={4*GT{1'b0}}; end
+  end else if(GROUP != 0) begin: groups
     for(gi=0;gi<NG;gi=gi+1) begin: g
       localparam NM=gnm(gi);
       // Locals, member order; incoming wires W_in (sides N, S, W, E that
