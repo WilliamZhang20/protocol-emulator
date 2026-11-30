@@ -107,6 +107,10 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   assign m_rd_valid=r_valid; assign m_rd_data={7'd0,rd_left==11'd1,rdq_data};
   grid_stream_writer #(.DEPTH(2)) writer(clk,rst_n,stream_en,wr_start,wr_base,wr_length,
     m_wr_valid,m_wr_ready,m_wr_data[7:0],wq,m_ready[2],waddr,wdata,wr_active,wr_done,w_err,w_queued);
+  // The memory's client buses (client 0 the host, then reader, writer,
+  // and with STREAMS2 reader2, writer2).
+  wire [NC-2:0] mb; wire [NC-1:0] mq, mw; wire [10*NC-1:0] ma; wire [8*NC-1:0] md;
+  wire host_q=host_req && mem_en && host_addr[10]==host_bank;
   // Clients 3 and 4 (STREAMS2): the second reader and writer.
   generate if(STREAMS2 != 0) begin: s2
     wire rq2, wq2, r2_err, w2_err, r2_valid; wire [10:0] raddr2, waddr2; wire [7:0] wdata2, rdq2_data;
@@ -127,17 +131,20 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       if(!rst_n || wr2_start) written2<=0;
       else if(wq2 && m_ready[4]) written2<=written2+1;
     assign wr2_count=written2;
-    grid_stream_memory #(.USE_MACRO(USE_MACRO),.NC(5)) memory(clk,rst_n,mem_en,mem_off,{host_bank,host_bank,host_bank},
-      {waddr2[10],raddr2[10],waddr[10],raddr[10]},{wq2,rq2,wq,rq,host_req && mem_en && host_addr[10]==host_bank},
-      {1'b1,1'b0,1'b1,1'b0,host_we},{waddr2[9:0],raddr2[9:0],waddr[9:0],raddr[9:0],host_addr[9:0]},
-      {wdata2,8'b0,wdata,8'b0,host_wdata},m_ready,m_rvalid,m_rdata);
+    assign mb={waddr2[10],raddr2[10],waddr[10],raddr[10]};
+    assign mq={wq2,rq2,wq,rq,host_q}; assign mw={1'b1,1'b0,1'b1,1'b0,host_we};
+    assign ma={waddr2[9:0],raddr2[9:0],waddr[9:0],raddr[9:0],host_addr[9:0]};
+    assign md={wdata2,8'b0,wdata,8'b0,host_wdata};
   end else begin: s1
     assign rd2_active=0; assign rd2_done=0; assign wr2_active=0; assign wr2_done=0; assign wr2_count=0;
     assign m_rd2_valid=0; assign m_rd2_data=0; assign m_wr2_ready=0;
-    grid_stream_memory #(.USE_MACRO(USE_MACRO)) memory(clk,rst_n,mem_en,mem_off,{host_bank,host_bank,host_bank},
-      {waddr[10],raddr[10]},{wq,rq,host_req && mem_en && host_addr[10]==host_bank},{1'b1,1'b0,host_we},
-      {waddr[9:0],raddr[9:0],host_addr[9:0]},{wdata,8'b0,host_wdata},m_ready,m_rvalid,m_rdata);
+    assign mb={waddr[10],raddr[10]}; assign mq={wq,rq,host_q}; assign mw={1'b1,1'b0,host_we};
+    assign ma={waddr[9:0],raddr[9:0],host_addr[9:0]}; assign md={wdata,8'b0,host_wdata};
   end endgenerate
+  // One instance outside the generate, so its path (fabric.memory...) is the
+  // one config.json places the SRAM macros and their pin flops by.
+  grid_stream_memory #(.USE_MACRO(USE_MACRO),.NC(NC)) memory(clk,rst_n,mem_en,mem_off,{host_bank,host_bank,host_bank},
+    mb,mq,mw,ma,md,m_ready,m_rvalid,m_rdata);
   assign host_ready=m_ready[0]; assign host_rvalid=m_rvalid[0]; assign host_rdata=m_rdata[7:0];
   // Bytes written so far into the open receive region.
   reg [10:0] written;
