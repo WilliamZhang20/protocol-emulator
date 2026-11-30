@@ -149,13 +149,11 @@ any flip-flop can never change. It currently finds nothing.
 
 Next: [Limits](limits.md).
 
-## 6. One hop per cycle
+## 6. No combinational loop
 
-`make one-hop-check` (`tools/one_hop_check.py`) proves the timing rule
-structurally on the RTL. No signal-space line depends combinationally on
-another line, so every path is register, line, selector, tile logic,
-register, whatever the program configures. Per tile, the outputs the core
-places on the signal space have no combinational path from the tile's line
-inputs. In the core, the logic assembling the lines does not read them.
-Run on the earlier design with combinational glue cells, it reports
-exactly the glue outputs and the lines they drive.
+`make chip-synth-check` (`tools/check_chip_synth.py`) checks the chip's
+netlist the way LibreLane does: no undriven or multiply driven wire and no
+combinational loop. The control actors register their outputs (`src/mesh.v`
+ACTOR=2), so a configured route can never close a loop through them.
+(`tools/one_hop_check.py`, which proved the pre-mesh design's
+one-hop-per-cycle rule, was deleted with that design on 2026-11-30.)

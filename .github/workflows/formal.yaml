@@ -12,16 +12,16 @@ jobs:
   grid-formal:
     # Proofs of RTL the chip uses (mesh.v: grid_timer, fabric_shifter,
     # fabric_counter, fabric_crc; grid_stream_memory: program_memory), plus
-    # the lane controller against its ISA reference model. The legacy-core
-    # proofs are in formal-legacy.yaml (dispatch only), so a push lists no
-    # skipped jobs.
+    # the lane controller against its ISA reference model, and the mutation
+    # check (each proof must reject representative RTL defects). The
+    # pre-mesh core and its proofs were deleted on 2026-11-30.
     name: grid formal (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        target: [fabric_counter, program_memory, lane_controller, lane_controller-mutations, grid_timer, grid_timer-mutations, fabric_shifter, fabric_shifter-mutations, fabric_crc, fabric_crc-mutations, grid_lane_core, grid_lane_core-mutations]
+        target: [fabric_counter, program_memory, mutation-check, lane_controller, lane_controller-mutations, grid_timer, grid_timer-mutations, fabric_shifter, fabric_shifter-mutations, fabric_crc, fabric_crc-mutations, grid_lane_core, grid_lane_core-mutations]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

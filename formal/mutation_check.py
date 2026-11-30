@@ -30,131 +30,11 @@ class Mutation:
     engine: str = "smtbmc boolector"
 
 
-CORE_SOURCES = (
-    "protocol_emulator_core.v", "controller.v", "fabric_control_actor.v", "fabric_timer.v", "fabric_shifter.v", "fabric_counter.v", "fabric_crc.v", "fabric_edge.v", "fabric_logic.v", "byte_tile.v", "config_bank.v",
-)
-
 MUTATIONS = (
-    Mutation(
-        "host_unsynchronized_accept", "host_interface", "host_interface.v",
-        "wire stable = host_sync == host_prev;",
-        "wire stable = 1'b1;",
-        ("host_interface.v",), "host_interface_properties.sv", "host_interface_properties",
-    ),
-    Mutation(
-        "host_no_post_increment", "host_interface", "host_interface.v",
-        "address_register <= address_register + 1'b1;",
-        "address_register <= address_register;",
-        ("host_interface.v",), "host_interface_properties.sv", "host_interface_properties",
-    ),
-    Mutation(
-        "controller_prefix_dropped", "controller", "controller.v",
-        "oreg     <= op == OP_PFIX ? opnd[11:0] : 12'd0;",
-        "oreg     <= op == OP_PFIX ? {8'd0, n} : 12'd0;",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_djnz_off_by_one", "controller", "controller.v",
-        "OP_DJNZ: if (cnt_dec != 16'd0) next_pc = opnd[9:0];",
-        "OP_DJNZ: if (cnt != 16'd0) next_pc = opnd[9:0];",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_level_wait_same_cycle", "controller", "controller.v",
-        "OP_WEV:  retire = event_ready && (waiting || !opnd[5]);",
-        "OP_WEV:  retire = event_ready;",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_p_from_a_ignored", "controller", "controller.v",
-        "4'd10: ptr <= acc[9:0];",
-        "4'd10: ptr <= ptr;",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_a_from_p_reads_pc", "controller", "controller.v",
-        "4'd11: acc <= {6'd0, ptr};",
-        "4'd11: acc <= {6'd0, pc};",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_block_bytes_swapped", "controller", "controller.v",
-        "assign cfg_data      = block ? {instruction_data, acc[7:0]} : acc;",
-        "assign cfg_data      = block ? {acc[7:0], instruction_data} : acc;",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "controller_block_pointer_stuck", "controller", "controller.v",
-        """          if (!block_last)
-            ptr <= ptr + 10'd1;""",
-        """          if (!block_last)
-            ptr <= ptr;""",
-        ("controller.v",), "controller_properties.sv", "controller_properties",
-    ),
-    Mutation(
-        "context_write_ignores_mask", "fabric_logic", "config_bank.v",
-        "wire we_shadow = we && write_bank[!cur];",
-        "wire we_shadow = we;",
-        ("config_bank.v", "fabric_logic.v"), "fabric_logic_properties.sv", "fabric_logic_properties",
-    ),
-    Mutation(
-        "context_select_inverted", "fabric_logic", "config_bank.v",
-        "        active <= shadow_w;",
-        "        active <= active_w;",
-        ("config_bank.v", "fabric_logic.v"), "fabric_logic_properties.sv", "fabric_logic_properties",
-    ),
-    Mutation(
-        "logic_enable_ignored", "fabric_logic", "fabric_logic.v",
-        "else if (lines[{1'b0, mode[4:0]}])",
-        "else",
-        ("config_bank.v", "fabric_logic.v"), "fabric_logic_properties.sv", "fabric_logic_properties",
-    ),
-    Mutation(
-        "core_arm_bypassed", "fabric_core", "protocol_emulator_core.v",
-        "wire        live = enable && armed;",
-        "wire        live = enable;",
-        (CORE_SOURCES), "fabric_core_properties.sv", "fabric_core_properties",
-    ),
-    Mutation(
-        "fifo_count_direction", "byte_fifo", "byte_fifo.v",
-        "2'b10: count <= count + 1'b1;",
-        "2'b10: count <= count - 1'b1;",
-        ("byte_fifo.v",), "byte_fifo_properties.sv", "byte_fifo_properties",
-    ),
-    Mutation(
-        "timer_reload_off_by_one", "fabric_timer", "fabric_timer.v",
-        "count <= reload;",
-        "count <= reload + 16'd1;",
-        ("config_bank.v", "fabric_timer.v"), "fabric_timer_properties.sv", "fabric_timer_properties",
-    ),
-    Mutation(
-        "timer_hold_ignored", "fabric_timer", "fabric_timer.v",
-        "wire hold       = out_r && sync[12] && (levels[sync[11:7]] ^ sync[13]);",
-        "wire hold       = 1'b0;",
-        ("config_bank.v", "fabric_timer.v"), "fabric_timer_properties.sv", "fabric_timer_properties",
-    ),
     Mutation(
         "shifter_rx_bit_order", "fabric_shifter", "fabric_shifter.v",
         "wire [3:0] data_pos = msb_first ? (frame[3:0] - data_pos_raw) : data_pos_raw;",
         "wire [3:0] data_pos = data_pos_raw;",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
-    ),
-    Mutation(
-        "shifter_tx_bit_order", "fabric_shifter", "fabric_shifter.v",
-        "frame_bit_at = w[msb_first ? (frame[3:0] - raw) : raw];",
-        "frame_bit_at = w[raw];",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
-    ),
-    Mutation(
-        "shifter_parity_polarity", "fabric_shifter", "fabric_shifter.v",
-        "frame_bit_at = (^(w & len_mask)) ^ odd_parity ^ word_err;",
-        "frame_bit_at = (^(w & len_mask)) ^ !odd_parity ^ word_err;",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
-    ),
-    Mutation(
-        "shifter_overrun_lost", "fabric_shifter", "fabric_shifter.v",
-        "          overrun <= 1'b1;",
-        "          overrun <= 1'b0;",
         ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
     ),
     Mutation(
@@ -167,18 +47,6 @@ MUTATIONS = (
         "shifter_burst_keeps_pre", "fabric_shifter", "fabric_shifter.v",
         "        index     <= pre_n;",
         "        index     <= 5'd0;",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
-    ),
-    Mutation(
-        "shifter_injection_ignored", "fabric_shifter", "fabric_shifter.v",
-        "frame_bit_at = (^(w & len_mask)) ^ odd_parity ^ word_err;",
-        "frame_bit_at = (^(w & len_mask)) ^ odd_parity;",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
-    ),
-    Mutation(
-        "shifter_abort_ignored", "fabric_shifter", "fabric_shifter.v",
-        "        if (done || abort)",
-        "        if (done)",
         ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_properties.sv", "fabric_shifter_properties",
     ),
     Mutation(
@@ -209,66 +77,10 @@ MUTATIONS = (
         "fabric_shifter_manchester_properties",
     ),
     Mutation(
-        "manchester_advances_every_tick", "fabric_shifter", "fabric_shifter.v",
-        "wire shift_raw  = shift_line && !half_tick;",
-        "wire shift_raw  = shift_line;",
-        ("config_bank.v", "fabric_shifter.v"), "fabric_shifter_manchester_properties.sv",
-        "fabric_shifter_manchester_properties",
-    ),
-    Mutation(
-        "edge_qualifier_polarity_ignored", "fabric_edge", "fabric_edge.v",
-        "(levels[cfg[9:5]] ^ cfg[11])",
-        "levels[cfg[9:5]]",
-        ("fabric_edge.v",), "fabric_edge_properties.sv", "fabric_edge_properties",
-    ),
-    Mutation(
-        "tile_escape_map_swapped", "byte_tile", "byte_tile.v",
-        "wire [7:0]  mapped   = in_data == c0 ? m0 : m1;",
-        "wire [7:0]  mapped   = in_data == c0 ? m1 : m0;",
-        ("byte_tile.v",), "byte_tile_properties.sv", "byte_tile_roundtrip",
-        engine="abc bmc3",
-    ),
-    Mutation(
-        "tile_unescape_wrong_byte", "byte_tile", "byte_tile.v",
-        "wire [7:0]  restored = in_data == m0 ? c0 : in_data == m1 ? c1 : in_data;",
-        "wire [7:0]  restored = in_data == m0 ? c1 : in_data == m1 ? c1 : in_data;",
-        ("byte_tile.v",), "byte_tile_properties.sv", "byte_tile_roundtrip",
-        engine="abc bmc3",
-    ),
-    Mutation(
-        "tile_checksum_not_negated", "byte_tile", "byte_tile.v",
-        "p_data <= (use_xor ? acc_next : 8'd0 - acc_next) ^ {8{in_err}};",
-        "p_data <= acc_next ^ {8{in_err}};",
-        ("byte_tile.v",), "byte_tile_properties.sv", "byte_tile_checksum",
-        engine="abc bmc3",
-    ),
-    Mutation(
-        "tile_injection_ignored", "byte_tile", "byte_tile.v",
-        "p_data <= (use_xor ? acc_next : 8'd0 - acc_next) ^ {8{in_err}};",
-        "p_data <= (use_xor ? acc_next : 8'd0 - acc_next);",
-        ("byte_tile.v",), "byte_tile_properties.sv", "byte_tile_checksum",
-        engine="abc bmc3",
-    ),
-    Mutation(
-        "tile_output_dropped", "byte_tile", "byte_tile.v",
-        """      if (o_valid && out_ready)
-        o_valid <= 1'b0;""",
-        """      if (o_valid)
-        o_valid <= 1'b0;""",
-        ("byte_tile.v",), "byte_tile_properties.sv", "byte_tile_roundtrip",
-        engine="abc bmc3",
-    ),
-    Mutation(
         "counter_equal_restart", "fabric_counter", "fabric_counter.v",
         "default: next = data == last ? inc : 8'd1;",
         "default: next = data == last ? inc : 8'd0;",
         ("config_bank.v", "fabric_counter.v"), "fabric_counter_properties.sv", "fabric_counter_properties",
-    ),
-    Mutation(
-        "logic_start_value_ignored", "fabric_logic", "fabric_logic.v",
-        "q_r <= mode[5];",
-        "q_r <= 1'b0;",
-        ("config_bank.v", "fabric_logic.v"), "fabric_logic_properties.sv", "fabric_logic_properties",
     ),
     Mutation(
         "counter_ge_one_cycle_late", "fabric_counter", "fabric_counter.v",
@@ -286,12 +98,6 @@ MUTATIONS = (
         "crc_feedback_ignores_data", "fabric_crc", "fabric_crc.v",
         "wire feedback = msb ^ data_in;",
         "wire feedback = msb;",
-        ("fabric_crc.v",), "fabric_crc_properties.sv", "fabric_crc_properties",
-    ),
-    Mutation(
-        "crc_tail_lookahead_stale", "fabric_crc", "fabric_crc.v",
-        "assign tail_out = linked ? !next_msb : out;",
-        "assign tail_out = out;",
         ("fabric_crc.v",), "fabric_crc_properties.sv", "fabric_crc_properties",
     ),
 )
