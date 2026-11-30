@@ -1,0 +1,173 @@
+{
+ "calls": {
+  "channel": null,
+  "fails": [],
+  "functions": {}
+ },
+ "clock_hz": 50000000,
+ "invariants": [],
+ "pins": {
+  "rx0": 0,
+  "rx1": 1,
+  "tx": 2
+ },
+ "tests": [
+  {
+   "line": 30,
+   "name": "receive on two links while answering on a third",
+   "peers": [
+    {
+     "args": {
+      "bit": 16,
+      "bits": 8,
+      "from_chip": {
+       "pin": 2
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 0
+      }
+     },
+     "kind": "serial_device",
+     "line": 31,
+     "name": "a"
+    },
+    {
+     "args": {
+      "bit": 16,
+      "bits": 8,
+      "from_chip": {
+       "pin": 2
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 1
+      }
+     },
+     "kind": "serial_device",
+     "line": 32,
+     "name": "b"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      16,
+      50,
+      84,
+      118,
+      152,
+      186,
+      220,
+      254
+     ],
+     "line": 33,
+     "op": "write",
+     "target": {
+      "peer": "a"
+     }
+    },
+    {
+     "bytes": [
+      239,
+      205,
+      171,
+      137,
+      103,
+      69,
+      35,
+      1
+     ],
+     "line": 34,
+     "op": "write",
+     "target": {
+      "peer": "b"
+     }
+    },
+    {
+     "bytes": [
+      90,
+      165,
+      60,
+      195,
+      15,
+      240,
+      102,
+      153
+     ],
+     "line": 35,
+     "op": "write",
+     "target": {
+      "stream": "send"
+     }
+    },
+    {
+     "count": 8,
+     "expect": [
+      16,
+      50,
+      84,
+      118,
+      152,
+      186,
+      220,
+      254
+     ],
+     "line": 36,
+     "op": "read",
+     "target": {
+      "stream": "recv0"
+     }
+    },
+    {
+     "count": 8,
+     "expect": [
+      239,
+      205,
+      171,
+      137,
+      103,
+      69,
+      35,
+      1
+     ],
+     "line": 37,
+     "op": "read",
+     "target": {
+      "stream": "recv1"
+     }
+    },
+    {
+     "count": 8,
+     "expect": [
+      90,
+      165,
+      60,
+      195,
+      15,
+      240,
+      102,
+      153
+     ],
+     "line": 38,
+     "op": "read",
+     "target": {
+      "peer": "a"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ]
+}

@@ -35,6 +35,7 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
   parameter DSLOTS=0,       // ctx_switch split: a contexted cell stores context 0 and DSLOTS slots
   parameter [3:0] CTX_TRACKS=4'b1111, // with DSLOTS=0: tracks stored per context
   parameter PE_HELD=0,      // shifter and CRC registers live in the PE (mesh PE_HELD): their tile fields are not stored
+  parameter STREAMS2=0,     // mesh STREAMS2: word-network bits 117-124 (rx_cell2, tx_cell2) stored
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS,
   parameter ABITS=10,
@@ -50,7 +51,7 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
   function used(input integer i);
     integer c, o, k, width;
     begin
-      if(i >= N*CELL_BITS) used = i - N*CELL_BITS < 117;
+      if(i >= N*CELL_BITS) used = i - N*CELL_BITS < (STREAMS2 != 0 ? 125 : 117);
       else begin
         c = i / CELL_BITS; o = i % CELL_BITS;
         k = LOGIC[c] ? 5 : CNT[c] ? COUNTER : {30'd0, KINDS[2*c+:2]};

@@ -39,6 +39,9 @@ module tt_um_protocol_emulator (
   // host writes them over the parameter port after releasing the hold
   // (ACTOR_FABRIC.md section 14).
   localparam PE_HELD=1;
+  // STREAMS2: a second stream reader and writer, at the mesh's second
+  // transmit and receive shifters (mesh.v; compiler circt/arch_study).
+  localparam STREAMS2=1;
   // GROUP: one switch per 2 x 2 group of cells instead of one per cell.
   localparam GROUP=1;
   // Static switches: no contexts, so the split parameters are unused.
@@ -51,6 +54,7 @@ module tt_um_protocol_emulator (
   wire cfg_we, cfg_clear, cfg_busy; wire [9:0] cfg_addr; wire [7:0] cfg_data; wire [CFG_BITS-1:0] cfg;
   wire mesh_hold, run_req, ready;
   wire rd_start, rd_active, rd_done, wr_start, wr_active, wr_done; wire [10:0] rd_base, rd_length, wr_base, wr_length, wr_count;
+  wire rd2_start, rd2_active, rd2_done, wr2_start, wr2_active, wr2_done; wire [10:0] rd2_base, rd2_length, wr2_base, wr2_length, wr2_count;
   wire [2:0] pk_count; wire [10:0] pk_end; wire pk_err, pk_overflow, pk_pop;
   wire [3:0] host_ev; wire [4*N-1:0] seen; wire seen_clear; wire [N-1:0] held_full;
   wire [N-1:0] rx_pop, rx_full, rx_over; wire [8*N-1:0] rx_hold;
@@ -64,21 +68,24 @@ module tt_um_protocol_emulator (
     .mesh_hold(mesh_hold), .run_req(run_req), .ready(ready),
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
-    .wr_count(wr_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
+    .wr_count(wr_count),
+    .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length), .rd2_active(rd2_active), .rd2_done(rd2_done),
+    .wr2_start(wr2_start), .wr2_base(wr2_base), .wr2_length(wr2_length), .wr2_active(wr2_active), .wr2_done(wr2_done),
+    .wr2_count(wr2_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
     .pk_pop(pk_pop), .host_ev(host_ev), .seen(seen), .seen_clear(seen_clear), .held_full(held_full),
     .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold), .rx_pop(rx_pop),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data));
 
   // CFG_LATCH: the configuration store's storage (mesh_cfg LATCH).
   localparam CFG_LATCH=1;
-  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD)) store(
+  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .STREAMS2(STREAMS2)) store(
     clk, reset_n, cfg_clear, cfg_we, cfg_addr, cfg_data, cfg_busy, cfg);
 
   // Pads 0-3 on uio 0, 5, 6, 7; unbonded pads read high (idle).
   wire [7:0] pad_oe, pad_out;
   wire [7:0] pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
   wire [N-1:0] host_valid; wire [8*N-1:0] host_byte;
-  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .GROUP(GROUP)) fabric(
+  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .GROUP(GROUP), .STREAMS2(STREAMS2)) fabric(
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
@@ -87,7 +94,10 @@ module tt_um_protocol_emulator (
     .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
-    .wr_count(wr_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
+    .wr_count(wr_count),
+    .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length), .rd2_active(rd2_active), .rd2_done(rd2_done),
+    .wr2_start(wr2_start), .wr2_base(wr2_base), .wr2_length(wr2_length), .wr2_active(wr2_active), .wr2_done(wr2_done),
+    .wr2_count(wr2_count), .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow),
     .pk_pop(pk_pop), .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
     .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 

@@ -41,6 +41,10 @@
 //     24/25 receive overrun (read): a byte came while the register was full
 //        (dropped); cleared when the mesh stops
 //     30+c  cell c's received byte (read); the read empties the register
+//     40/41 reader 2 base, 42/43 its length; write 44: start
+//     45 STATUS2 (read) [6] reader 2 active [5] done [4] writer 2 active [3] done
+//     48/49 writer 2 base, 4A/4B its length; write 4C: start
+//     4D/4E bytes writer 2 has written (read)
 module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   input wire clk, rst_n,
   input wire [7:0] data, input wire [2:0] op, input wire strobe,
@@ -56,6 +60,9 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   output wire rd_start, output reg [10:0] rd_base, rd_length, input wire rd_active, rd_done,
   output wire wr_start, output reg [10:0] wr_base, wr_length, input wire wr_active, wr_done,
   input wire [10:0] wr_count,
+  output wire rd2_start, output reg [10:0] rd2_base, rd2_length, input wire rd2_active, rd2_done,
+  output wire wr2_start, output reg [10:0] wr2_base, wr2_length, input wire wr2_active, wr2_done,
+  input wire [10:0] wr2_count,
   input wire [2:0] pk_count, input wire [10:0] pk_end, input wire pk_err, pk_overflow, output wire pk_pop,
   output wire [3:0] host_ev, input wire [SEEN_BITS-1:0] seen, output wire seen_clear,
   input wire [CELLS-1:0] held_full,
@@ -73,7 +80,7 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   wire [7:0] c_data = pend ? p_data : data;
 
   reg [15:0] addr;
-  reg run, hold, rd_done_s, wr_done_s;
+  reg run, hold, rd_done_s, wr_done_s, rd2_done_s, wr2_done_s;
   wire [3:0] region = addr[15:12];
   wire [7:0] reg_a = addr[7:0];
   wire wr = go && c_op == 3'd2, rd = go && c_op == 3'd3;
@@ -86,6 +93,8 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   assign mesh_hold = hold;
   assign run_req = run && !hold;
   assign rd_start = ctl_wr && reg_a == 8'h06;
+  assign rd2_start = ctl_wr && reg_a == 8'h44;
+  assign wr2_start = ctl_wr && reg_a == 8'h4C;
   assign wr_start = ctl_wr && reg_a == 8'h0C;
   assign pk_pop = ctl_wr && reg_a == 8'h07;
   assign host_ev = (go && c_op == 3'd4) ? c_data[3:0] : (ctl_wr && reg_a == 8'h1C) ? c_data[3:0] : 4'd0;
@@ -110,6 +119,12 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
       8'h08: ctl_q = wr_base[7:0];   8'h09: ctl_q = {5'b0, wr_base[10:8]};
       8'h0A: ctl_q = wr_length[7:0]; 8'h0B: ctl_q = {5'b0, wr_length[10:8]};
       8'h0D: ctl_q = wr_count[7:0];  8'h0E: ctl_q = {5'b0, wr_count[10:8]};
+      8'h40: ctl_q = rd2_base[7:0];   8'h41: ctl_q = {5'b0, rd2_base[10:8]};
+      8'h42: ctl_q = rd2_length[7:0]; 8'h43: ctl_q = {5'b0, rd2_length[10:8]};
+      8'h45: ctl_q = {1'b0, rd2_active, rd2_done_s, wr2_active, wr2_done_s, 3'b0};
+      8'h48: ctl_q = wr2_base[7:0];   8'h49: ctl_q = {5'b0, wr2_base[10:8]};
+      8'h4A: ctl_q = wr2_length[7:0]; 8'h4B: ctl_q = {5'b0, wr2_length[10:8]};
+      8'h4D: ctl_q = wr2_count[7:0];  8'h4E: ctl_q = {5'b0, wr2_count[10:8]};
       8'h07: ctl_q = {pk_err, pk_overflow, 3'b0, pk_count};
       8'h1E: ctl_q = pk_end[7:0];    8'h1F: ctl_q = {5'b0, pk_end[10:8]};
       8'h10: ctl_q = seen64[7:0];    8'h11: ctl_q = seen64[15:8];
@@ -131,6 +146,7 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
       mem_req <= 0; mem_we <= 0; mem_addr <= 0; mem_wdata <= 0; mem_wait <= 0;
       addr <= 0; read_data <= 0; run <= 0; hold <= 1; rd_done_s <= 0; wr_done_s <= 0;
       rd_base <= 0; rd_length <= 0; wr_base <= 0; wr_length <= 0;
+      rd2_done_s <= 0; wr2_done_s <= 0; rd2_base <= 0; rd2_length <= 0; wr2_base <= 0; wr2_length <= 0;
       param_cell <= 0; param_addr <= 0; param_data <= 0; param_we <= 0;
     end else begin
       s1 <= strobe; s2 <= s1; s_prev <= s2;
@@ -143,6 +159,8 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
       else if(go) pend <= 0;
       if(rd_done) rd_done_s <= 1;
       if(wr_done) wr_done_s <= 1;
+      if(rd2_done) rd2_done_s <= 1;
+      if(wr2_done) wr2_done_s <= 1;
       if(go) begin
         case(c_op)
           3'd0: addr[7:0] <= c_data;
@@ -166,6 +184,12 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
           8'h08: wr_base[7:0] <= c_data;   8'h09: wr_base[10:8] <= c_data[2:0];
           8'h0A: wr_length[7:0] <= c_data; 8'h0B: wr_length[10:8] <= c_data[2:0];
           8'h0C: wr_done_s <= 0;
+          8'h40: rd2_base[7:0] <= c_data;   8'h41: rd2_base[10:8] <= c_data[2:0];
+          8'h42: rd2_length[7:0] <= c_data; 8'h43: rd2_length[10:8] <= c_data[2:0];
+          8'h44: rd2_done_s <= 0;
+          8'h48: wr2_base[7:0] <= c_data;   8'h49: wr2_base[10:8] <= c_data[2:0];
+          8'h4A: wr2_length[7:0] <= c_data; 8'h4B: wr2_length[10:8] <= c_data[2:0];
+          8'h4C: wr2_done_s <= 0;
           8'h18: param_cell <= c_data[3:0]; 8'h19: param_addr <= c_data[2:0];
           8'h1A: param_data[7:0] <= c_data; 8'h1B: param_data[15:8] <= c_data;
           default: ;

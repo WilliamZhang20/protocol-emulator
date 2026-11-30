@@ -265,6 +265,10 @@ grid-stream-test:
 		--Mdir $(abspath $(BUILD_DIR)/verilator/grid_arbiter_bound) \
 		experiments/grid_stream/arbiter_bound_tb.sv src/grid_stream_memory.v src/memory_tiles.v src/program_memory.v $(SRAM_MODELS) -MAKEFLAGS -j1
 	$(BUILD_DIR)/verilator/grid_arbiter_bound/Varbiter_bound_tb
+	$(VERILATOR) --binary --assert --timing -Wno-fatal -DFUNCTIONAL --top-module arbiter_bound5_tb \
+		--Mdir $(abspath $(BUILD_DIR)/verilator/grid_arbiter_bound5) \
+		experiments/grid_stream/arbiter_bound5_tb.sv src/grid_stream_memory.v src/memory_tiles.v src/program_memory.v $(SRAM_MODELS) -MAKEFLAGS -j1
+	$(BUILD_DIR)/verilator/grid_arbiter_bound5/Varbiter_bound5_tb
 	$(VERILATOR) --binary --assert --timing -Wno-fatal -DGRID_STREAM_ASSERT --top-module credit_latency_tb \
 		--Mdir $(abspath $(BUILD_DIR)/verilator/grid_credit_latency) \
 		experiments/grid_stream/credit_latency_tb.sv src/grid_stream_tiles.v -MAKEFLAGS -j1

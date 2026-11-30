@@ -125,6 +125,12 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // outgoing-wire selectors take 5 bits each, nine per member, in its
   // members' context-0 track fields.
   parameter GROUP=0, GT=3, GSPLIT=1,
+  // STREAMS2: a second receive and transmit endpoint (word-network bits
+  // 120:117 rx_cell2, 124:121 tx_cell2; 15 none), wired straight to a
+  // second stream writer (rx -> wr2) and reader (rd2 -> tx), no word
+  // processing between them (protocol-emulator-compiler
+  // circt/arch_study/README.md section 3).
+  parameter STREAMS2=0,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
@@ -137,6 +143,8 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   output wire ready,                     // configuration written; run follows run_req
   input wire [15:0] rd_data, input wire rd_valid, output wire rd_ready,   // reader (SRAM side)
   output wire [15:0] wr_data, output wire wr_valid, input wire wr_ready,  // writer
+  input wire [15:0] rd2_data, input wire rd2_valid, output wire rd2_ready,   // STREAMS2: second reader
+  output wire [15:0] wr2_data, output wire wr2_valid, input wire wr2_ready,  // and writer
   output wire [ROWS*COLS-1:0] host_valid, // receive bytes of shifters outside the word network
   output wire [8*ROWS*COLS-1:0] host_byte,
   output wire [ROWS*COLS-1:0] held_full, // a shifter's holding register (param 7) not yet taken
@@ -222,6 +230,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   wire [1:0] crc_link[0:N-1];
   wire [WNET_BITS-1:0] wc=cfg[WNET_LSB+:WNET_BITS];
   wire [3:0] rx_cell=wc[112:109], tx_cell=wc[116:113];
+  wire [3:0] rx_cell2=STREAMS2 ? wc[120:117] : 4'd15, tx_cell2=STREAMS2 ? wc[124:121] : 4'd15;
   wire tap_match, tap_mismatch, wn_rx_ready, wn_txv; wire [15:0] wn_tx;
 
   genvar c;
@@ -321,11 +330,11 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         if(!rst_n || !run) full<=0;
         else if(loaded && pw && param_addr==3'd7) begin held<=param_data[7:0]; full<=1; end
         else if(held_grant[c]) full<=0;
-      assign held_grant[c]= tx_cell!=c && tx_req[c] && full;
+      assign held_grant[c]= tx_cell!=c && tx_cell2!=c && tx_req[c] && full;
       assign held_full[c]=full;   // host-visible occupancy: a host-fed stream refills when it clears
       fabric_shifter t(.clk(clk),.rst_n(rst_n),.enable(run),.cfg_we((!PE_HELD && !loaded && load<6) || (loaded && pw)),
         .cfg_addr(loaded ? param_addr : sh_addr),.cfg_data(loaded ? param_data : tw[load]),.cfg_bank(2'b11),.ctx_next(1'b0),.lines(lines),.pulls(nc[0]),
-        .tx_request(tx_req[c]),.tx_grant(tx_grant[c]),.tx_data(tx_cell==c ? wn_tx[7:0] : held),.tx_eop(tx_cell==c && wn_tx[8]),.tx_err(1'b0),
+        .tx_request(tx_req[c]),.tx_grant(tx_grant[c]),.tx_data(tx_cell==c ? wn_tx[7:0] : tx_cell2==c ? rd2_data[7:0] : held),.tx_eop((tx_cell==c && wn_tx[8]) || (tx_cell2==c && rd2_data[8])),.tx_err(1'b0),
         .rx_request(rx_req[c]),.rx_grant(rx_grant[c]),.crc_in(crc_in),.crc_ok(crc_ok),.rx_byte(rx_byte[c]),.rx_eop(rx_eop[c]),
         .rx_err(rx_err[c]),.out(out),.active(active),.word_pulse(word),.stop_pulse(stop),.rx_data(rxd),
         .status(st),.crc_absorb(l_absorb[c]),.crc_bit(l_bit[c]),.crc_emit(l_emit[c]));
@@ -374,9 +383,9 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     end
     // A shifter's FIFOs connect to the word network if it is the
     // configured rx / tx cell; a receive FIFO otherwise feeds the host.
-    assign rx_grant[c]= rx_cell==c ? rx_req[c] && wn_rx_ready : rx_req[c];
-    assign tx_grant[c]= tx_cell==c ? tx_req[c] && wn_txv : held_grant[c];
-    assign host_valid[c]= rx_cell!=c && rx_req[c];
+    assign rx_grant[c]= rx_cell==c ? rx_req[c] && wn_rx_ready : rx_cell2==c ? rx_req[c] && wr2_ready : rx_req[c];
+    assign tx_grant[c]= tx_cell==c ? tx_req[c] && wn_txv : tx_cell2==c ? tx_req[c] && rd2_valid : held_grant[c];
+    assign host_valid[c]= rx_cell!=c && rx_cell2!=c && rx_req[c];
     // Sticky flags for the host's waits.
     reg [3:0] seen_r;
     always @(posedge clk) if(!run || seen_clear) seen_r<=0; else seen_r<=seen_r|local_out[c];
@@ -471,6 +480,12 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   wire wrx_v= rx_cell<N && rx_req[rx_cell<N ? rx_cell : 0];
   wire [1:0] wrx_tag= rx_cell<N ? {rx_err[rx_cell<N ? rx_cell : 0], rx_eop[rx_cell<N ? rx_cell : 0]} : 2'b0;
   wire wtx_r= tx_cell<N && tx_req[tx_cell<N ? tx_cell : 0];
+  // STREAMS2: the second pair, straight through (the writer's bits 9:8 are
+  // the byte's err/eop tags, the reader's bit 8 its region's last byte).
+  wire [3:0] rc2=rx_cell2<N ? rx_cell2 : 4'd0, tc2=tx_cell2<N ? tx_cell2 : 4'd0;
+  assign wr2_valid= rx_cell2<N && rx_req[rc2];
+  assign wr2_data= rx_cell2<N ? {6'd0,rx_err[rc2],rx_eop[rc2],rx_byte[rc2]} : 16'd0;
+  assign rd2_ready= tx_cell2<N && tx_req[tc2];
   wire wn_match, wn_ok; wire wn_st, wn_cap;
   wnet words(clk,rst_n,wc[31:0],wc[39:32],wc[47:40],wc[55:48],wc[63:56],wc[71:64],wc[87:72],wc[103:88],
     sinks[WORD_PORT][5],wn_match,wc[104],wc[108:105],tap_match,tap_mismatch,

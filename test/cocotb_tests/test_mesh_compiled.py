@@ -98,6 +98,18 @@ class MeshBus:
 TX_BASE = 0
 RX_BASE = int(os.environ.get('MESH_RX_BASE', 1024))
 RX_CAPACITY = 512 if RX_BASE < 1024 else 1024
+# The second reader's and writer's regions (mesh_soc STREAMS2): the reader
+# sends from bank 0 beside the first, the writer takes the receive region's
+# upper half (the first writer then gets the lower half).
+TX2_BASE = 512 if RX_BASE >= 1024 else 256
+
+
+def rx_regions(interface):
+    """(base, capacity) of the writer and the second writer."""
+    if any(s['port'] == 'writer2' for s in interface['streams'].values()):
+        half = RX_CAPACITY // 2
+        return (RX_BASE, half), (RX_BASE + half, half)
+    return (RX_BASE, RX_CAPACITY), None
 STORM = os.environ.get('MESH_STORM') == '1'
 
 
@@ -124,7 +136,8 @@ class DirectPort:
         dut.pins.value = 0xff
         for sig in (dut.host_req, dut.host_we, dut.host_addr, dut.host_wdata, dut.rd_start, dut.rd_base, dut.rd_length,
                     dut.wr_start, dut.wr_base, dut.wr_length, dut.host_ev, dut.seen_clear, dut.param_we, dut.param_cell,
-                    dut.param_addr, dut.param_data, dut.pk_pop):
+                    dut.param_addr, dut.param_data, dut.pk_pop, dut.rd2_start, dut.rd2_base, dut.rd2_length,
+                    dut.wr2_start, dut.wr2_base, dut.wr2_length):
             sig.value = 0
         await ClockCycles(dut.clk, 4)
         await FallingEdge(dut.clk); dut.rst_n.value = 1
@@ -216,6 +229,18 @@ class DirectPort:
 
     async def open_writer(self, base, capacity):
         await self._pulse(self.dut.wr_start, self.dut.wr_base, base, self.dut.wr_length, capacity)
+
+    async def open_writer2(self, base, capacity):
+        await self._pulse(self.dut.wr2_start, self.dut.wr2_base, base, self.dut.wr2_length, capacity)
+
+    async def send2(self, base, length):
+        await self._pulse(self.dut.rd2_start, self.dut.rd2_base, base, self.dut.rd2_length, length)
+
+    async def reader2_finished(self):
+        return bool(int(self.dut.rd2_done.value) or not int(self.dut.rd2_active.value))
+
+    async def written2(self):
+        return int(self.dut.wr2_count.value)
 
     async def run(self):
         await FallingEdge(self.dut.clk); self.dut.run_req.value = 1
@@ -340,9 +365,12 @@ async def run_test(dut, port, interface, plan, test, delay=0):
     try:
         await port.start()
         tasks += [cocotb.start_soon(t) for t in port.tasks()]
+        rx1, rx2 = rx_regions(interface)
         if any(s['port'] == 'writer' for s in interface['streams'].values()) or \
                 any(f.get('returns') == 'writer' for f in interface.get('functions', {}).values()):
-            await port.open_writer(RX_BASE, RX_CAPACITY)
+            await port.open_writer(*rx1)
+        if rx2:
+            await port.open_writer2(*rx2)
         # A stream write at the test's start is in place at time 0 in the
         # source's model: stage it (SRAM and the reader started) while the
         # mesh is still stopped, so a fabric event soon after `run` cannot
@@ -391,6 +419,14 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                     port.held(name, s['cell'], step['bytes'])
                     check_rules(line)
                     continue
+                if s.get('port') == 'reader2':
+                    if not await until(dut, clock_ns, port.reader2_finished, timeout):
+                        raise Failure(f'line {line}: stream {name}: the previous write never left')
+                    for i, b in enumerate(step['bytes']):
+                        await port.mem(TX2_BASE + i, b)
+                    await port.send2(TX2_BASE, len(step['bytes']))
+                    check_rules(line)
+                    continue
                 if s.get('port') != 'reader':
                     raise Failure(f'line {line}: stream {name} is not a host -> mesh stream')
                 if step is not staged:
@@ -403,9 +439,13 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             elif step['op'] == 'read' and 'stream' in step['target']:
                 name = step['target']['stream']
                 start = consumed.get(name, 0)
-                via_sram = interface['streams'][name]['port'] == 'writer'
+                via_sram = interface['streams'][name]['port'] in ('writer', 'writer2')
+                second = interface['streams'][name]['port'] == 'writer2'
+                base = (rx2 if second else rx1)[0]
 
                 async def have():
+                    if second:
+                        return await port.written2()
                     return await port.written() if via_sram else len(port.got[name])
 
                 async def enough():
@@ -413,7 +453,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 if not await until(dut, clock_ns, enough, timeout):
                     raise Failure(f"line {line}: stream {name} received {await have() - start} of {step['count']} bytes")
                 if via_sram:
-                    got = [await port.mem(RX_BASE + start + i) for i in range(step['count'])]
+                    got = [await port.mem(base + start + i) for i in range(step['count'])]
                 else:
                     got = port.got[name][start:start + step['count']]
                 consumed[name] = start + step['count']

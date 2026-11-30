@@ -49,7 +49,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = 'mesh_3x5_A3H'          # the chip's mesh (src/project.v)
+CONTRACT = 'mesh_3x5_A3H_s2'       # the chip's mesh (src/project.v)
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -211,6 +211,25 @@ class ChipPort:
     async def open_writer(self, base, capacity):
         await self._pair(0x08, base); await self._pair(0x0A, capacity)
         await self.write(CTL + 0x0C, 0)
+
+    async def open_writer2(self, base, capacity):
+        await self._pair(0x48, base); await self._pair(0x4A, capacity)
+        await self.write(CTL + 0x4C, 0)
+
+    async def send2(self, base, length):
+        await self._pair(0x40, base); await self._pair(0x42, length)
+        await self.write(CTL + 0x44, 0)
+
+    async def reader2_finished(self):
+        status = await self.read(CTL + 0x45)
+        return bool(status & 0x20 or not status & 0x40)
+
+    async def written2(self):
+        while True:
+            hi = await self.read(CTL + 0x4E)
+            lo = await self.read(CTL + 0x4D)
+            if await self.read(CTL + 0x4E) == hi:
+                return hi << 8 | lo
 
     async def run(self):
         await self.write(CTL + 0x00, 1)
