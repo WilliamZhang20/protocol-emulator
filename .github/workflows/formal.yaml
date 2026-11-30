@@ -3,7 +3,6 @@ name: formal
 on:
   push:
   pull_request:
-  # The legacy-core protocol proofs run only when dispatched by hand.
   workflow_dispatch:
 
 permissions:
@@ -11,15 +10,18 @@ permissions:
 
 jobs:
   grid-formal:
-    # Proofs of RTL the grid chip uses: the lane controller against its ISA
-    # reference model, and the coded shifter and CRC tiles in grid_core.
+    # Proofs of RTL the chip uses (mesh.v: grid_timer, fabric_shifter,
+    # fabric_counter, fabric_crc; grid_stream_memory: program_memory), plus
+    # the lane controller against its ISA reference model. The legacy-core
+    # proofs are in formal-legacy.yaml (dispatch only), so a push lists no
+    # skipped jobs.
     name: grid formal (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        target: [lane_controller, lane_controller-mutations, grid_timer, grid_timer-mutations, fabric_shifter, fabric_shifter-mutations, fabric_crc, fabric_crc-mutations, grid_lane_core, grid_lane_core-mutations]
+        target: [fabric_counter, program_memory, lane_controller, lane_controller-mutations, grid_timer, grid_timer-mutations, fabric_shifter, fabric_shifter-mutations, fabric_crc, fabric_crc-mutations, grid_lane_core, grid_lane_core-mutations]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -37,38 +39,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: grid-formal-results-${{ matrix.target }}
-          path: build/formal/
-
-  formal:
-    # These proofs exercise the preserved legacy core, not this branch's
-    # two-SRAM chip top.
-    if: github.event_name == 'workflow_dispatch'
-    # The tile proofs and mutation check in one job, and each protocol
-    # proof in its own, so the suite takes as long as its slowest proof.
-    name: formal (${{ matrix.target }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        # hdlc_transmit takes hours: formal/slurm/deep.sh runs it.
-        target: [modules, uart_tx, ws2812, spi_master, gpio_expander, quadrature_decoder,
-                 vga, hdlc_receive, protocol-negative]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Install OSS CAD Suite
-        uses: YosysHQ/setup-oss-cad-suite@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run ${{ matrix.target }}
-        run: make -C formal ${{ matrix.target }} BUILD_DIR=$PWD/build/formal
-
-      - name: Upload formal results
-        if: ${{ failure() || cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: formal-results-${{ matrix.target }}
           path: build/formal/
