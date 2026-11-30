@@ -57,9 +57,10 @@ module grid_stream_fabric_tb;
   endtask
   task automatic host_read(input [9:0] a,input [7:0] v);
     begin @(negedge clk);host_addr=a;host_we=0;host_req=1;
-      do @(posedge clk);while(!host_ready);#1;
-      if(!host_rvalid || host_rdata!==v) $fatal(1,"read %0d got %h expected %h",a,host_rdata,v);
-      @(negedge clk);host_req=0;end
+      do @(posedge clk);while(!host_ready);@(negedge clk);host_req=0;
+      do begin @(posedge clk);#1;end while(!host_rvalid);  // the macro returns after its pin flops
+      if(host_rdata!==v) $fatal(1,"read %0d got %h expected %h",a,host_rdata,v);
+      end
   endtask
   task automatic load_image;
     integer k;

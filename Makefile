@@ -79,8 +79,8 @@ install-hooks:
 verify: lint synth-check gds-config-check chip-synth-check grid-contract-check memory-test sim tile-memory-lint tile-memory-experiment tile-memory-spi-image-test tile-memory-assertion-mutation tile-memory-synth
 
 # The chip's synthesis checks, as LibreLane runs them: no undriven or
-# multiply driven wire, and no combinational loop (the control actors'
-# loops are cut by their actor_cut buffers).
+# multiply driven wire, and no combinational loop (the control actors
+# register their outputs, src/mesh.v ACTOR=2).
 chip-synth-check:
 	$(PYTHON) tools/check_chip_synth.py $(ROUTING_YOSYS)
 
@@ -244,9 +244,9 @@ tile-fabric-v2-experiment:
 		experiments/fabric_v2/unified_tb.sv src/fabric_v2_unified.v src/fabric_v2.v src/fabric_v2_tiles.v \
 		src/memory_tiles.v src/program_memory.v $(SRAM_MODELS) -MAKEFLAGS -j1
 	$(BUILD_DIR)/verilator/fabric_v2_unified/Vunified_tb +SPI_IMAGE=$(abspath $(if $(V2_UNIFIED_SPI_IMAGE),$(V2_UNIFIED_SPI_IMAGE),test/data/v2-unified-spi.mem)) +UART_IMAGE=$(abspath $(if $(V2_UNIFIED_UART_IMAGE),$(V2_UNIFIED_UART_IMAGE),test/data/v2-unified-uart.mem))
-	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v experiments/fabric_v2/memory_fabric.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_memory -chparam USE_MACRO 1; synth -top fabric_v2_memory -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
-	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v experiments/fabric_v2/uart_stream.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_uart_stream -chparam USE_MACRO 1; synth -top fabric_v2_uart_stream -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
-	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v src/fabric_v2_unified.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_unified -chparam USE_MACRO 1; synth -top fabric_v2_unified -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
+	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX) $(CELL_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v experiments/fabric_v2/memory_fabric.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_memory -chparam USE_MACRO 1; synth -top fabric_v2_memory -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
+	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX) $(CELL_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v experiments/fabric_v2/uart_stream.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_uart_stream -chparam USE_MACRO 1; synth -top fabric_v2_uart_stream -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
+	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX) $(CELL_BLACKBOX); read_verilog src/fabric_v2_tiles.v src/fabric_v2.v src/fabric_v2_unified.v src/memory_tiles.v src/program_memory.v; hierarchy -top fabric_v2_unified -chparam USE_MACRO 1; synth -top fabric_v2_unified -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
 
 grid-fabric-experiment:
 	$(VERILATOR) --binary --assert --timing -Wno-fatal --top-module crc_reuse_tb \
@@ -258,7 +258,7 @@ grid-fabric-experiment:
 		experiments/grid_stream/grid_stream_fabric_tb.sv src/grid_stream_fabric.v src/grid_stream_tiles.v src/grid_stream_memory.v src/grid_core.v src/grid_sequencer.v src/grid_lane_controller.v src/grid_lane_core.v src/grid_timer.v src/grid_switch.v \
 		src/fabric_v2_tiles.v src/fabric_crc.v src/fabric_shifter.v src/config_bank.v src/memory_tiles.v src/program_memory.v $(SRAM_MODELS) -MAKEFLAGS -j1
 	$(BUILD_DIR)/verilator/grid_stream_fabric/Vgrid_stream_fabric_tb +SPI_IMAGE=$(abspath $(if $(GRID_SPI_IMAGE),$(GRID_SPI_IMAGE),test/data/grid-spi.mem)) +UART_IMAGE=$(abspath $(if $(GRID_UART_IMAGE),$(GRID_UART_IMAGE),test/data/grid-uart.mem))
-	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX); read_verilog src/grid_stream_fabric.v src/grid_stream_tiles.v src/grid_stream_memory.v src/grid_core.v src/grid_sequencer.v src/grid_lane_controller.v src/grid_lane_core.v src/grid_timer.v src/grid_switch.v src/fabric_v2_tiles.v src/fabric_crc.v src/fabric_shifter.v src/config_bank.v src/memory_tiles.v src/program_memory.v; hierarchy -top grid_stream_fabric -chparam USE_MACRO 1; synth -top grid_stream_fabric -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
+	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX) $(CELL_BLACKBOX); read_verilog src/grid_stream_fabric.v src/grid_stream_tiles.v src/grid_stream_memory.v src/grid_core.v src/grid_sequencer.v src/grid_lane_controller.v src/grid_lane_core.v src/grid_timer.v src/grid_switch.v src/fabric_v2_tiles.v src/fabric_crc.v src/fabric_shifter.v src/config_bank.v src/memory_tiles.v src/program_memory.v; hierarchy -top grid_stream_fabric -chparam USE_MACRO 1; synth -top grid_stream_fabric -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; stat'
 
 grid-stream-test:
 	$(VERILATOR) --binary --assert --timing -Wno-fatal -DFUNCTIONAL -DGRID_STREAM_ASSERT --top-module stream_tb \
@@ -411,7 +411,7 @@ tile-memory-experiment:
 	$(BUILD_DIR)/verilator/tile_memory_random/Vmemory_random_tb +SEED=2026
 
 tile-memory-synth:
-	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v; read_verilog src/program_memory.v src/memory_tiles.v src/memory_shift.v src/spi_tiles.v; hierarchy -top memory_shift_fabric -chparam USE_MACRO 1; flatten; synth -top memory_shift_fabric; stat'
+	$(ROUTING_YOSYS) -Q -T -p 'read_verilog -lib $(SRAM_BLACKBOX) $(CELL_BLACKBOX); read_verilog src/program_memory.v src/memory_tiles.v src/memory_shift.v src/spi_tiles.v; hierarchy -top memory_shift_fabric -chparam USE_MACRO 1; flatten; synth -top memory_shift_fabric; stat'
 
 tile-memory-spi-image-test:
 	mkdir -p $(BUILD_DIR)/verilator/memory_spi

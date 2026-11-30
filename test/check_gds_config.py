@@ -180,7 +180,8 @@ def main() -> None:
             "MANUAL_GLOBAL_PLACEMENTS differs from tools/sram_pin_placement.py (run it with --write)")
     require(config.get("meta", {}).get("substituting_steps", {}).get("-OpenROAD.RepairDesignPostGPL")
             == "Odb.ManualGlobalPlacement", "the SRAM pin cells must be placed before RepairDesignPostGPL")
-    require("sram_pin_cell" in config.get("RSZ_DONT_TOUCH_RX", ""), "the resizer must keep the SRAM pin cells")
+    require("sram_pin_cell" not in config.get("RSZ_DONT_TOUCH_RX", ""),
+            "dont_touch SRAM pin cells block design repair of the nets they load (RSZ-3006)")
     positions = list(INSTANCES.values())
     require(positions[0][0] + 146.88 < positions[1][0], "the SRAM macro footprints overlap")
     fp_obstructions = config.get("FP_OBSTRUCTIONS", [])

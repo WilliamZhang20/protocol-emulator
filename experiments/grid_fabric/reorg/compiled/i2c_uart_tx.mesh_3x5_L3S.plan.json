@@ -14,12 +14,12 @@
  },
  "tests": [
   {
-   "line": 79,
+   "line": 80,
    "name": "I2C writes and a UART transmission at the same time",
    "peers": [
     {
      "args": {
-      "half": 5,
+      "half": 6,
       "hold": 1,
       "scl": {
        "pin": 0
@@ -29,7 +29,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 80,
+     "line": 81,
      "name": "ctl"
     },
     {
@@ -43,7 +43,7 @@
       }
      },
      "kind": "uart_device",
-     "line": 81,
+     "line": 82,
      "name": "terminal"
     }
    ],
@@ -60,7 +60,7 @@
       102,
       119
      ],
-     "line": 82,
+     "line": 83,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -71,7 +71,7 @@
       146,
       153
      ],
-     "line": 83,
+     "line": 84,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -84,7 +84,7 @@
       153,
       170
      ],
-     "line": 84,
+     "line": 85,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -103,7 +103,7 @@
       57,
       48
      ],
-     "line": 85,
+     "line": 86,
      "op": "write",
      "target": {
       "stream": "send"
@@ -123,7 +123,7 @@
       57,
       48
      ],
-     "line": 86,
+     "line": 87,
      "op": "read",
      "target": {
       "peer": "terminal"
@@ -146,7 +146,7 @@
       0,
       0
      ],
-     "line": 87,
+     "line": 88,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -166,7 +166,7 @@
       153,
       170
      ],
-     "line": 88,
+     "line": 89,
      "op": "read",
      "target": {
       "stream": "data"
@@ -176,7 +176,7 @@
    "wires": []
   },
   {
-   "line": 91,
+   "line": 92,
    "name": "a slow I2C bus beside a long UART stream",
    "peers": [
     {
@@ -191,7 +191,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 92,
+     "line": 93,
      "name": "ctl"
     },
     {
@@ -205,7 +205,7 @@
       }
      },
      "kind": "uart_device",
-     "line": 93,
+     "line": 94,
      "name": "terminal"
     }
    ],
@@ -217,7 +217,7 @@
       165,
       90
      ],
-     "line": 94,
+     "line": 95,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -242,7 +242,7 @@
       195,
       60
      ],
-     "line": 95,
+     "line": 96,
      "op": "write",
      "target": {
       "stream": "send"
@@ -268,7 +268,7 @@
       195,
       60
      ],
-     "line": 96,
+     "line": 97,
      "op": "read",
      "target": {
       "peer": "terminal"
@@ -281,7 +281,7 @@
       0,
       0
      ],
-     "line": 97,
+     "line": 98,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -293,7 +293,7 @@
       165,
       90
      ],
-     "line": 98,
+     "line": 99,
      "op": "read",
      "target": {
       "stream": "data"

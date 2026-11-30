@@ -279,12 +279,12 @@
    "wires": []
   },
   {
-   "line": 92,
-   "name": "a fast bus: 10 clocks per SCL period",
+   "line": 95,
+   "name": "a fast bus: 12 clocks per SCL period",
    "peers": [
     {
      "args": {
-      "half": 5,
+      "half": 6,
       "hold": 1,
       "scl": {
        "pin": 0
@@ -294,7 +294,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 93,
+     "line": 96,
      "name": "ctl"
     }
    ],
@@ -306,7 +306,7 @@
       165,
       90
      ],
-     "line": 94,
+     "line": 97,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -317,7 +317,7 @@
       144,
       255
      ],
-     "line": 95,
+     "line": 98,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -332,7 +332,7 @@
       0,
       0
      ],
-     "line": 96,
+     "line": 99,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -345,7 +345,7 @@
       90,
       255
      ],
-     "line": 97,
+     "line": 100,
      "op": "read",
      "target": {
       "stream": "data"

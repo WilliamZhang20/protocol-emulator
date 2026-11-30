@@ -249,8 +249,8 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     wire [3:0] no,so,wo,eo; wire [5:0] sk; wire [1:0] xk;
     if(GROUP) begin: swg
       assign {no,so,wo,eo}=16'b0; assign ctx=2'b0;
-      assign sk=gsink[c][5:0]; assign xk= ACTOR && kind(c)==LOGIC_K ? gsink[c][7:6] : 2'b0;
-    end else if(ACTOR && kind(c)==LOGIC_K) begin: sw8
+      assign sk=gsink[c][5:0]; assign xk= ACTOR != 0 && kind(c)==LOGIC_K ? gsink[c][7:6] : 2'b0;
+    end else if(ACTOR != 0 && kind(c)==LOGIC_K) begin: sw8
       // An actor-capable logic cell has eight sinks; sinks 6-7 sit where
       // context 1's sinks 0-1 would be (one context: those bits are free).
       wire [7:0] s8;
@@ -424,7 +424,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       localparam integer SLIM=2+4*NM+GT*gnside(gi);
       for(gm=0;gm<NM;gm=gm+1) begin: sm
         localparam CM=gmem(gi,gm);
-        localparam NS= ACTOR && kind(CM)==LOGIC_K ? 8 : 6;
+        localparam NS= ACTOR != 0 && kind(CM)==LOGIC_K ? 8 : 6;
         localparam SBASE=CM*CELL_BITS+SINK_LSB;
         for(gk=0;gk<8;gk=gk+1) begin: sk
           if(gk<NS && kind(CM)!=NONE_K) begin: y
@@ -496,7 +496,13 @@ endmodule
 // structural loops all pass through an actor's selection
 // (tools/check_chip_synth.py checks it). Registering them instead (one
 // clock later) breaks wire-timed programs: I2C target, SWD, the USB
-// device's answers (ACTOR_FABRIC.md section 13).
+// device's answers (ACTOR_FABRIC.md section 13) unless the compiler
+// delays the direct paths to match, which it does for ACTOR=2:
+// ACTOR=2: each output is a register of that selection (one clock later),
+// so no path crosses an actor combinationally and the chip has no
+// structural loop: static timing needs no cut and times every route. The
+// register loads continuously, so while stopped (state 0) it already holds
+// state 0's selections when the mesh starts.
 module mesh_logic #(parameter ACTOR=0)(input wire clk, rst_n, run, input wire [343:0] cfg, input wire [7:0] in,
   input wire hw, input wire [3:0] hdata, hmask, output wire [3:0] loc);
   reg [7:0] q;
@@ -515,7 +521,7 @@ module mesh_logic #(parameter ACTOR=0)(input wire clk, rst_n, run, input wire [3
       if(!rst_n || !run) q[k]<=f[39];
       else if(ens[f[38:36]]) q[k]<=truth[idx];
   end endgenerate
-  if(ACTOR) begin: actor
+  if(ACTOR != 0) begin: actor
     reg [1:0] st;
     wire [11:0] rows = st==2'd0 ? cfg[0+:12] : st==2'd1 ? cfg[12+:12] : st==2'd2 ? cfg[24+:12] : cfg[36+:12];
     wire [9:0] pick={in,1'b1,1'b0};          // 0 zero, 1 one, 2-9 input 0-7
@@ -530,11 +536,18 @@ module mesh_logic #(parameter ACTOR=0)(input wire clk, rst_n, run, input wire [3
     genvar j;
     for(j=0;j<4;j=j+1) begin: out
       wire [3:0] s=outs[4*j+:4];
-      // The timing cut: static timing does not pass through an actor's
-      // selection (mesh_chip*.sdc), so it neither chains paths through
-      // several actors and long track runs no configuration forms nor
-      // breaks the structural loops at arbitrary points.
-      actor_cut cut(.a(s < 4'd10 && pick[s]), .x(o[j]));
+      wire v = s < 4'd10 && pick[s];
+      if(ACTOR==2) begin: registered
+        reg r;
+        always @(posedge clk) r <= rst_n && v;
+        assign o[j] = r;
+      end else begin: comb
+        // The timing cut: static timing does not pass through an actor's
+        // selection (mesh_chip*.sdc), so it neither chains paths through
+        // several actors and long track runs no configuration forms nor
+        // breaks the structural loops at arbitrary points.
+        actor_cut cut(.a(v), .x(o[j]));
+      end
     end
     assign loc = cfg[343] ? o : q[3:0];
   end else begin: plain

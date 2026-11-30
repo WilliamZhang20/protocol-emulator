@@ -56,7 +56,7 @@ module mesh_cfg #(parameter ROWS=3, COLS=5,
         k = LOGIC[c] ? 5 : CNT[c] ? COUNTER : {30'd0, KINDS[2*c+:2]};
         width = k==IO ? 52 : k==TIMER ? 64 : k==SHIFTER ? 96 : k==CRC ? 128 : k==COUNTER ? 48 : 144;
         if(NONE[c])      used = o < 48;                            // a switch-only cell: context 0's tracks
-        else if(LOGIC[c]) used = o < 192 || o - 192 < (ACTOR ? 40 : 30) || o >= 312; // a logic cell's LUTs use the
+        else if(LOGIC[c]) used = o < 192 || o - 192 < (ACTOR != 0 ? 40 : 30) || o >= 312; // a logic cell's LUTs use the
                                                                     // tracks of contexts 1-3 and transitions
         else if(o < 192) used = o < 48 || (CTX4[c] && (DSLOTS == 0 ? CTX_TRACKS[(o % 12) / 3] : o - 48 < 20*DSLOTS)); // tracks: 48 bits per context (CTX_TRACKS), or slots
         else if(o < 312) used = (CTX4[c] && DSLOTS == 0) || o - 192 < 30; // sinks: 30 bits per context, or context 0

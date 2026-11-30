@@ -72,7 +72,8 @@ module program_memory #(parameter PIN_REG = 0) (
 endmodule
 
 // A kept IHP flop / buffer at an SRAM pin (placed by config.json
-// MANUAL_GLOBAL_PLACEMENTS, kept by RSZ_DONT_TOUCH_RX); plain logic in
+// MANUAL_GLOBAL_PLACEMENTS; kept through synthesis, not dont_touch in
+// placement, so design repair can still buffer the nets around them); plain logic in
 // simulation.
 module sram_pin_ff(input wire clk, input wire d, output wire q);
 `ifdef SYNTHESIS

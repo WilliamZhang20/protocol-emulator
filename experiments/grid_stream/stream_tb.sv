@@ -14,7 +14,7 @@ module stream_tb;
     {wa[9:0],ra[9:0],host_addr},{wd,8'b0,host_data},ready,rvalid,rdata);
   always #5 clk=~clk;
   initial begin #1000000;$fatal(1,"timeout");end
-  assert property (@(posedge clk) disable iff(!rst_n || !enable) rr && ready[1] |=> rvalid[1]);
+  assert property (@(posedge clk) disable iff(!rst_n || !enable) rr && ready[1] |=> ##1 rvalid[1]);  // registered macro pins: two clocks
   assert property (@(posedge clk) disable iff(!rst_n || !enable) (rq+ri)<=2);
   integer denial=0,max_denial=0,host_stalls=0,writer_stalls=0,reads=0,writes=0,transferred=0;
   integer cycles=0,request_start=0,return_index=0,max_latency=0;
@@ -45,9 +45,10 @@ module stream_tb;
   endtask
   task automatic host_check(input [9:0] a,input [7:0] expected);
     begin @(negedge clk);host_req=1;host_we=0;host_addr=a;
-      do @(posedge clk);while(!ready[0]);#1;
-      if(!rvalid[0] || rdata[7:0]!==expected) $fatal(1,"read %0d got %h expected %h",a,rdata[7:0],expected);
-      @(negedge clk);host_req=0;end
+      do @(posedge clk);while(!ready[0]);@(negedge clk);host_req=0;
+      do begin @(posedge clk);#1;end while(!rvalid[0]);  // the macro returns after its pin flops
+      if(rdata[7:0]!==expected) $fatal(1,"read %0d got %h expected %h",a,rdata[7:0],expected);
+      end
   endtask
   integer i,cycle;reg accepted;
   initial begin

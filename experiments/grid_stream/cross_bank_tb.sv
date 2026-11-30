@@ -20,9 +20,10 @@ module cross_bank_tb;
     begin @(negedge clk);hreq=1;hwe=1;ha=a;hd=d;do @(posedge clk);while(!ready[0]);@(negedge clk);hreq=0;end
   endtask
   task automatic hcheck(input [9:0] a,input [7:0] d);
-    begin @(negedge clk);hreq=1;hwe=0;ha=a;do @(posedge clk);while(!ready[0]);#1;
-      if(!rvalid[0] || rdata[7:0]!==d) $fatal(1,"cross-bank write mismatch addr %0d: %h vs %h",a,rdata[7:0],d);
-      @(negedge clk);hreq=0;end
+    begin @(negedge clk);hreq=1;hwe=0;ha=a;do @(posedge clk);while(!ready[0]);@(negedge clk);hreq=0;
+      do begin @(posedge clk);#1;end while(!rvalid[0]);  // the macro returns after its pin flops
+      if(rdata[7:0]!==d) $fatal(1,"cross-bank write mismatch addr %0d: %h vs %h",a,rdata[7:0],d);
+      end
   endtask
   integer i,n,seen=0,sent=0;reg crossed=0;
   always @(posedge clk) if(enable && rr && ready[1] && ra[10]) crossed<=1;

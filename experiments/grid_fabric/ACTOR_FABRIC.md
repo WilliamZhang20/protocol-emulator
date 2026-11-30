@@ -639,6 +639,29 @@ leaving ADDRESS on it). So the actor stays combinational; a registered
 actor would need the compiler to model the extra clock in the event-timing
 contracts (section 11).
 
+**Update (2026-11-30): registered actors, with the compiler modelling the
+clock (A3H, `mesh.v` ACTOR=2).** Per-program static timing on the A3H GDS
+(`tools/sta/sweep.sh`: each program's image fixed on the configuration
+latches, the actor arcs timed) showed what the cut hid: routes chaining two
+combinational actors missed the 20 ns clock in five programs, by up to
+12.5 ns (`i2c_target_rw`; also `i2c_uart_tx` -9.3, `i2c_target` -8.8,
+`usb_device` -1.9, `ps2_host` -0.5). The zero-delay gate-level test cannot
+see this. A3H therefore registers each actor output (the selection one
+clock later, loaded continuously so it holds state 0's selections at the
+start), so the chip has no combinational loop by construction: no
+`actor_cut`, no disabled arcs, and sign-off times every route.
+The compiler (`fabric_lower.balance_registered_actors`) gives every
+signal a lag and delays the earlier inputs of any consumer (actor, tile,
+pad, LUT) to its latest, through identity-LUT registers. That is what the
+first attempt lacked: the passed-through pulse and the direct one meet on
+the same clock again. Loops are broken where a clock late is harmless
+(stop, clear, a start fed by a tile's status, edges between mutually
+reading actors), and input pins are never delayed (when we clock the far
+end, its answer already follows our lagged pin edges: SWD). Every A3H
+program passes its pin tests, the seven that route actors included, at
+the cost of one clock on the I2C target's acknowledge: the fastest bus is
+12 clocks per SCL period (was 10).
+
 **First GDS (0c5527c, job 140941046531).** Synthesis, the checks,
 placement and CTS (43 s) passed; post-CTS setup repair then ran away on the
 actor paths (above). The live job log lagged by over an hour, so it first

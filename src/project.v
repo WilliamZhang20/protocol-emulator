@@ -34,7 +34,7 @@ module tt_um_protocol_emulator (
   // circt/heldout/README.md, Family 3).
   localparam [2*N-1:0] KINDS=30'd357677382;
   localparam [N-1:0] CTX4=15'd0, CNT=15'd0, LOGIC=15'd4106, NONE=15'd0;
-  localparam ACTOR=1;
+  localparam ACTOR=2;                 // registered actor outputs (mesh.v mesh_logic): no combinational path crosses a cell
   // PE_HELD: shifter and CRC settings live only in their PEs' registers; the
   // host writes them over the parameter port after releasing the hold
   // (ACTOR_FABRIC.md section 14).
