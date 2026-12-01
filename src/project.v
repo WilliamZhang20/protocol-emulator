@@ -8,8 +8,8 @@
 //   -     logic io    logic t/c
 //   shifter crc* shifter -   io        (* word port)
 //   t/c   t/c   logic t/c   t/c
-// with one switch per 2 x 2 group of cells (mesh.v GROUP; groups
-// {0,1,5,6} {2,3,7,8} {4,9} {10,11} {12,13} {14}).
+// with one switch per group of cells (mesh.v GROUP, GMAP; groups
+// {0,1,5,6} {2,3,7,8} {4,9,14} {10,11} {12,13}).
 // Every switch is static (no contexts); the logic cells also offer the
 // control-actor mode (a program's machines); t/c is the merged
 // timer/counter (grid_timer, a pool of five, the workload's peak); cells 0
@@ -39,8 +39,14 @@ module tt_um_protocol_emulator (
   // host writes them over the parameter port after releasing the hold
   // (ACTOR_FABRIC.md section 14).
   localparam PE_HELD=1;
-  // GROUP: one switch per 2 x 2 group of cells instead of one per cell.
+  // GROUP: one switch per group of cells instead of one per cell. GMAP
+  // (mesh.v): 2 x 2 blocks except that cells 4, 9 and 14 share one switch
+  // (the last column's two ragged groups merged; protocol-emulator-compiler
+  // circt/arch_study/README.md, variant col4): groups {0,1,5,6} {2,3,7,8}
+  // {4,9,14} {10,11} {12,13}.
   localparam GROUP=1;
+  localparam [4*N-1:0] GMAP=60'h244332110021100;
+  localparam GNG=5;
   // Static switches: no contexts, so the split parameters are unused.
   localparam DSLOTS=0;
   localparam [3:0] CTX_TRACKS=4'b1111;
@@ -78,7 +84,7 @@ module tt_um_protocol_emulator (
   wire [7:0] pad_oe, pad_out;
   wire [7:0] pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
   wire [N-1:0] host_valid; wire [8*N-1:0] host_byte;
-  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .GROUP(GROUP)) fabric(
+  mesh_soc #(.ROWS(ROWS), .COLS(COLS), .WORD_PORT(WORD_PORT), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .USE_MACRO(1), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .GROUP(GROUP), .GMAP(GMAP), .GNG(GNG)) fabric(
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),

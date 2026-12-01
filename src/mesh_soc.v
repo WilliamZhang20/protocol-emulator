@@ -36,7 +36,8 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   parameter REG=1,             // registered-routing study point (mesh.v; 1 is the mesh)
   parameter ACTOR=0,           // logic cells with the control-actor mode (mesh.v)
   parameter PE_HELD=0,         // shifter/CRC registers written only over the parameter port (mesh.v)
-  parameter GROUP=0, GT=3, GSPLIT=1, // one switch per 2 x 2 group of cells (mesh.v)
+  parameter GROUP=0, GT=3, GSPLIT=1, // one switch per group of cells (mesh.v)
+  parameter [4*ROWS*COLS-1:0] GMAP=0, parameter GNG=0, // the groups (mesh.v; 0: 2 x 2 blocks)
   parameter USE_MACRO=0,       // 1: the SRAM macros (chip); 0: the behavioural banks
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
@@ -61,7 +62,7 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   input wire [ROWS*COLS-1:0] rx_pop, output wire [ROWS*COLS-1:0] rx_full, rx_over, output wire [8*ROWS*COLS-1:0] rx_hold);
   // Mesh <-> word-network endpoints.
   wire [15:0] m_rd_data, m_wr_data; wire m_rd_valid, m_rd_ready, m_wr_valid, m_wr_ready;
-  mesh #(.ROWS(ROWS),.COLS(COLS),.WORD_PORT(WORD_PORT),.KINDS(KINDS),.CTX4(CTX4),.CNT(CNT),.LOGIC(LOGIC),.NONE(NONE),.DSLOTS(DSLOTS),.CTX_TRACKS(CTX_TRACKS),.REG(REG),.ACTOR(ACTOR),.PE_HELD(PE_HELD),.GROUP(GROUP),.GT(GT),.GSPLIT(GSPLIT)) fabric(
+  mesh #(.ROWS(ROWS),.COLS(COLS),.WORD_PORT(WORD_PORT),.KINDS(KINDS),.CTX4(CTX4),.CNT(CNT),.LOGIC(LOGIC),.NONE(NONE),.DSLOTS(DSLOTS),.CTX_TRACKS(CTX_TRACKS),.REG(REG),.ACTOR(ACTOR),.PE_HELD(PE_HELD),.GROUP(GROUP),.GT(GT),.GSPLIT(GSPLIT),.GMAP(GMAP),.GNG(GNG)) fabric(
     clk,rst_n && !mesh_hold,run_req,host_ev,seen,seen_clear,param_we,param_cell,param_addr,param_data,cfg,pins,pad_oe,pad_out,ready,m_rd_data,m_rd_valid,m_rd_ready,
     m_wr_data,m_wr_valid,m_wr_ready,host_valid,host_byte,held_full,rx_pop,rx_full,rx_over,rx_hold);
 

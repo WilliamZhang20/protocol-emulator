@@ -78,7 +78,7 @@ def check(path):
         for decl in LOCAL_DECL.findall(body):
             local |= declared_names(decl)
         # Header-style ports: function f(input [3:0] a, input b);
-        paren = re.match(r'\s*(?:automatic\s+)?(?:signed\s+)?(?:\[[^\]]*\]\s*)?\w+\s*\(([^)]*)\)', body)
+        paren = re.match(r'\s*(?:automatic\s+)?(?:signed\s+)?(?:integer\s+)?(?:\[[^\]]*\]\s*)?\w+\s*\(([^)]*)\)', body)
         if paren:
             for port in re.split(r',\s*(?=input\b)', paren.group(1)):
                 local |= declared_names(port)

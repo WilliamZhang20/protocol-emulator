@@ -125,6 +125,9 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // outgoing-wire selectors take 5 bits each, nine per member, in its
   // members' context-0 track fields.
   parameter GROUP=0, GT=3, GSPLIT=1,
+  // GMAP (GROUP=1): each cell's group, 4 bits per cell, GNG groups; 0 for
+  // 2 x 2 blocks (group (row / 2) * GC + col / 2, ragged at the edge).
+  parameter [4*ROWS*COLS-1:0] GMAP=0, parameter GNG=0,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
@@ -151,51 +154,75 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   localparam IO=0, TIMER=1, SHIFTER=2, CRC=3, COUNTER=4, LOGIC_K=5, NONE_K=6;
   function integer kind(input integer c); kind = NONE[c] ? NONE_K : LOGIC[c] ? LOGIC_K : CNT[c] ? COUNTER : {30'd0, KINDS[2*c+:2]}; endfunction
   function integer contexts(input integer c); contexts = CTX4[c] && !LOGIC[c] ? 4 : 1; endfunction
-  // Groups (GROUP=1): 2 x 2 blocks, ragged at the edge; members ascending.
-  localparam GR=(ROWS+1)/2, GC=(COLS+1)/2, NG=GR*GC;
+  // Groups (GROUP=1; protocol-emulator-compiler circt/fabric_group.py):
+  // GMAP's groups, or 2 x 2 blocks; members ascending. Group g has a link
+  // to group h when a cell of g has a grid neighbour in h; its direction is
+  // the first (cell of g ascending, then N, S, W, E) that reaches h. Links
+  // are ordered by direction, then h (2 x 2 blocks: the sides with a
+  // neighbouring group). Directions 0 N, 1 S, 2 W, 3 E.
+  localparam GR=(ROWS+1)/2, GC=(COLS+1)/2, NG=GMAP==0 ? GR*GC : GNG;
+  function integer ggrp(input integer c);
+    ggrp = GMAP==0 ? (c/COLS)/2*GC + (c%COLS)/2 : {28'd0, GMAP[4*c+:4]};
+  endfunction
   function integer gmem(input integer gi, input integer m);   // member m's cell, or -1
-    integer k, r, q, cnt;
+    integer k, cnt;
     begin
       gmem=-1; cnt=0;
-      for(k=0;k<4;k=k+1) begin
-        r=2*(gi/GC)+k/2; q=2*(gi%GC)+k%2;
-        if(r<ROWS && q<COLS) begin if(cnt==m) gmem=r*COLS+q; cnt=cnt+1; end
-      end
+      for(k=0;k<N;k=k+1) if(ggrp(k)==gi) begin if(cnt==m) gmem=k; cnt=cnt+1; end
     end
   endfunction
   function integer gnm(input integer gi);
-    integer m; begin gnm=0; for(m=0;m<4;m=m+1) if(gmem(gi,m)>=0) gnm=gnm+1; end
+    integer k; begin gnm=0; for(k=0;k<N;k=k+1) if(ggrp(k)==gi) gnm=gnm+1; end
   endfunction
-  // Sides 0 N, 1 S, 2 W, 3 E.
-  function integer gnb(input integer gi, input integer sd);   // neighbouring group, or -1
-    integer r, q;
+  function integer cnb(input integer a, input integer d);   // grid neighbour of cell a, or -1
     begin
-      r=gi/GC; q=gi%GC;
-      case(sd)
-        0: gnb= r>0 ? gi-GC : -1;
-        1: gnb= r<GR-1 ? gi+GC : -1;
-        2: gnb= q>0 ? gi-1 : -1;
-        default: gnb= q<GC-1 ? gi+1 : -1;
+      case(d)
+        0: cnb= a/COLS>0 ? a-COLS : -1;
+        1: cnb= a/COLS<ROWS-1 ? a+COLS : -1;
+        2: cnb= a%COLS>0 ? a-1 : -1;
+        default: cnb= a%COLS<COLS-1 ? a+1 : -1;
       endcase
     end
   endfunction
-  function integer gsrank(input integer gi, input integer sd); // rank of side sd among existing sides, or -1
-    integer k; begin gsrank= gnb(gi,sd)<0 ? -1 : 0; if(gsrank==0) for(k=0;k<sd;k=k+1) if(gnb(gi,k)>=0) gsrank=gsrank+1; end
-  endfunction
-  function integer gnside(input integer gi);
-    integer k; begin gnside=0; for(k=0;k<4;k=k+1) if(gnb(gi,k)>=0) gnside=gnside+1; end
-  endfunction
-  // Outgoing (d, t) may take the wire entering from side sd (same t)?
-  function gpass(input integer gi, input integer d, input integer t, input integer sd);
+  function integer gdir(input integer gi, input integer h);   // the link's direction, or -1
+    integer a, d, b;
     begin
-      gpass = gnb(gi,sd)>=0 && sd!=d && (sd==(d^1) || ((t<GSPLIT) == (d<2)));
+      gdir=-1;
+      if(h!=gi) for(a=0;a<N;a=a+1) if(ggrp(a)==gi) for(d=0;d<4;d=d+1) begin
+        b=cnb(a,d);
+        if(gdir<0 && b>=0 && ggrp(b)==h) gdir=d;
+      end
     end
   endfunction
-  function integer galw(input integer gi, input integer d, input integer t, input integer sd); // index among (d,t)'s legal inputs, or -1
-    integer k; begin galw= gpass(gi,d,t,sd) ? 0 : -1; if(galw==0) for(k=0;k<sd;k=k+1) if(gpass(gi,d,t,k)) galw=galw+1; end
+  function integer glink(input integer gi, input integer l, input integer what); // link l: 0 its group, 1 its direction; -1 none
+    integer d, h, cnt;
+    begin
+      glink=-1; cnt=0;
+      for(d=0;d<4;d=d+1) for(h=0;h<NG;h=h+1) if(gdir(gi,h)==d) begin
+        if(cnt==l) glink= what==0 ? h : d;
+        cnt=cnt+1;
+      end
+    end
   endfunction
-  function integer gnalw(input integer gi, input integer d, input integer t);
-    integer k; begin gnalw=0; for(k=0;k<4;k=k+1) if(gpass(gi,d,t,k)) gnalw=gnalw+1; end
+  function integer gnl(input integer gi);
+    integer h; begin gnl=0; for(h=0;h<NG;h=h+1) if(gdir(gi,h)>=0) gnl=gnl+1; end
+  endfunction
+  function integer gback(input integer gi, input integer l);  // the link at the neighbour back to gi
+    integer k; begin gback=-1; for(k=0;k<4;k=k+1) if(glink(glink(gi,l,0),k,0)==gi) gback=k; end
+  endfunction
+  // Outgoing link lo, track t, may take the wire arriving over link li (same t)?
+  function gpass(input integer gi, input integer lo, input integer t, input integer li);
+    integer dd, sd;
+    begin
+      dd=glink(gi,lo,1); sd=glink(gi,li,1);
+      gpass = li<gnl(gi) && sd!=dd && (sd==(dd^1) || ((t<GSPLIT) == (dd<2)));
+    end
+  endfunction
+  function integer galw(input integer gi, input integer lo, input integer t, input integer li); // index among legal inputs, or -1
+    integer k; begin galw= gpass(gi,lo,t,li) ? 0 : -1; if(galw==0) for(k=0;k<li;k=k+1) if(gpass(gi,lo,t,k)) galw=galw+1; end
+  endfunction
+  function integer gnalw(input integer gi, input integer lo, input integer t);
+    integer k; begin gnalw=0; for(k=0;k<4;k=k+1) if(gpass(gi,lo,t,k)) gnalw=gnalw+1; end
   endfunction
 
   // Configuration load: shifter registers 1..6 and CRC registers 0..7
@@ -400,28 +427,27 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     for(p=0;p<N;p=p+1) begin pad_oe=pad_oe|oe[p]; pad_out=pad_out|ov[p]; end
   end
 
-  // GROUP: the group switches. gout[g][4 sd + t]... as {E,W,S,N}[GT each].
+  // GROUP: the group switches. gout[g][GT l + t]: the wire leaving group g
+  // over its link l on track t.
   wire [4*GT-1:0] gout[0:NG-1];
   genvar gi, gm, gk, gd, gt, gs;
   generate if(GROUP) begin: groups
     for(gi=0;gi<NG;gi=gi+1) begin: g
-      localparam NM=gnm(gi);
-      // Locals, member order; incoming wires W_in (sides N, S, W, E that
-      // exist, GT each).
+      localparam NM=gnm(gi), NL=gnl(gi);
+      if(NM>4 || NL>4) begin: bad $error("mesh: a group has more than four members or links"); end
+      // Locals, member order; incoming wires W_in (links in order, GT each).
       wire [15:0] loc; wire [4*GT-1:0] win;
       for(gm=0;gm<4;gm=gm+1) begin: lm
         if(gm<NM) begin: y assign loc[4*gm+:4]=local_out[gmem(gi,gm)]; end
         else begin: n assign loc[4*gm+:4]=4'b0; end
       end
       for(gs=0;gs<4;gs=gs+1) begin: wi
-        if(gnb(gi,gs)>=0) begin: y assign win[GT*gsrank(gi,gs)+:GT]=gout[gnb(gi,gs)][GT*(gs^1)+:GT]; end
-      end
-      for(gs=0;gs<4;gs=gs+1) begin: wz            // the unused top of W_in
-        if(gs>=gnside(gi)) begin: z assign win[GT*gs+:GT]={GT{1'b0}}; end
+        if(gs<NL) begin: y assign win[GT*gs+:GT]=gout[glink(gi,gs,0)][GT*gback(gi,gs)+:GT]; end
+        else begin: z assign win[GT*gs+:GT]={GT{1'b0}}; end
       end
       // Sinks: 0 zero, 1 one, 2 + 4m + k local, 2 + 4 NM + j W_in[j].
       wire [31:0] sall={{(30-4*NM-4*GT){1'b0}}, win, loc[4*NM-1:0], 1'b1, 1'b0};
-      localparam integer SLIM=2+4*NM+GT*gnside(gi);
+      localparam integer SLIM=2+4*NM+GT*NL;
       for(gm=0;gm<NM;gm=gm+1) begin: sm
         localparam CM=gmem(gi,gm);
         localparam NS= ACTOR != 0 && kind(CM)==LOGIC_K ? 8 : 6;
@@ -437,18 +463,18 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       end
       // Outgoing wires: 0 zero, 1 + 4m + k local, 1 + 4 NM + j the j-th
       // legal incoming wire of the same track (straight, or a turn the
-      // rule allows); selector q (sides that exist, then t) in member
-      // q / 9's track field, bits [5 (q % 9) +: 5].
+      // rule allows); selector q = GT l + t in member q / 9's track field,
+      // bits [5 (q % 9) +: 5].
       for(gd=0;gd<4;gd=gd+1) begin: od
         for(gt=0;gt<GT;gt=gt+1) begin: ot
-          if(gnb(gi,gd)>=0) begin: y
-            localparam Q=GT*gsrank(gi,gd)+gt;
+          if(gd<NL) begin: y
+            localparam Q=GT*gd+gt;
             localparam CS=gmem(gi,Q/9);
             localparam WBASE=CS*CELL_BITS+TRACK_LSB+5*(Q%9);
             wire [4:0] v=cfg[WBASE+:5];
             wire [3:0] alw;
             for(gs=0;gs<4;gs=gs+1) begin: al
-              if(galw(gi,gd,gt,gs)>=0) begin: y assign alw[galw(gi,gd,gt,gs)]=win[GT*gsrank(gi,gs)+gt]; end
+              if(galw(gi,gd,gt,gs)>=0) begin: y assign alw[galw(gi,gd,gt,gs)]=win[GT*gs+gt]; end
             end
             for(gs=0;gs<4;gs=gs+1) begin: az
               if(gs>=gnalw(gi,gd,gt)) begin: z assign alw[gs]=1'b0; end
