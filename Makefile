@@ -36,7 +36,7 @@ SRAM_BLACKBOX := src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v
 # Every kept IHP cell the RTL instantiates under SYNTHESIS has a stub here.
 CELL_BLACKBOX := $(sort $(wildcard tools/blackbox/*.v))
 
-.PHONY: chip-synth-check help verify precommit install-hooks lint gl-local dead-check synth-check gds-config-check grid-contract-check interconnect-scaling grid-sequencer-test reorg-proto-test reorg-compiled-test reorg-contention-test pdn-def-check pdn-extract-check sim memory-test routing-experiment tile-spi-experiment tile-route-latency-probe tile-shift-pair-experiment tile-fabric-v2-experiment grid-fabric-experiment grid-stream-test grid-coder-reuse-test lane-core-test grid-stream-coder-test grid-coded-abort-test tile-circt-image-test tile-control-image-test control-fabric-image-test tile-memory-experiment tile-memory-spi-image-test tile-memory-lint tile-memory-assertion-mutation tile-memory-synth formal clean
+.PHONY: chip-synth-check help verify precommit sim-parallel install-hooks lint gl-local dead-check synth-check gds-config-check grid-contract-check interconnect-scaling grid-sequencer-test reorg-proto-test reorg-compiled-test reorg-contention-test pdn-def-check pdn-extract-check sim memory-test routing-experiment tile-spi-experiment tile-route-latency-probe tile-shift-pair-experiment tile-fabric-v2-experiment grid-fabric-experiment grid-stream-test grid-coder-reuse-test lane-core-test grid-stream-coder-test grid-coded-abort-test tile-circt-image-test tile-control-image-test control-fabric-image-test tile-memory-experiment tile-memory-spi-image-test tile-memory-lint tile-memory-assertion-mutation tile-memory-synth formal clean
 
 help:
 	@echo "make grid-fabric-experiment  Run the SRAM-backed spatial grid SPI/UART test"
@@ -70,7 +70,17 @@ help:
 	@echo "make precommit    Run lint and the functional regression"
 	@echo "make install-hooks Install the local pre-commit hook"
 
-precommit: lint sim
+# The commit hook: lint, then every compiled chip program at the pins, one
+# process per program in parallel (tools/precommit_sim.py; it skips
+# ethernet_tx_coded's real-time 16 ms link sessions, which CI's test job
+# runs). `make sim` is the full serial regression CI runs.
+PRECOMMIT_JOBS ?= 16
+precommit: lint sim-parallel
+
+sim-parallel:
+	$(MAKE) -C test clean
+	$(MAKE) -s -C test SIM=$(SIM) sim_build/rtl/Vtop
+	$(PYTHON) tools/precommit_sim.py --jobs $(PRECOMMIT_JOBS) --sim $(SIM)
 
 install-hooks:
 	git config core.hooksPath .githooks

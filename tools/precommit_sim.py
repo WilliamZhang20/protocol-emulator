@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""The pre-commit chip regression: every compiled program of the chip's
+contract at the chip's pins, one Verilator process per program in parallel
+(the build is shared and made once beforehand: make -C test sim_build/rtl/Vtop).
+
+Skipped here, still run by CI's test job (`make` in test/, every program in
+one process): --skip programs, by default ethernet_tx_coded, whose source
+test runs three real 16 ms 10BASE-T link sessions (78% of the serial run's
+simulated time).
+
+Usage: precommit_sim.py [--jobs N] [--sim verilator] [--skip a,b]
+"""
+import argparse
+import concurrent.futures as cf
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEST = ROOT / 'test'
+COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+
+
+def contract():
+    text = (TEST / 'cocotb_tests/test_chip.py').read_text()
+    return re.search(r"^CONTRACT = '([^']+)'", text, re.M).group(1)
+
+
+def run(name, sim, logdir, cpu):
+    results = logdir / f'{name}.xml'
+    log = logdir / f'{name}.log'
+    results.unlink(missing_ok=True)
+    env = dict(os.environ, CHIP_PROGRAM=name)
+    t0 = time.time()
+    with open(log, 'w') as f:
+        # One CPU each: Verilator's runtime sizes its (here idle) thread pool
+        # to the CPUs the process may use, and 16 processes x 192 threads
+        # exceed the per-user thread limit.
+        p = subprocess.run(['make', '-s', '-C', str(TEST), f'SIM={sim}', f'COCOTB_RESULTS_FILE={results}',
+                            f'SIM_CMD_PREFIX=taskset -c {cpu}'],
+                           env=env, stdout=f, stderr=subprocess.STDOUT)
+    ok = p.returncode == 0 and results.exists() and 'failure' not in results.read_text()
+    return name, ok, time.time() - t0, log
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--jobs', type=int, default=16)
+    ap.add_argument('--sim', default='verilator')
+    ap.add_argument('--skip', default='ethernet_tx_coded')
+    a = ap.parse_args()
+    skip = set(filter(None, a.skip.split(',')))
+    c = contract()
+    names = sorted({p.name.split('.')[0] for p in COMPILED.glob(f'*.{c}.plan.json')})
+    assert names, f'no compiled programs for {c}'
+    names = [n for n in names if n not in skip]
+    logdir = TEST / 'sim_build/precommit'
+    logdir.mkdir(parents=True, exist_ok=True)
+    print(f'{len(names)} programs of {c} in parallel ({a.jobs} jobs); skipped: {", ".join(sorted(skip)) or "none"}',
+          flush=True)
+    failed = []
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        cpus = sorted(os.sched_getaffinity(0))
+        jobs = [(n, cpus[i % len(cpus)]) for i, n in enumerate(names)]
+        for name, ok, dt, log in ex.map(lambda j: run(j[0], a.sim, logdir, j[1]), jobs):
+            print(f'  {"PASS" if ok else "FAIL"} {name} ({dt:.0f} s)', flush=True)
+            if not ok:
+                failed.append((name, log))
+    for name, log in failed:
+        print(f'--- {name}: {log}')
+        lines = log.read_text().splitlines()
+        print('\n'.join(l for l in lines if re.search(r'fail|Error|assert', l, re.I))[-3000:])
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
