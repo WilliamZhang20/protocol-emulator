@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Placements for the kept cells at the SRAM pins (src/program_memory.v
-PIN_REG): one flop per SRAM input, one buffer per A_DOUT bit and one for
-A_CLK, each in the
+PIN_REG): one flop per SRAM input, one buffer per A_DOUT bit, each in the
 rows directly below its macro pin (every signal pin is on the macro's bottom
 edge), so the nets on the macro's pins are a few microns long by
 construction.
@@ -24,8 +23,8 @@ LEF = ROOT / "macro" / "RM_IHPSG13_1P_1024x8_c2_bm_bist" / "RM_IHPSG13_1P_1024x8
 
 # The two stream-bank macros (config.json MACROS, R0) and their wrappers.
 BANKS = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory": (2.88, 81.0),
-    "fabric.memory.row2_col2.bank.macro_bank.memory": (1574.4, 81.0),
+    "fabric.memory.row2_col0.bank.macro_bank.memory": (42.0, 81.0),
+    "fabric.memory.row2_col2.bank.macro_bank.memory": (1535.28, 81.0),
 }
 # Core rows (13-openroad-floorplan: core from y 3.78, rows 3.78 high on a
 # 0.48 site grid from x 2.88); row n starts at 3.78 * (n + 1), even rows N.
@@ -56,7 +55,6 @@ def placements() -> dict[str, dict]:
     px = pin_x()
     cells = [(f"pin.in[{k}].ff.sram_pin_cell", "ff", px[p]) for k, p in enumerate(FLOP_PINS)]
     cells += [(f"pin.out[{k}].buf_.sram_pin_cell", "buf", px[f"A_DOUT[{k}]"]) for k in range(8)]
-    cells += [("pin.ck.sram_pin_cell", "buf", px["A_CLK"])]   # the macro's clock buffer
     cells.sort(key=lambda c: c[2])
     result = {}
     for prefix, (mx, my) in BANKS.items():
