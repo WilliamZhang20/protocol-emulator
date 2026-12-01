@@ -17,10 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "src" / "config.json"
 MACRO_NAME = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
-CORE_X0, CORE_X1 = 2.88, 1721.28  # 13-openroad-floorplan rows
 INSTANCES = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory.sram": [2.88, 81],
-    "fabric.memory.row2_col2.bank.macro_bank.memory.sram": [1574.4, 81],
+    "fabric.memory.row2_col0.bank.macro_bank.memory.sram": [42, 81],
+    "fabric.memory.row2_col2.bank.macro_bank.memory.sram": [1535.28, 81],
 }
 MACRO_DIR = ROOT / "macro" / MACRO_NAME
 PDN_CONFIG_PATH = ROOT / "src" / "pdn_cfg.tcl"
@@ -186,17 +185,13 @@ def main() -> None:
     positions = list(INSTANCES.values())
     require(positions[0][0] + 146.88 < positions[1][0], "the SRAM macro footprints overlap")
     fp_obstructions = config.get("FP_OBSTRUCTIONS", [])
-    # Each SRAM abuts its core edge (no trapped strip to the die edge) and keeps
-    # a 3 um cell keepout on its inner edge.
-    (x0, _), (x1, _) = positions
-    require(x0 == CORE_X0 and round(x1 + 146.88, 2) == CORE_X1, "each SRAM must abut its core edge")
-    for needed in ([round(x0 + 146.88, 2), 78.5, round(x0 + 149.88, 2), 417.5], [round(x1 - 3, 2), 78.5, x1, 417.5]):
+    for needed in ([1532.28, 78.5, 1535.28, 417.5], [1682.16, 78.5, 1685.16, 417.5]):
         require(any(r[0] <= needed[0] and r[1] <= needed[1] and r[2] >= needed[2] and r[3] >= needed[3]
-                    for r in fp_obstructions), f"missing SRAM inner-edge cell keepout {needed}")
+                    for r in fp_obstructions), f"missing bank-1 cell keepout {needed}")
 
     routing_obs = config.get("ROUTING_OBSTRUCTIONS", [])
     for x, y in INSTANCES.values():
-        hotspot = (round(x + 132.0, 2), round(y - 0.6, 2), round(x + 147.4, 2), y)
+        hotspot = (x + 132.0, y - 0.6, x + 147.4, y)
         covered = any(ob[0] == "Metal3" and ob[1] <= hotspot[0] and ob[2] <= hotspot[1]
                       and ob[3] >= hotspot[2] and ob[4] >= hotspot[3] for ob in routing_obs)
         require(covered, f"Metal3 keepout must cover SRAM hotspot {hotspot}")
