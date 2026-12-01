@@ -32,7 +32,14 @@ module program_memory #(parameter PIN_REG = 0) (
   wire       men, wen, ren;
   wire [9:0] addr;
   wire [7:0] din, dout;
+  // The macro's clock: with PIN_REG a kept buffer placed directly below
+  // A_CLK (tools/sram_pin_placement.py), so clock tree synthesis ends at a
+  // cell beside the pin instead of routing to the pin through the crowded
+  // strip under the macro (bank-streams gds 46546672636: the clock net was
+  // routed over the macro, 46 Metal4 shorts).
+  wire sram_clk;
   generate if (PIN_REG != 0) begin : pin
+    sram_pin_buf ck(.a(clk), .x(sram_clk));
     // {men, wen, ren, address, write_data}: 21 flops.
     wire [20:0] d = {enable, write_enable, read_enable, address, write_data};
     wire [20:0] q;
@@ -46,11 +53,12 @@ module program_memory #(parameter PIN_REG = 0) (
     assign {men, wen, ren, addr, din} = q;
   end else begin : direct
     assign {men, wen, ren, addr, din} = {enable, write_enable, read_enable, address, write_data};
+    assign sram_clk = clk;
     assign read_data = dout;
   end endgenerate
 
   (* keep *) RM_IHPSG13_1P_1024x8_c2_bm_bist sram (
-      .A_CLK(clk),
+      .A_CLK(sram_clk),
       .A_MEN(men),
       .A_WEN(wen),
       .A_REN(ren),
