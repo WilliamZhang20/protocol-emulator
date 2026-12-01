@@ -29,7 +29,10 @@ def constants(text):
     for decl in CONST_DECL.findall(text):
         decl = re.sub(r'\[[^\]]*\]', '', decl)
         for part in decl.split(','):
-            m = re.match(r'\s*(?:\[[^\]]*\]\s*)?(?:signed\s+)?([A-Za-z_]\w*)', part)
+            # an ANSI header lists `parameter A=1, parameter B=2`: the keyword
+            # starts the later parts too
+            part = re.sub(r'^\s*(?:parameter|localparam)\b', '', part)
+            m = re.match(r'\s*(?:\[[^\]]*\]\s*)?(?:signed\s+)?(?:integer\s+)?([A-Za-z_]\w*)', part)
             if m:
                 names.add(m.group(1))
     names.update(FOR_VAR.findall(text))

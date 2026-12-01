@@ -23,12 +23,13 @@ LEF = ROOT / "macro" / "RM_IHPSG13_1P_1024x8_c2_bm_bist" / "RM_IHPSG13_1P_1024x8
 
 # The two stream-bank macros (config.json MACROS, R0) and their wrappers.
 BANKS = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory": (42.0, 81.0),
-    "fabric.memory.row2_col2.bank.macro_bank.memory": (1535.28, 81.0),
+    "fabric.memory.row2_col0.bank.macro_bank.memory": (2.88, 81.0),
+    "fabric.memory.row2_col2.bank.macro_bank.memory": (1574.4, 81.0),
 }
 # Core rows (13-openroad-floorplan: core from y 3.78, rows 3.78 high on a
 # 0.48 site grid from x 2.88); row n starts at 3.78 * (n + 1), even rows N.
 ROW_H, SITE_W, CORE_X0, CORE_Y0 = 3.78, 0.48, 2.88, 3.78
+CORE_X1 = 1721.28  # the rows' right end (13-openroad-floorplan)
 CELL_W = {"ff": 12.96, "buf": 3.84, "dly": 4.32}  # dfrbpq_1, buf_4, dlygate4sd3_1
 DLY_GATES = 8  # program_memory.v sram_pin_dly: kept gates per SRAM input
 
@@ -63,7 +64,8 @@ def placements() -> dict[str, dict]:
     # gates spread over a millimetre and shorted around the macro, GDS
     # 46580430142; flops on top with chains below left D nets shorting at the
     # macro edge, local replay.)
-    stages = [[(f"pin.out[{k}].buf_.sram_pin_cell", "buf", px[f"A_DOUT[{k}]"]) for k in range(8)]]
+    stages = [[(f"pin.out[{k}].buf_.sram_pin_cell", "buf", px[f"A_DOUT[{k}]"]) for k in range(8)]
+              + [("pin.ck.sram_pin_cell", "buf", px["A_CLK"])]]   # the macro's clock buffer
     stages += [
         [(f"pin.in[{k}].dly.g[{i}].d", "dly", px[p]) for k, p in enumerate(FLOP_PINS)]
         for i in reversed(range(DLY_GATES))
@@ -88,6 +90,8 @@ def placements() -> dict[str, dict]:
                 spans = used.get(row, [])
                 # the wanted slot, or flush against either side of a placed cell
                 for left in [want] + [snap(b) for _, b in spans] + [snap(a - w) for a, _ in spans]:
+                    if left < CORE_X0 or left + w > CORE_X1:
+                        continue   # an SRAM at a core edge: stay in the rows
                     if all(left + w <= a or left >= b for a, b in spans):
                         cost = abs(left - want) + (top - row) * ROW_H
                         if best is None or cost < best[0]:
