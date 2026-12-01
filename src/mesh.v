@@ -235,8 +235,28 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       end
     end
   endfunction
+  // The tables below are each built in one pass and then looked up (yosys
+  // interprets constant functions; recomputing adjacency inside the list
+  // loops took it hours). ODIRS: 3 bits per pair (i, j), 7 none. OPAIRS:
+  // 8 bits per pair, the adjacent pairs before it (pairs ordered by i, j).
+  function [3*GNG*GNG-1:0] odirs(input integer unused);
+    integer i, j, d;
+    begin for(i=0;i<GNG;i=i+1) for(j=0;j<GNG;j=j+1) begin d=odir(i,j); odirs[3*(GNG*i+j)+:3]= d<0 ? 3'd7 : d[2:0]; end end
+  endfunction
+  localparam [3*GNG*GNG-1:0] ODIRS = GROUP==2 ? odirs(0) : 0;
+  function integer od(input integer i, input integer j);
+    begin od = ODIRS[3*(GNG*i+j)+:3]==3'd7 ? -1 : {29'd0, ODIRS[3*(GNG*i+j)+:3]}; end
+  endfunction
+  function [8*GNG*GNG-1:0] opairs(input integer unused);
+    integer i, j, cnt;
+    begin cnt=0; for(i=0;i<GNG;i=i+1) for(j=0;j<GNG;j=j+1) begin opairs[8*(GNG*i+j)+:8]=cnt[7:0]; if(od(i,j)>=0) cnt=cnt+1; end end
+  endfunction
+  localparam [8*GNG*GNG-1:0] OPAIRS = GROUP==2 ? opairs(0) : 0;
   function integer opair(input integer i, input integer j);   // adjacent pairs before (i, j)
-    integer a, b; begin opair=0; for(a=0;a<GNG;a=a+1) for(b=0;b<GNG;b=b+1) if((a<i || (a==i && b<j)) && odir(a,b)>=0) opair=opair+1; end
+    begin opair = {24'd0, OPAIRS[8*(GNG*i+j)+:8]}; end
+  endfunction
+  function integer npairs(input integer unused);
+    integer i, j; begin npairs=0; for(i=0;i<GNG;i=i+1) for(j=0;j<GNG;j=j+1) if(od(i,j)>=0) npairs=npairs+1; end
   endfunction
   function opass(input integer din, input integer dout, input integer t);
     begin opass = din==dout || (din!=(dout^1) && ((t<GSPLIT) == (dout<2))); end
@@ -244,38 +264,41 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   function oseen(input integer c, input integer gi, input integer x); // x's locals listed by an earlier group of c
     integer g; begin oseen=0; for(g=0;g<gi;g=g+1) if(oin(c,g) && oin(x,g)) oseen=1; end
   endfunction
-  function integer ssrc(input integer c, input integer n);    // entry n of cell c's sink list, or -1
-    integer g, m, x, k, h, t, cnt;
+  // Source lists as codes, 8 bits per entry (4 x + k local k of cell x;
+  // 64 + w wire w; 255 past the end). slist: cell c's sink list.
+  function [8*64-1:0] slist(input integer c);
+    integer g, m, x, k, h, t, cnt, v;
     begin
-      ssrc=-1; cnt=0;
+      slist={64{8'hff}}; cnt=0;
       for(g=0;g<GNG;g=g+1) if(oin(c,g)) begin
         for(m=0;m<4;m=m+1) begin
           x=om(g,m);
-          if(x>=0 && !oseen(c,g,x)) for(k=0;k<4;k=k+1) begin if(cnt==n) ssrc=4*x+k; cnt=cnt+1; end
+          if(x>=0 && !oseen(c,g,x)) for(k=0;k<4;k=k+1) begin if(cnt<64) begin v=4*x+k; slist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
         end
-        for(h=0;h<GNG;h=h+1) if(odir(h,g)>=0) for(t=0;t<GT;t=t+1) begin if(cnt==n) ssrc=64+GT*opair(h,g)+t; cnt=cnt+1; end
+        for(h=0;h<GNG;h=h+1) if(od(h,g)>=0) for(t=0;t<GT;t=t+1) begin if(cnt<64) begin v=64+GT*opair(h,g)+t; slist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
       end
     end
   endfunction
-  function integer slen(input integer c);
-    integer n; begin slen=0; for(n=0;n<64;n=n+1) if(ssrc(c,n)>=0) slen=n+1; end
-  endfunction
-  function integer wsrc(input integer i, input integer j, input integer t, input integer n); // entry n of wire (i, j, t)'s list, or -1
-    integer m, x, k, h, cnt;
+  // wlist: wire (i, j, t)'s list.
+  function [8*32-1:0] wlist(input integer i, input integer j, input integer t);
+    integer m, x, k, h, cnt, v;
     begin
-      wsrc=-1; cnt=0;
+      wlist={32{8'hff}}; cnt=0;
       for(m=0;m<4;m=m+1) begin
         x=om(i,m);
-        if(x>=0) for(k=0;k<4;k=k+1) begin if(cnt==n) wsrc=4*x+k; cnt=cnt+1; end
+        if(x>=0) for(k=0;k<4;k=k+1) begin if(cnt<32) begin v=4*x+k; wlist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
       end
       for(h=0;h<GNG;h=h+1)
-        if(h!=j && odir(h,i)>=0 && opass(odir(h,i),odir(i,j),t)) begin if(cnt==n) wsrc=64+GT*opair(h,i)+t; cnt=cnt+1; end
+        if(h!=j && od(h,i)>=0 && opass(od(h,i),od(i,j),t)) begin if(cnt<32) begin v=64+GT*opair(h,i)+t; wlist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
     end
   endfunction
-  function integer wlen(input integer i, input integer j, input integer t);
-    integer n; begin wlen=0; for(n=0;n<32;n=n+1) if(wsrc(i,j,t,n)>=0) wlen=n+1; end
+  function integer llen(input [8*64-1:0] l);                  // entries before the first 255
+    integer n; begin llen=64; for(n=63;n>=0;n=n-1) if(l[8*n+:8]==8'hff) llen=n; end
   endfunction
-  localparam ONW = GROUP==2 ? GT*opair(GNG,0) : 1;            // wires (all pairs)
+  function integer code(input [8*64-1:0] l, input integer n); // entry n, or -1
+    begin code = n>=64 || l[8*n+:8]==8'hff ? -1 : {24'd0, l[8*n+:8]}; end
+  endfunction
+  localparam ONW = GROUP==2 ? GT*npairs(0) : 1;               // wires (all pairs)
 
   // Configuration load: shifter registers 1..6 and CRC registers 0..7
   // written over eight clocks.
@@ -489,14 +512,15 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     for(oi=0;oi<GNG;oi=oi+1) begin: wi
       for(oj=0;oj<GNG;oj=oj+1) begin: wj
         for(gt=0;gt<GT;gt=gt+1) begin: wt
-          if(odir(oi,oj)>=0) begin: y
-            localparam W=GT*opair(oi,oj)+gt, L=wlen(oi,oj,gt);
+          if(od(oi,oj)>=0) begin: y
+            localparam [8*64-1:0] WL={{32{8'hff}}, wlist(oi,oj,gt)};
+            localparam W=GT*opair(oi,oj)+gt, L=llen(WL);
             localparam WBASE=N*CELL_BITS+WNET_BITS+5*W;
             wire [4:0] v=cfg[WBASE+:5];
             wire [31:0] wall;
             assign wall[0]=1'b0;
             for(on=0;on<31;on=on+1) begin: e
-              localparam integer CODE= on<L ? wsrc(oi,oj,gt,on) : -1;
+              localparam integer CODE= code(WL,on);
               if(CODE>=64) begin: w assign wall[1+on]=ow[CODE-64]; end
               else if(CODE>=0) begin: l assign wall[1+on]=local_out[CODE/4][CODE%4]; end
               else begin: z assign wall[1+on]=1'b0; end
@@ -509,13 +533,14 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     // Sinks: cell c's sink k selects entry v-2 of its list (0 zero, 1 one),
     // SB bits wide (6 when the list exceeds 30 entries).
     for(oc=0;oc<N;oc=oc+1) begin: sc
-      localparam L=slen(oc), SB= 2+L>32 ? 6 : 5;
+      localparam [8*64-1:0] SL=slist(oc);
+      localparam L=llen(SL), SB= 2+L>32 ? 6 : 5;
       localparam NS= ACTOR != 0 && kind(oc)==LOGIC_K ? 8 : 6;
       localparam SBASE=oc*CELL_BITS+SINK_LSB;
       wire [63:0] sall;
       assign sall[1:0]=2'b10;
       for(on=0;on<62;on=on+1) begin: e
-        localparam integer CODE= on<L ? ssrc(oc,on) : -1;
+        localparam integer CODE= code(SL,on);
         if(CODE>=64) begin: w assign sall[2+on]=ow[CODE-64]; end
         else if(CODE>=0) begin: l assign sall[2+on]=local_out[CODE/4][CODE%4]; end
         else begin: z assign sall[2+on]=1'b0; end
