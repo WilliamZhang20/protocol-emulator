@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Placements for the kept cells at the SRAM pins (src/program_memory.v
-PIN_REG): one flop per SRAM input, one buffer per A_DOUT bit, each in the
+PIN_REG): one flop per SRAM input, its hold delay chain, one buffer per A_DOUT bit, each in the
 rows directly below its macro pin (every signal pin is on the macro's bottom
 edge), so the nets on the macro's pins are a few microns long by
 construction.
@@ -29,7 +29,8 @@ BANKS = {
 # Core rows (13-openroad-floorplan: core from y 3.78, rows 3.78 high on a
 # 0.48 site grid from x 2.88); row n starts at 3.78 * (n + 1), even rows N.
 ROW_H, SITE_W, CORE_X0, CORE_Y0 = 3.78, 0.48, 2.88, 3.78
-CELL_W = {"ff": 12.96, "buf": 3.84}  # sg13cmos5l_dfrbpq_1, sg13cmos5l_buf_4
+CELL_W = {"ff": 12.96, "buf": 3.84, "dly": 4.32}  # dfrbpq_1, buf_4, dlygate4sd3_1
+DLY_GATES = 8  # program_memory.v sram_pin_dly: kept gates per SRAM input
 
 # program_memory: pin.in[k] registers d[k], d = {men, wen, ren, addr[9:0],
 # din[7:0]}; pin.out[k] buffers A_DOUT[k].
@@ -53,18 +54,37 @@ def snap(x: float) -> float:
 
 def placements() -> dict[str, dict]:
     px = pin_x()
-    cells = [(f"pin.in[{k}].ff.sram_pin_cell", "ff", px[p]) for k, p in enumerate(FLOP_PINS)]
-    cells += [(f"pin.out[{k}].buf_.sram_pin_cell", "buf", px[f"A_DOUT[{k}]"]) for k in range(8)]
-    cells.sort(key=lambda c: c[2])
+    # Each input is a column under its pin in signal order, upward: the
+    # fabric's D net reaches the flop in the lowest row of the column, then
+    # g[0] .. g[7] (sram_pin_dly) climb row by row and g[7] drives the pin.
+    # No net doubles back, and the D nets arrive low, away from the macro's
+    # crowded bottom edge. Placed nearest-row first: the A_DOUT buffers,
+    # then g[7], g[6], ... g[0], then the flops. (Left to the placer the 336
+    # gates spread over a millimetre and shorted around the macro, GDS
+    # 46580430142; flops on top with chains below left D nets shorting at the
+    # macro edge, local replay.)
+    stages = [[(f"pin.out[{k}].buf_.sram_pin_cell", "buf", px[f"A_DOUT[{k}]"]) for k in range(8)]]
+    stages += [
+        [(f"pin.in[{k}].dly.g[{i}].d", "dly", px[p]) for k, p in enumerate(FLOP_PINS)]
+        for i in reversed(range(DLY_GATES))
+    ]
+    stages.append([(f"pin.in[{k}].ff.sram_pin_cell", "ff", px[p]) for k, p in enumerate(FLOP_PINS)])
+    cells = [c for stage in stages for c in sorted(stage, key=lambda c: c[2])]
+
+    def column(name: str) -> str | None:
+        m = re.match(r"pin\.in\[(\d+)\]", name)
+        return m.group(1) if m else None
     result = {}
     for prefix, (mx, my) in BANKS.items():
         top = int((my - CORE_Y0) // ROW_H) - 1      # the highest row wholly below the macro
         used: dict[int, list[tuple[float, float]]] = {}   # row -> occupied [x0, x1)
+        ceiling: dict[str, int] = {}   # input -> row of the cell its output drives
         for name, kind, x in cells:
             w = CELL_W[kind]
             want = snap(mx + x - w / 2)
             best = None
-            for row in range(top, top - 6, -1):
+            # never above the next cell up its column (signal order upward)
+            for row in range(ceiling.get(column(name), top), -1, -1):
                 spans = used.get(row, [])
                 # the wanted slot, or flush against either side of a placed cell
                 for left in [want] + [snap(b) for _, b in spans] + [snap(a - w) for a, _ in spans]:
@@ -74,6 +94,8 @@ def placements() -> dict[str, dict]:
                             best = (cost, row, left)
             _, row, left = best
             used.setdefault(row, []).append((left, left + w))
+            if column(name) is not None:
+                ceiling[column(name)] = row
             result[f"{prefix}.{name}"] = {
                 "location": [left, round(CORE_Y0 + row * ROW_H, 2)],
                 "orientation": "N" if row % 2 == 0 else "FS",

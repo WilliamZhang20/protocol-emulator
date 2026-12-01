@@ -55,3 +55,28 @@ class RestoreObstructions(OdbpyStep):
             "--obstructions", json.dumps([[float(v) for v in o] for o in obs]),
             "--enabled", "1" if self.config["MESH_REGIONS"] else "0",
         ]
+
+
+@Step.factory.register()
+class FirmManualPlacements(OdbpyStep):
+    """Fix the MANUAL_GLOBAL_PLACEMENTS cells (odb_firm_placements.py) so
+    detailed placement legalizes around them; inserted before
+    OpenROAD.DetailedPlacement by src/config.json meta.substituting_steps."""
+
+    id = "Project.FirmManualPlacements"
+    name = "Firm Manual Placements"
+
+    # A step sees only the variables it declares: take the declaration from
+    # LibreLane's own manual placement step.
+    from librelane.steps.odb import ManualGlobalPlacement as _MGP
+
+    config_vars = _MGP.config_vars
+
+    def get_script_path(self):
+        return os.path.join(HERE, "odb_firm_placements.py")
+
+    def get_command(self):
+        import json
+        return super().get_command() + [
+            "--placements", json.dumps(sorted(self.config.get("MANUAL_GLOBAL_PLACEMENTS") or {})),
+        ]
