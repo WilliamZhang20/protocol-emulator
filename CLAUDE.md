@@ -13,5 +13,6 @@ Never commit the NEXT_STEPS.md Amaranth section or `codex-session-*.md` files.
 ## CI watch
 
 After every push, schedule a check about 2 hours later that confirms CI
-is not stuck. Baselines: gds 1.5-1.8 h, precheck about 1.9 h, gl_test
-about 20 min. Flag any job running more than 1.5 times its baseline.
+is not stuck. Baselines (2026-12-02): gds 1.5-2.2 h, precheck 3.0-3.6 h
+(starts after gds), gl_test about 2 min. Flag any job running more than 1.5
+times its baseline.
