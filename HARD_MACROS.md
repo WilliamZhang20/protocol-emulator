@@ -85,4 +85,21 @@ needs aligned rows and columns.
 
 ## Status
 
-- Step 1: not started (RTL cleanup being verified first).
+- RTL cleanup: done (0293871, da32e3e, caee49a; pushed 2026-12-02).
+- Step 1 (2026-12-02): tile_io, tile_timer, tile_shifter, tile_crc,
+  tile_logic, with cell_config (the cell's latches, opened by the store's
+  staged write) and sink_mux (narrow strap). mesh.v instantiates 15 tiles
+  and keeps the window switches, the word network, the CRC link and tx/rx
+  selects; config_store keeps the staging and the 288 word-network/wire
+  bits. The store's strobe flop is a kept cell (store.strobe_ff) so the
+  SDC's generated clock no longer depends on synthesis net names.
+  Verified: whole-chip sequential equivalence against 3e2e20a (the last
+  pre-cleanup commit) with tools/equiv/chip_sec.sh: ABC dprove
+  "equivalent" on 25,436 latches; a planted host-register mutant is "not
+  equivalent" (bmc3, frame 9). Lint, chip-synth-check, synth-check,
+  gds-config-check; chip regression 31/31 (Slurm CPU node).
+  Flat LibreLane flow on the tiled RTL (Slurm): DRC 0, setup met at every
+  corner (slow +0.75 ns, was -0.85), hold met; open: 18 max-slew
+  violations (two broadcast nets, -0.19 / -0.04 ns at the slow corner) and
+  2 antenna nets.
+- Next: step 2, harden one shifter tile and one logic tile.

@@ -1,0 +1,29 @@
+`default_nettype none
+// =============================================================================
+// sink_mux: a cell's sink selectors.
+//
+// Sink k reads selector v from the cell's configuration (6 bits each from
+// bit 192, or 5 bits each in a corner cell: `narrow`) and takes
+// v = 0 constant 0, v = 1 constant 1, v >= 2 entry v - 2 of the cell's
+// source list. The mesh wires each cell's list onto `source`, entries past
+// the end tied 0, so every selector value outside the list reads 0.
+// =============================================================================
+module sink_mux #(
+  parameter SINKS = 6
+) (
+  input  wire [47:0]      sel,     // configuration bits [192, 240)
+  input  wire             narrow,
+  input  wire [51:0]      source,
+  output wire [SINKS-1:0] sinks
+);
+  wire [63:0] value = {10'd0, source, 2'b10};
+
+  genvar k;
+  generate for (k = 0; k < SINKS; k = k + 1) begin: sink
+    wire [5:0] wide  = sel[6*k +: 6];
+    wire [5:0] five  = {1'b0, sel[5*k +: 5]};
+    wire [5:0] v     = narrow ? five : wide;
+    assign sinks[k] = value[v];
+  end endgenerate
+endmodule
+`default_nettype wire

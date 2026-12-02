@@ -16,6 +16,13 @@ RTL_SOURCES := \
 	src/config_latch.v \
 	src/mesh_soc.v \
 	src/mesh.v \
+	src/tile_io.v \
+	src/tile_timer.v \
+	src/tile_shifter.v \
+	src/tile_crc.v \
+	src/tile_logic.v \
+	src/cell_config.v \
+	src/sink_mux.v \
 	src/io_pe.v \
 	src/timer_pe.v \
 	src/shifter_pe.v \

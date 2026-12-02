@@ -27,8 +27,8 @@
 // Every local is a register (the shifter's word and stop pulses are
 // registered here), so no configuration can close a combinational loop.
 //
-// Configuration vector (cfg), held by config_store:
-//   cell c at [512c, 512c+512):
+// Configuration vector, written a byte at a time through config_store:
+//   cell c at [512c, 512c+512), held in the cell's tile (cell_config):
 //     [  48, 192)  logic cells: LUT field, part 2 (see logic_pe)
 //     [ 192, 312)  sink selectors, sink_bits(c) bits each
 //     [ 312, 368)  logic cells: LUT field, part 3
@@ -40,6 +40,7 @@
 //                    logic  LUT field, part 1
 //                  Shifter and CRC registers are written by the host over
 //                  the parameter port instead.
+//   held by config_store and passed in as cfg_top:
 //   word network at [7680, 7808): see the word_network instance below
 //   window wire w at [7808 + 5w, +5): 0 none, v = 1..16 local v - 1 of the
 //   source window (v - 1 = 4m + k: local k of the window's cell m)
@@ -80,7 +81,13 @@ module mesh (
   input  wire [3:0]    param_cell,
   input  wire [2:0]    param_addr,
   input  wire [15:0]   param_data,
-  input  wire [7967:0] cfg,
+  // configuration: the staged byte write (config_store) for the tiles'
+  // own bits, and the word-network and window-wire bits held by the store
+  input  wire          cfg_strobe,
+  input  wire [9:0]    cfg_addr,
+  input  wire [7:0]    cfg_data,
+  input  wire          cfg_rn,
+  input  wire [287:0]  cfg_top,         // vector bits [7680, 7968)
   input  wire [7:0]    pins,            // pad levels
   output reg  [7:0]    pad_oe,
   output reg  [7:0]    pad_out,
@@ -103,13 +110,6 @@ module mesh (
 );
   localparam N = 15, COLS = 5;
   localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
-  localparam WORD_PORT = 6;
-
-  localparam CELL_BITS = 512;
-  localparam SINK_LSB  = 192;
-  localparam TILE_LSB  = 368;
-  localparam WNET_LSB  = N * CELL_BITS;       // 7680
-  localparam WIRE_LSB  = WNET_LSB + 128;      // 7808
 
   function integer kind(input integer c);
     case (c)
@@ -188,9 +188,6 @@ module mesh (
   function integer sink_bits(input integer c);
     sink_bits = 2 + sink_count(c) > 32 ? 6 : 5;
   endfunction
-  function integer sinks_of(input integer c);
-    sinks_of = kind(c) == LOGIC ? 8 : 6;
-  endfunction
 
   // --------------------------------------------------------- load and run
   // The PEs take their settings over the first eight clocks after reset;
@@ -210,77 +207,83 @@ module mesh (
 
   // ---------------------------------------------------------- shared nets
   wire [3:0]   local_out [0:N-1];
-  wire [7:0]   sinks     [0:N-1];
   wire [7:0]   oe [0:N-1], ov [0:N-1];      // pad requests of the io cells
   wire [31:0]  window_wire;
+  wire         gate_open;                    // the word port's gate sink
 
   // Shifter FIFO handshakes and the CRC <-> shifter link.
   wire [7:0]   rx_byte [0:N-1];
-  wire [N-1:0] rx_req, rx_grant, rx_eop, rx_err, tx_req, tx_grant;
+  wire [N-1:0] rx_req, rx_eop, rx_err, tx_req;
   wire [N-1:0] crc_absorb, crc_bit, crc_emit;       // shifter -> CRC
   wire [N-1:0] crc_tail, crc_ok;                     // CRC -> shifter
   wire [1:0]   crc_link [0:N-1];                     // {east, linked}
 
   // Word network configuration and its shifter endpoints.
-  wire [127:0] wc      = cfg[WNET_LSB +: 128];
+  wire [127:0] wc      = cfg_top[127:0];
   wire [3:0]   rx_cell = wc[112:109];                // shifter feeding the network (15: none)
   wire [3:0]   tx_cell = wc[116:113];                // shifter fed by the network (15: none)
   wire         tap_match, tap_mismatch, wn_rx_ready, wn_tx_valid;
   wire [15:0]  wn_tx;
 
   // ----------------------------------------------------------------- cells
-  genvar c, n, k;
+  // Each cell is one tile (tile_*.v): its configuration, sink selectors, PE
+  // and flags. Everything that depends on the cell number is decoded here
+  // and passed in as a select, so all tiles of a kind are the same block.
+  genvar c, n;
   generate for (c = 0; c < N; c = c + 1) begin: cells
-    localparam COL = c % COLS;
+    localparam COL  = c % COLS;
     localparam EAST = COL < COLS-1 ? c + 1 : c;      // neighbours (itself at an edge)
     localparam WEST = COL > 0      ? c - 1 : c;
-    wire [CELL_BITS-1:0] cc         = cfg[c*CELL_BITS +: CELL_BITS];
-    wire [143:0]         tile_cfg   = cc[TILE_LSB +: 144];
-    wire                 param_here = param_we && param_cell == c;
-    wire [5:0]           s          = sinks[c][5:0];
-    wire [3:0]           pe_out;                     // the PE's locals
+    localparam [0:0] NARROW = sink_bits(c) == 5;
+    localparam [3:0] C4 = c;
 
-    // A CRC's link to the shifter beside it: its register 6, bits [7:6].
-    assign crc_link[c] = tile_cfg[16*6+6 +: 2];
+    wire cfg_sel    = cfg_addr[9:6] == C4;
+    wire param_here = param_we && param_cell == C4;
 
-    if (kind(c) == IO) begin: io_pe
-      io_pe core(.clk(clk), .run(run), .pins(pins), .cfg(tile_cfg[39:0]),
-                   .out(pe_out), .host_ev(host_ev));
-      // Pad A from sinks 0/1, pad B from sinks 2/3. A pad is driven only
-      // while the fabric runs; open drain releases it for a 1.
-      wire [5:0] fa = tile_cfg[45:40], fb = tile_cfg[51:46];
-      wire va = s[0] ^ fa[5], vb = s[2] ^ fb[5];
-      wire ea = run && fa[0] && s[1] && (fa[4] || !va);
-      wire eb = run && fb[0] && s[3] && (fb[4] || !vb);
-      assign oe[c] = (ea ? 8'd1 << fa[3:1] : 8'd0) | (eb ? 8'd1 << fb[3:1] : 8'd0);
-      assign ov[c] = (ea && fa[4] && va ? 8'd1 << fa[3:1] : 8'd0)
-                   | (eb && fb[4] && vb ? 8'd1 << fb[3:1] : 8'd0);
+    // The cell's source list: entry n is a local of a cell in one of its
+    // windows or a window wire entering one of them (sink_items).
+    wire [51:0] source;
+    for (n = 0; n < 52; n = n + 1) begin: src
+      localparam integer ENTRY = sink_entry(c, n);
+      if (ENTRY >= 64)     begin: w assign source[n] = window_wire[ENTRY-64]; end
+      else if (ENTRY >= 0) begin: l assign source[n] = local_out[ENTRY/4][ENTRY%4]; end
+      else                 begin: z assign source[n] = 1'b0; end
+    end
+
+    if (kind(c) == IO) begin: io
+      tile_io tile(
+        .clk(clk), .run(run),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
+        .pins(pins), .host_ev(host_ev), .pad_oe(oe[c]), .pad_out(ov[c]));
     end else begin: no_pads
       assign oe[c] = 8'd0;
       assign ov[c] = 8'd0;
     end
 
-    if (kind(c) == TIMER) begin: timer_pe
-      wire tick, running, configured, level, rise, fall;
-      wire [15:0] captured;
-      // A host write of register 0 sets the limit in counter mode.
-      wire live_we = loaded && param_here && param_addr == 3'd0;
-      timer_pe #(.LIVE(0)) core(
-        .clk(clk), .rst_n(rst_n), .arm(run), .cfg_we(!loaded),
-        .cfg_first(tile_cfg[15:0]), .cfg_period(tile_cfg[31:16]),
-        .live_we(live_we), .live_first(param_data), .live_period(16'd1),
-        .mode(tile_cfg[47:32]), .phase(tile_cfg[63:48]),
-        .start(s[0]), .stop(s[1]), .aux(s[2]),
-        .tick(tick), .running(running), .configured(configured),
-        .level(level), .rise(rise), .fall(fall), .captured(captured));
-      // mode bit 2 selects counter mode: locals {reached, at least}.
-      assign pe_out = tile_cfg[34] ? {2'b0, tick, level} : {fall, rise, level, tick};
+    if (kind(c) == TIMER) begin: timer
+      tile_timer tile(
+        .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]));
     end
 
-    if (kind(c) == SHIFTER) begin: shifter_pe
-      // Fabric lines: 1 start, 2 shift, 3 abort, 4 sample; levels 33 in,
-      // 34 burst end.
-      wire [63:0] lines = {29'b0, s[5], s[4], 1'b0, 27'b0, s[2], s[3], s[1], s[0], 1'b0};
+    if (kind(c) == LOGIC) begin: logic_
+      tile_logic tile(
+        .clk(clk), .rst_n(rst_n), .run(run),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .param_here(param_here), .param_data(param_data),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]));
+    end
+
+    if (kind(c) == SHIFTER) begin: shifter
       // The linked CRC: the one east with link 01, or the one west with 11.
       localparam CRC_E = EAST != c && kind(EAST) == CRC;
       localparam CRC_W = WEST != c && kind(WEST) == CRC;
@@ -288,75 +291,27 @@ module mesh (
       wire west_link = CRC_W && crc_link[WEST] == 2'b11;
       wire tail_in   = east_link ? crc_tail[EAST] : west_link ? crc_tail[WEST] : 1'b0;
       wire ok_in     = east_link ? crc_ok[EAST]   : west_link ? crc_ok[WEST]   : 1'b1;
-
-      // Register 7: a byte the host loads for a host-fed stream. The shifter
-      // takes it at its next byte request; held_full shows it pending.
-      reg [7:0] held;
-      reg       full;
-      always @(posedge clk)
-        if (!rst_n || !run) full <= 1'b0;
-        else if (loaded && param_here && param_addr == 3'd7) begin
-          held <= param_data[7:0];
-          full <= 1'b1;
-        end else if (tx_cell != c && tx_req[c] && full) full <= 1'b0;
-      assign held_full[c] = full;
-      // The grant is the TX source's readiness: the word network's valid,
-      // or the held byte. The shifter reads it only while it requests, so
-      // the request never loops back into its own start decision.
-      assign tx_grant[c] = tx_cell == c ? wn_tx_valid : full;
-
-      wire word, stop, out, active, pulls;
-      wire [15:0] rx_data, status;
-      shifter_pe core(
-        .clk(clk), .rst_n(rst_n), .enable(run),
-        .cfg_we(loaded && param_here), .cfg_addr(param_addr), .cfg_data(param_data),
-        .cfg_bank(2'b11), .ctx_next(1'b0), .lines(lines), .pulls(pulls),
-        .tx_request(tx_req[c]), .tx_grant(tx_grant[c]),
-        .tx_data(tx_cell == c ? wn_tx[7:0] : held), .tx_eop(tx_cell == c && wn_tx[8]),
-        .tx_err(1'b0),
-        .rx_request(rx_req[c]), .rx_grant(rx_grant[c]),
-        .crc_in(tail_in), .crc_ok(ok_in),
+      tile_shifter tile(
+        .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
+        .is_tx(tx_cell == C4), .is_rx(rx_cell == C4),
+        .wn_tx_valid(wn_tx_valid), .wn_tx(wn_tx[8:0]), .wn_rx_ready(wn_rx_ready),
+        .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
-        .out(out), .active(active), .word_pulse(word), .stop_pulse(stop),
-        .rx_data(rx_data), .status(status),
+        .held_full(held_full[c]), .host_valid(host_valid[c]), .rx_pop(rx_pop[c]),
+        .rx_full(rx_full[c]), .rx_over(rx_over[c]), .rx_hold(rx_hold[8*c +: 8]),
+        .crc_tail(tail_in), .crc_ok(ok_in),
         .crc_absorb(crc_absorb[c]), .crc_bit(crc_bit[c]), .crc_emit(crc_emit[c]));
-
-      // word and stop are combinational pulses: register them so every
-      // local leaves its PE from a flop.
-      reg [1:0] pulse_q;
-      always @(posedge clk)
-        if (!rst_n) pulse_q <= 2'b00;
-        else        pulse_q <= {stop, word};
-      assign pe_out = {active, out, pulse_q};
-
-      // Received bytes go to the word network if this is its rx cell, else
-      // to the host's one-byte receive register.
-      assign rx_grant[c]   = rx_cell == c ? rx_req[c] && wn_rx_ready : rx_req[c];
-      assign host_valid[c] = rx_cell != c && rx_req[c];
-      reg [7:0] rx_q;
-      reg       rx_f, rx_o;
-      always @(posedge clk)
-        if (!run) begin
-          rx_f <= 1'b0;
-          rx_o <= 1'b0;
-        end else if (host_valid[c] && (!rx_f || rx_pop[c])) begin
-          rx_q <= rx_byte[c];
-          rx_f <= 1'b1;
-        end else begin
-          if (host_valid[c]) rx_o <= 1'b1;            // a byte arrived while full
-          if (rx_pop[c])     rx_f <= 1'b0;
-        end
-      assign rx_full[c]      = rx_f;
-      assign rx_over[c]      = rx_o;
-      assign rx_hold[8*c+:8] = rx_q;
     end else begin: no_shifter
       assign rx_req[c]       = 1'b0;
       assign rx_byte[c]      = 8'd0;
       assign rx_eop[c]       = 1'b0;
       assign rx_err[c]       = 1'b0;
-      assign rx_grant[c]     = 1'b0;
       assign tx_req[c]       = 1'b0;
-      assign tx_grant[c]     = 1'b0;
       assign crc_absorb[c]   = 1'b0;
       assign crc_bit[c]      = 1'b0;
       assign crc_emit[c]     = 1'b0;
@@ -368,79 +323,34 @@ module mesh (
     end
     assign host_byte[8*c+:8] = rx_byte[c];
 
-    if (kind(c) == CRC) begin: crc_pe
-      // Fabric lines: 1 init, 2 absorb, 3 emit; levels 33 data, 34 level.
-      wire [63:0] lines = {29'b0, s[4], s[3], 1'b0, 28'b0, s[2], s[1], s[0], 1'b0};
+    if (kind(c) == CRC) begin: crc
       // Link inputs from the shifters beside it, {east, west}.
       localparam HAS_E = EAST != c && kind(EAST) == SHIFTER;
       localparam HAS_W = WEST != c && kind(WEST) == SHIFTER;
-      wire [1:0] link_absorb = {HAS_E ? crc_absorb[EAST] : 1'b0, HAS_W ? crc_absorb[WEST] : 1'b0};
-      wire [1:0] link_bit    = {HAS_E ? crc_bit[EAST]    : 1'b0, HAS_W ? crc_bit[WEST]    : 1'b0};
-      wire [1:0] link_emit   = {HAS_E ? crc_emit[EAST]   : 1'b0, HAS_W ? crc_emit[WEST]   : 1'b0};
-      wire ok, out, tail;
-      wire [31:0] value;
-      crc_pe core(
-        .clk(clk), .rst_n(rst_n), .enable(run),
-        .cfg_we(loaded && param_here), .cfg_addr(param_addr), .cfg_data(param_data),
-        .lines(lines), .link_absorb(link_absorb), .link_bit(link_bit), .link_emit(link_emit),
-        .out(out), .tail_out(tail), .ok(ok), .value(value));
-      assign crc_tail[c] = tail;
-      assign crc_ok[c]   = ok;
-      if (c == WORD_PORT) begin: word_port
-        assign pe_out = {tap_mismatch, tap_match, tile_cfg[16*6+10] ? out : rd_valid, ok};
-      end else begin: plain
-        assign pe_out = {2'b0, out, ok};
-      end
+      tile_crc tile(
+        .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
+        .rd_valid(rd_valid), .tap_match(tap_match), .tap_mismatch(tap_mismatch),
+        .gate_open(gate_open),
+        .link_absorb({HAS_E ? crc_absorb[EAST] : 1'b0, HAS_W ? crc_absorb[WEST] : 1'b0}),
+        .link_bit   ({HAS_E ? crc_bit[EAST]    : 1'b0, HAS_W ? crc_bit[WEST]    : 1'b0}),
+        .link_emit  ({HAS_E ? crc_emit[EAST]   : 1'b0, HAS_W ? crc_emit[WEST]   : 1'b0}),
+        .crc_link(crc_link[c]), .crc_tail(crc_tail[c]), .crc_ok(crc_ok[c]));
     end else begin: no_crc
+      assign crc_link[c] = 2'b00;
       assign crc_tail[c] = 1'b0;
       assign crc_ok[c]   = 1'b0;
     end
-
-    if (kind(c) == LOGIC) begin: logic_pe
-      logic_pe core(
-        .clk(clk), .rst_n(rst_n), .run(run),
-        .cfg({cc[312 +: 56], cc[48 +: 144], tile_cfg}),
-        .in(sinks[c]), .hw(param_here), .hdata(param_data[3:0]), .hmask(param_data[7:4]),
-        .loc(pe_out));
-    end
-
-    assign local_out[c] = pe_out;
-
-    // Sinks: selector v picks 0, 1 or entry v - 2 of the cell's list.
-    localparam SB = sink_bits(c), L = sink_count(c);
-    localparam [31:0] USED = 2 + L;
-    localparam [5:0]  LIMIT = USED[5:0];      // selector values 0..LIMIT-1 are used
-    wire [63:0] source;
-    assign source[1:0] = 2'b10;
-    for (n = 0; n < 52; n = n + 1) begin: src
-      localparam integer ENTRY = sink_entry(c, n);
-      if (ENTRY >= 64)     begin: w assign source[2+n] = window_wire[ENTRY-64]; end
-      else if (ENTRY >= 0) begin: l assign source[2+n] = local_out[ENTRY/4][ENTRY%4]; end
-      else                 begin: z assign source[2+n] = 1'b0; end
-    end
-    assign source[63:54] = 10'd0;
-    for (k = 0; k < 8; k = k + 1) begin: sink
-      if (k < sinks_of(c)) begin: used
-        wire [SB-1:0] v  = cc[SINK_LSB + SB*k +: SB];
-        wire [5:0]    vi = {{(6-SB){1'b0}}, v};
-        assign sinks[c][k] = vi < LIMIT ? source[vi] : 1'b0;
-      end else begin: unused
-        assign sinks[c][k] = 1'b0;
-      end
-    end
-
-    // Sticky flags for the host's waits.
-    reg [3:0] seen_q;
-    always @(posedge clk)
-      if (!run || seen_clear) seen_q <= 4'd0;
-      else                    seen_q <= seen_q | local_out[c];
-    assign seen[4*c+:4] = seen_q;
   end endgenerate
 
   // ---------------------------------------------------------- window wires
   // Wire w = 4h + 2r + t leaves window h for the window two columns over in
   // row r. Selector v picks local v - 1 of window h (0: none).
-  genvar h, m;
+  genvar h, m, k;
   generate for (h = 0; h < 8; h = h + 1) begin: window
     wire [15:0] locals;
     for (m = 0; m < 4; m = m + 1) begin: member
@@ -448,7 +358,7 @@ module mesh (
       assign locals[4*m +: 4] = local_out[CELL];
     end
     for (k = 0; k < 4; k = k + 1) begin: wire_out
-      wire [4:0] v = cfg[WIRE_LSB + 5*(4*h+k) +: 5];
+      wire [4:0] v = cfg_top[128 + 5*(4*h+k) +: 5];
       wire [3:0] i = v[3:0] - 4'd1;                  // v in 1..16 -> local 0..15
       assign window_wire[4*h+k] = v != 5'd0 && v <= 5'd16 ? locals[i] : 1'b0;
     end
@@ -480,7 +390,7 @@ module mesh (
     .esc_match0(wc[39:32]), .esc_match1(wc[47:40]), .esc_byte(wc[55:48]),
     .esc_repl0(wc[63:56]), .esc_repl1(wc[71:64]),
     .cmp_value(wc[87:72]), .cmp_mask(wc[103:88]),
-    .gate_open(sinks[WORD_PORT][5]), .cmp_match(cmp_match),
+    .gate_open(gate_open), .cmp_match(cmp_match),
     .split_msb_first(wc[104]), .tap_sel(wc[108:105]),
     .tap_match(tap_match), .tap_mismatch(tap_mismatch),
     .rd_data(rd_data), .rd_valid(rd_valid), .rd_ready(rd_ready),

@@ -1,7 +1,7 @@
 # Mesh chip timing constraints: LibreLane's base constraints as written for
 # this design (final/sdc of run 45938462096), plus the configuration store.
 #
-# The store's latches (mesh_cfg LATCH=1) open on `strobe` AND a byte decode.
+# The store's latches (config_store, cell_config) open on `strobe` AND a byte decode.
 # `strobe` is a flop clocked by clk, so it is declared a generated clock at
 # that flop's output: OpenSTA then times every latch's data (d_q, from clk)
 # against its enable, instead of leaving 4,156 latch pins unclocked (run
@@ -113,7 +113,7 @@ set_max_fanout 10.0000 [current_design]
 # on a clk edge, fall on the next), not a 50% clock: run 45962489266 timed
 # it as one and reported a -10.9 ns gating hold at its assumed fall.
 create_generated_clock -name cfg_strobe -source [get_ports {clk}] -edges {1 3 5} \
-    [get_pins -of_objects [get_nets {store.strobe}] -filter "direction == output"]
+    [get_pins {store.strobe_ff/Q}]
 set_propagated_clock [get_clocks {cfg_strobe}]
 set_false_path -from [get_clocks {cfg_strobe}] -to [get_clocks {clk}]
 # The latches close on cfg_strobe's fall, the clk edge after it rose, so
@@ -132,7 +132,7 @@ set_false_path -from [get_clocks {cfg_strobe}] -to [get_clocks {clk}]
 # is the real launch.
 set_multicycle_path -setup 2 -from [get_clocks {clk}] -to [get_clocks {cfg_strobe}]
 # Hold: no clk-launched signal into the store's latches or enable gates
-# can change near a strobe edge, by construction (src/mesh_cfg.v):
+# can change near a strobe edge, by construction (src/config_store.v):
 #   - a_q (the enable decode, gating checks) and d_q (latch D) load only
 #     when !busy, and busy = staged | strobe | settle, so after a write
 #     staged at clock 0 (strobe falls, latches close, at clock 2) they

@@ -1,16 +1,13 @@
 `default_nettype none
 // =============================================================================
-// config_store: the configuration store.
+// config_store: the configuration store's write path.
 //
 // The host writes the configuration vector (mesh.v describes its layout) a
-// byte at a time: byte b holds vector bits [8b, 8b+8). Only the bits the
-// mesh reads are stored (one reset latch each); every other bit reads 0:
-//   - sink selectors: 36 bits per cell (6 sinks x 6 bits), 48 for a logic
-//     cell (8 sinks);
-//   - io and timer cells: their tile field (52 and 64 bits);
-//   - the CRC: its shifter link and word-port select (3 bits);
-//   - logic cells: the LUT field ([48, 192), [312, 512) of the cell);
-//   - the word network (117 bits) and the window wires (160 bits).
+// byte at a time: byte b holds vector bits [8b, 8b+8). The bits live where
+// they are read, one reset latch each, and every unused bit reads 0:
+//   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
+//   - the word network (117 bits) and the window wires (160 bits) here,
+//     bytes [960, 996), output as cfg_top (vector bits [7680, 7968)).
 //
 // A write is staged so each latch enable is glitch-free by construction:
 //   clock 0  address and data are registered (busy rises)
@@ -19,39 +16,35 @@
 //   clock 2  strobe falls; the latches close on the still-held data
 //   clock 3  busy falls: the next write may change address and data
 // The host holds a write while busy. Reset and `clear` (registered first)
-// empty the store. The host writes it only while the mesh is held, so the
-// PEs load from a complete configuration when the hold is released.
+// empty the store (latch_rn). The host writes it only while the mesh is
+// held, so the PEs load from a complete configuration when the hold is
+// released.
+//
+// The tiles' latches open on the same staged write: strobe, addr_q, data_q
+// and latch_rn go to the mesh. mesh_chip.sdc times every latch against the
+// generated clock on the `strobe` flop (store.strobe_ff/Q).
 // =============================================================================
 module config_store (
-  input  wire          clk,
-  input  wire          rst_n,
-  input  wire          clear,
-  input  wire          we,
-  input  wire [9:0]    addr,
-  input  wire [7:0]    data,
-  output wire          busy,
-  output wire [7967:0] cfg
+  input  wire         clk,
+  input  wire         rst_n,
+  input  wire         clear,
+  input  wire         we,
+  input  wire [9:0]   addr,
+  input  wire [7:0]   data,
+  output wire         busy,
+  // the staged write, for the tiles' latches
+  output wire         strobe,
+  output reg  [9:0]   addr_q,
+  output reg  [7:0]   data_q,
+  output wire         latch_rn,
+  // the bits held here
+  output wire [287:0] cfg_top
 );
-  localparam CFG_BITS = 7968, NBYTES = CFG_BITS / 8;
-  localparam CELL_BITS = 512, CELLS_END = 15 * CELL_BITS;
+  localparam TOP_BYTE = 960;                 // vector bit 7680
 
-  // Is vector bit i read by the mesh?
+  // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
   function used(input integer i);
-    integer c, o;
-    begin
-      c = i / CELL_BITS;
-      o = i % CELL_BITS;
-      if (i >= CELLS_END + 128)    used = 1;                  // window wires
-      else if (i >= CELLS_END)     used = i - CELLS_END < 117; // word network
-      else if (o >= 192 && o < 312) used = o - 192 < (c == 1 || c == 3 || c == 12 ? 48 : 36);
-      else case (c)
-        1, 3, 12:             used = (o >= 48 && o < 192) || o >= 312;  // logic: LUT field
-        2, 9:                 used = o >= 368 && o < 368 + 52;          // io
-        4, 8, 10, 11, 13, 14: used = o >= 368 && o < 368 + 64;          // timer
-        6:                    used = o == 368+102 || o == 368+103 || o == 368+106; // crc
-        default:              used = 0;                                  // shifters
-      endcase
-    end
+    used = i >= 128 || i < 117;              // window wires; word network
   endfunction
   function byte_used(input integer b);
     integer j;
@@ -62,15 +55,12 @@ module config_store (
     end
   endfunction
 
-  reg [9:0] addr_q;
-  reg [7:0] data_q;
-  reg       staged, strobe, settle, clear_q;
+  reg staged, settle, clear_q;
   always @(posedge clk)
     if (!rst_n) begin
       addr_q  <= 10'd0;
       data_q  <= 8'd0;
       staged  <= 1'b0;
-      strobe  <= 1'b0;
       settle  <= 1'b0;
       clear_q <= 1'b0;
     end else begin
@@ -80,24 +70,35 @@ module config_store (
         data_q <= data;
       end
       staged <= we && !busy;
-      strobe <= staged;
       settle <= strobe;
     end
-  assign busy = staged || strobe || settle;
-  wire latch_rn = rst_n && !clear_q;
+
+  // The strobe flop is a kept IHP cell, store.strobe_ff, so the SDC can name
+  // its Q pin as the generated clock's source whatever synthesis calls the
+  // net (a synchronous reset, as the other staging flops).
+`ifdef SYNTHESIS
+  (* keep *) sg13cmos5l_dfrbpq_1 strobe_ff(.CLK(clk), .D(rst_n && staged), .RESET_B(1'b1), .Q(strobe));
+`else
+  reg strobe_q;
+  always @(posedge clk) strobe_q <= rst_n && staged;
+  assign strobe = strobe_q;
+`endif
+  assign busy     = staged || strobe || settle;
+  assign latch_rn = rst_n && !clear_q;
 
   genvar b, j;
-  generate for (b = 0; b < NBYTES; b = b + 1) begin: byte_
+  generate for (b = 0; b < 36; b = b + 1) begin: byte_
     localparam USED = byte_used(b);              // constant: evaluated at elaboration
-    wire en = USED && strobe && addr_q == b;
+    localparam [9:0] ADDR = TOP_BYTE + b;
+    wire en = USED && strobe && addr_q == ADDR;
     for (j = 0; j < 8; j = j + 1) begin: bit_
-      if (used(8*b + j)) begin: stored
-        config_latch latch(.d(data_q[j]), .en(en), .rn(latch_rn), .q(cfg[8*b + j]));
+      localparam BIT = used(8*b + j);
+      if (BIT) begin: stored
+        config_latch latch(.d(data_q[j]), .en(en), .rn(latch_rn), .q(cfg_top[8*b + j]));
       end else begin: zero
-        assign cfg[8*b + j] = 1'b0;
+        assign cfg_top[8*b + j] = 1'b0;
       end
     end
   end endgenerate
 endmodule
-
 `default_nettype wire
