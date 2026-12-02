@@ -88,7 +88,8 @@ module config_store (
 
   genvar b, j;
   generate for (b = 0; b < NBYTES; b = b + 1) begin: byte_
-    wire en = byte_used(b) && strobe && addr_q == b;
+    localparam USED = byte_used(b);              // constant: evaluated at elaboration
+    wire en = USED && strobe && addr_q == b;
     for (j = 0; j < 8; j = j + 1) begin: bit_
       if (used(8*b + j)) begin: stored
         config_latch latch(.d(data_q[j]), .en(en), .rn(latch_rn), .q(cfg[8*b + j]));

@@ -282,8 +282,10 @@ module mesh (
       // 34 burst end.
       wire [63:0] lines = {29'b0, s[5], s[4], 1'b0, 27'b0, s[2], s[3], s[1], s[0], 1'b0};
       // The linked CRC: the one east with link 01, or the one west with 11.
-      wire east_link = EAST != c && kind(EAST) == CRC && crc_link[EAST] == 2'b01;
-      wire west_link = WEST != c && kind(WEST) == CRC && crc_link[WEST] == 2'b11;
+      localparam CRC_E = EAST != c && kind(EAST) == CRC;
+      localparam CRC_W = WEST != c && kind(WEST) == CRC;
+      wire east_link = CRC_E && crc_link[EAST] == 2'b01;
+      wire west_link = CRC_W && crc_link[WEST] == 2'b11;
       wire tail_in   = east_link ? crc_tail[EAST] : west_link ? crc_tail[WEST] : 1'b0;
       wire ok_in     = east_link ? crc_ok[EAST]   : west_link ? crc_ok[WEST]   : 1'b1;
 
@@ -442,7 +444,8 @@ module mesh (
   generate for (h = 0; h < 8; h = h + 1) begin: window
     wire [15:0] locals;
     for (m = 0; m < 4; m = m + 1) begin: member
-      assign locals[4*m +: 4] = local_out[win_cell(h, m)];
+      localparam CELL = win_cell(h, m);
+      assign locals[4*m +: 4] = local_out[CELL];
     end
     for (k = 0; k < 4; k = k + 1) begin: wire_out
       wire [4:0] v = cfg[WIRE_LSB + 5*(4*h+k) +: 5];
