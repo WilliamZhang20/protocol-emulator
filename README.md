@@ -2,59 +2,44 @@
 
 # Spatial Protocol Emulator
 
-**This branch is a two-SRAM placement experiment.** Its chip top and host
-interface differ from the previous protocol emulator described below. See
-[PLACEMENT_EXPERIMENT.md](PLACEMENT_EXPERIMENT.md) for the actual design and
-test commands. The earlier chip remains in the branch history.
+A Tiny Tapeout chip (IHP SG13CMOS5L) that speaks serial protocols on its
+pins without any of them built into the hardware: a 3 x 5 fabric of
+timers, shifters, a CRC engine, logic cells and pin PEs, wired by
+configuration and fed from two SRAM banks. Programs come from the
+protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
 
-A Tiny Tapeout chip that speaks serial protocols on its pins (UART, SPI,
-I²C, PS/2, low-speed USB, 10BASE-T Ethernet, CAN, JTAG, SWD, 1-Wire, I²S,
-WS2812, DMX512, HDLC, VGA and more) without any of them being built into
-the hardware.
+## RTL (`src/`)
 
-Instead, the chip has general-purpose hardware blocks: timers, shifters,
-counters, a CRC engine, small logic cells and pin drivers. A program in
-on-chip memory **connects** these blocks for one protocol, then steps
-aside. The connected blocks run every clock cycle on their own, so every
-bit comes out at exactly the right time.
+One module per file, named after the file.
 
-New to the project? Start with [docs/README.md](docs/README.md).
+| File | Role |
+|---|---|
+| `project.v` | chip top (`tt_um_protocol_emulator`) |
+| `host_interface.v` | host commands on the TT pins, control registers |
+| `config_store.v`, `config_latch.v` | configuration store, one latch per used bit |
+| `mesh_soc.v` | the mesh, SRAM streams and packet queue |
+| `mesh.v` | 15 PEs, switch windows, word-network wiring |
+| `io_pe.v`, `timer_pe.v`, `shifter_pe.v`, `crc_pe.v`, `logic_pe.v` | the PEs |
+| `config_bank.v` | a PE configuration register |
+| `word_network.v` | 16-bit stream switch and word stages |
+| `stream_reader.v`, `stream_writer.v` | SRAM stream engines |
+| `stream_memory.v`, `stream_bank.v` | two SRAM banks, round-robin per bank |
+| `sram_wrapper.v`, `sram_pin_*.v` | the SRAM macro with its pin flops, delay chains and buffers |
 
 ## Local verification
 
-Python dependencies are isolated in `.venv`; RTL/formal tools can be supplied by
-the YosysHQ OSS CAD Suite under `.tools/oss-cad-suite` or through `PATH`.
+Python dependencies live in `.venv`; the RTL and formal tools come from the
+YosysHQ OSS CAD Suite in `.tools/oss-cad-suite` or `PATH`.
 
 ```sh
 uv venv --python 3.12
 uv pip install --python .venv/bin/python -r test/requirements.txt pytest
 export PATH="$PWD/.tools/oss-cad-suite/bin:$PWD/.venv/bin:$PATH"
-make verify
+make verify      # lint, synthesis checks, unit tests, chip regression
+make formal      # SymbiYosys proofs of the PEs and the SRAM wrapper
+make help        # every target
 ```
 
-`make verify` runs:
-
-- full-hierarchy Verilator lint;
-- `dead-check`: Verilator unused/undriven signals plus yosys constant or
-  never-active flip-flops (must be zero);
-- a flattened-synthesis check that requires the LibreLane-visible SRAM instance
-  to be named `program_memory.sram`;
-- a GDS configuration preflight for the SRAM views, placement, supply hooks,
-  required Metal4 PDN, and the SRAM Metal3 M3.f keepout;
-- a standalone compile/test of the delivered foundry SRAM model;
-- cocotb tests of every protocol through the top-level pins, against
-  models of the devices on the other end; and
-- formal checks of every block and of the whole core, with unbounded proofs
-  where they converge, cover traces, and mutation testing, and protocol
-  proofs that run whole protocol programs on the whole core.
-
-Individual commands include `make lint`, `make dead-check`, `make synth-check`,
-`make gds-config-check`, `make memory-test`, `make sim`, and `make formal`.
-
-## Documentation
-
-- [Start here: reading order and glossary](docs/README.md)
-- [External hardware, pins, and clocks](docs/hardware.md)
-- [Dynamic verification](test/README.md)
-- [Formal verification](formal/README.md)
-- [Tiny Tapeout datasheet text](docs/info.md)
+`make precommit` (lint and the chip regression) is the pre-commit hook;
+`make install-hooks` enables it. See [test/README.md](test/README.md) and
+[formal/README.md](formal/README.md).

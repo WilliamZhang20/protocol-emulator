@@ -19,8 +19,8 @@ CONFIG_PATH = ROOT / "src" / "config.json"
 MACRO_NAME = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
 CORE_X0, CORE_X1 = 2.88, 1721.28  # 13-openroad-floorplan rows
 INSTANCES = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory.sram": [2.88, 81],
-    "fabric.memory.row2_col2.bank.macro_bank.memory.sram": [1574.4, 81],
+    "fabric.memory.bank0.ram.sram": [2.88, 81],
+    "fabric.memory.bank1.ram.sram": [1574.4, 81],
 }
 MACRO_DIR = ROOT / "macro" / MACRO_NAME
 PDN_CONFIG_PATH = ROOT / "src" / "pdn_cfg.tcl"

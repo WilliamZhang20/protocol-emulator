@@ -4,7 +4,7 @@ the Tiny Tapeout pins only, so the same test runs on the RTL and on the
 gate-level netlist (AGENTS.md).
 
 The host side is test_mesh_compiled's runner with a port that speaks the
-chip's host link (src/mesh_host.v): ui = data, uio[4:2] = command, uio[1]
+chip's host link (src/host_interface.v): ui = data, uio[4:2] = command, uio[1]
 = strobe, uo = the last read byte. Configuration bytes, SRAM, stream
 descriptors, flags, events and parameters are all addresses. The protocol
 pads are uio 0, 5, 6, 7 (mesh pads 0-3), wired-AND with the peers and
@@ -24,27 +24,22 @@ COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
 
 
 def pe_held_cells():
-    """The chip's PE-held cells (src/project.v PE_HELD; mesh.v): {cell:
-    first register} for each shifter (tile word w is register w + 1) and CRC
-    (register w), whose registers the host writes over the parameter port.
-    Empty without PE_HELD. Read from project.v, the one place the chip's
-    kinds are set."""
+    """The chip's PE-held cells: {cell: first register} for each shifter
+    (tile word w is register w + 1) and CRC (register w), whose registers
+    the host writes over the parameter port. Read from mesh.v's kind()
+    table, the one place the chip's cell kinds are set; a table that cannot
+    be read fails loudly instead of silently skipping the register writes."""
     import re
-    src = (ROOT / 'src/project.v').read_text()
-    held = re.search(r'localparam PE_HELD=(\d+);', src)
-    if not held or not int(held.group(1)):
-        return {}
-    num = lambda name: int(re.search(rf'\b{name}=(\d+)\'d(\d+)', src).group(2))
-    kinds, logic, none, cnt = num('KINDS'), num('LOGIC'), num('NONE'), num('CNT')
+    src = (ROOT / 'src/mesh.v').read_text()
+    body = re.search(r'function integer kind\(.*?endfunction', src, re.S)
+    assert body, 'src/mesh.v: no kind() function'
     out = {}
-    for c in range(15):
-        if (logic | none | cnt) >> c & 1:
-            continue
-        k = kinds >> 2 * c & 3
-        if k == 2:
-            out[c] = 1
-        elif k == 3:
-            out[c] = 0
+    for cells, name in re.findall(r'^\s*([\d,\s]+):\s*kind = (\w+);', body.group(0), re.M):
+        first = {'SHIFTER': 1, 'CRC': 0}.get(name)
+        if first is not None:
+            for c in cells.split(','):
+                out[int(c)] = first
+    assert sorted(out) == [0, 5, 6, 7], f'unexpected PE-held cells {out}'
     return out
 
 
@@ -231,7 +226,7 @@ class ChipPort:
                 return hi << 8 | lo
 
     async def packet_head(self):
-        """(end, err) of the oldest received packet (mesh_host register 07,
+        """(end, err) of the oldest received packet (host_interface register 07,
         1E/1F), or None."""
         st = await self.read(CTL + 0x07)
         if st & 0x40:

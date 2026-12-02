@@ -13,7 +13,7 @@ Install the YosysHQ OSS CAD Suite, then run from the repository root:
 ```sh
 make formal                 # every target, then the mutation check
 make -C formal list         # target names
-make -C formal fabric_shifter
+make -C formal shifter_pe
 ```
 
 Results and counterexample traces are written beneath `build/formal/`.
@@ -24,12 +24,11 @@ of N checks every input sequence of N cycles from reset.
 
 | Target | Tasks | Checked behavior |
 | --- | --- | --- |
-| `program_memory` | BMC, proof, cover | Masked writes and synchronous reads of the SRAM wrapper against a tracked-address abstraction of the macro. |
-| `fabric_shifter` | BMC (24 cycles), cover | `out` equals an independently built frame (pre/data in both bit orders/parity/post, lead mode), including gapless restarts and burst mode (words chained with no inner framing, end latch, FIFO underrun, eop-tagged end) and injected parity errors, and the abort line (the frame in progress is dropped with no word pulse or push); with the input looped back, a fully sampled frame reproduces the word in `rx_data` and in every RX push; FIFO requests hold until granted; overrun is flagged; RX pushes are tagged eop exactly at the end of a burst frame and, with the frame fully sampled in loopback, err exactly when its parity was injected. |
-| `fabric_shifter` (coder) | BMC (30 cycles), cover | Bit coder, sending: the harness counts the bits on the line itself (no access to the tile's run counter); for any stuff length 1-7, either run kind, word length, bit order, FIFO data and timing, and a 0-3 bit CRC tail, no run is longer than N, across burst words, back-to-back frames and the tail. |
-| `fabric_counter` | BMC, proof, cover | Count, threshold level (registered, yet equal to the live compare on every cycle) and hit pulse against a per-mode reference (event count, run of ones/zeros/equal bits) with clear priority, including saturation at 255. |
-| `fabric_shifter` (manch) | BMC (30 cycles), cover | Bit coder, Manchester sending: counting ticks from the start from idle (no access to the tile's half-bit state), every odd tick is mid-bit and flips the line, for any word length, bit order, idle level, FIFO data and timing, 0-3 bit CRC tail and stuffing, across burst words and back-to-back frames. |
-| `fabric_crc` | BMC, proof, cover | The 32-bit configuration against the mirror-image reflected LFSR used by software on every absorb and emit (each with or without its gate level), init, output bit, linked-tail lookahead bit and (registered) residue match. |
+| `sram_wrapper` | BMC, proof, cover | Masked writes and synchronous reads of the SRAM wrapper against a tracked-address abstraction of the macro. |
+| `shifter_pe` | BMC (24 cycles), cover | `out` equals an independently built frame (pre/data in both bit orders/parity/post, lead mode), including gapless restarts and burst mode (words chained with no inner framing, end latch, FIFO underrun, eop-tagged end) and injected parity errors, and the abort line (the frame in progress is dropped with no word pulse or push); with the input looped back, a fully sampled frame reproduces the word in `rx_data` and in every RX push; FIFO requests hold until granted; overrun is flagged; RX pushes are tagged eop exactly at the end of a burst frame and, with the frame fully sampled in loopback, err exactly when its parity was injected. |
+| `shifter_pe` (coder) | BMC (30 cycles), cover | Bit coder, sending: the harness counts the bits on the line itself (no access to the tile's run counter); for any stuff length 1-7, either run kind, word length, bit order, FIFO data and timing, and a 0-3 bit CRC tail, no run is longer than N, across burst words, back-to-back frames and the tail. |
+| `shifter_pe` (manch) | BMC (30 cycles), cover | Bit coder, Manchester sending: counting ticks from the start from idle (no access to the tile's half-bit state), every odd tick is mid-bit and flips the line, for any word length, bit order, idle level, FIFO data and timing, 0-3 bit CRC tail and stuffing, across burst words and back-to-back frames. |
+| `crc_pe` | BMC, proof, cover | The 32-bit configuration against the mirror-image reflected LFSR used by software on every absorb and emit (each with or without its gate level), init, output bit, linked-tail lookahead bit and (registered) residue match. |
 
 The proofs are unbounded (`abc pdr`). PDR did not converge on the shifter
 within 30 minutes, nor did k-induction (its reference model counts
@@ -40,19 +39,23 @@ Each target also has cover statements so over-constrained harnesses are
 visible: a pulled three-word burst framed by start and stop bits, SRAM
 readback, and so on.
 
-The `lane_controller`, `grid_timer` and `grid_lane_core` targets (and their
-`-mutations` jobs) are listed in `formal/Makefile`; CI runs every target as
-its own job (`.github/workflows/formal.yaml`).
+The `timer_pe` target (and the `-mutations` jobs) are listed in
+`formal/Makefile`; CI runs every target as its own job
+(`.github/workflows/formal.yaml`). Its counter-mode proof checks the
+timer against `timer_pe/fabric_counter.v`, a reference model that is not
+part of the chip.
 
 
 
-## Removed (2026-11-30)
+## Removed
 
 The pre-mesh design (protocol_emulator_core, its byte-code controller,
 host_interface, byte_fifo, byte tiles and the old timer/edge/logic cells)
 was deleted with its proofs: the whole-core protocol proofs (`protocols/`,
 `slurm/`), their targets and mutations, and the manual `formal-legacy`
-workflow. They are in the history (e.g. commit 3bfb547).
+workflow. They are in the history (e.g. commit 3bfb547). The lane controller,
+lane core and standalone counter proofs went with the non-chip RTL
+(tag archive/pre-rtl-cleanup).
 
 ## Mutation check
 
@@ -62,9 +65,8 @@ target to reject every one (the repository RTL is never modified):
 
 | Target | Mutations |
 | --- | --- |
-| `fabric_shifter` | RX bit order; burst end latch forgotten; pre bits repeated between burst words; RX eop tag lost; bit coder stuffs one bit late; stuffing run restarts at every word; Manchester mid-bit tick not flipping the line |
-| `fabric_counter` | wrong run-of-equal restart value; threshold level one cycle late |
-| `fabric_crc` | feedback ignoring data; absorb gate ignored |
+| `shifter_pe` | RX bit order; burst end latch forgotten; pre bits repeated between burst words; RX eop tag lost; bit coder stuffs one bit late; stuffing run restarts at every word; Manchester mid-bit tick not flipping the line |
+| `crc_pe` | feedback ignoring data; absorb gate ignored |
 
 CI runs it as the `mutation-check` job of `formal.yaml`. Seven older
 mutations were dropped on 2026-11-30 because their anchor text no longer
@@ -72,7 +74,7 @@ exists in the RTL (it only ran in the manual legacy workflow, so they had
 drifted): shifter TX bit order, parity polarity, overrun lost, injected
 parity error ignored, abort ignored, Manchester advancing every tick, and
 the CRC tail lookahead. The shifter and CRC keep their own mutation jobs
-(`fabric_shifter-mutations`, `fabric_crc-mutations`).
+(`shifter_pe-mutations`, `crc_pe-mutations`).
 
 ## Adding a block
 

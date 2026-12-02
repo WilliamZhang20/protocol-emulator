@@ -9,53 +9,71 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-This chip speaks serial protocols on its pins, but none of them is built
-into the hardware. Instead it has general-purpose blocks:
+The chip speaks serial protocols on its pins (UART, SPI, I2C, PS/2,
+low-speed USB, 10BASE-T Ethernet, JTAG, SWD and others), but none of them
+is built into the hardware. It is a small reconfigurable fabric of 15
+processing elements (PEs) in a 3 x 5 grid:
 
-- 4 timers, 2 shifters and 2 counters;
-- a CRC engine;
-- 8 small logic cells and 8 pin drivers;
-- 8 byte tiles for packet work: escaping, checksums, filtering.
+| | col 0 | col 1 | col 2 | col 3 | col 4 |
+|---|---|---|---|---|---|
+| row 0 | shifter | logic | io | logic | timer |
+| row 1 | shifter | CRC | shifter | timer | io |
+| row 2 | timer | timer | logic | timer | timer |
 
-A program in on-chip SRAM **connects** these blocks for one protocol,
-through 64 shared wires, then steps aside. The connected blocks run every
-clock cycle on their own, so the timing is exact. A tiny controller (PX8)
-loads the setup and makes the step-by-step decisions, but it never drives
-a pin or times a bit. Every block holds two setups, and can switch
-between them in one step.
+- **io**: watches the pins (levels and edges) and drives the pads.
+- **timer**: bit timing, timeouts and counting (also a counter).
+- **shifter**: frames, sends and receives words, with bit stuffing, NRZI,
+  Manchester and parity.
+- **CRC**: any CRC up to 32 bits, linked to the shifter beside it.
+- **logic**: eight 4-input LUTs with registers, or a small state machine.
 
-UART, SPI (master and slave), I2C (master and slave), PS/2 (device and
-host), low-speed USB, 10BASE-T Ethernet, CAN 2.0A, JTAG, SWD, 1-Wire,
-I2S, WS2812, DMX512, synchronous HDLC, async HDLC/PPP, SLIP, a 74HC595/165
-GPIO expander, a quadrature decoder and VGA are all programs, each tested
-against a model of the other end; eight are also formally proven on the
-whole core. See [the documentation](README.md).
+PEs are wired together through eight overlapping 2 x 2 switch windows. A
+16-bit word network connects the shifters to two 1 KB SRAM banks through
+stream engines, with optional escape, compare, gate, split and interleave
+stages on the way.
+
+A program (written in the protocol-emulator-compiler's language) is a
+configuration of these PEs and wires. The host loads it, releases the
+fabric, and the fabric then runs the protocol every clock cycle on its
+own, so bit timing is exact.
 
 ## How to test
 
-Load a program and payload over the nibble host link on `ui_in`, start the
-engine, and observe the protocol on `uio[7:0]`. Hold each host command and
-each `8'h00` separator for at least 2 clocks. Each shifter has its own TX
-and RX FIFO channel; host command `E` selects the one the FIFO commands
-use. Run `make verify` for lint,
-dead-logic detection, cocotb protocol tests, and formal checks.
+The host (for example the RP2040 on the demo board) talks to the chip
+over `ui_in[7:0]` (data), `uio[1]` (strobe: one command per rising edge)
+and `uio[4:2]` (command). Read data appears on `uo_out[7:0]`.
+
+| Command | Action |
+|---|---|
+| 0 | address[7:0] = data |
+| 1 | address[15:8] = data |
+| 2 | write data at address, then address + 1 |
+| 3 | read address onto `uo_out`, then address + 1 |
+| 4 | host events: data[3:0] for one clock |
+| 5 | clear the sticky flags |
+
+Address map: `0x0000-0x07FF` SRAM (bit 10 selects the bank),
+`0x1000-0x13E3` configuration bytes (written while the fabric is held),
+`0x2000-` control registers (run/hold, stream start, packet queue, PE
+parameters, flags). `src/mesh_host.v` lists every register.
+
+To run a protocol: hold the fabric (reset state), write its configuration
+bytes, write the PE parameters, release the hold, set run, then move data
+through the SRAM streams or the per-shifter receive registers. Run
+`make sim` for the regression that runs every compiled program this way.
 
 ## External hardware
 
-All pins are 3.3 V digital and inputs are not 5 V tolerant. Default
-protocol pins follow the Tiny Tapeout recommended pinouts:
+The four protocol pads are `uio[0]`, `uio[5]`, `uio[6]` and `uio[7]`
+(pads 0-3). Each is an input until a program drives it, open drain or
+push-pull as configured. All pins are 3.3 V and not 5 V tolerant.
 
-- **UART:** `uio[1]` TXD, `uio[2]` RXD. Any 3.3 V USB-UART Pmod.
-- **SPI:** `uio[0..3]` CS/MOSI/MISO/SCK. Direct to 3.3 V devices.
-- **I2C:** `uio[2]` SCL, `uio[3]` SDA. Needs 2.2–4.7 kΩ pull-ups to 3.3 V.
-- **PS/2:** `uio[4]` CLK, `uio[5]` DATA. Needs a 5 V ↔ 3.3 V
-  bidirectional level shifter.
-- **Low-speed USB:** `uio[4]` D+, `uio[5]` D−. Needs series resistors and a
-  1.5 kΩ (device) or 15 kΩ (host) termination; a buffer helps on long
-  cables.
-- **10BASE-T:** `uio[6]` TD+, `uio[7]` TD− (send), `uio[4]` RD (receive).
-  Needs a 40 MHz clock, a line driver, a resistor network, magnetics, and
-  a receive comparator.
-
-See [hardware.md](hardware.md) for clock choices, host-link timing, and
-details.
+- **I2C, 1-Wire and other open-drain buses:** 2.2-4.7 kOhm pull-ups to
+  3.3 V; 5 V devices need a bidirectional level shifter.
+- **PS/2:** a bidirectional level shifter with pull-ups to 5 V on the
+  device side.
+- **Low-speed USB:** 27-33 Ohm series resistors and a 1.5 kOhm (device) or
+  15 kOhm (host) termination; a buffer for longer cables.
+- **10BASE-T:** a 40 MHz clock, a line driver, a resistor network and
+  magnetics for transmit, and a comparator with squelch for receive.
+- **UART, SPI, JTAG, SWD:** direct connection to 3.3 V devices.

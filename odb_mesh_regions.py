@@ -8,7 +8,7 @@
 #
 #   1. Seeds: an instance on a net named inside cell c's generate scope
 #      (`...cl[c]...`), on configuration bit i (`cfg[i]`, i // CELL_BITS ==
-#      c) or on the storage of configuration byte b (`store.by[b]...`,
+#      c) or on the storage of configuration byte b (`store.byte_[b]...`,
 #      8b // CELL_BITS == c) belongs to cell c.
 #   2. Every other instance takes the label of the nearest seed through the
 #      netlist (multi-source breadth-first search over nets with at most
@@ -29,10 +29,10 @@ import click
 import odb
 from reader import click_odb
 
-CELL = re.compile(r"(?:^|[./])cl\[(\d+)\]\.")
+CELL = re.compile(r"(?:^|[./])cells\[(\d+)\]\.")
 CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
-STORE = re.compile(r"^store\.by\[(\d+)\]\.")           # configuration byte b's storage
-OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!by))\.?")
+STORE = re.compile(r"^store\.byte_\[(\d+)\]\.")           # configuration byte b's storage
+OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
 
 
 def physical(inst):

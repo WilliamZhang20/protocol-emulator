@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Placements for the kept cells at the SRAM pins (src/program_memory.v
+"""Placements for the kept cells at the SRAM pins (src/sram_wrapper.v
 PIN_REG): one flop per SRAM input, its hold delay chain, one buffer per A_DOUT bit, each in the
 rows directly below its macro pin (every signal pin is on the macro's bottom
 edge), so the nets on the macro's pins are a few microns long by
@@ -23,17 +23,17 @@ LEF = ROOT / "macro" / "RM_IHPSG13_1P_1024x8_c2_bm_bist" / "RM_IHPSG13_1P_1024x8
 
 # The two stream-bank macros (config.json MACROS, R0) and their wrappers.
 BANKS = {
-    "fabric.memory.row2_col0.bank.macro_bank.memory": (2.88, 81.0),
-    "fabric.memory.row2_col2.bank.macro_bank.memory": (1574.4, 81.0),
+    "fabric.memory.bank0.ram": (2.88, 81.0),
+    "fabric.memory.bank1.ram": (1574.4, 81.0),
 }
 # Core rows (13-openroad-floorplan: core from y 3.78, rows 3.78 high on a
 # 0.48 site grid from x 2.88); row n starts at 3.78 * (n + 1), even rows N.
 ROW_H, SITE_W, CORE_X0, CORE_Y0 = 3.78, 0.48, 2.88, 3.78
 CORE_X1 = 1721.28  # the rows' right end (13-openroad-floorplan)
 CELL_W = {"ff": 12.96, "buf": 3.84, "dly": 4.32}  # dfrbpq_1, buf_4, dlygate4sd3_1
-DLY_GATES = 8  # program_memory.v sram_pin_dly: kept gates per SRAM input
+DLY_GATES = 8  # sram_wrapper.v sram_pin_dly: kept gates per SRAM input
 
-# program_memory: pin.in[k] registers d[k], d = {men, wen, ren, addr[9:0],
+# sram_wrapper: pin.in[k] registers d[k], d = {men, wen, ren, addr[9:0],
 # din[7:0]}; pin.out[k] buffers A_DOUT[k].
 FLOP_PINS = [f"A_DIN[{k}]" for k in range(8)] + [f"A_ADDR[{k}]" for k in range(10)] + ["A_REN", "A_WEN", "A_MEN"]
 

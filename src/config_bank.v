@@ -1,15 +1,16 @@
 `default_nettype none
-
-// One configuration register with two contexts. A controller write goes to
+// =============================================================================
+// config_bank: one configuration register with two contexts. A write goes to
 // the contexts selected by `write_bank` ([0] context 0, [1] context 1).
 // `ctx_next` names the context active from the next cycle.
 //
-// The two contexts are held as `active` (the one in use, read by the tile
+// The two contexts are held as `active` (the one in use, read by the cell
 // straight from a register, so the context select stays off its timing
 // paths) and `shadow` (the other one). A switch swaps them. `cur` records
-// which context `active` holds, so writes reach the right copy. Tiles that
+// which context `active` holds, so writes reach the right copy. Cells that
 // precompute from their configuration also get `next`, the value of the
-// next cycle.
+// next cycle. (The chip uses one context: write_bank 11, ctx_next 0.)
+// =============================================================================
 module config_bank #(
     parameter WIDTH = 16
 ) (
@@ -55,5 +56,4 @@ module config_bank #(
 
   assign value = active;
 endmodule
-
 `default_nettype wire

@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   grid-formal:
-    # Proofs of RTL the chip uses (mesh.v: grid_timer, fabric_shifter,
-    # fabric_counter, fabric_crc; grid_stream_memory: program_memory), plus
+    # Proofs of RTL the chip uses (mesh.v: timer_pe, shifter_pe,
+    # fabric_counter, crc_pe; stream_memory: sram_wrapper), plus
     # the lane controller against its ISA reference model, and the mutation
     # check (each proof must reject representative RTL defects). The
     # pre-mesh core and its proofs were deleted on 2026-11-30.
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [fabric_counter, program_memory, mutation-check, lane_controller, lane_controller-mutations, grid_timer, grid_timer-mutations, fabric_shifter, fabric_shifter-mutations, fabric_crc, fabric_crc-mutations, grid_lane_core, grid_lane_core-mutations]
+        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

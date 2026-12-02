@@ -7,7 +7,7 @@ cell yosys does not see through, the chip should show no loop at all; the
 rule below still names the only place one may appear.
 
 The actor chip's mesh has structural combinational loops: a control actor's
-outputs are combinational selections of its inputs (mesh_logic, ACTOR=1),
+outputs are combinational selections of its inputs (logic_pe, ACTOR=1),
 and a route can carry an actor's output back to an actor's input. No
 configuration closes one (the compiler's mapper refuses it), so LibreLane's
 loop error is switched off (src/config.json ERROR_ON_SYNTH_CHECKS 0) and
@@ -16,7 +16,7 @@ this check takes its place:
 - every other problem `check` reports fails (an undriven wire, a multiply
   driven one: the class of 5dd1a72's GDS failure);
 - every loop must pass through an actor's selection (a cell under a
-  mesh_logic `actor` block). The tracks cannot form a loop (their turn rule
+  logic_pe `actor` block). The tracks cannot form a loop (their turn rule
   makes them a DAG) and every other cell output is a register, so a loop
   anywhere else is a design error.
 

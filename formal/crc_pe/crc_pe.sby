@@ -1,0 +1,39 @@
+[tasks]
+bmc
+prove
+cover
+add_prove
+add_cover
+
+[options]
+bmc: mode bmc
+prove: mode prove
+cover: mode cover
+add_prove: mode prove
+add_cover: mode cover
+depth 24
+
+[engines]
+bmc: smtbmc boolector
+prove: abc pdr
+cover: btor btormc
+add_prove: abc pdr
+add_cover: smtbmc boolector
+
+[script]
+read -formal -sv crc_pe.v
+bmc: read -formal -sv crc_pe_properties.sv
+bmc: prep -top crc_pe_properties
+prove: read -formal -sv crc_pe_properties.sv
+prove: prep -top crc_pe_properties
+cover: read -formal -sv crc_pe_properties.sv
+cover: prep -top crc_pe_properties
+add_prove: read -formal -sv crc_pe_additive_properties.sv
+add_prove: prep -top crc_pe_additive_properties
+add_cover: read -formal -sv crc_pe_additive_properties.sv
+add_cover: prep -top crc_pe_additive_properties
+
+[files]
+../../src/crc_pe.v
+crc_pe_properties.sv
+crc_pe_additive_properties.sv

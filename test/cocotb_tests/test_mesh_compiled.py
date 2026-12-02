@@ -256,7 +256,7 @@ class DirectPort:
     def held(self, name, cell, data):
         """Queue bytes for a host-fed stream: one at a time into the
         shifter's holding register (parameter 7), each written once the
-        register shows empty (mesh held_full; mesh_host 0x20/0x21)."""
+        register shows empty (mesh held_full; host_interface 0x20/0x21)."""
         if name not in self.held_queues:
             self.held_queues[name] = []
             self.feeders.append(cocotb.start_soon(self._feed(self.held_queues[name], cell)))
