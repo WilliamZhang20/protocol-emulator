@@ -477,7 +477,12 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
     // A shifter's FIFOs connect to the word network if it is the
     // configured rx / tx cell; a receive FIFO otherwise feeds the host.
     assign rx_grant[c]= rx_cell==c ? rx_req[c] && wn_rx_ready : rx_req[c];
-    assign tx_grant[c]= tx_cell==c ? tx_req[c] && wn_txv : held_grant[c];
+    // The shifter's tx_grant is the source's readiness (the word port's
+    // valid, or a full holding register), not request && ready: the
+    // shifter reads it only where it already requests, and the request
+    // no longer loops through the mesh back into its own start and
+    // burst decisions (the chip's worst slow-corner path, 4e46b44).
+    assign tx_grant[c]= tx_cell==c ? wn_txv : held_full[c];
     assign host_valid[c]= rx_cell!=c && rx_req[c];
     // Sticky flags for the host's waits.
     reg [3:0] seen_r;
