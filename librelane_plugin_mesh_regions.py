@@ -43,6 +43,8 @@ class RestoreObstructions(OdbpyStep):
 
     config_vars = [
         Variable("MESH_REGIONS", bool, "Create the mesh cell regions (else the step changes nothing).", default=True),
+        Variable("MESH_REGIONS_GPL_ONLY", bool, "Remove the mesh cell regions after global placement "
+                 "(they shape global placement only).", default=False),
     ]
 
     def get_script_path(self):
@@ -54,6 +56,7 @@ class RestoreObstructions(OdbpyStep):
         return super().get_command() + [
             "--obstructions", json.dumps([[float(v) for v in o] for o in obs]),
             "--enabled", "1" if self.config["MESH_REGIONS"] else "0",
+            "--drop-regions", "1" if self.config["MESH_REGIONS_GPL_ONLY"] else "0",
         ]
 
 
