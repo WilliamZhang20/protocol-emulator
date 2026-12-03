@@ -29,6 +29,9 @@ jobs:
       - name: Install OSS CAD Suite
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
+          # The 2026-12-03 release has no linux-x64 asset; pin the latest
+          # release that contains the runner's architecture.
+          version: '2026-12-02'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run ${{ matrix.target }}
