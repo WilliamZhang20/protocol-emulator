@@ -43,7 +43,7 @@
     "note": "Matched no-region control job 3016831 also reported 3 antenna nets/pins; this experiment changes only DRT_ANTENNA_REPAIR_ITERS from 1 to 3."
   },
   "latest_live_checkpoint": {
-    "observed_utc": "2026-12-04T17:47:26Z",
+    "observed_utc": "2026-12-04T18:27:12Z",
     "slurm_state": "RUNNING",
     "run_stage": "53-openroad-detailedrouting",
     "source": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/flow.log",
@@ -68,9 +68,10 @@
       "unique_instance_patterns": 150,
       "groups_initialized": 10000,
       "track_assignment": "complete",
-      "detailed_route_optimization": "iteration 0 reached 40%; interim violations were 0 at 10% and 20%, then 4055 at both 30% and 40%; not a final route count",
-      "log": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/slurm.log"
+      "detailed_route_optimization": "iteration 0 completed; iteration 1 reached 60%, with 21309 interim violations at 10% and 20%, 18818 at 30%, 40%, and 50%, then 16566 at 60%; not a final route count",
+      "log": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/slurm.log",
+      "optimization": "Iteration 0 completed; iteration 1 completed; iteration 2 reached 90%: 12,115 violations at 10%/20%, 12,102 at 30%-50%, 11,795 at 60%/70%, 11,801 at 80%/90%. Interim count only, not final route DRC."
     },
-    "note": "Post-repair antenna is zero. The fresh STA check is nominal-corner only; DRT optimization iteration 0 has reached 40% with 4055 interim violations at both 30% and 40%, not a final violation result. Fast/slow fanout and final manufacturing reports remain pending."
+    "note": "Post-repair antenna is zero after 42 diodes. Nominal-corner STA reports no max-fanout violations; full-corner timing remains pending. Detailed-route iteration 2 reached 90% with 11,801 interim violations; final detailed-route and manufacturing reports remain pending."
   }
 }

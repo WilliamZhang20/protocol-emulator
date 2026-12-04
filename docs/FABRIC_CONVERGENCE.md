@@ -215,8 +215,11 @@ source, configuration, PDK/rule deck, and final GDS hash:
 
 1. Every required workload maps and passes its required protocol behavior at
    top-level pins; required gate-level pin tests also pass. Compiler mapping
-   alone does not prove protocol support. I3C is currently incomplete: the
-   observed ENTDAA test captures only 5 of 8 identity bytes.
+   alone does not prove protocol support. On the 3x5 `sh4tc5_win` RTL pin
+   regression, correcting a peer SDA setup-time flaw changes ENTDAA from 5/8
+   to 8/8 identity bytes at 625 kHz. The target then NACKs assigned dynamic
+   address `0x22`; private read/write and gate-level behavior remain unproved.
+   See the workload contract draft for the exact test scope.
 2. Standard-cell and macro area fit the actual project die/tile budget with
    declared margin. Do not infer area headroom from a larger tile declaration
    or a synthesis-only estimate.
@@ -477,9 +480,16 @@ It separates 30 named standalone images (minimum required proposal), four
 synthetic concurrency mixes (flexibility score), and 1,000 generated cases
 (held-out fuzz score). It keeps I3C generic-only and requires full pin evidence
 if I3C is in the required baseline. Current I3C mapping is not protocol support:
-the ENTDAA test stops at 5/8 identity bytes; RTL-only traces show the generic TX
-start trigger deasserts while words remain queued, so the shifter stops
-requesting them. SRAM traces show no waits/conflicts.
+A targeted Verilator pin regression on the 3x5 `mesh_3x5_sh4tc5_win` image
+initially returned only five identity bytes. The peer released SDA and raised
+SCL without an intervening setup interval, falsely resembling a STOP edge to
+the program's edge detector. After correcting peer timing while preserving the
+625 kHz test rate, the 3x5 trace transfers all eight ENTDAA identity bytes,
+but the target NACKs the assigned dynamic address `0x22`; private read/write
+and gate-level behavior are not proved. The old RTL-only trace showing the
+generic TX start trigger deasserted with words queued was collected on the
+rejected 3x6 17-active map. It does not identify the corrected 3x5 failure's
+cause. SRAM traces show no waits/conflicts.
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not
@@ -848,10 +858,11 @@ The subsequent nominal-corner STA reports zero max-fanout violations, +9.5072
 ns setup slack and +0.421258 ns hold slack. Fresh fast/slow corner checks and
 final detailed-route and manufacturing reports are still pending. DRT has
 completed pin access for 877 pins, initialized 10,000 groups and completed
-track assignment. Detailed-route optimization iteration 0 reached 10% with
-zero interim violations at 10% and 20%, then reported 4,055 at both 30% and
-40%; this is an intermediate optimizer count, not a final DRC result or signoff
-pass.
+track assignment. Detailed-route optimization iteration 0 completed.
+Optimization iteration 1 completed; iteration 2 reached 90%, with 12,115
+interim violations at 10% and 20%, 12,102 at 30% through 50%, 11,795 at 60%
+and 70%, then 11,801 at 80% and 90%. These are intermediate optimizer counts,
+not a final DRC result or signoff pass.
 Its config, script, and live status are in
 [`antenna_repair3_manifest.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/antenna_repair3_manifest.json).
 The no-region stage-41 DPL DEF is byte-identical to
