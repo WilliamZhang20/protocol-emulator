@@ -504,9 +504,14 @@ sequences at 625 kHz. The earlier 5/8-then-NACK result came from a stale
 The passing 4L/4T mix still fails the named mapping screen for SPI and two USB
 device programs, and gate-level I3C behavior is not verified. I3C support is
 therefore demonstrated for one RTL-only resource profile, not established for
-the selected product fabric. The old RTL-only trace showing the generic TX
-start trigger deasserted with words queued was collected on the rejected 3x6
-17-active map and is unrelated. SRAM traces show no waits/conflicts.
+the selected product fabric. A fresh compile of the same I3C source against
+the 3L/5T P10 contract fails with 4 logic blocks required and 3 available;
+two compiler-only reductions of the TX-arm path retain that same demand. This
+is a compiler fit failure, not proof that no equivalent schedule can fit. The
+old RTL-only trace showing the generic TX start trigger deasserted with words
+queued was collected on the rejected 3x6 17-active map and is unrelated. SRAM
+traces show no waits/conflicts. The matched 3L/5T fit result and provenance
+are recorded in [`i3c_pin_result.md`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md).
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not
