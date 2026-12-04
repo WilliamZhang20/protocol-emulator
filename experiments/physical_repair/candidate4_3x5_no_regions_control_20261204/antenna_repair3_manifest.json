@@ -1,0 +1,76 @@
+{
+  "experiment": "Matched no-region 3x5 full PNR with two additional detailed-route antenna repair iterations",
+  "status": "RUNNING; Slurm confirmed live at stage 53-openroad-detailedrouting",
+  "parent_job": 3018290,
+  "baseline_config": "config_no_regions.json",
+  "variant_config": "config_antenna_repair3.json",
+  "changed_config_keys": [
+    "DRT_ANTENNA_REPAIR_ITERS"
+  ],
+  "baseline_value": 1,
+  "variant_value": 3,
+  "rationale": "The no-region control and M3-blockage trial both retain 3 antenna net/pin violations after one configured repair iteration. Isolate whether two more generic antenna-repair iterations clear the shared residuals.",
+  "scope": "same 3x5 RTL, no GPL PE regions, same PDK and physical flow; no protocol-specific RTL changes",
+  "baseline_config_sha256": "18d3f1ab41f227da2e012434915384d04bdaf9e7dc81e9c72ecbf8ed45885d61",
+  "variant_config_sha256": "9e97fef6087decf8b62ef5b46ada985c7d32142e88d3910ebb0039654a3fd90a",
+  "slurm_job_id": 3018799,
+  "source_hashes": {
+    "mesh.v": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063",
+    "mesh_soc.v": "ef469229d9a8111cbe22cadbeb1b2133d1c89fa30ebf7536755e26bff76e0b7f",
+    "word_network.v": "2a203562a8289c34d7cbda55c813df738f494a85420ceadd5f00ffaec294f685",
+    "tile_shifter.v": "66d023a9bca0e6e2a0137309e3f4ab4ef21c6d2f3022944fd94581c408a5a02e"
+  },
+  "limitations": [
+    "inherits ERROR_ON_ILLEGAL_OVERLAPS=0, so not zero-exception signoff",
+    "tests antenna-repair iteration count only; other physical findings remain under their own closure work"
+  ],
+  "observed_trigger_evidence": {
+    "matched_m3_blockage_run": 3018290,
+    "final_detailed_route_violations": 0,
+    "post_route_antenna_violating_nets": 3,
+    "post_route_antenna_violating_pins": 3,
+    "residual_nets": [
+      "fabric.memory.bank1.ram.pin.in[18].ff.d",
+      "net401",
+      "net11299"
+    ],
+    "antenna_report": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_blockage_20261204/src/runs/current3x5_bist_m3_blockage/55-openroad-checkantennas-1/reports/antenna_summary.rpt",
+    "post_route_sta_summary": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_blockage_20261204/src/runs/current3x5_bist_m3_blockage/64-openroad-stapostpnr/summary.rpt",
+    "full_magic_drc": {
+      "result": "COUNT: 0",
+      "report": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_blockage_20261204/src/runs/current3x5_bist_m3_blockage/71-magic-drc/reports/drc.magic.rpt"
+    },
+    "note": "Matched no-region control job 3016831 also reported 3 antenna nets/pins; this experiment changes only DRT_ANTENNA_REPAIR_ITERS from 1 to 3."
+  },
+  "latest_live_checkpoint": {
+    "observed_utc": "2026-12-04T17:47:26Z",
+    "slurm_state": "RUNNING",
+    "run_stage": "53-openroad-detailedrouting",
+    "source": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/flow.log",
+    "post_repair_antenna_violations": 0,
+    "antenna_report": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/50-openroad-repairantennas/2-openroad-checkantennas/reports/antenna_summary.rpt",
+    "antenna_diodes_inserted": 42,
+    "post_antenna_design_repair_metrics": {
+      "global_route_wirelength_um": 2768364,
+      "global_route_vias": 286013,
+      "antenna_cell_area_um2": 228.614
+    },
+    "post_repair_sta_nominal_corner": {
+      "corner": "nom_typ_1p20V_25C",
+      "max_fanout_violations": 0,
+      "setup_worst_slack_ns": 9.5072,
+      "hold_worst_slack_ns": 0.421258
+    },
+    "sta_reports": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/52-openroad-stamidpnr-3/",
+    "detailed_route_checkpoint": {
+      "pin_access": "complete",
+      "pins": 877,
+      "unique_instance_patterns": 150,
+      "groups_initialized": 10000,
+      "track_assignment": "complete",
+      "detailed_route_optimization": "iteration 0 reached 40%; interim violations were 0 at 10% and 20%, then 4055 at both 30% and 40%; not a final route count",
+      "log": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/slurm.log"
+    },
+    "note": "Post-repair antenna is zero. The fresh STA check is nominal-corner only; DRT optimization iteration 0 has reached 40% with 4055 interim violations at both 30% and 40%, not a final violation result. Fast/slow fanout and final manufacturing reports remain pending."
+  }
+}

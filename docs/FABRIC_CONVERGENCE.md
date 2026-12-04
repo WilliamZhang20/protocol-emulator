@@ -828,15 +828,32 @@ normalizes coordinates to floats. Full retry `3018213` then failed DPL: the
 four near-pin tie slots overlap fixed SRAM delay gates, with four overlap and
 four padding findings. A DEF/site scan found no closer legal free slots in the
 SRAM pin rows without moving the delay chain. Matched job `3018290` completed
-GRT and is in post-GRT repair: total overflow remains 28 (M2=5, M3=18, M4=5),
-equal to control, with 2,767,629 um global-route wirelength. Antenna repair
-reported 59 violations, inserted 28 jumpers for 26 nets, then 33 remaining
-violations and 42 diodes. The job remains at post-antenna repair (stage 51), so
-these are intermediate counts; final repair and detailed-route evidence are
-pending. The M3 blockages have not yet demonstrated a fix.
-Trial details and hashes
-are in the adjacent repair archive's `sram_tie_locality.md` and
-`signoff_summary.json`.
+the full configured flow (exit 0, 1:44:29). The four localized M3 blockages
+cleared all four Magic markers from the matched no-region control. The exact
+final GDS SHA-256 is
+`95d3f43026f998138db99b4bff66f2926884349fee6e26f1f54441db5e94aae9`.
+Detailed-route DRC is zero, KLayout reports zero markers across 333 rules, and
+Netgen uniquely matches 41,721 devices and 41,666 nets. Slow setup WNS is
++0.780632 ns and fast hold WNS is +0.254711 ns, with zero setup/hold, slew, and
+capacitance violations. GRT remains at 28 overflow units and matches the
+control. This trial is not clean: three antenna nets/pins remain, max fanout
+has one violation (13 versus limit 8), and 22 illegal overlaps remain while
+the overlap gate is disabled. IR-drop is unqualified because `VSRC_LOC_FILES`
+is unset. The detailed result is in
+[`bist_m3_blockage_result.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/bist_m3_blockage_result.json).
+Follow-on job `3018799` changes only `DRT_ANTENNA_REPAIR_ITERS` from 1 to 3.
+It is confirmed live at stage `53-openroad-detailedrouting`. Its
+post-repair antenna checker reports zero violations after 42 antenna diodes.
+The subsequent nominal-corner STA reports zero max-fanout violations, +9.5072
+ns setup slack and +0.421258 ns hold slack. Fresh fast/slow corner checks and
+final detailed-route and manufacturing reports are still pending. DRT has
+completed pin access for 877 pins, initialized 10,000 groups and completed
+track assignment. Detailed-route optimization iteration 0 reached 10% with
+zero interim violations at 10% and 20%, then reported 4,055 at both 30% and
+40%; this is an intermediate optimizer count, not a final DRC result or signoff
+pass.
+Its config, script, and live status are in
+[`antenna_repair3_manifest.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/antenna_repair3_manifest.json).
 The no-region stage-41 DPL DEF is byte-identical to
 P10's DEF (SHA-256 `5b24545d37b9074399d85c04f1080b7ff29410e40f5312277354c2a19b2025d8`),
 with 409.84/838.52/861.33 um mean/P95/max neighbor-centroid distance; GPL
