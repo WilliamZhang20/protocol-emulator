@@ -1,6 +1,6 @@
 {
   "experiment": "Matched no-region 3x5 full PNR with two additional detailed-route antenna repair iterations",
-  "status": "RUNNING; Slurm confirmed live at stage 53-openroad-detailedrouting",
+  "status": "FAILED at deferred Magic DRC; Slurm job 3018799 is terminal FAILED (exit 2:0, 01:49:46).",
   "parent_job": 3018290,
   "baseline_config": "config_no_regions.json",
   "variant_config": "config_antenna_repair3.json",
@@ -42,36 +42,36 @@
     },
     "note": "Matched no-region control job 3016831 also reported 3 antenna nets/pins; this experiment changes only DRT_ANTENNA_REPAIR_ITERS from 1 to 3."
   },
-  "latest_live_checkpoint": {
-    "observed_utc": "2026-12-04T18:27:12Z",
-    "slurm_state": "RUNNING",
-    "run_stage": "53-openroad-detailedrouting",
-    "source": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/flow.log",
-    "post_repair_antenna_violations": 0,
-    "antenna_report": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/50-openroad-repairantennas/2-openroad-checkantennas/reports/antenna_summary.rpt",
-    "antenna_diodes_inserted": 42,
-    "post_antenna_design_repair_metrics": {
-      "global_route_wirelength_um": 2768364,
-      "global_route_vias": 286013,
-      "antenna_cell_area_um2": 228.614
+  "terminal_result": {
+    "slurm_state": "FAILED",
+    "exit_code": "2:0",
+    "elapsed": "01:49:46",
+    "run_directory": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3",
+    "final_gds": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/final/gds/tt_um_protocol_emulator.gds",
+    "final_gds_sha256": "f5f5666ebc90550fbed13b8140c58eadfc8524d6200a8b3e3963ca4c54cae781",
+    "metrics": {
+      "stdcell_area_um2": 552263,
+      "sram_macro_area_um2": 98838.5,
+      "grt_overflow_units": 28,
+      "grt_wirelength_um": 2768364,
+      "detailed_route_wirelength_um": 2059696,
+      "detailed_route_vias": 284755,
+      "detailed_route_drc_errors": 0,
+      "magic_drc_markers": 4,
+      "klayout_drc_markers": 0,
+      "antenna_violating_nets": 0,
+      "antenna_violating_pins": 0,
+      "max_fanout_violations_all_corners": 1,
+      "setup_violations_all_corners": 0,
+      "hold_violations_all_corners": 0,
+      "max_slew_violations_all_corners": 0,
+      "max_cap_violations_all_corners": 0,
+      "setup_slack_slow_ns": 0.7806751022154612,
+      "hold_slack_fast_ns": 0.25471081520459354,
+      "illegal_overlap_findings": 22,
+      "illegal_overlap_gate_enabled": false,
+      "ir_drop_qualified": false
     },
-    "post_repair_sta_nominal_corner": {
-      "corner": "nom_typ_1p20V_25C",
-      "max_fanout_violations": 0,
-      "setup_worst_slack_ns": 9.5072,
-      "hold_worst_slack_ns": 0.421258
-    },
-    "sta_reports": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/src/runs/current3x5_antenna_repair3/52-openroad-stamidpnr-3/",
-    "detailed_route_checkpoint": {
-      "pin_access": "complete",
-      "pins": 877,
-      "unique_instance_patterns": 150,
-      "groups_initialized": 10000,
-      "track_assignment": "complete",
-      "detailed_route_optimization": "iteration 0 completed; iteration 1 reached 60%, with 21309 interim violations at 10% and 20%, 18818 at 30%, 40%, and 50%, then 16566 at 60%; not a final route count",
-      "log": "/scratch/wzhang20/eda/candidate4_3x5_antenna_repair3_20261204/slurm.log",
-      "optimization": "Iteration 0 completed; iteration 1 completed; iteration 2 reached 90%: 12,115 violations at 10%/20%, 12,102 at 30%-50%, 11,795 at 60%/70%, 11,801 at 80%/90%. Interim count only, not final route DRC."
-    },
-    "note": "Post-repair antenna is zero after 42 diodes. Nominal-corner STA reports no max-fanout violations; full-corner timing remains pending. Detailed-route iteration 2 reached 90% with 11,801 interim violations; final detailed-route and manufacturing reports remain pending."
+    "finding": "Additional antenna-repair iterations clear antenna checks (47 diodes) but do not clear the four SRAM BIST M3.f spacing markers; these are independent findings. Fanout 13 vs limit 8 remains after final diode insertion."
   }
 }

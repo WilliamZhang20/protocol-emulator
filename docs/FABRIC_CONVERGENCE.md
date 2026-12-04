@@ -215,11 +215,18 @@ source, configuration, PDK/rule deck, and final GDS hash:
 
 1. Every required workload maps and passes its required protocol behavior at
    top-level pins; required gate-level pin tests also pass. Compiler mapping
-   alone does not prove protocol support. On the 3x5 `sh4tc5_win` RTL pin
-   regression, correcting a peer SDA setup-time flaw changes ENTDAA from 5/8
-   to 8/8 identity bytes at 625 kHz. The target then NACKs assigned dynamic
-   address `0x22`; private read/write and gate-level behavior remain unproved.
-   See the workload contract draft for the exact test scope.
+   alone does not prove protocol support. The prior 3x5 `sh4tc5_win` image
+   test was invalid for the current RTL map: its generated image predates the
+   current 4-logic/4-timer RTL and was compiled for a different resource
+   contract. Re-running the top-level pin test with the matched
+   `mesh_3x5_sh4tc4lg4_win` image passes all four I3C cases: full ENTDAA,
+   assigned-address private write/read, repeated-START read, and NACK of an
+   unrelated address, at 625 kHz. This is RTL pin evidence only. The 4L/4T
+   resource mix fails the existing named mapping screen for `spi`,
+   `usb_device`, and `usb_device_in`; it is not a viable all-workload
+   candidate. Gate-level I3C behavior is unverified. See the workload
+   contract draft and [matched I3C pin result](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md)
+   for exact hashes and invocation.
 2. Standard-cell and macro area fit the actual project die/tile budget with
    declared margin. Do not infer area headroom from a larger tile declaration
    or a synthesis-only estimate.
@@ -236,6 +243,17 @@ source, configuration, PDK/rule deck, and final GDS hash:
 The project clock target is 50 MHz (20 ns). Use limits from the actual flow,
 platform, and submission contract for all other thresholds; this plan does not
 invent numeric acceptance limits.
+
+The checked-in pin-test default still names `mesh_3x5_sh4tc5_win`, and the
+existing generated image directory contains that older contract. The current
+RTL is 4L/4T. Before using the default regression as candidate evidence, the
+test invocation and compiled-image manifest must be switched together to the
+exact selected contract; the matched I3C run above did this explicitly with
+`CHIP_CONTRACT=mesh_3x5_sh4tc4lg4_win` and a separately hashed image.
+The automatic local pre-commit regression was interrupted after 616 seconds
+once Ethernet RX/TX failures confirmed the stale-image mismatch; it did not
+complete and is not a full-suite result. The I3C matched-contract pin run is a
+separate targeted result.
 
 ## Pareto scorecard after feasibility
 
@@ -479,17 +497,16 @@ The reviewable draft is [`WORKLOAD_CONTRACT_DRAFT_V0.md`](WORKLOAD_CONTRACT_DRAF
 It separates 30 named standalone images (minimum required proposal), four
 synthetic concurrency mixes (flexibility score), and 1,000 generated cases
 (held-out fuzz score). It keeps I3C generic-only and requires full pin evidence
-if I3C is in the required baseline. Current I3C mapping is not protocol support:
-A targeted Verilator pin regression on the 3x5 `mesh_3x5_sh4tc5_win` image
-initially returned only five identity bytes. The peer released SDA and raised
-SCL without an intervening setup interval, falsely resembling a STOP edge to
-the program's edge detector. After correcting peer timing while preserving the
-625 kHz test rate, the 3x5 trace transfers all eight ENTDAA identity bytes,
-but the target NACKs the assigned dynamic address `0x22`; private read/write
-and gate-level behavior are not proved. The old RTL-only trace showing the
-generic TX start trigger deasserted with words queued was collected on the
-rejected 3x6 17-active map. It does not identify the corrected 3x5 failure's
-cause. SRAM traces show no waits/conflicts.
+if I3C is in the required baseline. Matched Verilator top-level pin testing of
+the current 4-logic/4-timer RTL and compiler contract passes all four I3C
+sequences at 625 kHz. The earlier 5/8-then-NACK result came from a stale
+`sh4tc5` image against the different current resource map and is withdrawn.
+The passing 4L/4T mix still fails the named mapping screen for SPI and two USB
+device programs, and gate-level I3C behavior is not verified. I3C support is
+therefore demonstrated for one RTL-only resource profile, not established for
+the selected product fabric. The old RTL-only trace showing the generic TX
+start trigger deasserted with words queued was collected on the rejected 3x6
+17-active map and is unrelated. SRAM traces show no waits/conflicts.
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not

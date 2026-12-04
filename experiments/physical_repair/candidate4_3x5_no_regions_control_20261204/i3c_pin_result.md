@@ -1,46 +1,56 @@
-# 3x5 I3C pin regression (2026-12-04)
+# Matched 3x5 I3C pin result (2026-12-04)
 
-- Candidate contract: `mesh_3x5_sh4tc5_win`.
-- RTL: current workspace `src/` sources, Verilator; top-level chip-pin test
-  `cocotb_tests.test_chip.chip_i3c_sdr_target`.
-- Compiled image: `experiments/grid_fabric/reorg/compiled/i3c_sdr_target.mesh_3x5_sh4tc5_win.*`.
-- Initial result: **5/8 ENTDAA bytes**, followed by NACK. A pad-edge trace found
-  the peer released SDA and raised SCL in the same simulator time. This could
-  spuriously assert the target program's `sda.rise && scl` START/STOP detector.
-  The test peer was corrected to preserve its full 40-cycle low phase: it now
-  waits `half - hold` cycles after releasing SDA before raising SCL. At the
-  declared 50 MHz clock and `half=40`, the intended SCL rate remains 625 kHz.
-- With that peer timing correction, the RTL-only trace shows all eight queued
-  identity bytes (`12 34 56 78 9A BC 07 44`) transferred from `tx_cell=13`.
-  The functional sequence still fails after ENTDAA: when the controller sends
-  assigned address byte `0x44` (dynamic address `0x22`), the target NACKs it
-  (`ctl.received=[1]`, expected ACK status 0). Private reads/writes therefore
-  remain unproved, and gate-level behavior remains untested. The current likely
-  boundary is dynamic address capture/compare in the workload/compiler path;
-  no root cause is established yet.
-- The focused capture trace was run with Verilator and an RTL-only temporary
-  Cocotb module. It reported capture/take events and learned values exactly as
-  above; the harness caught and logged the functional failure, so its Cocotb
-  PASS status is not a functional pass.
-- The earlier temporary internal trace also showed that, in the invalid-timing run,
-  TX requests stopped after byte `0x9A` with two words queued. That observation
-  belongs only to the flawed peer waveform and is not evidence of a fabric
-  start/request defect. The internal-hierarchy trace is diagnostic only and is
-  not suitable for the shared RTL/gate test module; its cocotb `PASS` status
-  only means the trace caught/logged the functional failure.
-- Invocation:
+## Result
 
-  ```sh
-  PATH=/home/wzhang20/Documents/protocol-emulator/.venv/bin:$PATH \
-  CHIP_PROGRAM=i3c_sdr_target \
-  make -C test SIM=verilator \
-    SIM_BUILD=/tmp/protocol_emulator_i3c_3x5_sim
-  ```
+The current RTL map is **4 logic / 4 timer-counter / 2 IO / 4 shifter / CRC**,
+with the compiler contract `mesh_3x5_sh4tc4lg4_win`. A top-level pin test using
+the matching compiled image passes all four I3C cases at 625 kHz:
 
-- This is RTL-only evidence. Gate-level I3C pin behavior is unverified. The
-  older RTL-only internal trace in the 3x6 resource-screen archive is from a
-  different candidate and does not identify this 3x5 failure's cause.
-- No I3C-specific RTL was added. The next step is to specify capture/compare update semantics and a generic
-  event-qualified capture control, then correct the workload to capture only
-  the intended phase. Any fix must preserve static compare and general event
-  routing, then pass pin and gate-level tests.
+- ENTDAA transfers all eight identity bytes and assigns dynamic address `0x22`.
+- Private write/read passes.
+- Repeated-START private read passes.
+- An unrelated address is not acknowledged.
+
+Invocation:
+
+```sh
+CHIP_CONTRACT=mesh_3x5_sh4tc4lg4_win \
+CHIP_COMPILED_DIR=/tmp CHIP_PROGRAM=i3c_sdr_target \
+PATH="$PWD/.venv/bin:$PATH" \
+make -C test SIM=verilator SIM_BUILD=/tmp/i3c-matched-4logic4timer-sim
+```
+
+Cocotb summary: 2/2 tests PASS (the compiled-program wrapper's I3C skip plus
+`chip_i3c_sdr_target`), simulation time 1,137,860 ns. The I3C test itself
+reports all four named cases passing. This is RTL-only evidence; gate-level I3C
+behavior is not established.
+
+## Provenance and correction
+
+- RTL `src/mesh.v` SHA-256: `b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a`.
+- I3C source `examples/fabric/i3c_sdr_target.spt` SHA-256:
+  `147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7`.
+- Matching image `.hex` SHA-256:
+  `55a7f663eb14c5eb9ca4d8013ddd8bb99cb499b25a59ab07316f5148ddc52d97`.
+- Matching image `.mesh.json` SHA-256:
+  `9ef82cdd81c85a4dfa27ac6ca30d051eceb7276e95ebb15b3e425760e0ba7dd9`.
+- Matching image `.plan.json` SHA-256:
+  `7d1f6561323fc33f052318575ac01b16f2f6b77001688dfb49a3e79f614e0bb8`.
+
+The prior report of 5/8 ENTDAA bytes followed by a NACK used the older
+`mesh_3x5_sh4tc5_win` image (compiled 2026-12-02), which does not match the
+current RTL's 4L/4T resource map. Its later `0x22` NACK is withdrawn as
+invalid evidence for the current RTL map. The earlier peer waveform also had
+a same-simulator-time SDA release/SCL rise; its timing was corrected to retain
+the full 40-cycle SCL low phase while preserving the 625 kHz rate.
+
+## Limits
+
+The 4L/4T mix is an experimental resource trade, not a selected fabric. Its
+compiler screen fails the existing named workload set for `spi`,
+`usb_device`, and `usb_device_in` because it has only four merged
+timer/counter resources. This does not meet the requirement to preserve the
+existing workload support. No gate-level I3C result or complete physical
+signoff result exists for this exact image/map. The I3C implementation remains
+protocol-neutral compiler programming plus generic fabric resources; no
+I3C-specific RTL was added.

@@ -1,0 +1,69 @@
+{
+  "experiment": "Matched 3x5 combined BIST-route spacing and antenna repair iteration screen with overlap checker enabled",
+  "slurm_job_id": "3019951",
+  "control_jobs": [
+    "3016831",
+    "3018290",
+    "3018799"
+  ],
+  "status": "RUNNING; Slurm job 3019951 on node tri1193 (observed 2026-12-04).",
+  "controlled_source": "Replays the exact 3-logic/5-timer P10/candidate-4 snapshot used by matched control job 3016831. It is not the current 4-logic/4-timer workspace RTL used by the matched I3C pin simulation.",
+  "config": "config_bist_m3_ant3_overlapcheck.json",
+  "config_sha256": "36ee6082025605c0b38bba0db7cc0a4be98e4dc7db329e0e8eafb5a44e9f1a38",
+  "script": "run_bist_m3_ant3.sbatch",
+  "script_sha256": "54a659768efff41b03e65a0a4f31488ce92b21a8b0f5da840d07505b566183c3",
+  "changed_config_keys": [
+    "ROUTING_OBSTRUCTIONS",
+    "DRT_ANTENNA_REPAIR_ITERS",
+    "ERROR_ON_ILLEGAL_OVERLAPS"
+  ],
+  "values": {
+    "DRT_ANTENNA_REPAIR_ITERS": 3,
+    "ERROR_ON_ILLEGAL_OVERLAPS": 1
+  },
+  "rtl_sha256": {
+    "src/mesh.v": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063",
+    "src/mesh_soc.v": "ef469229d9a8111cbe22cadbeb1b2133d1c89fa30ebf7536755e26bff76e0b7f",
+    "src/word_network.v": "2a203562a8289c34d7cbda55c813df738f494a85420ceadd5f00ffaec294f685",
+    "src/tile_shifter.v": "66d023a9bca0e6e2a0137309e3f4ab4ef21c6d2f3022944fd94581c408a5a02e"
+  },
+  "purpose": "Test coexistence of the BIST M3 blockage, which cleared four Magic M3.f markers, and three antenna repair iterations, which cleared antenna checks. Enable the previously disabled overlap gate. This remains a diagnostic experiment; IR source-location qualification and production PDK qualification are not provided.",
+  "prior_evidence": {
+    "3018290": "M3 blockage only: Magic 0, antenna 3, fanout 1, overlap 22 with gate off, GRT overflow 28.",
+    "3018799": "Antenna iterations 3 only: antenna 0, Magic M3.f 4, fanout 1, overlap 22 with gate off, GRT overflow 28."
+  },
+  "expected_checks": [
+    "detailed-route DRC",
+    "Magic DRC",
+    "KLayout DRC",
+    "LVS",
+    "antenna",
+    "max fanout/slew/cap",
+    "setup/hold",
+    "overlap with gate enabled",
+    "PDN/IR reports",
+    "manufacturability"
+  ],
+  "scheduler_state": "RUNNING",
+  "source_snapshot": "/scratch/wzhang20/eda/candidate4_3x5_current_preflight3/src",
+  "physical_run_snapshot": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_20261204/src",
+  "resource_map": "3 logic / 5 timer-counter / 2 IO / 4 shifter / CRC (3x5)",
+  "source_mismatch_note": "The root workspace src/mesh.v is 4L/4T (SHA-256 b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a). The run script explicitly syncs the archived 3L/5T preflight snapshot, which is necessary for a matched rerun of P10 control 3016831.",
+  "latest_observed_checkpoint": {
+    "observed_local": "2026-12-04, Slurm 3019951 running on tri1193",
+    "slurm_state": "RUNNING",
+    "stage": "Detailed route optimization iteration 0 started",
+    "grt": {
+      "overflow_total_units": 28,
+      "overflow_by_layer": {
+        "Metal2": 5,
+        "Metal3": 18,
+        "Metal4": 5
+      },
+      "wirelength_um": 2767629,
+      "vias": 284065
+    },
+    "comparison_to_3018290": "GRT overflow/wire/vias are unchanged by the combined M3 blockage and antenna-repair settings.",
+    "state": "No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet."
+  }
+}
