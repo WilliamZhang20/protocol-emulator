@@ -126,3 +126,32 @@ also remains active without a reported candidate. GitHub `checks`, `docs`, and
 `formal` passed on commit `1ccc4dc`; `test` and `gds` are still in progress.
 No candidate is selected and zero-violation tapeout feasibility remains
 unproven.
+
+
+## Matched global-route timing and area checkpoint
+
+The two live runs have both produced their OpenROAD global-route metric files.
+These are pre-detailed-route checkpoints after placement/global-route repair;
+they are not final timing, area, or violation counts. The exact source/config
+match described above still applies.
+
+| Metric | P10 static control | Generic FLEX at PE3 | FLEX change |
+|---|---:|---:|---:|
+| Standard-cell area at global route (µm²) | 539,038 | 571,482 | +6.02% |
+| Global-route wirelength (µm) | 2,723,832 | 2,864,016 | +5.15% |
+| Slow-corner setup worst slack (ns) | -16.347 | -12.378 | +3.969 ns |
+| Slow-corner setup violation count | 885 | 1,085 | +200 |
+| Slow-corner hold worst slack (ns) | -4.017 | -4.100 | -0.083 ns |
+| Slow-corner hold violation count | 2,009 | 2,031 | +22 |
+| Slow-corner max-slew violations | 9,493 | 9,271 | -222 |
+| Slow-corner max-fanout violations | 1,310 | 1,397 | +87 |
+| Slow-corner max-cap violations | 18 | 18 | 0 |
+
+Thus the generic resource shows a useful setup-slack improvement at this stage,
+with a measurable cost in area, routed wirelength, setup/fanout violation
+counts, and hold slack/count. Both candidates still have extensive unresolved
+pre-route electrical/timing violations. DRT is running on both; the current
+partial DRT optimizer counts are not comparable final results. Source metric
+files: `control/src/runs/generic-flex-3x5-control/46-openroad-globalrouting/state_out.json`
+and `flex/src/runs/generic-flex-3x5-flex/46-openroad-globalrouting/state_out.json`
+under `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/`.
