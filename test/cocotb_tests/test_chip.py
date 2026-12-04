@@ -20,7 +20,8 @@ from cocotb_tests.test_compiled import Failure
 from cocotb_tests.test_mesh_compiled import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+COMPILED = Path(os.environ.get(
+    'CHIP_COMPILED_DIR', ROOT / 'experiments/grid_fabric/reorg/compiled'))
 
 
 def pe_held_cells():
@@ -56,7 +57,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = 'mesh_3x5_A3H_win'      # the chip's mesh (src/project.v)
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_A3H_win')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -305,14 +306,29 @@ LONG_PROGRAMS = ('ethernet_tx_coded',)
 @cocotb.test()
 async def chip_compiled_programs(dut):
     only = os.environ.get('CHIP_PROGRAM')
+    if only == 'i3c_sdr_target':
+        return
     gl = os.environ.get('GATES') == 'yes'
     stems = sorted(str(p)[:-len('.plan.json')] for p in COMPILED.glob(f'*.{CONTRACT}.plan.json'))
     names = [only] if only else GL_PROGRAMS if gl else None
     if names:
         stems = [s for s in stems if Path(s).name.split('.')[0] in names]
+    stems = [s for s in stems if Path(s).name.split('.')[0] != 'i3c_sdr_target']
     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
     failures = []
     for stem in stems:
         failures += await run_program(dut, stem, ChipPort,
                                       host_delay=not gl and Path(stem).name.split('.')[0] not in LONG_PROGRAMS)
+    assert not failures, failures
+
+
+@cocotb.test()
+async def chip_i3c_sdr_target(dut):
+    only = os.environ.get('CHIP_PROGRAM')
+    if only and only != 'i3c_sdr_target':
+        return
+    stem = COMPILED / f'i3c_sdr_target.{CONTRACT}'
+    assert Path(str(stem) + '.plan.json').is_file(), f'missing compiled I3C program {stem}'
+    failures = await run_program(dut, str(stem), ChipPort,
+                                 host_delay=os.environ.get('GATES') != 'yes')
     assert not failures, failures

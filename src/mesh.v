@@ -109,15 +109,16 @@ module mesh (
   output wire [119:0]  rx_hold
 );
   localparam N = 15, COLS = 5;
-  localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
+  localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4, FLEX = 5;
 
   function integer kind(input integer c);
     case (c)
       8, 11:                kind = IO;
+      3:                    kind = FLEX;
       4, 5, 12, 14:         kind = TIMER;
       7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
-      default:              kind = LOGIC;     // 0, 1, 2, 3
+      default:              kind = LOGIC;     // 0, 1, 2
     endcase
   endfunction
 
@@ -281,6 +282,16 @@ module mesh (
         .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
         .cfg_data(cfg_data), .cfg_rn(cfg_rn),
         .param_here(param_here), .param_data(param_data),
+        .source(source), .narrow(NARROW), .locals(local_out[c]),
+        .seen_clear(seen_clear), .seen(seen[4*c +: 4]));
+    end
+
+    if (kind(c) == FLEX) begin: flex
+      tile_flex tile(
+        .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
+        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
+        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+        .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
         .source(source), .narrow(NARROW), .locals(local_out[c]),
         .seen_clear(seen_clear), .seen(seen[4*c +: 4]));
     end
