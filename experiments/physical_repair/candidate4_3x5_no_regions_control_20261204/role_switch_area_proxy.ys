@@ -1,0 +1,10 @@
+# Run from the repository root in the pinned Librelane/Yosys container.
+read_verilog -lib tools/blackbox/sg13cmos5l_dlhrq_1.v
+read_verilog src/config_latch.v src/cell_config.v src/sink_mux.v src/logic_pe.v src/timer_pe.v src/tile_logic.v src/tile_timer.v experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/role_switch_area_proxy.v
+hierarchy -check -top tile_flex
+synth -top tile_flex -flatten -noabc
+check -assert
+dfflibmap -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+abc -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+clean
+stat -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
