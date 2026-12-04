@@ -21,6 +21,7 @@ RTL_SOURCES := \
 	src/tile_shifter.v \
 	src/tile_crc.v \
 	src/tile_logic.v \
+	src/tile_flex.v \
 	src/cell_config.v \
 	src/sink_mux.v \
 	src/io_pe.v \

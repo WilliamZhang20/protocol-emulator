@@ -1,23 +1,58 @@
 # Matched 3x5 I3C pin result (2026-12-04)
 
-## P10 generic flex-PE prototype: incomplete pin behavior
+## Corrected generic flex-PE result: all four I3C sequences pass
 
-The measured P10 `tile_flex` prototype uses the 4L/4T compiler profile for
-this image and sets its generic logic/timer mode bit at cell 3, config byte 30
-(flat bit 1776). The physical P10 map and flex tile source are the archived
-`role_switch_fullchip_mesh.v` and `role_switch_area_proxy.v`. The pin-level
-Verilator run on this prototype passes ENTDAA (8/8 identity bytes), private
-write/read, and repeated-START read, but **fails** the unrelated-address NACK
-case: the controller received `0x00` where the test expected `0x01`. Overall
-Cocotb summary: wrapper pass plus I3C test fail (3 of 4 named I3C cases pass).
-This is not verified I3C support and is a behavioral regression for this flex
-tile relative to the static 4L/4T result below. Do not promote this prototype.
+The earlier flex result below used an outdated full-chip RTL snapshot. Its
+`word_network.v` (`2a203562…f685`) omitted the generic `cmp_capture_match` /
+`cmp_capture_armed` behavior present in the current shared RTL
+(`115d0cd9…30810`). That compare path controls the learned address match used
+by the unrelated-address NACK sequence. The earlier failure therefore did not
+establish a flex-PE logic-mode regression.
 
-The failure reproduces with both a freshly mapped image and the previously
-archived 4L/4T image after setting the mode bit, so it is not explained by a
-single compiler placement. The next debug should compare the flex tile's mode,
-configuration writes, and `seen`/local outputs against a static logic tile at
-cell 3. No I3C-specific RTL has been added.
+Rebuilt the experiment from the current shared RTL, replaced PE 3 with the
+generic timer/logic `tile_flex`, and set its generic mode bit to logic for the
+existing 4L/4T compiler image. The standard gate-safe `test_chip` pin test
+passed all four I3C sequences through the chip's top-level pins:
+
+- ENTDAA captures all eight identity bytes and assigns dynamic address `0x22`.
+- Private write/read passes.
+- Repeated-START private read passes.
+- An unrelated address is not acknowledged.
+
+The current experiment uses no I3C-specific RTL. `tile_flex` can select either
+the timer or logic primitive for a loaded image. This proves RTL pin behavior
+for the 4L/4T compiler image on this flex-enabled source. It does **not** prove
+gate-level behavior, correct compiler mode-bit generation for all workloads,
+area/timing fit, physical routing, or signoff.
+
+- Current flex `mesh.v` SHA-256:
+  `5af7a98798b09949ed54e20281c118159bbfe4ffd5cc82ee8032ac0e04f20f11`.
+- Current `tile_flex.v` SHA-256:
+  `031dc63d47ef1dc4993029b326ef8938840093284477a35c4221728c61c96aa3`.
+- Current shared `word_network.v` SHA-256:
+  `115d0cd9a2868f20edaf11fde53304aea5867c232971fb82c22387ef08930810`.
+- Compiled image `.hex` SHA-256:
+  `c5283b048a9325db61862428da5720ec6d9e957c09574a27149644085b82a846`.
+- Standard pin-test log SHA-256:
+  `9537b2407dad8f0c060759a8bfac21829df9f6ad245cdeaf9b1b3c0b8a67c60f`.
+- Simulator: Verilator 5.050; Cocotb 2.0.1; simulation time 1,138,980 ns.
+
+The four test names and their pass results are in the standard RTL log. The
+old debug-only failure was reproduced only with the stale word-network copy;
+the standard `test_chip` run on the current source passes.
+
+## Historical result: stale-source flex build failed one I3C case
+
+This historical run used the 4L/4T compiler profile and set its generic
+logic/timer mode bit at cell 3, config byte 30 (flat bit 1776). Its old P10
+snapshot passed ENTDAA (8/8 identity bytes), private write/read, and
+repeated-START read, but failed the unrelated-address NACK case. The run used
+the stale word-network source identified above and is superseded by the
+corrected current-source pass.
+
+The failure reproduced across two images on that same stale RTL snapshot. It
+was not a valid comparison to current static 4L/4T RTL because the snapshot
+lacked the generic learned-compare update.
 
 - Fresh compiler output `.hex` SHA-256:
   `c5283b048a9325db61862428da5720ec6d9e957c09574a27149644085b82a846`.

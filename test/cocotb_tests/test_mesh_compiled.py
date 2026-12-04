@@ -453,6 +453,14 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                     raise Failure(f"line {line}: {step['target']['peer']} received {fmt(got)}, expected {fmt(step['expect'])}")
                 del peer.received[:step['count']]
                 check_rules(line)
+            elif step['op'] == 'entdaa' and 'peer' in step['target']:
+                peer = attached[step['target']['peer']]
+                if not hasattr(peer, 'entdaa'):
+                    raise Failure(f"line {line}: {step['target']['peer']} does not support ENTDAA")
+                got = await peer.entdaa()
+                if 'expect' in step and got != step['expect']:
+                    raise Failure(f"line {line}: {step['target']['peer']}.entdaa() returned {fmt(got)}, expected {fmt(step['expect'])}")
+                check_rules(line)
             elif step['op'] == 'write' and 'peer' in step['target']:
                 attached[step['target']['peer']].write(step['bytes'])
             elif step['op'] == 'call' and step['function'] in interface.get('functions', {}):
