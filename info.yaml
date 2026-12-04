@@ -28,6 +28,7 @@ project:
     - "tile_shifter.v"
     - "tile_crc.v"
     - "tile_logic.v"
+    - "tile_flex.v"
     - "cell_config.v"
     - "sink_mux.v"
     - "io_pe.v"
