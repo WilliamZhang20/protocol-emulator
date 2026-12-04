@@ -9,7 +9,7 @@ BASE_RUN=/scratch/wzhang20/eda/p10_postant_fanout_repair_20261203
 SOURCE_RUN=/scratch/wzhang20/eda/candidate4_3x5_current_preflight3
 CONTROL_RUN=/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204
 DEST_RUN=/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_obssplit_20261204
-ROOT=/tmp/protocol-emulator-obssplit
+ROOT=/home/wzhang20/Documents/protocol-emulator
 EXP="$ROOT/experiments/physical_repair/candidate4_3x5_no_regions_control_20261204"
 mkdir -p "$DEST_RUN"
 if [ ! -f "$DEST_RUN/src/project.v" ]; then cp -a "$BASE_RUN/." "$DEST_RUN/"; fi
