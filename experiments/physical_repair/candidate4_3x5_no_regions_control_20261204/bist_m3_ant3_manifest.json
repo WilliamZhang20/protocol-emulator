@@ -50,9 +50,18 @@
   "resource_map": "3 logic / 5 timer-counter / 2 IO / 4 shifter / CRC (3x5)",
   "source_mismatch_note": "The root workspace src/mesh.v is 4L/4T (SHA-256 b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a). The run script explicitly syncs the archived 3L/5T preflight snapshot, which is necessary for a matched rerun of P10 control 3016831.",
   "latest_observed_checkpoint": {
-    "observed_local": "2026-12-04, Slurm 3019951 running on tri1193",
+    "observed_local": "2026-12-04 15:32 -0400, Slurm 3019951 running on tri1193",
     "slurm_state": "RUNNING",
-    "stage": "Detailed route optimization iteration 0 started",
+    "stage": "Detailed route optimization iteration 0 at 90%",
+    "detailed_route_intermediate": {
+      "iteration": 0,
+      "completion_percent": 90,
+      "intermediate_violations": 12405,
+      "elapsed_internal": "00:15:57",
+      "note": "Intermediate DRT optimization count, not final signoff DRC. The same Slurm job remains active and consuming CPU."
+    },
+    "slurm_elapsed_at_observation": "00:33:09",
+    "slurm_average_cpu_at_observation": "00:32:44",
     "grt": {
       "overflow_total_units": 28,
       "overflow_by_layer": {
@@ -64,6 +73,6 @@
       "vias": 284065
     },
     "comparison_to_3018290": "GRT overflow/wire/vias are unchanged by the combined M3 blockage and antenna-repair settings.",
-    "state": "No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet."
+    "state": "Detailed routing remains active. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet."
   }
 }
