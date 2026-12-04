@@ -16,11 +16,20 @@ proxy, not integrated or behaviorally verified mesh RTL.
 | `tile_logic` | 31,915.9008 | 1,077.7536 |
 | `tile_flex` (both + mode/output mux) | 51,065.6454 | 4,017.0816 |
 
-Against one timer tile, the flex proxy adds 31,586.0580 um2 (+162.1% of that
-tile). The rough ratio to the archived 428,168 um2 P10 mapped-chip baseline is
-7.38%, but the chip baseline used a different Yosys version; do not treat that
-ratio as a matched PPA result or area-fit claim. SRAM is absent from these tile
-figures. No placement, timing, routing, pin behavior, or signoff is represented.
+Against one timer tile, the isolated flex proxy adds 31,586.0580 um2
+(+162.1% of that tile). A matched full-chip synthesis used the exact archived
+P10 source and the same Yosys 0.66 script for control and flex maps: P10 control
+is 410,738.2020 um2; P10 with PE 3 as `tile_flex` is 437,370.2676 um2, an
+increase of 26,632.0656 um2 (+6.48%). Both runs passed hierarchy and
+`check -assert`. This is a stronger synthesis comparison, but still has no
+placement, timing, route, or area-budget fit evidence. It also does not verify
+that the compiler writes mode byte 30 or that the PE passes functional tests.
+The flex run changed only the cell-3 kind and added the muxed flex module to the
+P10 mesh. Exact P10 mesh SHA-256 is
+`9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063`; flex
+mesh SHA-256 is `9ec30e7d07a1fd1a08b8833790e1d6740093366729e443015a24dfee39839194`;
+`tile_flex.v` SHA-256 is
+`031dc63d47ef1dc4993029b326ef8938840093284477a35c4221728c61c96aa3`.
 
 ## Reproduction and provenance
 
@@ -43,3 +52,16 @@ without changing the 3x5 geometry, with the per-image selection fixed for the
 program. Before it can count as support, the real mesh must implement the mode
 ABI, map compiler images to it, pass top-level and gate-level protocol tests,
 and complete matched PNR/signoff. The exact P10 route baseline is still open.
+
+Full-chip scripts are preserved as `role_switch_fullchip_control.ys` and
+`role_switch_fullchip_flex.ys`; the flex P10 mesh is preserved as
+`role_switch_fullchip_mesh.v`. They use the P10 source snapshot at
+`/scratch/wzhang20/eda/candidate4_3x5_current_preflight3/src`, the root
+`tools/blackbox`, and the IHP Liberty path recorded above. Run both from the
+repository root in the same Yosys container to reproduce the matched area pair.
+
+Full-chip script SHA-256: control
+`5157e7f061b25cccb506867b32383f49c0a43975f08b29f401ee12d85a021525`, flex
+`d8a333678d7be30de334ddfce1e736c9aa4a4ab6a5ac549191cc2d506c575da7`.
+Re-running both scripts from the repository root reproduced the reported
+410,738.2020 and 437,370.2676 um2 areas.
