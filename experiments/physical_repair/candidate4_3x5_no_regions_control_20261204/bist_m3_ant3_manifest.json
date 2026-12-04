@@ -50,7 +50,7 @@
   "resource_map": "3 logic / 5 timer-counter / 2 IO / 4 shifter / CRC (3x5)",
   "source_mismatch_note": "The root workspace src/mesh.v is 4L/4T (SHA-256 b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a). The run script explicitly syncs the archived 3L/5T preflight snapshot, which is necessary for a matched rerun of P10 control 3016831.",
   "latest_observed_checkpoint": {
-    "observed_local": "2026-12-04 16:13 -0500, Slurm 3019951 running on tri1193",
+    "observed_local": "2026-12-04 16:14 -0500, Slurm 3019951 running on tri1193",
     "slurm_state": "RUNNING",
     "stage": "Post-antenna detailed-route run 1; pin access complete, detailed routing active",
     "detailed_route_intermediate": {
@@ -83,8 +83,8 @@
         "note": "Initial detailed-route optimization reached zero violations before antenna diodes were inserted; this is not the final post-antenna route result."
       }
     },
-    "slurm_elapsed_at_observation": "01:12:22",
-    "slurm_average_cpu_at_observation": "01:12:12; MaxRSS 8,717,388K",
+    "slurm_elapsed_at_observation": "01:14:04",
+    "slurm_average_cpu_at_observation": "01:13:34 (sstat); MaxRSS approximately 8.72 GB",
     "grt": {
       "overflow_total_units": 28,
       "overflow_by_layer": {
@@ -96,7 +96,7 @@
       "vias": 284065
     },
     "comparison_to_3018290": "GRT overflow/wire/vias are unchanged by the combined M3 blockage and antenna-repair settings.",
-    "state": "Initial detailed-route optimization reached zero reported violations, then antenna analysis found 39 net/pin violations and inserted 44 diodes. The required post-antenna detailed-route run is active. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet; zero pre-antenna DRT is not final signoff.",
+    "state": "Initial detailed-route optimization reached zero reported violations, then antenna analysis found 39 net/pin violations and inserted 44 diodes. The post-antenna detailed-route run is active; pin access completed and 10,000 groups reported complete. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet; zero pre-antenna DRT is not final signoff.",
     "pre_antenna_drt_final": {
       "stubborn_tiles_iteration": 7,
       "intermediate_violations": 0,
@@ -111,7 +111,8 @@
     "post_antenna_route": {
       "run": "drt-run-1",
       "status": "RUNNING",
-      "pin_access": "877 pins complete; 150 unique instance patterns reported complete; detailed route not yet complete"
+      "pin_access": "877 pins complete; 150 unique instance patterns reported complete; detailed route not yet complete",
+      "progress": "Pin access completed for 877 pins; 150 unique instance patterns and 10,000 groups reported complete; detailed routing continues."
     }
   }
 }
