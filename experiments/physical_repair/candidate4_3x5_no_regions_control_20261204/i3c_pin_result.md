@@ -158,7 +158,28 @@ profile: mesh_3x5_P10_sh4tc5_win
 i3c_sdr_target: resources: not enough logic 4 > 3
 ```
 
-Therefore I3C is demonstrated only on the experimental 4L/4T profile. It is
-not yet supported by the viable 3L/5T fabric, and that gap remains open for a
-generic compiler/resource-mapping improvement or a Pareto-reviewed resource
-change.
+The static P10 map alone does not support this image, but the generic-flex
+3x5 profile resolves that resource shortfall without I3C-specific RTL: for the
+I3C image the compiler sets PE3 to generic logic mode, while other images may
+use that same PE as a timer. The completed mode-aware compiler regression and
+pin test below supersede the earlier statement that I3C was only demonstrated
+on the fixed 4L/4T profile. The static P10 compiler failure remains valid.
+
+## Completed 30-workload generic-flex pin regression
+
+Slurm job 3022126 completed with exit 0 on source commit
+`3dda5b8ff7566eab3a546d78ea914f251938604c`. It staged the 30 named images
+from the mode-aware `mesh_3x5_flex_pe3_sh4tc5_win` compiler manifest and ran
+the shared top-level pin test. All 30 named programs passed, including I3C;
+the four I3C sequences passed at pins: ENTDAA, private read/write,
+repeated-START read, and unrelated-address NACK. Cocotb summary: 2/2 tests
+PASS, 0 failures, 185,450,395 ns simulated. The image was mapped from the
+4L/4T requirement profile with `flex_mode: logic`, using PE3 as the fourth
+logic resource for that image. This is RTL pin-level evidence only; it does
+not establish gate-level I3C behavior, physical feasibility, or signoff.
+
+The raw full log is `/scratch/wzhang20/eda/flex_named_pin_20261204/run/pin.log`
+(SHA-256 `9c2f6f4f84ddf3b5813a610b162c7996d01cbd3be8790e225d4988d5335b5757`);
+run provenance is in the neighboring `source.sha256`. The matched P10/FLEX
+physical comparison and its remaining limitations are in
+[`MATCHED_FLEX_PHYSICAL.md`](../../generic_flex_pnr_proxy/MATCHED_FLEX_PHYSICAL.md).
