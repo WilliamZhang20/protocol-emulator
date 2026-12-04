@@ -1,0 +1,5269 @@
+{
+  "scope": "Configured PE-to-PE sink-link weighted DPL centroid distances for compiled named standalone images. Equal workload weights are exploratory only; bitstream link counts are not run-time activity. Not routed wire, timing, or signoff.",
+  "analysis_script_sha256": "d2789120e6388adb26653f966e126f36f84b3d57f97cb0cc02018c975b66f27c",
+  "target": "mesh_3x5_sh4tc5_win",
+  "product_screen_label": "regression-derived exploratory screen; not product-approved or weighted",
+  "product_screen_sha256": "9999e4bb7197d63b56875c5e5e5939fc7c66f172c4ef95c4eef623cc1e0f07a4",
+  "compiler_git_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+  "compiler_worktree_dirty": true,
+  "decoder_sources": {
+    "backend/hardware/architecture.py": "e70ed8d699495f1c991671072b36db882abe9b2e1a0b0915c74ed449ab4be1b9",
+    "backend/hardware/overlap.py": "ffd4e23cdabd9a939d8120f9506af06b8dcd2110645456028a8f4c2a41e16876",
+    "backend/hardware/targets.py": "474682ddd946db3977115af551b02cfa0a228ad5a7d4a52df62b0e45e09ddc1e"
+  },
+  "placement_sources": {
+    "current": {
+      "data_sha256": "ccebcac38cae3d84bdbe72cef63c2f56116a626b6ad0c47e6a8e129daa1c64b0",
+      "def_sha256": "746a14ad1e0bc73f69d47ea39d88ce71793ec1a47d752dc07d9b5920607285a6",
+      "rtl_sha256": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063"
+    },
+    "p10": {
+      "data_sha256": "12308b93614cf884c401b1ecdbe2d05b32f733865d8fa961b76084d0405f3af9",
+      "def_sha256": "5b24545d37b9074399d85c04f1080b7ff29410e40f5312277354c2a19b2025d8",
+      "rtl_sha256": "9cb5c595d0dd7490cdf4a1f8b071ca01b3f32c43851de7c80c2e534180f36f32"
+    },
+    "verified_cell_kind_map": [
+      "logic",
+      "logic",
+      "logic",
+      "timer",
+      "timer",
+      "timer",
+      "crc",
+      "shifter",
+      "io",
+      "shifter",
+      "shifter",
+      "io",
+      "timer",
+      "shifter",
+      "timer"
+    ]
+  },
+  "compiled_program_count": 30,
+  "expected_standalone_program_count": 30,
+  "missing_programs": [],
+  "concurrency_cases_not_in_compiled_directory": [
+    "combo_srx16_srx64_stx23",
+    "combo_stx23_stx16_srx37",
+    "combo_srx64_stx64_srx16",
+    "combo_srx37_spi1h8_stx37"
+  ],
+  "compiled_input_hashes": {
+    "crc_link_trace": {
+      "hex_sha256": "b9159a507298bbe2cc4f8162646822d72ffde8a326ec7f8a38f018b9e0f07ad3",
+      "mesh_sha256": "93b69bfb32baa0f7959d1e8e6a6a9f33b8e4509c63d5869469f85637b7fbcbba",
+      "word_count": 249,
+      "link_count": 4
+    },
+    "ethernet_rx": {
+      "hex_sha256": "05e8c67c6d04615fe66bb92fcdb473b006914c104063f4b4eeaa3aaf451e981a",
+      "mesh_sha256": "3922f31d2ea79d3d7e9dbc46e1224f5f5c82dba01ec28715fec2c8b54af04b80",
+      "word_count": 249,
+      "link_count": 10
+    },
+    "ethernet_tx_coded": {
+      "hex_sha256": "2e6b363ae951f394fe7f873350af6313713259ed26fa679ee22a60e71cc7f3dc",
+      "mesh_sha256": "249464059259a7cac89dbb597497873338e0e0ea6087eff2f18d0e069994c6ef",
+      "word_count": 249,
+      "link_count": 13
+    },
+    "i2c_target": {
+      "hex_sha256": "bea63f329490a76c61b7fa140b16db11f2011a927440184cd86ee7e612fc8635",
+      "mesh_sha256": "04c42c4c820563cca1dbe473438d8943bf3558bfdd472fafc16309566597c294",
+      "word_count": 249,
+      "link_count": 16
+    },
+    "i2c_target_rw": {
+      "hex_sha256": "13bb795f7236dae43ccc5319e390823f337a1fca7b5fc42d0db57bc967781b4e",
+      "mesh_sha256": "7cc1252ba4ffa3829c3f95328e0adcf63d5039953f45b3b8af9a3de7304310e7",
+      "word_count": 249,
+      "link_count": 24
+    },
+    "i2c_uart_tx": {
+      "hex_sha256": "eb2655cba0b81a7de0d683162b6bb9e42ce4fae4fc854abb16923ae5274f18cc",
+      "mesh_sha256": "e077f7caa7df56a6c32843e8e2c019aebb0749928f088685241c02decc1f2096",
+      "word_count": 249,
+      "link_count": 20
+    },
+    "i3c_sdr_target": {
+      "hex_sha256": "02fd4b771d414a376b99639123c0b598fb2cd9149015c2df5a26c35a958fff8f",
+      "mesh_sha256": "7cc1252ba4ffa3829c3f95328e0adcf63d5039953f45b3b8af9a3de7304310e7",
+      "word_count": 249,
+      "link_count": 24
+    },
+    "jtag": {
+      "hex_sha256": "2812caeb55ddfa6ebddb228d9a692f0abe6859d3d835cb9680c0ce4dbddf4e47",
+      "mesh_sha256": "d89ab4776824b452ace791046dded9124dccd20e5c8840a6d443e852f6b5d03c",
+      "word_count": 249,
+      "link_count": 13
+    },
+    "loopback": {
+      "hex_sha256": "8bc994e4b70e483a738dcbda0e4173c6efb4ea252f9028dc9fda0c2b004ea39f",
+      "mesh_sha256": "6e6c4282fe578feff0d9418affcd59443220558ef434fb1f5df355feb655ee13",
+      "word_count": 249,
+      "link_count": 9
+    },
+    "memory_bandwidth": {
+      "hex_sha256": "e3466bfce271fdd13a087799b964c214b120198004d828d4d8543ca6479cfaa5",
+      "mesh_sha256": "3722f324087eff7bbca2c6bc502d040c50434d32285220e454bd94bef1d9ce87",
+      "word_count": 249,
+      "link_count": 4
+    },
+    "memory_bandwidth_bit2": {
+      "hex_sha256": "08d8ff9ae630c0706d4e2b69ba3669fe94f99cf18284896fea806885cda579af",
+      "mesh_sha256": "3722f324087eff7bbca2c6bc502d040c50434d32285220e454bd94bef1d9ce87",
+      "word_count": 249,
+      "link_count": 4
+    },
+    "memory_bandwidth_fast": {
+      "hex_sha256": "0f2faa161d2f46163636526f0d60c32ff751f83f610dd2bca85d9433b3b7ed7f",
+      "mesh_sha256": "3722f324087eff7bbca2c6bc502d040c50434d32285220e454bd94bef1d9ce87",
+      "word_count": 249,
+      "link_count": 4
+    },
+    "protocol_control": {
+      "hex_sha256": "1ec48f29fefb8149c6b4e005f29c84c7f10190f3d8cdb2e272ed8172f2debf35",
+      "mesh_sha256": "5bda5f4796174c42d11b6f9d02c21ef18d3816d82d06697e1fb8422531b15d34",
+      "word_count": 249,
+      "link_count": 0
+    },
+    "protocol_control_controller": {
+      "hex_sha256": "0a2ac5338541093f498fc1f60a2b58d854cbc20ee268bbd4dbb90c351586c9e1",
+      "mesh_sha256": "25c5db0e0bf9f2d79326ee56bc01470eefca5c0e72795b5a05880a5e6d26c072",
+      "word_count": 249,
+      "link_count": 6
+    },
+    "protocol_control_extended_actor": {
+      "hex_sha256": "ca0cccea38a68c9eebbddf8063345604cf179fe75f0c9586f3e36389335b6a23",
+      "mesh_sha256": "25c5db0e0bf9f2d79326ee56bc01470eefca5c0e72795b5a05880a5e6d26c072",
+      "word_count": 249,
+      "link_count": 6
+    },
+    "protocol_control_extended_actor_fast": {
+      "hex_sha256": "9391845103d5b0a15ac6ca2ed8833c49077756b9072154509aea26039b6eb717",
+      "mesh_sha256": "666ef79f625344326201ce81b113dce1fdb0960948c2c86df2a6c51a25e671da",
+      "word_count": 249,
+      "link_count": 1
+    },
+    "ps2": {
+      "hex_sha256": "e741a5ffea8f9741a8561aa93733040e16f5b1a002d36364a735db4984dd91fa",
+      "mesh_sha256": "a7b3c5ff1940a8c585ca4d2a5920ea75c869764340cfe6e782279a2e4fc00af2",
+      "word_count": 249,
+      "link_count": 2
+    },
+    "ps2_host": {
+      "hex_sha256": "45aa561d81870f69cd387110a5cf46b0b9275e39c4209b56003d7ab4487d9609",
+      "mesh_sha256": "1a5a9694f99f0117a70377ac64c1ff54a36f7d89adfa4ded2d5672dffefa8b58",
+      "word_count": 249,
+      "link_count": 11
+    },
+    "spi": {
+      "hex_sha256": "e60891c4556cefb2ff16d3238138ea09daaa1927305436fb243f9e7bc1ec373a",
+      "mesh_sha256": "d7c9d50f82e724adf1dcfc2a7eae97123bc74477ae342b4911bc141d3b8f8c93",
+      "word_count": 249,
+      "link_count": 20
+    },
+    "spi_target": {
+      "hex_sha256": "734bcf42e5085ceb7660268f91ffec21d32ee429f78d115d5a36c7be1e137995",
+      "mesh_sha256": "c207493ed1d7e0acdddf82d3c201bed43dd3ae0dd4f283b33d42379c55450f31",
+      "word_count": 249,
+      "link_count": 11
+    },
+    "stored_bytes": {
+      "hex_sha256": "49dc8b5ee6bf4691f6efa6bb04f0e1e2bd5db009c8a98222ca4c9ace2cd849fe",
+      "mesh_sha256": "2abb9fce2409e9bf82e264c4a577dde6137d676c9e3538ab4cbe6aceafc2d20a",
+      "word_count": 249,
+      "link_count": 4
+    },
+    "swd": {
+      "hex_sha256": "b9bb6d073e031439903a3fdf06205de9c7846c35f02cdc6f81c487b12244067c",
+      "mesh_sha256": "de1b43c772df56d1f4b8d804e571d60383e3465a23a06d1c8b43e29a99f35dfb",
+      "word_count": 249,
+      "link_count": 15
+    },
+    "uart": {
+      "hex_sha256": "8bc994e4b70e483a738dcbda0e4173c6efb4ea252f9028dc9fda0c2b004ea39f",
+      "mesh_sha256": "6e6c4282fe578feff0d9418affcd59443220558ef434fb1f5df355feb655ee13",
+      "word_count": 249,
+      "link_count": 9
+    },
+    "uart_pair_rx": {
+      "hex_sha256": "54b623d618204eb6211db78de9886bb3812baa5f1508cdadd1c0c7fa6776ec58",
+      "mesh_sha256": "31f947c4074a9e5a01982cae0cad82808783b78e54167debf5271b011d103feb",
+      "word_count": 249,
+      "link_count": 10
+    },
+    "uart_pair_tx": {
+      "hex_sha256": "3c690b99977efaaffac88e9289945131deea8871c34e8ad8ecf3d3eb21f890f8",
+      "mesh_sha256": "1fa905452f841e7b6c764c89c25bfbd26e59653acc345f853c20ee0bab5bf3d8",
+      "word_count": 249,
+      "link_count": 8
+    },
+    "uart_trio": {
+      "hex_sha256": "8cb3561f473e037f8c5ad71c4f8963a8e9123bf1c96ff9f173ec67f28619b2bc",
+      "mesh_sha256": "01ac5fe7cd5144dc73471a85ef035db24663258ef64989981cc4426f7263e8fa",
+      "word_count": 249,
+      "link_count": 14
+    },
+    "usb": {
+      "hex_sha256": "a8eebf3f940dd6f89a2f74f11074a04ca946da0e387a5d383f5964df42962048",
+      "mesh_sha256": "7ba2751b5c93005b514fcf67e041fea8ec42ed15d48b3c8c58493339b5328a27",
+      "word_count": 249,
+      "link_count": 31
+    },
+    "usb_device": {
+      "hex_sha256": "89c752620549820eef42d7e72104438189fa82c7f1cab2afec7fc1ce5065180c",
+      "mesh_sha256": "0966f2c9a078bfb4e73ac102b09c90ddf8d261272791d2c1eefdbefba74fa34e",
+      "word_count": 249,
+      "link_count": 36
+    },
+    "usb_device_in": {
+      "hex_sha256": "59f399b6bd70a95c4bfc120f0716edaa4ca7fba63027245885e54108cf692e1d",
+      "mesh_sha256": "0966f2c9a078bfb4e73ac102b09c90ddf8d261272791d2c1eefdbefba74fa34e",
+      "word_count": 249,
+      "link_count": 34
+    },
+    "usb_device_rx": {
+      "hex_sha256": "7b37d6060d40067928ca71f1a915a77769f2acadcc4f28a4c751c60d3b13b775",
+      "mesh_sha256": "f60ddbade62d4bfef5aa5a34293ff57e1d59d8d300502302bc96cd82af33766c",
+      "word_count": 249,
+      "link_count": 9
+    }
+  },
+  "candidates": {
+    "current_gpl_region_guidance": {
+      "summary": {
+        "workloads_with_inter_pe_links": 29,
+        "programmed_inter_pe_sink_links": 372,
+        "link_weighted_mean_euclidean_centroid_distance_um": 420.2600557656804,
+        "equal_workload_mean_euclidean_centroid_distance_um": 354.96086549962604,
+        "link_weighted_mean_manhattan_centroid_distance_um": 530.523782276866,
+        "equal_workload_mean_manhattan_centroid_distance_um": 448.5487819933392
+      },
+      "workloads": [
+        {
+          "workload": "crc_link_trace",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 230.9935156422471,
+          "mean_manhattan_centroid_distance_um": 305.2003170732776,
+          "per_workload_links": [
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "ethernet_rx",
+          "programmed_inter_pe_sink_links": 10,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 334.0451474376065,
+          "mean_manhattan_centroid_distance_um": 413.2825129998374,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "ethernet_tx_coded",
+          "programmed_inter_pe_sink_links": 13,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 384.7451849171542,
+          "mean_manhattan_centroid_distance_um": 467.692848194305,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "i2c_target",
+          "programmed_inter_pe_sink_links": 16,
+          "unique_directed_cell_pairs": 10,
+          "mean_euclidean_centroid_distance_um": 455.99493803916147,
+          "mean_manhattan_centroid_distance_um": 580.8386830482025,
+          "per_workload_links": [
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 7
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "i2c_target_rw",
+          "programmed_inter_pe_sink_links": 24,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 529.6078508800416,
+          "mean_manhattan_centroid_distance_um": 691.1023484311368,
+          "per_workload_links": [
+            {
+              "source_cell": 1,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "i2c_uart_tx",
+          "programmed_inter_pe_sink_links": 20,
+          "unique_directed_cell_pairs": 13,
+          "mean_euclidean_centroid_distance_um": 425.51657808737116,
+          "mean_manhattan_centroid_distance_um": 542.1526529776366,
+          "per_workload_links": [
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 7
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "i3c_sdr_target",
+          "programmed_inter_pe_sink_links": 24,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 529.6078508800416,
+          "mean_manhattan_centroid_distance_um": 691.1023484311368,
+          "per_workload_links": [
+            {
+              "source_cell": 1,
+              "source_local": 3,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "jtag",
+          "programmed_inter_pe_sink_links": 13,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 314.47095221735276,
+          "mean_manhattan_centroid_distance_um": 411.3777071174441,
+          "per_workload_links": [
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 1,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "loopback",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 8,
+          "mean_euclidean_centroid_distance_um": 250.86416417866096,
+          "mean_manhattan_centroid_distance_um": 327.3717032890722,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 303.6031382802099,
+          "mean_manhattan_centroid_distance_um": 387.4085326953734,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth_bit2",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 303.6031382802099,
+          "mean_manhattan_centroid_distance_um": 387.4085326953734,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth_fast",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 303.6031382802099,
+          "mean_manhattan_centroid_distance_um": 387.4085326953734,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control",
+          "programmed_inter_pe_sink_links": 0,
+          "unique_directed_cell_pairs": 0,
+          "mean_euclidean_centroid_distance_um": null,
+          "mean_manhattan_centroid_distance_um": null,
+          "per_workload_links": []
+        },
+        {
+          "workload": "protocol_control_controller",
+          "programmed_inter_pe_sink_links": 6,
+          "unique_directed_cell_pairs": 5,
+          "mean_euclidean_centroid_distance_um": 259.38513934678633,
+          "mean_manhattan_centroid_distance_um": 336.57367039117065,
+          "per_workload_links": [
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control_extended_actor",
+          "programmed_inter_pe_sink_links": 6,
+          "unique_directed_cell_pairs": 5,
+          "mean_euclidean_centroid_distance_um": 259.38513934678633,
+          "mean_manhattan_centroid_distance_um": 336.57367039117065,
+          "per_workload_links": [
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control_extended_actor_fast",
+          "programmed_inter_pe_sink_links": 1,
+          "unique_directed_cell_pairs": 1,
+          "mean_euclidean_centroid_distance_um": 272.7161781097983,
+          "mean_manhattan_centroid_distance_um": 277.7158968058973,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "ps2",
+          "programmed_inter_pe_sink_links": 2,
+          "unique_directed_cell_pairs": 2,
+          "mean_euclidean_centroid_distance_um": 343.4016382080829,
+          "mean_manhattan_centroid_distance_um": 431.44894736842184,
+          "per_workload_links": [
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            }
+          ]
+        },
+        {
+          "workload": "ps2_host",
+          "programmed_inter_pe_sink_links": 11,
+          "unique_directed_cell_pairs": 10,
+          "mean_euclidean_centroid_distance_um": 390.4348762248701,
+          "mean_manhattan_centroid_distance_um": 503.8717922754862,
+          "per_workload_links": [
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 4
+            }
+          ]
+        },
+        {
+          "workload": "spi",
+          "programmed_inter_pe_sink_links": 20,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 451.0655256873317,
+          "mean_manhattan_centroid_distance_um": 546.7762905575505,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 1,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "spi_target",
+          "programmed_inter_pe_sink_links": 11,
+          "unique_directed_cell_pairs": 6,
+          "mean_euclidean_centroid_distance_um": 266.0322939128554,
+          "mean_manhattan_centroid_distance_um": 342.52315594974147,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 5
+            }
+          ]
+        },
+        {
+          "workload": "stored_bytes",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 303.6031382802099,
+          "mean_manhattan_centroid_distance_um": 387.4085326953734,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "swd",
+          "programmed_inter_pe_sink_links": 15,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 409.475078813965,
+          "mean_manhattan_centroid_distance_um": 521.2143369899272,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 3,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 3
+            }
+          ]
+        },
+        {
+          "workload": "uart",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 8,
+          "mean_euclidean_centroid_distance_um": 250.86416417866096,
+          "mean_manhattan_centroid_distance_um": 327.3717032890722,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_pair_rx",
+          "programmed_inter_pe_sink_links": 10,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 269.31085878602454,
+          "mean_manhattan_centroid_distance_um": 343.7608136619189,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_pair_tx",
+          "programmed_inter_pe_sink_links": 8,
+          "unique_directed_cell_pairs": 6,
+          "mean_euclidean_centroid_distance_um": 234.83810016425275,
+          "mean_manhattan_centroid_distance_um": 310.7295542834357,
+          "per_workload_links": [
+            {
+              "source_cell": 10,
+              "source_local": 3,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 10,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 10,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_trio",
+          "programmed_inter_pe_sink_links": 14,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 287.60924733089774,
+          "mean_manhattan_centroid_distance_um": 362.1146200179302,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 10,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 10,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "usb",
+          "programmed_inter_pe_sink_links": 31,
+          "unique_directed_cell_pairs": 26,
+          "mean_euclidean_centroid_distance_um": 585.5228557905974,
+          "mean_manhattan_centroid_distance_um": 684.7243637005495,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 0,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 0,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 3
+            }
+          ]
+        },
+        {
+          "workload": "usb_device",
+          "programmed_inter_pe_sink_links": 36,
+          "unique_directed_cell_pairs": 29,
+          "mean_euclidean_centroid_distance_um": 549.4850930899587,
+          "mean_manhattan_centroid_distance_um": 698.8836664801254,
+          "per_workload_links": [
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 14,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "usb_device_in",
+          "programmed_inter_pe_sink_links": 34,
+          "unique_directed_cell_pairs": 27,
+          "mean_euclidean_centroid_distance_um": 489.8967936892631,
+          "mean_manhattan_centroid_distance_um": 620.5959741096246,
+          "per_workload_links": [
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 14,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "usb_device_rx",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 7,
+          "mean_euclidean_centroid_distance_um": 304.18338140854786,
+          "mean_manhattan_centroid_distance_um": 383.28096919127086,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 2
+            }
+          ]
+        }
+      ]
+    },
+    "p10_unconstrained_control": {
+      "summary": {
+        "workloads_with_inter_pe_links": 29,
+        "programmed_inter_pe_sink_links": 372,
+        "link_weighted_mean_euclidean_centroid_distance_um": 494.52128361530777,
+        "equal_workload_mean_euclidean_centroid_distance_um": 476.0379735809261,
+        "link_weighted_mean_manhattan_centroid_distance_um": 612.5773187971197,
+        "equal_workload_mean_manhattan_centroid_distance_um": 598.0873499537822
+      },
+      "workloads": [
+        {
+          "workload": "crc_link_trace",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 268.88796439238115,
+          "mean_manhattan_centroid_distance_um": 377.80066026079305,
+          "per_workload_links": [
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "ethernet_rx",
+          "programmed_inter_pe_sink_links": 10,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 422.71730988428726,
+          "mean_manhattan_centroid_distance_um": 528.8045822361189,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "ethernet_tx_coded",
+          "programmed_inter_pe_sink_links": 13,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 464.31445121163256,
+          "mean_manhattan_centroid_distance_um": 566.6226125201679,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "i2c_target",
+          "programmed_inter_pe_sink_links": 16,
+          "unique_directed_cell_pairs": 10,
+          "mean_euclidean_centroid_distance_um": 622.5956438756132,
+          "mean_manhattan_centroid_distance_um": 756.609542744637,
+          "per_workload_links": [
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 7
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "i2c_target_rw",
+          "programmed_inter_pe_sink_links": 24,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 570.3590956396893,
+          "mean_manhattan_centroid_distance_um": 706.9672256332104,
+          "per_workload_links": [
+            {
+              "source_cell": 1,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "i2c_uart_tx",
+          "programmed_inter_pe_sink_links": 20,
+          "unique_directed_cell_pairs": 13,
+          "mean_euclidean_centroid_distance_um": 627.6980772314103,
+          "mean_manhattan_centroid_distance_um": 780.0339248655666,
+          "per_workload_links": [
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 7
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "i3c_sdr_target",
+          "programmed_inter_pe_sink_links": 24,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 570.3590956396893,
+          "mean_manhattan_centroid_distance_um": 706.9672256332104,
+          "per_workload_links": [
+            {
+              "source_cell": 1,
+              "source_local": 3,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 6
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "jtag",
+          "programmed_inter_pe_sink_links": 13,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 312.98936301593693,
+          "mean_manhattan_centroid_distance_um": 406.40701964702106,
+          "per_workload_links": [
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 1,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "loopback",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 8,
+          "mean_euclidean_centroid_distance_um": 452.112271195332,
+          "mean_manhattan_centroid_distance_um": 519.238748262961,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 648.1078106545993,
+          "mean_manhattan_centroid_distance_um": 873.7314533492845,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth_bit2",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 648.1078106545993,
+          "mean_manhattan_centroid_distance_um": 873.7314533492845,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "memory_bandwidth_fast",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 648.1078106545993,
+          "mean_manhattan_centroid_distance_um": 873.7314533492845,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control",
+          "programmed_inter_pe_sink_links": 0,
+          "unique_directed_cell_pairs": 0,
+          "mean_euclidean_centroid_distance_um": null,
+          "mean_manhattan_centroid_distance_um": null,
+          "per_workload_links": []
+        },
+        {
+          "workload": "protocol_control_controller",
+          "programmed_inter_pe_sink_links": 6,
+          "unique_directed_cell_pairs": 5,
+          "mean_euclidean_centroid_distance_um": 304.12929932615583,
+          "mean_manhattan_centroid_distance_um": 406.05617543551944,
+          "per_workload_links": [
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control_extended_actor",
+          "programmed_inter_pe_sink_links": 6,
+          "unique_directed_cell_pairs": 5,
+          "mean_euclidean_centroid_distance_um": 304.12929932615583,
+          "mean_manhattan_centroid_distance_um": 406.05617543551944,
+          "per_workload_links": [
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "protocol_control_extended_actor_fast",
+          "programmed_inter_pe_sink_links": 1,
+          "unique_directed_cell_pairs": 1,
+          "mean_euclidean_centroid_distance_um": 431.25159013184475,
+          "mean_manhattan_centroid_distance_um": 494.54137592137715,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            }
+          ]
+        },
+        {
+          "workload": "ps2",
+          "programmed_inter_pe_sink_links": 2,
+          "unique_directed_cell_pairs": 2,
+          "mean_euclidean_centroid_distance_um": 319.8462627724907,
+          "mean_manhattan_centroid_distance_um": 432.8905263157896,
+          "per_workload_links": [
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            }
+          ]
+        },
+        {
+          "workload": "ps2_host",
+          "programmed_inter_pe_sink_links": 11,
+          "unique_directed_cell_pairs": 10,
+          "mean_euclidean_centroid_distance_um": 394.3016173641161,
+          "mean_manhattan_centroid_distance_um": 482.1613447875858,
+          "per_workload_links": [
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 4
+            }
+          ]
+        },
+        {
+          "workload": "spi",
+          "programmed_inter_pe_sink_links": 20,
+          "unique_directed_cell_pairs": 18,
+          "mean_euclidean_centroid_distance_um": 570.6193973506545,
+          "mean_manhattan_centroid_distance_um": 704.1379245970289,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 1,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "spi_target",
+          "programmed_inter_pe_sink_links": 11,
+          "unique_directed_cell_pairs": 6,
+          "mean_euclidean_centroid_distance_um": 338.53348649801904,
+          "mean_manhattan_centroid_distance_um": 417.49997529855574,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 5
+            }
+          ]
+        },
+        {
+          "workload": "stored_bytes",
+          "programmed_inter_pe_sink_links": 4,
+          "unique_directed_cell_pairs": 3,
+          "mean_euclidean_centroid_distance_um": 648.1078106545993,
+          "mean_manhattan_centroid_distance_um": 873.7314533492845,
+          "per_workload_links": [
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "swd",
+          "programmed_inter_pe_sink_links": 15,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 534.6884112274272,
+          "mean_manhattan_centroid_distance_um": 697.9937814213988,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 3,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 3,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 3
+            }
+          ]
+        },
+        {
+          "workload": "uart",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 8,
+          "mean_euclidean_centroid_distance_um": 452.112271195332,
+          "mean_manhattan_centroid_distance_um": 519.238748262961,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_pair_rx",
+          "programmed_inter_pe_sink_links": 10,
+          "unique_directed_cell_pairs": 9,
+          "mean_euclidean_centroid_distance_um": 410.79539521703265,
+          "mean_manhattan_centroid_distance_um": 475.66151212798724,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_pair_tx",
+          "programmed_inter_pe_sink_links": 8,
+          "unique_directed_cell_pairs": 6,
+          "mean_euclidean_centroid_distance_um": 375.8787340019009,
+          "mean_manhattan_centroid_distance_um": 453.102378332196,
+          "per_workload_links": [
+            {
+              "source_cell": 10,
+              "source_local": 3,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 10,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 10,
+              "source_local": 2,
+              "sink_cell": 11,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "uart_trio",
+          "programmed_inter_pe_sink_links": 14,
+          "unique_directed_cell_pairs": 11,
+          "mean_euclidean_centroid_distance_um": 555.2981713972816,
+          "mean_manhattan_centroid_distance_um": 686.4579162213204,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 10,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 13,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 1,
+              "sink_cell": 10,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 10,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 13,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            }
+          ]
+        },
+        {
+          "workload": "usb",
+          "programmed_inter_pe_sink_links": 31,
+          "unique_directed_cell_pairs": 26,
+          "mean_euclidean_centroid_distance_um": 401.60015969057224,
+          "mean_manhattan_centroid_distance_um": 486.0245395872192,
+          "per_workload_links": [
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 1,
+              "source_local": 1,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 6,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 3,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 6,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 6,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 0,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 0,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 8,
+              "sink_index": 3
+            }
+          ]
+        },
+        {
+          "workload": "usb_device",
+          "programmed_inter_pe_sink_links": 36,
+          "unique_directed_cell_pairs": 29,
+          "mean_euclidean_centroid_distance_um": 532.934645190801,
+          "mean_manhattan_centroid_distance_um": 661.5591121087821,
+          "per_workload_links": [
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 1,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 9,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 0,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 9,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 9,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 9,
+              "source_local": 3,
+              "sink_cell": 14,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 14,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "usb_device_in",
+          "programmed_inter_pe_sink_links": 34,
+          "unique_directed_cell_pairs": 27,
+          "mean_euclidean_centroid_distance_um": 505.7720200637576,
+          "mean_manhattan_centroid_distance_um": 612.6252560965813,
+          "per_workload_links": [
+            {
+              "source_cell": 6,
+              "source_local": 3,
+              "sink_cell": 0,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 6,
+              "source_local": 2,
+              "sink_cell": 0,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 0,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 1,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 1,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 5,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 2,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 7,
+              "source_local": 2,
+              "sink_cell": 2,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 4,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 3,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 3,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 3,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 4,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 3,
+              "sink_cell": 4,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 4,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 5,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 3,
+              "source_local": 1,
+              "sink_cell": 5,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 6,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 0,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 2,
+              "source_local": 2,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 1,
+              "sink_cell": 8,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 2
+            },
+            {
+              "source_cell": 1,
+              "source_local": 0,
+              "sink_cell": 8,
+              "sink_index": 3
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 13,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 14,
+              "source_local": 0,
+              "sink_cell": 13,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 13,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 3,
+              "sink_cell": 13,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 14,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 13,
+              "source_local": 1,
+              "sink_cell": 14,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 2,
+              "sink_cell": 14,
+              "sink_index": 2
+            }
+          ]
+        },
+        {
+          "workload": "usb_device_rx",
+          "programmed_inter_pe_sink_links": 9,
+          "unique_directed_cell_pairs": 7,
+          "mean_euclidean_centroid_distance_um": 468.74595838894606,
+          "mean_manhattan_centroid_distance_um": 564.1490515090375,
+          "per_workload_links": [
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 2,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 8,
+              "source_local": 0,
+              "sink_cell": 2,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 12,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 8,
+              "source_local": 1,
+              "sink_cell": 7,
+              "sink_index": 4
+            },
+            {
+              "source_cell": 2,
+              "source_local": 0,
+              "sink_cell": 7,
+              "sink_index": 5
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 0
+            },
+            {
+              "source_cell": 7,
+              "source_local": 1,
+              "sink_cell": 12,
+              "sink_index": 1
+            },
+            {
+              "source_cell": 11,
+              "source_local": 0,
+              "sink_cell": 12,
+              "sink_index": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "The compiler frontend library was unavailable, so the script decodes archived bitstreams without rerunning source lowering or placement.",
+    "Only inter-PE sink links are counted; SRAM/host/pad interfaces and route-track occupancy are not included.",
+    "Every statically configured link is weighted equally within a workload; no execution trace or link activity profile exists.",
+    "P10 and current RTL cell-kind maps are parsed and required to match the compiled contract before comparing logical cell indices.",
+    "DPL centroid distance is a placement lower-bound proxy, not routed path length, timing, or signoff."
+  ]
+}

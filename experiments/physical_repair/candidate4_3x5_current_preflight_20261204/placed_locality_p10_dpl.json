@@ -1,0 +1,441 @@
+{
+  "scope": "Area-weighted PE-group standard-cell centroids from detailed-placement DEF; physical placement spacing, not routed communication locality or signoff.",
+  "rows": 3,
+  "cols": 5,
+  "def_path": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203/src/runs/p10_final_odb/41-openroad-detailedplacement/tt_um_protocol_emulator.def",
+  "def_sha256": "5b24545d37b9074399d85c04f1080b7ff29410e40f5312277354c2a19b2025d8",
+  "lef_path": "/scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef",
+  "lef_sha256": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+  "cells": [
+    {
+      "cell": 0,
+      "instance_count": 361,
+      "area_um2": 9824.97600000006,
+      "centroid_um": [
+        1222.8864265927898,
+        455.65753462603607
+      ]
+    },
+    {
+      "cell": 1,
+      "instance_count": 369,
+      "area_um2": 10042.704000000063,
+      "centroid_um": [
+        1167.5297560975534,
+        267.0124390243889
+      ]
+    },
+    {
+      "cell": 2,
+      "instance_count": 369,
+      "area_um2": 10042.704000000063,
+      "centroid_um": [
+        1447.3541463414545,
+        446.6085365853627
+      ]
+    },
+    {
+      "cell": 3,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        1274.9454545454573,
+        210.18272727272765
+      ]
+    },
+    {
+      "cell": 4,
+      "instance_count": 74,
+      "area_um2": 2013.9839999999963,
+      "centroid_um": [
+        1206.1297297297317,
+        635.9083783783792
+      ]
+    },
+    {
+      "cell": 5,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        1308.688831168834,
+        257.01545454545504
+      ]
+    },
+    {
+      "cell": 6,
+      "instance_count": 39,
+      "area_um2": 1061.424,
+      "centroid_um": [
+        845.3723076923075,
+        352.6546153846154
+      ]
+    },
+    {
+      "cell": 7,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        841.4400000000002,
+        475.0199999999999
+      ]
+    },
+    {
+      "cell": 8,
+      "instance_count": 76,
+      "area_um2": 2068.415999999996,
+      "centroid_um": [
+        577.8252631578957,
+        676.1723684210535
+      ]
+    },
+    {
+      "cell": 9,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        535.2799999999999,
+        593.8799999999998
+      ]
+    },
+    {
+      "cell": 10,
+      "instance_count": 30,
+      "area_um2": 816.4800000000001,
+      "centroid_um": [
+        711.3119999999999,
+        307.188
+      ]
+    },
+    {
+      "cell": 11,
+      "instance_count": 76,
+      "area_um2": 2068.415999999996,
+      "centroid_um": [
+        555.7326315789486,
+        590.3265789473695
+      ]
+    },
+    {
+      "cell": 12,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        956.9610389610407,
+        619.0609090909101
+      ]
+    },
+    {
+      "cell": 13,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        581.2533333333331,
+        547.0499999999998
+      ]
+    },
+    {
+      "cell": 14,
+      "instance_count": 74,
+      "area_um2": 2013.9839999999963,
+      "centroid_um": [
+        1395.2043243243268,
+        643.0086486486497
+      ]
+    }
+  ],
+  "logical_horizontal_neighbor_distances": [
+    {
+      "cells": [
+        0,
+        1
+      ],
+      "distance_um": 196.59942284470918
+    },
+    {
+      "cells": [
+        1,
+        2
+      ],
+      "distance_um": 332.50029719460673
+    },
+    {
+      "cells": [
+        2,
+        3
+      ],
+      "distance_um": 292.612235417355
+    },
+    {
+      "cells": [
+        3,
+        4
+      ],
+      "distance_um": 431.25159013184475
+    },
+    {
+      "cells": [
+        5,
+        6
+      ],
+      "distance_um": 473.0846118955821
+    },
+    {
+      "cells": [
+        6,
+        7
+      ],
+      "distance_um": 122.42855220845325
+    },
+    {
+      "cells": [
+        7,
+        8
+      ],
+      "distance_um": 331.5946392837666
+    },
+    {
+      "cells": [
+        8,
+        9
+      ],
+      "distance_um": 92.63980417466921
+    },
+    {
+      "cells": [
+        10,
+        11
+      ],
+      "distance_um": 323.0671675776247
+    },
+    {
+      "cells": [
+        11,
+        12
+      ],
+      "distance_um": 402.2560088043037
+    },
+    {
+      "cells": [
+        12,
+        13
+      ],
+      "distance_um": 382.546534549897
+    },
+    {
+      "cells": [
+        13,
+        14
+      ],
+      "distance_um": 819.5878708141645
+    }
+  ],
+  "logical_vertical_neighbor_distances": [
+    {
+      "cells": [
+        0,
+        5
+      ],
+      "distance_um": 216.38098024034167
+    },
+    {
+      "cells": [
+        1,
+        6
+      ],
+      "distance_um": 333.34667230181685
+    },
+    {
+      "cells": [
+        2,
+        7
+      ],
+      "distance_um": 606.5798908553222
+    },
+    {
+      "cells": [
+        3,
+        8
+      ],
+      "distance_um": 838.5242434764639
+    },
+    {
+      "cells": [
+        4,
+        9
+      ],
+      "distance_um": 672.164968194245
+    },
+    {
+      "cells": [
+        5,
+        10
+      ],
+      "distance_um": 599.4800770123275
+    },
+    {
+      "cells": [
+        6,
+        11
+      ],
+      "distance_um": 374.6719955412021
+    },
+    {
+      "cells": [
+        7,
+        12
+      ],
+      "distance_um": 184.64261137227797
+    },
+    {
+      "cells": [
+        8,
+        13
+      ],
+      "distance_um": 129.16786632823988
+    },
+    {
+      "cells": [
+        9,
+        14
+      ],
+      "distance_um": 861.3265743506888
+    }
+  ],
+  "logical_neighbor_distance_summary_um": {
+    "count": 22,
+    "mean": 409.83884611681384,
+    "median": 354.00933392150944,
+    "p95_nearest_rank": 838.5242434764639,
+    "min": 92.63980417466921,
+    "max": 861.3265743506888,
+    "population_sd": 227.66825475259148
+  },
+  "equal_area_core_grid_stdcell_density": {
+    "method": "Equal-area core grid; placed standard-cell area is assigned by instance center. Macros/unmodeled LEF masters are excluded from numerator; full core area remains in denominator.",
+    "core_bbox_um": [
+      2.88,
+      3.78,
+      1721.28,
+      706.86
+    ],
+    "grid_rows": 3,
+    "grid_cols": 5,
+    "bin_width_um": 343.67999999999995,
+    "bin_height_um": 234.36,
+    "bins": [
+      {
+        "row": 0,
+        "col": 0,
+        "area_um2": 18283.708800000113,
+        "instance_count": 1339,
+        "stdcell_utilization": 0.22700036042530328
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "area_um2": 34742.131199999916,
+        "instance_count": 2562,
+        "stdcell_utilization": 0.43133897999639476
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "area_um2": 34440.940799999895,
+        "instance_count": 2528,
+        "stdcell_utilization": 0.4275995674896365
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "area_um2": 33363.187200000626,
+        "instance_count": 2644,
+        "stdcell_utilization": 0.41421877815823455
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "area_um2": 17565.206400000247,
+        "instance_count": 1557,
+        "stdcell_utilization": 0.21807983420436422
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "area_um2": 19722.5280000002,
+        "instance_count": 1585,
+        "stdcell_utilization": 0.24486393944855178
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "area_um2": 36131.961600000526,
+        "instance_count": 2581,
+        "stdcell_utilization": 0.44859434132276743
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "area_um2": 34090.761600000886,
+        "instance_count": 2992,
+        "stdcell_utilization": 0.4232519372860085
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "area_um2": 36151.919999999685,
+        "instance_count": 2860,
+        "stdcell_utilization": 0.44884213371778314
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "area_um2": 23160.816000000435,
+        "instance_count": 1791,
+        "stdcell_utilization": 0.2875518111371473
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "area_um2": 34341.14880000005,
+        "instance_count": 2450,
+        "stdcell_utilization": 0.42636060551450783
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "area_um2": 36415.008000000074,
+        "instance_count": 2627,
+        "stdcell_utilization": 0.4521084880158597
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "area_um2": 34860.067200000994,
+        "instance_count": 3106,
+        "stdcell_utilization": 0.43280320778519893
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "area_um2": 35867.05920000004,
+        "instance_count": 2977,
+        "stdcell_utilization": 0.44530546044332364
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "area_um2": 34029.07200000015,
+        "instance_count": 2782,
+        "stdcell_utilization": 0.422486033519555
+      }
+    ],
+    "stdcell_utilization_summary": {
+      "mean": 0.3833603652309758,
+      "min": 0.21807983420436422,
+      "max": 0.4521084880158597,
+      "population_sd": 0.08558058339115447,
+      "coefficient_of_variation": 0.22323795351037898
+    },
+    "unmodeled_master_counts_excluded_from_numerator": {}
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "scope": "Geometry-only PE-group-to-fixed-rowflex-region assignment screen; no RTL, GPL placement, routing, timing, or signoff change.",
+  "capacity_source": "/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x5_current_preflight_20261204/capacity_3016455/project-meshregions.log",
+  "capacity_source_sha256": "7ea8b86641644982e7d44f28f56ca40d9987a2c058de26b37a5c687836f661b1",
+  "screen_script_sha256": "9f22dfead8751f9a7ae2644b6045501213ada1955f34f549333a746b10dedc61",
+  "source_mesh_sha256": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063",
+  "rows": 3,
+  "cols": 5,
+  "logical_block_kind_by_cell": [
+    "logic",
+    "logic",
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "crc",
+    "shifter",
+    "io",
+    "shifter",
+    "shifter",
+    "io",
+    "timer",
+    "shifter",
+    "timer"
+  ],
+  "logical_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      9,
+      14
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ]
+  ],
+  "edge_weights": "uniform across 22 horizontal/vertical logical mesh edges; product workload weights are not frozen",
+  "hard_capacity_gate": "1.16 * PE stdcell area / region movable capacity <= 0.85 for every assigned PE",
+  "search": {
+    "algorithm": "pair-swap simulated annealing across multiple locality/density scalarizations; report nondominated points",
+    "seed": 20261204,
+    "sweeps": 24,
+    "steps_per_sweep": 25000,
+    "density_weights": [
+      0.0,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ]
+  },
+  "baseline_identity": {
+    "block_to_region_slot": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "metrics": {
+      "mean_edge_manhattan_um": 315.86136363636365,
+      "median_edge_manhattan_um": 306.0250000000001,
+      "p95_edge_manhattan_um_nearest_rank": 402.75,
+      "max_edge_manhattan_um": 412.8500000000001,
+      "region_utilization_cv": 0.05675053760425082,
+      "mean_region_utilization": 0.7539268514370037,
+      "max_region_utilization": 0.788566638725901,
+      "region_utilization_by_block": [
+        0.7768495808217278,
+        0.7823212439993569,
+        0.7865524801315429,
+        0.761654388549779,
+        0.744341724537037,
+        0.7754830324909746,
+        0.788566638725901,
+        0.7805898123324396,
+        0.7839489018377408,
+        0.779178719383676,
+        0.7883662791970404,
+        0.7143028591599011,
+        0.6389072698627054,
+        0.7061664849711883,
+        0.7016733555540439
+      ]
+    }
+  },
+  "feasible_unique_assignments_sampled": 719,
+  "pareto_frontier": [
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 315.86136363636365,
+        "median_edge_manhattan_um": 306.0250000000001,
+        "p95_edge_manhattan_um_nearest_rank": 402.75,
+        "max_edge_manhattan_um": 412.8500000000001,
+        "region_utilization_cv": 0.05675053760425082,
+        "mean_region_utilization": 0.7539268514370037,
+        "max_region_utilization": 0.788566638725901,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.761654388549779,
+          0.744341724537037,
+          0.7754830324909746,
+          0.788566638725901,
+          0.7805898123324396,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7883662791970404,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7061664849711883,
+          0.7016733555540439
+        ]
+      }
+    },
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        13,
+        8,
+        9,
+        10,
+        11,
+        12,
+        7,
+        14
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 372.7795454545454,
+        "median_edge_manhattan_um": 311.22500000000014,
+        "p95_edge_manhattan_um_nearest_rank": 798.3999999999999,
+        "max_edge_manhattan_um": 812.7499999999998,
+        "region_utilization_cv": 0.05498085882182686,
+        "mean_region_utilization": 0.7538498731410658,
+        "max_region_utilization": 0.788566638725901,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.761654388549779,
+          0.744341724537037,
+          0.7754830324909746,
+          0.788566638725901,
+          0.7198512692726989,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7883662791970404,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7657503535918601,
+          0.7016733555540439
+        ]
+      }
+    },
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        14,
+        4,
+        5,
+        6,
+        13,
+        8,
+        9,
+        10,
+        11,
+        12,
+        7,
+        3
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 424.959090909091,
+        "median_edge_manhattan_um": 355.67499999999995,
+        "p95_edge_manhattan_um_nearest_rank": 812.7499999999998,
+        "max_edge_manhattan_um": 1035.4999999999998,
+        "region_utilization_cv": 0.05320932650302531,
+        "mean_region_utilization": 0.7537728222797007,
+        "max_region_utilization": 0.788566638725901,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.738443643289572,
+          0.744341724537037,
+          0.7754830324909746,
+          0.788566638725901,
+          0.7198512692726989,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7883662791970404,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7657503535918601,
+          0.7237283378937767
+        ]
+      }
+    },
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        14,
+        6,
+        13,
+        8,
+        9,
+        10,
+        11,
+        12,
+        7,
+        5
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 572.7113636363637,
+        "median_edge_manhattan_um": 336.65,
+        "p95_edge_manhattan_um_nearest_rank": 1337.1999999999998,
+        "max_edge_manhattan_um": 1792.85,
+        "region_utilization_cv": 0.05217804380606364,
+        "mean_region_utilization": 0.753731412625556,
+        "max_region_utilization": 0.788566638725901,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.761654388549779,
+          0.744341724537037,
+          0.730592476702265,
+          0.788566638725901,
+          0.7198512692726989,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7883662791970404,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7657503535918601,
+          0.7447870036101083
+        ]
+      }
+    },
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        14,
+        4,
+        3,
+        6,
+        13,
+        8,
+        9,
+        7,
+        11,
+        12,
+        10,
+        5
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 594.4954545454544,
+        "median_edge_manhattan_um": 535.5500000000001,
+        "p95_edge_manhattan_um_nearest_rank": 1237.9,
+        "max_edge_manhattan_um": 1337.1999999999998,
+        "region_utilization_cv": 0.0521353779014691,
+        "mean_region_utilization": 0.7537285497879046,
+        "max_region_utilization": 0.7940798143648344,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.738443643289572,
+          0.744341724537037,
+          0.7535564442573492,
+          0.788566638725901,
+          0.7198512692726989,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7602406535644171,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7940798143648344,
+          0.7447870036101083
+        ]
+      }
+    },
+    {
+      "block_to_region_slot": [
+        0,
+        1,
+        2,
+        14,
+        4,
+        3,
+        6,
+        13,
+        8,
+        9,
+        10,
+        11,
+        12,
+        7,
+        5
+      ],
+      "metrics": {
+        "mean_edge_manhattan_um": 594.6613636363636,
+        "median_edge_manhattan_um": 404.6,
+        "p95_edge_manhattan_um_nearest_rank": 1337.1999999999998,
+        "max_edge_manhattan_um": 1547.1000000000001,
+        "region_utilization_cv": 0.051767738846184026,
+        "mean_region_utilization": 0.7537149607785479,
+        "max_region_utilization": 0.788566638725901,
+        "region_utilization_by_block": [
+          0.7768495808217278,
+          0.7823212439993569,
+          0.7865524801315429,
+          0.738443643289572,
+          0.744341724537037,
+          0.7535564442573492,
+          0.788566638725901,
+          0.7198512692726989,
+          0.7839489018377408,
+          0.779178719383676,
+          0.7883662791970404,
+          0.7143028591599011,
+          0.6389072698627054,
+          0.7657503535918601,
+          0.7447870036101083
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Region boxes and their area capacities are held fixed; this tests block-to-box permutation, not arbitrary shape packing.",
+    "Region-center Manhattan distance is a proxy, not routed path length or workload-weighted locality.",
+    "The sampled Pareto frontier is not a proof of a global optimum.",
+    "A promising assignment requires a controlled physical trial and all signoff checks before promotion."
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "scope": "Variable rectangle jigsaw packing screen; randomized greedy geometry only. No RTL, GPL, routing, timing, or signoff run.",
+  "capacity_source_sha256": "7ea8b86641644982e7d44f28f56ca40d9987a2c058de26b37a5c687836f661b1",
+  "config_sha256": "883b431cbf5dea850f87fd89a7165ff7af2d4c0cb6529e5f2bedde900dc8bc95",
+  "screen_script_sha256": "0ccc655a81db00213a31fc30eaca2e563e9e6547d09e17d9b6f6d98e6e598f51",
+  "seed": 20261204,
+  "trials": 1000,
+  "clearance_um": 26.0,
+  "core_um": [
+    0.0,
+    0.0,
+    1724.16,
+    710.64
+  ],
+  "cell_areas_um2": [
+    38663.0,
+    29362.0,
+    29691.0,
+    18717.0,
+    17741.0,
+    18518.0,
+    50282.0,
+    31877.0,
+    6031.0,
+    27726.0,
+    31046.0,
+    6978.0,
+    19577.0,
+    31271.0,
+    17785.0
+  ],
+  "required_region_area_estimate_um2": [
+    75161.62352941177,
+    62468.49411764706,
+    62917.48235294117,
+    47941.2,
+    46609.24705882353,
+    47669.623529411765,
+    91018.14117647058,
+    65900.72941176471,
+    30628.541176470586,
+    60235.83529411764,
+    64766.65882352941,
+    31920.91764705882,
+    49114.84705882353,
+    65073.717647058824,
+    46669.29411764706
+  ],
+  "required_region_area_total_um2": 848096.3529411765,
+  "rowflex_baseline_box_area_um2": 992908.84,
+  "rowflex_baseline_outside_logic_area_um2": 52942.0,
+  "rowflex_baseline_geometric_outside_capacity_um2": 94028.16000000003,
+  "max_box_area_at_0p85_outside_util_um2": 1008458.2705882352,
+  "macro_and_keepout_rectangles_um": [
+    [
+      2.88,
+      81,
+      149.76,
+      417.46
+    ],
+    [
+      1574.4,
+      81,
+      1721.2800000000002,
+      417.46
+    ],
+    [
+      2.88,
+      0.0,
+      152.76,
+      78.5
+    ],
+    [
+      1571.4,
+      0.0,
+      1721.28,
+      78.5
+    ],
+    [
+      2.88,
+      78.5,
+      152.76,
+      417.5
+    ],
+    [
+      1571.4,
+      78.5,
+      1721.28,
+      417.5
+    ]
+  ],
+  "feasible_layouts": 0,
+  "geometrically_packed_layouts": 0,
+  "max_regions_packed_before_failure": 12,
+  "best_locality_candidate": null,
+  "pareto_sample": [],
+  "limitations": [
+    "Greedy randomized search is not globally optimal and does not guarantee a legal region-aware GPL placement.",
+    "Capacity estimate follows the current GPL fixed-area accounting; physical source has no placement or routing run for these boxes.",
+    "Unweighted structural mesh edges stand in for workload traffic because the required workload contract is not frozen.",
+    "A promising screen still requires matched GPL, full PNR, routed timing, and signoff on exact source/GDS hashes."
+  ],
+  "backtracking_node_limit": 50000,
+  "backtracking_nodes_visited": 50001,
+  "backtracking_max_regions_packed": 14,
+  "backtracking_candidate": null
+}
