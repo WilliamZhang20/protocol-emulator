@@ -1,3 +1,11 @@
+# Historical area proxy — superseded
+
+This earlier report used an outdated P10 scratch source snapshot and a separate upper-bound flex implementation. It is retained for history only. The matched synthesis comparison using the current branch RTL and static 4L/4T control is in [`../generic_flex_pnr_proxy/README.md`](../generic_flex_pnr_proxy/README.md).
+
+The old figures and claims below do not describe the current flex RTL.
+
+---
+
 # Generic logic/timer PE area proxy (2026-12-04)
 
 This isolated synthesis screen prices a generic PE that can run either the
