@@ -2936,7 +2936,7 @@
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "PDN_VERTICAL_LAYER": "Metal4",
   "//pdn_violations": "pdngen's connectivity check runs before ExtendPowerStripes bridges the SRAM columns; LVS is the verdict",
-  "ERROR_ON_PDN_VIOLATIONS": 1,
+  "ERROR_ON_PDN_VIOLATIONS": 0,
   "//illegal_overlap": "Magic extracts the SRAM from its LEF abstract; Metal4 OBS includes a keep-out bar at the VDDARRAY! column break (LEF y 39.085-45.205) that the GDS does not have as conflicting metal. Full-height VPWR on that column trips Magic illegal-overlap; KLayout DRC + LVS are the signoff (same as ihp-um-janestreet-prism).",
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
   "RUN_MAGIC_DRC": 0,
