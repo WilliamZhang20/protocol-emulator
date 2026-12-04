@@ -129,6 +129,10 @@ memory-test:
 	$(BUILD_DIR)/verilator/sram_wrapper/Vsram_wrapper_tb
 
 stream-test:
+	mkdir -p $(BUILD_DIR)/verilator/stream $(BUILD_DIR)/verilator/arbiter_bound \
+		$(BUILD_DIR)/verilator/credit_latency $(BUILD_DIR)/verilator/bank_order \
+		$(BUILD_DIR)/verilator/cross_bank $(BUILD_DIR)/verilator/multi_reader \
+		$(BUILD_DIR)/verilator/credit_mutation
 	$(VERILATOR) --binary --assert --timing -Wno-fatal -DFUNCTIONAL -DGRID_STREAM_ASSERT --top-module stream_tb \
 		--Mdir $(abspath $(BUILD_DIR)/verilator/stream) \
 		test/stream/stream_tb.sv src/stream_reader.v src/stream_writer.v src/stream_memory.v src/stream_bank.v src/sram_wrapper.v src/sram_pin_ff.v src/sram_pin_dly.v src/sram_pin_buf.v $(SRAM_MODELS) -MAKEFLAGS -j1
