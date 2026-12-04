@@ -16,8 +16,9 @@ source of truth; this file is only the short execution queue.
 1. **Close the P10 SRAM power-grid overlap.** Job `3021146` reruns the matched
    P10 BIST-blockage / three-iteration antenna configuration with the M4 SRAM
    supply stripes split around every M4 obstruction in the SRAM LEF. The
-   overlap checker remains enabled. Require the post-PDN connectivity check,
-   final overlap check, and exact-GDS reports before accepting the fix.
+   overlap checker remains enabled. Its post-PDN connectivity check passed;
+   its first GRT checkpoint still showed 28 overflow units. Require the final
+   overlap check and exact-GDS reports before accepting the fix.
 2. **Close the remaining physical gates on that same source/GDS.** Repair the
    fanout-13 net without bringing antenna violations back; reduce the 28 GRT
    overflow units to the approved limit; qualify IR-drop with source locations;
@@ -47,9 +48,10 @@ and LVS findings; zero antenna nets/pins; positive setup/hold slack; and no
 setup, hold, slew, or capacitance violations. It still failed the enabled
 overlap gate with 22 findings, had one max-fanout violation, 28 GRT overflow
 units, and unqualified IR-drop. Job `3021146` is testing the obstruction-aware
-PDN repair. The previous `3021124` submission failed before the flow because
-its `/tmp` working directory was not visible on the compute node; it produced
-no design result.
+PDN repair. Dependent job `3021220` will run the 3×5 saved-ODB region-capacity
+preflight after it finishes. The previous `3021124` submission failed before
+the flow because its `/tmp` working directory was not visible on the compute
+node; it produced no design result.
 
 ## Deferred work
 
