@@ -59,3 +59,15 @@ therefore on the generic configuration-data distribution path after antenna
 diode insertion, not on a protocol-specific datapath. Any repair must reduce
 the post-diode load and retain zero antenna violations; the report at job
 3019951 attributes the same fanout-13 condition to this net family.
+
+## Magic DRC result; exact-layout DRC pending
+
+Magic DRC completed with 96 `Metal4 spacing < 42 (M4.b)` markers. The marker
+coordinates lie within the SRAM macro footprints. The configured Magic run
+reads LEF/DEF and has `MAGIC_DRC_USE_GDS=0`; these 96 markers are therefore an
+abstract-integration failure signature, not a full-GDS Magic result. The report
+is at
+`/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_obssplit_20261204/src/runs/current3x5_bist_m3_ant3_obssplit/71-magic-drc/reports/drc.magic.rpt`.
+The flow has advanced to KLayout deep DRC on the streamed GDS, which is still
+running at this checkpoint. This must be classified against the exact macro
+GDS/LEF geometry; do not waive it based only on coordinate localization.
