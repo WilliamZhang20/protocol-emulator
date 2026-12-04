@@ -40,23 +40,28 @@ def is_sram(master):
     )
 
 
-def lef_tall_metal4_obs():
-    """Master-frame (x0, x1) for tall Metal4 OBS rects, from the LEF text.
-
-    Parsing the LEF avoids depending on odb's getObstructions() polygon
-    decomposition across LibreLane / OpenROAD versions.
-    """
+def lef_metal4_obs_rects():
+    """Master-frame Metal4 OBS rectangles, including short crossing bars."""
     if not os.path.isfile(LEF_PATH):
         raise click.ClickException(f"SRAM LEF not found: {LEF_PATH}")
     text = open(LEF_PATH, encoding="utf-8", errors="replace").read()
     match = re.search(r"LAYER Metal4 SPACING.*?(?=\n\s*END)", text, re.S)
     if match is None:
         raise click.ClickException(f"{LEF_PATH}: no Metal4 OBS block")
+    return [tuple(map(float, r)) for r in re.findall(
+        r"RECT\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)",
+        match.group(0),
+    )]
+
+
+def lef_tall_metal4_obs():
+    """Master-frame (x0, x1) for tall Metal4 OBS rects, from the LEF text.
+
+    Parsing the LEF avoids depending on odb's getObstructions() polygon
+    decomposition across LibreLane / OpenROAD versions.
+    """
     tall = []
-    for r in re.findall(
-        r"RECT\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", match.group(0)
-    ):
-        x0, y0, x1, y1 = map(float, r)
+    for x0, y0, x1, y1 in lef_metal4_obs_rects():
         if y1 - y0 > 50.0:
             tall.append((x0, x1))
     return sorted(set(tall))
@@ -152,6 +157,67 @@ def extend(reader, layer, min_pairs):
 
     def centre(c):
         return (c[0] + c[1]) // 2
+
+    metal4_obs = lef_metal4_obs_rects()
+
+    def legal_y_segments(inst, x0, x1):
+        """Split a full-height SRAM supply stripe at every intersected M4 OBS.
+
+        The 1024x8 abstract has short horizontal M4 obstruction bars at the
+        VDDARRAY column breaks. The original full-height stripes honored the
+        tall OBS columns but crossed these bars. Keep the same electrical
+        columns and preserve the global grid above and below each obstruction.
+        """
+        ib = inst.getBBox()
+        ox, oy = ib.xMin(), ib.yMin()
+        height = inst.getMaster().getHeight()
+        if inst.getOrient() == "R0":
+            flip_y = False
+        elif inst.getOrient() == "MX":
+            flip_y = True
+        else:
+            raise click.ClickException(
+                f"{inst.getName()} orientation {inst.getOrient()} unsupported"
+            )
+
+        pad = max(1, int(0.005 * dbu))
+        blocked = []
+        for lx0, ly0, lx1, ly1 in metal4_obs:
+            rx0, rx1 = ox + int(lx0 * dbu), ox + int(lx1 * dbu)
+            if x1 <= rx0 or x0 >= rx1:
+                continue
+            if flip_y:
+                ly0, ly1 = height - ly1, height - ly0
+            by0 = max(ylo, oy + int(ly0 * dbu) - pad)
+            by1 = min(yhi, oy + int(ly1 * dbu) + pad)
+            if by0 < by1:
+                blocked.append((by0, by1))
+
+        merged = []
+        for by0, by1 in sorted(blocked):
+            if merged and by0 <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], by1))
+            else:
+                merged.append((by0, by1))
+        spans = []
+        cursor = ylo
+        for by0, by1 in merged:
+            if cursor < by0:
+                spans.append((cursor, by0))
+            cursor = max(cursor, by1)
+        if cursor < yhi:
+            spans.append((cursor, yhi))
+        return spans
+
+    def sram_for_column(x0, x1):
+        for inst in block.getInsts():
+            master = inst.getMaster()
+            if not master.isBlock() or not is_sram(master):
+                continue
+            ib = inst.getBBox()
+            if x1 > ib.xMin() and x0 < ib.xMax():
+                return inst
+        return None
 
     def declared_pins(inst):
         """Die-frame PIN rectangles, keyed by net polarity."""
@@ -334,6 +400,25 @@ def extend(reader, layer, min_pairs):
             x0 = min(b.xMin() for b in sb)
             x1 = max(b.xMax() for b in sb)
             cx = (x0 + x1) // 2
+            sram = sram_for_column(x0, x1)
+            if sram is not None:
+                expected = legal_y_segments(sram, x0, x1)
+                actual = sorted((b.yMin(), b.yMax()) for b in sb)
+                if len(actual) == len(expected) and all(
+                    abs(a0 - e0) <= 1 and abs(a1 - e1) <= 1
+                    for (a0, a1), (e0, e1) in zip(actual, expected)
+                ):
+                    # These separate shapes deliberately stop at the SRAM's
+                    # horizontal M4 OBS bars. Preserve the split instead of
+                    # reconstructing one illegal full-height rectangle.
+                    if bpin is not None:
+                        for p in pgroups.pop(k, []):
+                            odb.dbBox_destroy(p)
+                        for b in sorted(sb, key=lambda b: b.yMin()):
+                            odb.dbBox_create(
+                                bpin, m, b.xMin(), b.yMin(), b.xMax(), b.yMax()
+                            )
+                    continue
             full = [b for b in sb if is_full(b)]
             if full:
                 keep = max(full, key=lambda b: b.yMax() - b.yMin())
@@ -636,12 +721,14 @@ def extend(reader, layer, min_pairs):
             stripes = [b for b in stripes if b not in crossing]
 
             for c0, c1 in columns:
-                stripes.append(
-                    odb.dbSBox_create(swire, m, c0, ylo, c1, yhi, "STRIPE")
-                )
-                if bpin is not None:
-                    odb.dbBox_create(bpin, m, c0, ylo, c1, yhi)
-                added += 1
+                segments = legal_y_segments(inst, c0, c1)
+                for sy0, sy1 in segments:
+                    stripes.append(
+                        odb.dbSBox_create(swire, m, c0, sy0, c1, sy1, "STRIPE")
+                    )
+                    if bpin is not None:
+                        odb.dbBox_create(bpin, m, c0, sy0, c1, sy1)
+                    added += 1
                 cx = (c0 + c1) // 2
                 for r in rails:
                     if r.xMin() <= cx <= r.xMax() and (
