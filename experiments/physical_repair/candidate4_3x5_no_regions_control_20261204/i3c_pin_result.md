@@ -54,3 +54,38 @@ existing workload support. No gate-level I3C result or complete physical
 signoff result exists for this exact image/map. The I3C implementation remains
 protocol-neutral compiler programming plus generic fabric resources; no
 I3C-specific RTL was added.
+
+## 3L/5T fit screen
+
+The same source does **not** fit the 3-logic/5-timer-counter P10 contract
+(`mesh_3x5_A3H_win`) used by the physical control. A compiler build against
+that target reports `resources: not enough logic 4 > 3`. The lowered demand
+is 4 logic blocks, 2 counters, and 2 shifters; the target has enough
+timer-counter and shifter resources, but is short one logic block. The four
+logic blocks are the bus and acknowledge control machines plus two logic
+blocks for registered signal expressions.
+
+Two temporary compiler-only rewrites were also mapped against 3L/5T: removing
+the separate transmit-arm register and driving the transmit shifter start
+directly from `scl.fall && reading && ack.DRIVE`. Both still require 4 logic
+blocks. They were not retained because they did not improve fit. No RTL was
+changed. This does not prove every equivalent program schedule needs four
+logic blocks; the compiler does not currently search alternative source
+schedules for this design.
+
+Reproduction used the compiler container (`librelane-3.1.0.dev3`) and CIRCT
+bridge/runtime under `/scratch/wzhang20/eda`, with the compiler checkout at
+`f937eb0` (dirty working tree). The source hash is recorded above; the target
+contract definition was `backend/hardware/targets.py` SHA-256
+`1dd9ce7f25fdf41d862bfd52a28bf1f7fa8fd823f9118922d6acac1c491d1895`. Result:
+
+```text
+python3 backend/build.py mesh_3x5_A3H_win \
+  examples/fabric/i3c_sdr_target.spt /tmp/i3c_a3h_current
+error: resources: not enough logic 4 > 3
+```
+
+Therefore I3C is demonstrated only on the experimental 4L/4T profile. It is
+not yet supported by the viable 3L/5T fabric, and that gap remains open for a
+generic compiler/resource-mapping improvement or a Pareto-reviewed resource
+change.
