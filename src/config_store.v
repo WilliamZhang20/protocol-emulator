@@ -44,7 +44,7 @@ module config_store (
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
   function used(input integer i);
-    used = i >= 128 || i < 117;              // window wires; word network
+    used = i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
   endfunction
   function byte_used(input integer b);
     integer j;

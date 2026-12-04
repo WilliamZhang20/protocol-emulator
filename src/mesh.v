@@ -5,11 +5,11 @@
 // Cell map (3 rows x 5 columns, cell number = 5 * row + column):
 //
 //            col 0      col 1     col 2     col 3     col 4
-//   row 0    0 shifter  1 logic   2 io      3 logic   4 timer
-//   row 1    5 shifter  6 crc*    7 shifter 8 timer   9 io
-//   row 2   10 timer   11 timer  12 logic  13 timer  14 timer
+//   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
+//   row 1    5 timer   6 crc*    7 shifter 8 io      9 shifter
+//   row 2   10 shifter 11 io     12 timer  13 shifter 14 timer
 //
-//   * cell 6 is also the word port: the PE beside the word network.
+//   * The CRC PE is also the word port; kind() selects its cell location.
 //
 // Every PE has four 1-bit outputs ("locals") and up to eight 1-bit inputs
 // ("sinks"). Routing uses eight overlapping 2 x 2 windows:
@@ -113,11 +113,11 @@ module mesh (
 
   function integer kind(input integer c);
     case (c)
-      2, 9:                 kind = IO;
-      4, 8, 10, 11, 13, 14: kind = TIMER;
-      0, 5, 7:              kind = SHIFTER;
+      8, 11:                kind = IO;
+      3, 4, 5, 12, 14:      kind = TIMER;
+      7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
-      default:              kind = LOGIC;     // 1, 3, 12
+      default:              kind = LOGIC;     // 0, 1, 2
     endcase
   endfunction
 
@@ -223,6 +223,8 @@ module mesh (
   wire [3:0]   rx_cell = wc[112:109];                // shifter feeding the network (15: none)
   wire [3:0]   tx_cell = wc[116:113];                // shifter fed by the network (15: none)
   wire         tap_match, tap_mismatch, wn_rx_ready, wn_tx_valid;
+  wire [5:0]   cmp_capture_sel = wc[122:117]; // cell*4 + local, 63 disables
+  wire         cmp_capture;
   wire [15:0]  wn_tx;
 
   // ----------------------------------------------------------------- cells
@@ -384,12 +386,21 @@ module mesh (
   wire       tx_on   = tx_cell < N;
   wire [3:0] tx_to   = tx_on ? tx_cell : 4'd0;
   wire [1:0] rx_tag  = rx_on ? {rx_err[rx_from], rx_eop[rx_from]} : 2'b00;
+  genvar cc;
+  wire [N-1:0] cmp_capture_cell;
+  generate for (cc = 0; cc < N; cc = cc + 1) begin: capture_decode
+    assign cmp_capture_cell[cc] = (cmp_capture_sel[5:2] == cc) &&
+                                     local_out[cc][cmp_capture_sel[1:0]];
+  end endgenerate
+  assign cmp_capture = |cmp_capture_cell;
   wire       cmp_match, st_ready, cap_ready, valid_config;
   word_network words(
     .clk(clk), .rst_n(rst_n), .sel(wc[31:0]),
     .esc_match0(wc[39:32]), .esc_match1(wc[47:40]), .esc_byte(wc[55:48]),
     .esc_repl0(wc[63:56]), .esc_repl1(wc[71:64]),
     .cmp_value(wc[87:72]), .cmp_mask(wc[103:88]),
+    .cmp_dynamic(wc[127]),
+    .cmp_capture(cmp_capture),
     .gate_open(gate_open), .cmp_match(cmp_match),
     .split_msb_first(wc[104]), .tap_sel(wc[108:105]),
     .tap_match(tap_match), .tap_mismatch(tap_mismatch),

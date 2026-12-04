@@ -1,7 +1,7 @@
 `default_nettype none
 // =============================================================================
-// tile_crc: the CRC cell, which is also the word port (cell 6), as one
-// self-contained block (HARD_MACROS.md).
+// tile_crc: the CRC cell, which is also the word-port PE, as one self-contained
+// block (HARD_MACROS.md). Its cell location comes from mesh.v's kind() map.
 //
 // Sinks: 0 init, 1 absorb, 2 emit, 3 data (level), 4 level, 5 the word
 // network's gate. Locals: ok, serial out (or the reader's data available,
