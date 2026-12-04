@@ -65,3 +65,10 @@ Full-chip script SHA-256: control
 `d8a333678d7be30de334ddfce1e736c9aa4a4ab6a5ac549191cc2d506c575da7`.
 Re-running both scripts from the repository root reproduced the reported
 410,738.2020 and 437,370.2676 um2 areas.
+
+
+A top-level RTL pin trial of this flex prototype compiled I3C using the 4L/4T
+profile, set cell 3's generic mode byte, and passed ENTDAA, private write/read,
+and repeated-START read. It failed the unrelated-address NACK test. The run log
+and exact image hashes are in `i3c_pin_result.md`; this behavioral mismatch
+blocks promotion despite the area comparison and compiler coverage upper bound.

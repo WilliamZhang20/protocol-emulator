@@ -222,7 +222,10 @@ source, configuration, PDK/rule deck, and final GDS hash:
    contract. Re-running the top-level pin test with the matched
    `mesh_3x5_sh4tc4lg4_win` image passes all four I3C cases: full ENTDAA,
    assigned-address private write/read, repeated-START read, and NACK of an
-   unrelated address, at 625 kHz. This is RTL pin evidence only. The 4L/4T
+   unrelated address, at 625 kHz. This is static 4L/4T RTL pin evidence only.
+   The P10 generic logic/timer flex-PE prototype passes three of those four
+   I3C cases, but the unrelated-address NACK incorrectly receives an ACK; it
+   is not behaviorally equivalent and is not promotable. The 4L/4T
    resource mix fails the existing named mapping screen for `spi`,
    `usb_device`, and `usb_device_in`; it is not a viable all-workload
    candidate. The fresh exact-P10 compiler screen maps 29/30 named workloads;
@@ -507,7 +510,9 @@ sequences at 625 kHz. The earlier 5/8-then-NACK result came from a stale
 The passing 4L/4T mix still fails the named mapping screen for SPI and two USB
 device programs, and gate-level I3C behavior is not verified. I3C support is
 therefore demonstrated for one RTL-only resource profile, not established for
-the selected product fabric. A fresh matched compiler screen on the exact
+the selected product fabric. The P10 role-switch prototype is an additional
+failed behavior point: it maps I3C through the 4L/4T profile but fails the
+unrelated-address NACK at the pins. A fresh matched compiler screen on the exact
 physical P10 3L/5T/4-shifter kind map maps 32/34 (29/30 named workloads, 3/4
 concurrency stress designs); its misses are I3C (4 logic required, 3
 available) and the six-timer concurrency case. The 4L/4T alternative maps

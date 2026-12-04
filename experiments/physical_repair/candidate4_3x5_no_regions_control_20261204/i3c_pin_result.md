@@ -1,8 +1,44 @@
 # Matched 3x5 I3C pin result (2026-12-04)
 
-## Result
+## P10 generic flex-PE prototype: incomplete pin behavior
 
-The current RTL map is **4 logic / 4 timer-counter / 2 IO / 4 shifter / CRC**,
+The measured P10 `tile_flex` prototype uses the 4L/4T compiler profile for
+this image and sets its generic logic/timer mode bit at cell 3, config byte 30
+(flat bit 1776). The physical P10 map and flex tile source are the archived
+`role_switch_fullchip_mesh.v` and `role_switch_area_proxy.v`. The pin-level
+Verilator run on this prototype passes ENTDAA (8/8 identity bytes), private
+write/read, and repeated-START read, but **fails** the unrelated-address NACK
+case: the controller received `0x00` where the test expected `0x01`. Overall
+Cocotb summary: wrapper pass plus I3C test fail (3 of 4 named I3C cases pass).
+This is not verified I3C support and is a behavioral regression for this flex
+tile relative to the static 4L/4T result below. Do not promote this prototype.
+
+The failure reproduces with both a freshly mapped image and the previously
+archived 4L/4T image after setting the mode bit, so it is not explained by a
+single compiler placement. The next debug should compare the flex tile's mode,
+configuration writes, and `seen`/local outputs against a static logic tile at
+cell 3. No I3C-specific RTL has been added.
+
+- Fresh compiler output `.hex` SHA-256:
+  `c5283b048a9325db61862428da5720ec6d9e957c09574a27149644085b82a846`.
+- Source `.spt` SHA-256: `147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7`.
+- Compiler checkout HEAD: `f937eb085f54d3f3eaceb57601a1275121643d4f`, dirty worktree.
+- Fresh compiler output `.mesh.json` SHA-256:
+  `bdf5d03756528c15bf2386a947cdb5cbf3c45e7c96843ec6548b17f72a5146ce`.
+- Fresh compiler output `.plan.json` SHA-256:
+  `0e4b8e22db28b1af8f50160cf991c9f4ee499135d61c898fa7ad1e810527cede`.
+- Flex mesh SHA-256:
+  `9ec30e7d07a1fd1a08b8833790e1d6740093366729e443015a24dfee39839194`.
+- Flex tile SHA-256:
+  `031dc63d47ef1dc4993029b326ef8938840093284477a35c4221728c61c96aa3`.
+- Current flex test log SHA-256:
+  `38faf6d1b724fd4a91af893cefd44cc64393d25f04fdd18eda87bb18503037cf`.
+- Flex RTL pin log: [`flex_mode_i3c_pin_test.log`](flex_mode_i3c_pin_test.log).
+- Compile wrapper: [`compile_flex_mode_i3c.py`](compile_flex_mode_i3c.py).
+
+## Static 4L/4T profile (historical RTL-only evidence)
+
+The static experimental RTL map is **4 logic / 4 timer-counter / 2 IO / 4 shifter / CRC**,
 with the compiler contract `mesh_3x5_sh4tc4lg4_win`. A top-level pin test using
 the matching compiled image passes all four I3C cases at 625 kHz:
 

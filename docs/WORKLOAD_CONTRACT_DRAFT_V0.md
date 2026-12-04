@@ -26,8 +26,10 @@ I3C is proposed as a workload for generic capabilities, but its product
 requirement is not ratified. If required, minimum pin acceptance is full ENTDAA
 identity capture (8/8 bytes), address assignment, open-drain ownership and
 turnaround, and private read/write framing, then the same checks at gates. The
-matching 4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
-loses `spi`, `usb_device`, and `usb_device_in` to timer/counter capacity. A
+static 4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
+loses `spi`, `usb_device`, and `usb_device_in` to timer/counter capacity. The
+P10 generic flex-PE prototype passes three of four cases and fails the
+unrelated-address NACK, so it is not verified support. A
 fresh matched compiler screen on the exact P10 3L/5T/4-shifter kind map maps
 29/30 standalone programs and 3/4 concurrency stress designs; its only
 standalone miss is I3C, which needs four logic blocks when P10 has three. The
