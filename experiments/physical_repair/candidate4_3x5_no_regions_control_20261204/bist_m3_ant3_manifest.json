@@ -50,9 +50,9 @@
   "resource_map": "3 logic / 5 timer-counter / 2 IO / 4 shifter / CRC (3x5)",
   "source_mismatch_note": "The root workspace src/mesh.v is 4L/4T (SHA-256 b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a). The run script explicitly syncs the archived 3L/5T preflight snapshot, which is necessary for a matched rerun of P10 control 3016831.",
   "latest_observed_checkpoint": {
-    "observed_local": "2026-12-04 15:55 -0400, Slurm 3019951 running on tri1193",
+    "observed_local": "2026-12-04 15:57 -0500, Slurm 3019951 running on tri1193",
     "slurm_state": "RUNNING",
-    "stage": "Detailed route optimization iteration 2 at 40%",
+    "stage": "Detailed route optimization iteration 2 at 60%",
     "detailed_route_intermediate": {
       "iteration_0": {
         "completion_percent": 100,
@@ -65,14 +65,14 @@
         "elapsed_internal": "00:15:12"
       },
       "iteration_2": {
-        "completion_percent": 40,
-        "intermediate_violations": 12104,
-        "elapsed_internal": "00:05:41"
+        "completion_percent": 60,
+        "intermediate_violations": 11797,
+        "elapsed_internal": "00:08:28"
       },
       "note": "Intermediate DRT optimization counts, not final signoff DRC. Matched M3-blockage control 3018290 followed the same initial 21,306 count, then converged through later iterations to zero DRT violations; 3019951 remains active."
     },
-    "slurm_elapsed_at_observation": "00:54:40",
-    "slurm_average_cpu_at_observation": "00:54:12",
+    "slurm_elapsed_at_observation": "00:57:28",
+    "slurm_average_cpu_at_observation": "not reported by sacct yet",
     "grt": {
       "overflow_total_units": 28,
       "overflow_by_layer": {
@@ -84,6 +84,6 @@
       "vias": 284065
     },
     "comparison_to_3018290": "GRT overflow/wire/vias are unchanged by the combined M3 blockage and antenna-repair settings.",
-    "state": "Detailed routing remains active. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet."
+    "state": "Detailed routing remains active. Iteration 2 reached 60% at 11,797 intermediate violations. This is a progress count, not final DRC. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet."
   }
 }
