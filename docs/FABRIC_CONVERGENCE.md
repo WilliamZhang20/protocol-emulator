@@ -523,7 +523,15 @@ per-workload union covers all 30 named programs and 3/4 stress mixes. Treat
 this only as an ideal role-switch upper bound. After the P10 physical baseline
 closes, a generic per-image timer/logic PE at cell 3 can be prototyped and
 measured on the matched synthesis and PNR flow. Its area, timing, routing,
-pin behavior, and signoff cost are not known.
+pin behavior, and signoff cost are not known. RTL inspection identifies a
+configuration constraint for that prototype: logic LUT fields [312:512]
+overlap the timer configuration fields [368:432] in the current 512-bit cell
+map ([cell_config.v](../src/cell_config.v), [tile_logic.v](../src/tile_logic.v),
+[tile_timer.v](../src/tile_timer.v)). A role-switch PE therefore needs
+mode-separated configuration storage or a compiler/RTL remapping, plus a
+per-image mode that remains fixed while the program runs. A local-output mux
+alone cannot implement the compiler union. Include the extra configuration
+state and selection logic in the area/timing trial.
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not
