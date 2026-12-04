@@ -9,7 +9,8 @@ set -euo pipefail
 SOURCE=/home/wzhang20/Documents/protocol-emulator-flex-physical
 RUN=/scratch/wzhang20/eda/flex_named_pin_20261204/run
 IMAGES=/scratch/wzhang20/eda/flex_workload_build_20261204/images
-mkdir -p "$RUN"
+mkdir -p "$RUN" "$RUN/ccache"
+export CCACHE_DIR="$RUN/ccache"
 rsync -a --exclude='.git/' --exclude='test/sim_build/' --exclude='test/results.xml' \
   --exclude='build/' --exclude='.tools/' --exclude='.venv/' "$SOURCE/" "$RUN/"
 cd "$RUN"
