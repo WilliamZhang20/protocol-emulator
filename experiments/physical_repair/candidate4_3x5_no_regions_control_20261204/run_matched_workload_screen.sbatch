@@ -9,7 +9,7 @@ set -euo pipefail
 
 ROOT=/home/wzhang20/Documents/protocol-emulator
 COMPILER=/home/wzhang20/Documents/protocol-emulator-compiler
-OUT="$ROOT/experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json"
+OUT=/scratch/wzhang20/eda/matched_workload_screen_20261204.json
 export PYTHONPATH="$COMPILER/backend:$COMPILER/experiments/arch_study"
 export P10_MAP_SCREEN_OUT="$OUT"
 
