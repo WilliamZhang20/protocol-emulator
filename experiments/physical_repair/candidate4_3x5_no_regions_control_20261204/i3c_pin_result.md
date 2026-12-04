@@ -57,32 +57,34 @@ I3C-specific RTL was added.
 
 ## 3L/5T fit screen
 
-The same source does **not** fit the 3-logic/5-timer-counter P10 contract
-(`mesh_3x5_A3H_win`) used by the physical control. A compiler build against
-that target reports `resources: not enough logic 4 > 3`. The lowered demand
-is 4 logic blocks, 2 counters, and 2 shifters; the target has enough
-timer-counter and shifter resources, but is short one logic block. The four
-logic blocks are the bus and acknowledge control machines plus two logic
-blocks for registered signal expressions.
+The exact P10 map does **not** compile this source. The matched 34-workload
+screen constructs a compiler contract from P10's row-major map (3 logic, 5
+timer-counter, 4 shifter, 2 IO, CRC) and the physical switch windows. Its I3C
+row fails with `resources: not enough logic 4 > 3`. The same screen maps P10
+at 32/34 overall (29/30 standalone) and the 4L/4T alternative at 30/34 (27/30
+standalone). The four-sequence I3C pin pass remains specific to the 4L/4T
+image; that map loses SPI and two USB device programs. Full counts, source
+hashes, the exact P10 RTL hash, and compiler input provenance are in
+[`matched_workload_screen_20261204.json`](matched_workload_screen_20261204.json).
 
-Two temporary compiler-only rewrites were also mapped against 3L/5T: removing
-the separate transmit-arm register and driving the transmit shifter start
-directly from `scl.fall && reading && ack.DRIVE`. Both still require 4 logic
-blocks. They were not retained because they did not improve fit. No RTL was
-changed. This does not prove every equivalent program schedule needs four
-logic blocks; the compiler does not currently search alternative source
-schedules for this design.
+An earlier exploratory compile used `mesh_3x5_A3H_win`, a different 3L/6T/
+3-shifter contract, and also reported four logic blocks required. Two temporary
+compiler-only transmit-arm rewrites on that A3H contract did not reduce its
+logic count; they were not retained and are not P10 evidence. No RTL was
+changed. The current compiler does not search alternative source schedules
+for the exact P10 target, so the resource failure does not prove every
+equivalent generic compiler schedule needs four logic blocks.
 
-Reproduction used the compiler container (`librelane-3.1.0.dev3`) and CIRCT
-bridge/runtime under `/scratch/wzhang20/eda`, with the compiler checkout at
-`f937eb0` (dirty working tree). The source hash is recorded above; the target
-contract definition was `backend/hardware/targets.py` SHA-256
-`1dd9ce7f25fdf41d862bfd52a28bf1f7fa8fd823f9118922d6acac1c491d1895`. Result:
+The matched screen used the compiler container (`librelane-3.1.0.dev3`) and
+CIRCT bridge/runtime under `/scratch/wzhang20/eda`, with compiler checkout at
+`f937eb0` (dirty working tree). Its runner and batch script construct the P10
+contract and are archived beside the JSON. The source hash is recorded above;
+the complete compiler and workload hashes are in the result file. The matched
+P10 failure is:
 
 ```text
-python3 backend/build.py mesh_3x5_A3H_win \
-  examples/fabric/i3c_sdr_target.spt /tmp/i3c_a3h_current
-error: resources: not enough logic 4 > 3
+profile: mesh_3x5_P10_sh4tc5_win
+i3c_sdr_target: resources: not enough logic 4 > 3
 ```
 
 Therefore I3C is demonstrated only on the experimental 4L/4T profile. It is

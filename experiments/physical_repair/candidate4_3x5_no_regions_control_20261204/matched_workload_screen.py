@@ -132,6 +132,9 @@ def main():
         'concurrent_source_sha256': {
             name: sha(path) for name, path in combo_sources.items()
         },
+        'named_source_sha256': {
+            name: sha(source(name)) for name in PROGRAMS
+        },
         'physical_p10_mesh_sha256': '9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063',
         'p10_cell_kinds_row_major': P10_KINDS,
         'p10_switch_windows': WINDOWS,

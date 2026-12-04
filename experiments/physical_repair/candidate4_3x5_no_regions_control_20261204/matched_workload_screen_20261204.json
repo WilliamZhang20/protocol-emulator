@@ -1,0 +1,672 @@
+{
+  "purpose": "matched compiler coverage screen; not protocol pin or physical signoff evidence",
+  "workload_contract": {
+    "standalone": [
+      "crc_link_trace",
+      "ethernet_rx",
+      "ethernet_tx_coded",
+      "i2c_target",
+      "i2c_target_rw",
+      "i2c_uart_tx",
+      "i3c_sdr_target",
+      "jtag",
+      "loopback",
+      "memory_bandwidth",
+      "memory_bandwidth_bit2",
+      "memory_bandwidth_fast",
+      "protocol_control",
+      "protocol_control_controller",
+      "protocol_control_extended_actor",
+      "protocol_control_extended_actor_fast",
+      "ps2",
+      "ps2_host",
+      "spi",
+      "spi_target",
+      "stored_bytes",
+      "swd",
+      "uart",
+      "uart_pair_rx",
+      "uart_pair_tx",
+      "uart_trio",
+      "usb",
+      "usb_device",
+      "usb_device_in",
+      "usb_device_rx"
+    ],
+    "concurrent_stress": [
+      "combo_srx16_srx64_stx23",
+      "combo_stx23_stx16_srx37",
+      "combo_srx64_stx64_srx16",
+      "combo_srx37_spi1h8_stx37"
+    ],
+    "total": 34
+  },
+  "profiles": {
+    "mesh_3x5_P10_sh4tc5_win": {
+      "resource_counts": {
+        "crc": 1,
+        "io": 2,
+        "logic": 3,
+        "shifter": 4,
+        "timer": 5
+      },
+      "coverage": {
+        "mapped": 32,
+        "resource_failures": 2,
+        "other_failures": 0
+      },
+      "workloads": {
+        "combo_srx16_srx64_stx23": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "combo_srx37_spi1h8_stx37": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough timer + counter 6 > 5 (merged)",
+          "tried": 0
+        },
+        "combo_srx64_stx64_srx16": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "combo_stx23_stx16_srx37": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "crc_link_trace": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ethernet_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ethernet_tx_coded": {
+          "ok": true,
+          "tried": 1,
+          "wires": 3,
+          "hops": 1,
+          "s": 0.1
+        },
+        "i2c_target": {
+          "ok": true,
+          "tried": 1,
+          "wires": 2,
+          "hops": 1,
+          "s": 0.1
+        },
+        "i2c_target_rw": {
+          "ok": true,
+          "tried": 1,
+          "wires": 7,
+          "hops": 1,
+          "s": 0.1
+        },
+        "i2c_uart_tx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 2,
+          "hops": 1,
+          "s": 0.1
+        },
+        "i3c_sdr_target": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough logic 4 > 3",
+          "tried": 0
+        },
+        "jtag": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "loopback": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth_bit2": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth_fast": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control_controller": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control_extended_actor": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control_extended_actor_fast": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ps2": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ps2_host": {
+          "ok": true,
+          "tried": 1,
+          "wires": 1,
+          "hops": 1,
+          "s": 0.1
+        },
+        "spi": {
+          "ok": true,
+          "tried": 1,
+          "wires": 4,
+          "hops": 1,
+          "s": 0.1
+        },
+        "spi_target": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "stored_bytes": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "swd": {
+          "ok": true,
+          "tried": 1,
+          "wires": 2,
+          "hops": 1,
+          "s": 0.1
+        },
+        "uart": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_pair_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_pair_tx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_trio": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "usb": {
+          "ok": true,
+          "tried": 2,
+          "wires": 9,
+          "hops": 1,
+          "s": 0.2
+        },
+        "usb_device": {
+          "ok": true,
+          "tried": 1,
+          "wires": 14,
+          "hops": 1,
+          "s": 0.1
+        },
+        "usb_device_in": {
+          "ok": true,
+          "tried": 1,
+          "wires": 10,
+          "hops": 1,
+          "s": 0.1
+        },
+        "usb_device_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        }
+      }
+    },
+    "mesh_3x5_sh4tc4lg4_win": {
+      "resource_counts": {
+        "crc": 1,
+        "io": 2,
+        "logic": 4,
+        "shifter": 4,
+        "timer": 4
+      },
+      "coverage": {
+        "mapped": 30,
+        "resource_failures": 4,
+        "other_failures": 0
+      },
+      "workloads": {
+        "combo_srx16_srx64_stx23": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "combo_srx37_spi1h8_stx37": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough timer 5 > 4, timer + counter 6 > 4 (merged)",
+          "tried": 0
+        },
+        "combo_srx64_stx64_srx16": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "combo_stx23_stx16_srx37": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "crc_link_trace": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ethernet_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ethernet_tx_coded": {
+          "ok": true,
+          "tried": 3,
+          "wires": 3,
+          "hops": 1,
+          "s": 0.2
+        },
+        "i2c_target": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "i2c_target_rw": {
+          "ok": true,
+          "tried": 1,
+          "wires": 5,
+          "hops": 1,
+          "s": 0.1
+        },
+        "i2c_uart_tx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "i3c_sdr_target": {
+          "ok": true,
+          "tried": 3,
+          "wires": 8,
+          "hops": 1,
+          "s": 2.3
+        },
+        "jtag": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "loopback": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth_bit2": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "memory_bandwidth_fast": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "protocol_control_controller": {
+          "ok": true,
+          "tried": 1,
+          "wires": 1,
+          "hops": 1,
+          "s": 0.0
+        },
+        "protocol_control_extended_actor": {
+          "ok": true,
+          "tried": 1,
+          "wires": 1,
+          "hops": 1,
+          "s": 0.0
+        },
+        "protocol_control_extended_actor_fast": {
+          "ok": true,
+          "tried": 1,
+          "wires": 1,
+          "hops": 1,
+          "s": 0.0
+        },
+        "ps2": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "ps2_host": {
+          "ok": true,
+          "tried": 1,
+          "wires": 1,
+          "hops": 1,
+          "s": 0.1
+        },
+        "spi": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough timer + counter 5 > 4 (merged)",
+          "tried": 0
+        },
+        "spi_target": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "stored_bytes": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "swd": {
+          "ok": true,
+          "tried": 1,
+          "wires": 3,
+          "hops": 1,
+          "s": 0.1
+        },
+        "uart": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_pair_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_pair_tx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        },
+        "uart_trio": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.1
+        },
+        "usb": {
+          "ok": true,
+          "tried": 1,
+          "wires": 10,
+          "hops": 1,
+          "s": 0.1
+        },
+        "usb_device": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough timer + counter 5 > 4 (merged)",
+          "tried": 0
+        },
+        "usb_device_in": {
+          "ok": false,
+          "cls": "resources",
+          "why": "resources: not enough timer + counter 5 > 4 (merged)",
+          "tried": 0
+        },
+        "usb_device_rx": {
+          "ok": true,
+          "tried": 1,
+          "wires": 0,
+          "hops": 0,
+          "s": 0.0
+        }
+      }
+    }
+  },
+  "lowered_designs": "All 34 source workloads lowered for the exact P10 kind map; the exact same design IR is mapped on both profiles.",
+  "provenance": {
+    "compiler_head": "f937eb085f54d3f3eaceb57601a1275121643d4f",
+    "compiler_worktree_dirty": true,
+    "compiler_inputs_sha256": {
+      "backend/hardware/targets.py": "1dd9ce7f25fdf41d862bfd52a28bf1f7fa8fd823f9118922d6acac1c491d1895",
+      "backend/hardware/architecture.py": "ebe2707e87723724a4fef9028cb0686531ab25014232ea63c8f531e27c717ff2",
+      "backend/mapping/router.py": "f97b30707926d63825736e0bbc2ee5d29864a766e23e7ec2354c7fa63cbe7934",
+      "backend/lowering/frontend.py": "b17fcd7b691e5941cd2662fa01f3359a66cc5bfc54006d409e025a7865395885",
+      "experiments/arch_study/sweep.py": "9b7d886717bc43d6c16cbd2319f0aad69f2fef22132dde378ee25186df460361",
+      "experiments/arch_study/groups_rrg.py": "883db9ce49224c07710671f61565472ad66c05327b9f85f55bb645554f3d8d3e"
+    },
+    "concurrent_source_sha256": {
+      "combo_srx16_srx64_stx23": "e4a613648a0f2111a6768c2b6bdf4847c5abb219ddaf1cb0cb7ca07b0dfa2c96",
+      "combo_stx23_stx16_srx37": "bb0deb114636659c77a863456f167f0cb02e7815f8f78c35f65a5a4efd6fa8c4",
+      "combo_srx64_stx64_srx16": "91ec289eb5c48c00182d80c8a40a84f221540e3b479af75656b5127a1eb3348d",
+      "combo_srx37_spi1h8_stx37": "ba040e4029e41d6325e884ab572631c3485afc8a59fa432364ec1843d4afc5ad"
+    },
+    "physical_p10_mesh_sha256": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063",
+    "p10_cell_kinds_row_major": [
+      "logic",
+      "logic",
+      "logic",
+      "timer",
+      "timer",
+      "timer",
+      "crc",
+      "shifter",
+      "io",
+      "shifter",
+      "shifter",
+      "io",
+      "timer",
+      "shifter",
+      "timer"
+    ],
+    "p10_switch_windows": [
+      [
+        0,
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        2,
+        3,
+        7,
+        8
+      ],
+      [
+        3,
+        4,
+        8,
+        9
+      ],
+      [
+        5,
+        6,
+        10,
+        11
+      ],
+      [
+        6,
+        7,
+        11,
+        12
+      ],
+      [
+        7,
+        8,
+        12,
+        13
+      ],
+      [
+        8,
+        9,
+        13,
+        14
+      ]
+    ],
+    "p10_tracks_per_direction": 2,
+    "method": "first-feasible placement/router; up to 400 candidates per workload and profile",
+    "named_source_sha256": {
+      "crc_link_trace": "267a2c0e25737ae57e2a2aa6e270ddaa59df48b049ab30e2634df0af0e5f009d",
+      "ethernet_rx": "3d8863eb80560c0cfd2014e8943eed4cf38cadb1802859ac8d7d5f193ae68600",
+      "ethernet_tx_coded": "81aecc87cd7a2814000838dae22bed1a2d92e1735b55457e84183b2502ed7dca",
+      "i2c_target": "560afa4ca06145083d52f4161ee0902c4ff984b882debf57a437e205c78e24bd",
+      "i2c_target_rw": "27507d0c9e2241d07f0e24fa4031a833fe137e49acd71223509b407ed6b24883",
+      "i2c_uart_tx": "12853d7f0fa0d1f27830544ee2b3a7bc267ac4af0a38fd7d941ff9d18407b0b0",
+      "i3c_sdr_target": "147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7",
+      "jtag": "e90feaa030d930995aad0ac2e747bdd34182c48c12d808547cbbda31d9609c9a",
+      "loopback": "5075e3df5aa8c5224e4ed260f384b53e83966d8e9034bddae369263494fb3558",
+      "memory_bandwidth": "297291973fb167a0481c16382d4422bda0da2834b9dfed61d30b23c2ef52c0da",
+      "memory_bandwidth_bit2": "83dcde88427e68567d5cfb96b99b76b411ae9420047256f7ee33d65212dacb52",
+      "memory_bandwidth_fast": "8a8c3ba191611dd26c9436847223ea8be4869ef7524a76de059a39b90709a774",
+      "protocol_control": "0c412542f97dae6b1c44eca1dc7d756f647e8b150bc88654e0f20b079cbc849f",
+      "protocol_control_controller": "275e0c3b0d4311a92af20870d69b4d225eddb328abe3cd4c06869e3176032a8e",
+      "protocol_control_extended_actor": "0673a1cf7180d8161dfbab7d634d6b9488ddb35e683e4ffe66c585b6440f6d84",
+      "protocol_control_extended_actor_fast": "a4c0e03ee6f5e0b02d235adce8a2d5fc89b4b4713815e3656bc4ae359b1bb2d3",
+      "ps2": "8ece881bee7b14c7c543a38d1ba808eba2071dc60b56e7fbb8cc372d8016b556",
+      "ps2_host": "b004542af6f3517ae19386d879b4e1b58592d1b53d2251db809b13d09bd4b5d1",
+      "spi": "65986866be3e8a847ae93264134a41dcb42ebc6569e250ac3ff0dfeac5e22f63",
+      "spi_target": "b55704294804bd6f7e1b1a6ad160f6e3c0cfaeda8ea22355b02249d0886296f1",
+      "stored_bytes": "3e8d0ae9321e36f4d0694597bd741747d09282ca18b822290161fa4877e40b15",
+      "swd": "4ab6da8baafcf44e34aa0618b6c72a2cee38ca02c606186a6f62611aabe354fa",
+      "uart": "3a8de676a6a1fef3be46a6295b0b88dab5afe6691c80b07e0f6c47d056b4c2fa",
+      "uart_pair_rx": "dc1b68edea4a2017e837893abfe5fd4abe85b96b07e4bdf9150aa3083aad1c1d",
+      "uart_pair_tx": "35ef94d7956f2a0890066fb4427b6f9eaf28cc642881cab8ec32575357e06274",
+      "uart_trio": "ec3f4557db7e312e1bf64ac56dcb4bec0840261c7bf01da42d411655cb3afec3",
+      "usb": "5625b76b295e179426d42ad04143820788a267f1d92ada080ef9cb527af03dc0",
+      "usb_device": "ad3fe0a52b23d7ab9f0a0b7a122bcf81b7ebcefc5edc95968a72372986d2d329",
+      "usb_device_in": "d4d49c67a9d3c72567a5de2feb781129f98e08f8c9930d4cb63a72bc293d4619",
+      "usb_device_rx": "a264396a893d124585782dc096f27e851a3832a9eeb57cff793915bb3029819e"
+    },
+    "screen_runner_commit": "d855db4cfe4a46eb310d62b3ce103b1a110148e7",
+    "screen_runner_sha256": "faf503bf7e516760f2696bce0dc87e5bd5863a5a96ac368639a98c240ee9a60e",
+    "batch_runner_sha256": "d36111565a81c386de7eb3766fa80997cb0969549b3867c799617be378020720"
+  }
+}

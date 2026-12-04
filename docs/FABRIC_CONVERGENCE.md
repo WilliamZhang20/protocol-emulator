@@ -224,7 +224,9 @@ source, configuration, PDK/rule deck, and final GDS hash:
    unrelated address, at 625 kHz. This is RTL pin evidence only. The 4L/4T
    resource mix fails the existing named mapping screen for `spi`,
    `usb_device`, and `usb_device_in`; it is not a viable all-workload
-   candidate. Gate-level I3C behavior is unverified. See the workload
+   candidate. The fresh exact-P10 compiler screen maps 29/30 named workloads;
+   I3C is its sole named resource failure (four logic blocks required versus
+   three available). Gate-level I3C behavior is unverified. See the workload
    contract draft and [matched I3C pin result](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md)
    for exact hashes and invocation.
 2. Standard-cell and macro area fit the actual project die/tile budget with
@@ -504,14 +506,17 @@ sequences at 625 kHz. The earlier 5/8-then-NACK result came from a stale
 The passing 4L/4T mix still fails the named mapping screen for SPI and two USB
 device programs, and gate-level I3C behavior is not verified. I3C support is
 therefore demonstrated for one RTL-only resource profile, not established for
-the selected product fabric. A fresh compile of the same I3C source against
-the 3L/5T P10 contract fails with 4 logic blocks required and 3 available;
-two compiler-only reductions of the TX-arm path retain that same demand. This
-is a compiler fit failure, not proof that no equivalent schedule can fit. The
-old RTL-only trace showing the generic TX start trigger deasserted with words
-queued was collected on the rejected 3x6 17-active map and is unrelated. SRAM
-traces show no waits/conflicts. The matched 3L/5T fit result and provenance
-are recorded in [`i3c_pin_result.md`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md).
+the selected product fabric. A fresh matched compiler screen on the exact
+physical P10 3L/5T/4-shifter kind map maps 32/34 (29/30 named workloads, 3/4
+concurrency stress designs); its misses are I3C (4 logic required, 3
+available) and the six-timer concurrency case. The 4L/4T alternative maps
+30/34 (27/30 named workloads, 3/4 concurrency designs); it maps I3C but loses
+SPI and two USB device programs to timer capacity. This is an explicit
+compiler Pareto trade, not proof of a selected candidate. The old RTL-only
+trace showing the generic TX start trigger deasserted with words queued was
+collected on the rejected 3x6 17-active map and is unrelated. SRAM traces show
+no waits/conflicts. The exact matched map census and provenance are in
+[`matched_workload_screen_20261204.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not

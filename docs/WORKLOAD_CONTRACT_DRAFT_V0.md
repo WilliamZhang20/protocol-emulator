@@ -27,12 +27,18 @@ requirement is not ratified. If required, minimum pin acceptance is full ENTDAA
 identity capture (8/8 bytes), address assignment, open-drain ownership and
 turnaround, and private read/write framing, then the same checks at gates. The
 matching 4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
-fails the existing named-workload screen for `spi`, `usb_device`, and
-`usb_device_in`. A fresh compiler fit against the 3L/5T P10 contract fails
-with four logic blocks required and three available. The earlier 5/8 ENTDAA
-trace and subsequent NACK used an image with a resource map that did not match
-the tested RTL, so that result is withdrawn. No matching 3L/5T I3C pin result
-exists. See [`i3c_pin_result.md`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md).
+loses `spi`, `usb_device`, and `usb_device_in` to timer/counter capacity. A
+fresh matched compiler screen on the exact P10 3L/5T/4-shifter kind map maps
+29/30 standalone programs and 3/4 concurrency stress designs; its only
+standalone miss is I3C, which needs four logic blocks when P10 has three. The
+only concurrency miss needs six timer/counter resources when P10 has five.
+The 4L/4T alternative maps 27/30 standalone and 3/4 concurrency designs: it
+maps I3C but loses those three timer-heavy programs. This is compiler mapping
+evidence; only the 4L/4T I3C image has the four-sequence RTL pin result, and no
+gate-level I3C result exists. The earlier 5/8 ENTDAA trace and subsequent NACK
+used an image whose resource map did not match the tested RTL, so that result
+is withdrawn. The exact matched map census is archived in
+[`matched_workload_screen_20261204.json`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
 No I3C-specific RTL is permitted.
 
 ### Flexibility score, not product use cases
@@ -88,12 +94,15 @@ reports a 1,030-program corpus and 651 candidate-4 resource-capacity failures;
 that corpus is 30 named standalone programs plus 1,000 generated cases.
 Those historical results show candidate 4 maps 33/34 rows of the 30+4 screen;
 its only resource failure needs six timers and seven merged timer/counter
-resources versus five available. This is compiler-only evidence. The report
-that all 30 named standalone images map is not currently reproducible for I3C:
-the fresh matched 3L/5T compile fails its logic-resource count, while the
-passing I3C simulation uses the 4L/4T map. Do not treat the 30-image set as
-fully mapped on one exact candidate until the complete list is rebuilt against
-the same current compiler and contract.
+resources versus five available. That run used compiler HEAD `33e9e96` with a
+dirty worktree. The fresh matched screen on current compiler HEAD `f937eb0`
+maps the exact P10 3L/5T/4-shifter map at 32/34 (29/30 named) and the 4L/4T
+alternative at 30/34 (27/30 named). These are compiler placement/routing
+screen results, not protocol pin, gate-level or physical signoff evidence.
+The per-workload failures, exact P10 RTL hash, compiler input hashes and
+reproduction scripts are archived in
+[`matched_workload_screen_20261204.json`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
+Do not use the historical 33/34 figure as current compiler evidence.
 
 Open items before treating this as frozen are product approval of the named
 required protocols, whether I3C must meet the full sequence above, and the
