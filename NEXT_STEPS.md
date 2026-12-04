@@ -46,10 +46,10 @@ The last matched P10 run (`3019951`) had zero detailed-route, Magic, KLayout,
 and LVS findings; zero antenna nets/pins; positive setup/hold slack; and no
 setup, hold, slew, or capacitance violations. It still failed the enabled
 overlap gate with 22 findings, had one max-fanout violation, 28 GRT overflow
-units, and unqualified IR-drop. Job `3021124` tests the obstruction-aware PDN
-   repair; it is queued. The previous `3021124` submission failed before the
-   flow because its `/tmp` working directory was not visible on the compute
-   node; it produced no design result.
+units, and unqualified IR-drop. Job `3021146` is testing the obstruction-aware
+PDN repair. The previous `3021124` submission failed before the flow because
+its `/tmp` working directory was not visible on the compute node; it produced
+no design result.
 
 ## Deferred work
 
