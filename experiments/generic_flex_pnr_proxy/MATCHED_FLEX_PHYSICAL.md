@@ -98,3 +98,31 @@ matched routing, and every applicable qualified physical/manufacturing gate
 with zero unresolved violations and exceptions. Compare locality and physical
 regularity only among candidates that pass those feasibility gates. The
 current pair provides no evidence yet for final feasibility or locality.
+
+## Follow-up: named pin regression completed
+
+The corrected regression is complete (Slurm job 3022126, exit 0). It stages
+only the 30 workload-contract entries marked `named` from the flex image
+manifest, then runs the shared top-level pin test. The compiled-program test
+passed for all 30 images, including `i3c_sdr_target`; the separate I3C test
+passed ENTDAA, private read/write, repeated-START read, and unrelated-address
+NACK. Cocotb summary: 2/2 tests PASS, 0 failures, 185,450,395 ns simulated.
+This is RTL pin-level evidence for the experimental 3×5 map with generic FLEX
+at PE3, not gate-level or physical signoff evidence.
+
+Provenance: job source commit `3dda5b8ff7566eab3a546d78ea914f251938604c`;
+`src/mesh.v` SHA-256 `5af7a98798b09949ed54e20281c118159bbfe4ffd5cc82ee8032ac0e04f20f11`;
+`src/tile_flex.v` SHA-256
+`031dc63d47ef1dc4993029b326ef8938840093284477a35c4221728c61c96aa3`;
+pin log SHA-256
+`9c2f6f4f84ddf3b5813a610b162c7996d01cbd3be8790e225d4988d5335b5757`.
+Raw log and `source.sha256` are under
+`/scratch/wzhang20/eda/flex_named_pin_20261204/run/`.
+
+At this update, matched P10/FLEX physical jobs 3021918/3021919 and the
+obstruction-split diagnostic 3021146 remain active in detailed-route stages;
+no final route or signoff result is available. The Jigsaw shape search 3022084
+also remains active without a reported candidate. GitHub `checks`, `docs`, and
+`formal` passed on commit `1ccc4dc`; `test` and `gds` are still in progress.
+No candidate is selected and zero-violation tapeout feasibility remains
+unproven.
