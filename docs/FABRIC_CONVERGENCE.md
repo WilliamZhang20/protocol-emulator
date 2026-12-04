@@ -517,6 +517,12 @@ trace showing the generic TX start trigger deasserted with words queued was
 collected on the rejected 3x6 17-active map and is unrelated. SRAM traces show
 no waits/conflicts. The exact matched map census and provenance are in
 [`matched_workload_screen_20261204.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
+The maps differ only at PE 3 (timer in P10, logic in 4L/4T), and their
+per-workload union covers all 30 named programs and 3/4 stress mixes. Treat
+this only as an ideal role-switch upper bound. After the P10 physical baseline
+closes, a generic per-image timer/logic PE at cell 3 can be prototyped and
+measured on the matched synthesis and PNR flow. Its area, timing, routing,
+pin behavior, and signoff cost are not known.
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not

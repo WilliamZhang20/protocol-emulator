@@ -292,7 +292,24 @@
           "hops": 0,
           "s": 0.0
         }
-      }
+      },
+      "cell_kinds_row_major": [
+        "logic",
+        "logic",
+        "logic",
+        "timer",
+        "timer",
+        "timer",
+        "crc",
+        "shifter",
+        "io",
+        "shifter",
+        "shifter",
+        "io",
+        "timer",
+        "shifter",
+        "timer"
+      ]
     },
     "mesh_3x5_sh4tc4lg4_win": {
       "resource_counts": {
@@ -542,7 +559,24 @@
           "hops": 0,
           "s": 0.0
         }
-      }
+      },
+      "cell_kinds_row_major": [
+        "logic",
+        "logic",
+        "logic",
+        "logic",
+        "timer",
+        "timer",
+        "crc",
+        "shifter",
+        "io",
+        "shifter",
+        "shifter",
+        "io",
+        "timer",
+        "shifter",
+        "timer"
+      ]
     }
   },
   "lowered_designs": "All 34 source workloads lowered for the exact P10 kind map; the exact same design IR is mapped on both profiles.",
@@ -667,6 +701,69 @@
     },
     "screen_runner_commit": "d855db4cfe4a46eb310d62b3ce103b1a110148e7",
     "screen_runner_sha256": "faf503bf7e516760f2696bce0dc87e5bd5863a5a96ac368639a98c240ee9a60e",
-    "batch_runner_sha256": "d36111565a81c386de7eb3766fa80997cb0969549b3867c799617be378020720"
+    "batch_runner_sha256": "d36111565a81c386de7eb3766fa80997cb0969549b3867c799617be378020720",
+    "screen_slurm_job": "3020231",
+    "role_switch_derivation": "Set union of existing per-workload mapping outcomes for two resource maps that differ only at row-major PE 3; not a separate compiler or hardware run."
+  },
+  "cell3_role_switch_upper_bound": {
+    "cell": 3,
+    "modes": {
+      "timer": "mesh_3x5_P10_sh4tc5_win",
+      "logic": "mesh_3x5_sh4tc4lg4_win"
+    },
+    "coverage": {
+      "mapped": 33,
+      "named_mapped": 30,
+      "concurrent_mapped": 3,
+      "total": 34,
+      "unmapped": [
+        "combo_srx37_spi1h8_stx37"
+      ]
+    },
+    "selected_mode_by_workload": {
+      "crc_link_trace": "timer",
+      "ethernet_rx": "timer",
+      "ethernet_tx_coded": "timer",
+      "i2c_target": "timer",
+      "i2c_target_rw": "timer",
+      "i2c_uart_tx": "timer",
+      "i3c_sdr_target": "logic",
+      "jtag": "timer",
+      "loopback": "timer",
+      "memory_bandwidth": "timer",
+      "memory_bandwidth_bit2": "timer",
+      "memory_bandwidth_fast": "timer",
+      "protocol_control": "timer",
+      "protocol_control_controller": "timer",
+      "protocol_control_extended_actor": "timer",
+      "protocol_control_extended_actor_fast": "timer",
+      "ps2": "timer",
+      "ps2_host": "timer",
+      "spi": "timer",
+      "spi_target": "timer",
+      "stored_bytes": "timer",
+      "swd": "timer",
+      "uart": "timer",
+      "uart_pair_rx": "timer",
+      "uart_pair_tx": "timer",
+      "uart_trio": "timer",
+      "usb": "timer",
+      "usb_device": "timer",
+      "usb_device_in": "timer",
+      "usb_device_rx": "timer",
+      "combo_srx16_srx64_stx23": "timer",
+      "combo_stx23_stx16_srx37": "timer",
+      "combo_srx64_stx64_srx16": "timer",
+      "combo_srx37_spi1h8_stx37": null
+    },
+    "interpretation": "Derived compiler-only union upper bound from the two mapped profile rows. It assumes PE 3 can be configured as either timer or logic per loaded workload. No dual-mode RTL, mode bit, area, timing, routing, pin, or signoff result is included.",
+    "derived_from_slurm_job": "3020231",
+    "derived_from_mapping_profiles": [
+      "mesh_3x5_P10_sh4tc5_win",
+      "mesh_3x5_sh4tc4lg4_win"
+    ],
+    "changed_cell_indices_between_profiles": [
+      3
+    ]
   }
 }

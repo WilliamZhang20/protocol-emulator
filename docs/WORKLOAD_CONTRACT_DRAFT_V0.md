@@ -39,6 +39,12 @@ gate-level I3C result exists. The earlier 5/8 ENTDAA trace and subsequent NACK
 used an image whose resource map did not match the tested RTL, so that result
 is withdrawn. The exact matched map census is archived in
 [`matched_workload_screen_20261204.json`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
+The two 3x5 maps differ only at PE 3 (P10 timer versus 4L/4T logic). Their
+per-workload mapping union covers all 30 named programs and 3/4 stress mixes.
+This is an ideal per-image role-switch upper bound, not an implemented hybrid
+PE. A generic timer/logic mode at PE 3 is a candidate to evaluate after the
+P10 physical baseline closes; area, timing, routing, pins, and signoff cost
+are unmeasured.
 No I3C-specific RTL is permitted.
 
 ### Flexibility score, not product use cases
