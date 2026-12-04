@@ -11,4 +11,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y verilator yosys
       - name: Synthesis checks, SRAM stream and memory unit tests
+        env:
+          BUILD_DIR: ${{ runner.temp }}/protocol-emulator-build
         run: make chip-synth-check stream-test memory-test ROUTING_YOSYS=yosys
