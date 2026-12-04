@@ -43,4 +43,14 @@ select the mode and prove that the combined set of current workloads plus I3C
 maps correctly. The flex prototype's tested I3C image passes the four pin-level
 sequences documented in `../physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md`.
 
+The separate matched compiler screen derives a **33/34 upper bound** by taking
+the union of P10 3L/5T and static 4L/4T mapping results: all 30 named standalone
+programs and 3/4 concurrent stress mixes, including I3C in logic mode. The
+remaining stress mix needs six timers and still fails. This is not a flex-aware
+compiler run; it assumes cell 3 can be switched per image. The full per-program
+reasons and provenance are in
+[`matched_workload_screen_20261204.json`](../physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
+The draft workload contract remains unratified, so the named and synthetic
+sets are engineering screens rather than final product requirements.
+
 No candidate promotion follows from this synthesis result.
