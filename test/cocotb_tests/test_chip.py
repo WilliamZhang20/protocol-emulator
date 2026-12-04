@@ -39,7 +39,7 @@ def pe_held_cells():
         if first is not None:
             for c in cells.split(','):
                 out[int(c)] = first
-    assert sorted(out) == [0, 5, 6, 7], f'unexpected PE-held cells {out}'
+    assert sorted(out) == [6, 7, 9, 10, 13], f'unexpected PE-held cells {out}'
     return out
 
 
