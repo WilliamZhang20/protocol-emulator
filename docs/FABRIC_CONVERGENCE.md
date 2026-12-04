@@ -199,14 +199,15 @@ The final GDS has 3 antenna nets/pins, 1 max-fanout violation, and 22 Magic
 illegal overlaps; Magic DRC was skipped and IR is unqualified. See the [trial
 record](experiments/physical_repair/p10_postant_fanout_repair_20261203/README.md).
 
-P10 has confirmed hard-gate failures, so the 17-active 3x6 compiler point is
-being advanced as one replacement hypothesis; do not open further resource-mix
-peers until its protocol-neutral RTL, synthesis area, and locality feasibility
-are measured. Placement-region enforcement is a controlled physical trial on
-the same P10 resource map, not a competing architecture. The previous
-hard-region run passed global placement but failed detailed placement with
-DPL-0017; region sizing/assignment must be repaired and measured before
-claiming physical locality. Keep historical results archived.
+The 3x6 expansion experiments are archived and crossed out as candidate
+choices. Continue convergence within the 3x5 spatial architecture; do not
+advance or reopen a 3x6 candidate. P10 remains the exact physical baseline
+under repair, despite its current hard-gate failures. Placement-region
+enforcement is a controlled physical trial on the same P10 resource map, not
+a competing architecture. The previous hard-region run passed global
+placement but failed detailed placement with DPL-0017; region sizing/assignment
+must be repaired and measured before claiming physical locality. Keep all
+historical 3x6 results as rejected tradeoff evidence.
 
 ## Hard feasibility gates
 
