@@ -6,7 +6,7 @@
     "3018290",
     "3018799"
   ],
-  "status": "RUNNING; Slurm job 3019951 on node tri1193 (observed 2026-12-04).",
+  "status": "FAILED at deferred Checker.IllegalOverlap; 22 Magic illegal-overlap findings remain. Route, Magic DRC, KLayout DRC, LVS, setup/hold, slew, capacitance, and antenna checks completed with zero findings.",
   "controlled_source": "Replays the exact 3-logic/5-timer P10/candidate-4 snapshot used by matched control job 3016831. It is not the current 4-logic/4-timer workspace RTL used by the matched I3C pin simulation.",
   "config": "config_bist_m3_ant3_overlapcheck.json",
   "config_sha256": "36ee6082025605c0b38bba0db7cc0a4be98e4dc7db329e0e8eafb5a44e9f1a38",
@@ -44,75 +44,57 @@
     "PDN/IR reports",
     "manufacturability"
   ],
-  "scheduler_state": "RUNNING",
+  "scheduler_state": "FAILED (exit 2:0; elapsed 01:49:14; Slurm job 3019951)",
   "source_snapshot": "/scratch/wzhang20/eda/candidate4_3x5_current_preflight3/src",
   "physical_run_snapshot": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_20261204/src",
   "resource_map": "3 logic / 5 timer-counter / 2 IO / 4 shifter / CRC (3x5)",
   "source_mismatch_note": "The root workspace src/mesh.v is 4L/4T (SHA-256 b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a). The run script explicitly syncs the archived 3L/5T preflight snapshot, which is necessary for a matched rerun of P10 control 3016831.",
   "latest_observed_checkpoint": {
-    "observed_local": "2026-12-04 16:15 -0500, Slurm 3019951 running on tri1193",
-    "slurm_state": "RUNNING",
-    "stage": "Post-antenna detailed-route run 1; pin access complete, detailed routing active",
-    "detailed_route_intermediate": {
-      "iteration_0": {
-        "completion_percent": 100,
-        "intermediate_violations": 21306,
-        "elapsed_internal": "00:17:44"
-      },
-      "iteration_1": {
-        "completion_percent": 100,
-        "intermediate_violations": 12117,
-        "elapsed_internal": "00:15:12"
-      },
-      "iteration_2": {
-        "completion_percent": 90,
-        "intermediate_violations": 11809,
-        "elapsed_internal": "00:13:33"
-      },
-      "note": "Intermediate DRT optimization counts, not final signoff DRC. Matched M3-blockage control 3018290 followed the same initial 21,306 count, then converged through later iterations to zero DRT violations; 3019951 remains active.",
-      "iteration_3": {
-        "completion_percent": 10,
-        "intermediate_violations": 11639,
-        "elapsed_internal": "00:00:34",
-        "note": "Intermediate DRT count; not final signoff DRC."
-      },
-      "iteration_4": {
-        "completion_percent": 100,
-        "intermediate_violations": 0,
-        "elapsed_internal": "completed before antenna repair",
-        "note": "Initial detailed-route optimization reached zero violations before antenna diodes were inserted; this is not the final post-antenna route result."
-      }
-    },
-    "slurm_elapsed_at_observation": "01:14:35",
-    "slurm_average_cpu_at_observation": "01:14:05 (sstat); MaxRSS 8,717,388K",
-    "grt": {
-      "overflow_total_units": 28,
-      "overflow_by_layer": {
+    "observed_local": "2026-12-04 16:49 -0500",
+    "slurm_state": "FAILED",
+    "stage": "Completed through step 83; deferred Checker.IllegalOverlap raised fatal error on 22 findings.",
+    "final_gds_sha256": "86093b2c912d1fc25b26f242b327ed6e9ac1a4bb6253443da3d324e69f9b2262",
+    "key_metrics": {
+      "stdcell_area_um2": 552263,
+      "sram_macro_area_um2": 98838.5,
+      "detailed_route_wirelength_um": 2059725,
+      "detailed_route_vias": 284765,
+      "detailed_route_drc_errors": 0,
+      "magic_drc_errors": 0,
+      "klayout_drc_errors": 0,
+      "lvs_device_differences": 0,
+      "lvs_net_differences": 0,
+      "antenna_violating_nets": 0,
+      "antenna_violating_pins": 0,
+      "antenna_diodes": 47,
+      "illegal_overlap_findings": 22,
+      "overlap_gate_enabled": true,
+      "global_route_overflow_total": 28,
+      "global_route_overflow_by_layer": {
         "Metal2": 5,
         "Metal3": 18,
         "Metal4": 5
       },
-      "wirelength_um": 2767629,
-      "vias": 284065
+      "max_fanout_violations_all_corners": 1,
+      "fanout_driver": "fanout4157/X",
+      "fanout_limit": 8,
+      "fanout_observed": 13,
+      "max_slew_violations": 0,
+      "max_capacitance_violations": 0,
+      "setup_slack_slow_ns": 0.780664,
+      "hold_slack_fast_ns": 0.254711,
+      "setup_violations": 0,
+      "hold_violations": 0,
+      "ir_drop_worst_estimate_v": 0.000325,
+      "ir_qualified": false,
+      "ir_unqualified_reason": "VSRC_LOC_FILES not provided"
     },
-    "comparison_to_3018290": "GRT overflow/wire/vias are unchanged by the combined M3 blockage and antenna-repair settings.",
-    "state": "Initial detailed-route optimization reached zero reported violations, then antenna analysis found 39 net/pin violations and inserted 44 diodes. The post-antenna detailed-route run is active; pin access and 20,000 routing groups are complete. No final DRC, Magic, KLayout, LVS, timing, antenna, overlap, or IR findings yet; zero pre-antenna DRT is not final signoff.",
-    "pre_antenna_drt_final": {
-      "stubborn_tiles_iteration": 7,
-      "intermediate_violations": 0,
-      "status": "zero violations before post-antenna reroute"
-    },
-    "antenna_repair": {
-      "violating_nets": 39,
-      "violating_pins": 39,
-      "diodes_inserted": 44,
-      "status": "repair performed; post-antenna reroute required"
-    },
-    "post_antenna_route": {
-      "run": "drt-run-1",
-      "status": "RUNNING",
-      "pin_access": "877 pins complete; 150 unique instance patterns reported complete; detailed route not yet complete",
-      "progress": "Pin access completed for 877 pins; 150 unique instance patterns and 20,000 routing groups reported complete; detailed routing remains active."
+    "interpretation": "The BIST M3 blockage and three antenna-repair iterations jointly clear Magic DRC and antenna checks. KLayout DRC and LVS are also clean. The enabled overlap checker still reports 22 Magic illegal overlaps; GRT has 28 overflow units and one max-fanout violation remains. IR is estimated but unqualified without VSRC_LOC_FILES. This candidate is not tapeout-ready.",
+    "report_hashes": {
+      "final_gds": "86093b2c912d1fc25b26f242b327ed6e9ac1a4bb6253443da3d324e69f9b2262",
+      "detailed_route_drc_xml": "acd5e12a14769b63414aee164ee605abd38e7d0e02944f109837f7e148605b51",
+      "magic_drc_rpt": "ec5c69295d999066aee27665cf3d31790c397d69ee4adf5c5e087cab10098e3e",
+      "klayout_drc_lyrdb": "6ddf86fdaa7d21ce5e10cf8ecc210816890f79d560f212d25b5d12bb9ed02bae"
     }
   }
 }

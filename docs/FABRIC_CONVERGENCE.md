@@ -931,3 +931,29 @@ uniformity regressions. Full DPL geometry comparison is included in
 The current source map is retained for downstream diagnostics but is
 disqualified against the zero-overflow requirement. P10 and Anneal0-LR remain
 physical references, and 3x6 remains rejected.
+
+## Latest P10 physical checkpoint: job 3019951
+
+The matched no-region 3L/5T P10 run with the four SRAM BIST M3 route
+blockages, three antenna-repair iterations, and the overlap gate enabled
+finished in 1:49:14 but failed the deferred `Checker.IllegalOverlap` gate on
+22 findings. Its final KLayout GDS SHA-256 is
+`86093b2c912d1fc25b26f242b327ed6e9ac1a4bb6253443da3d324e69f9b2262`.
+Detailed-route DRC, Magic DRC, KLayout DRC, and LVS each report zero findings;
+antenna reports zero nets/pins after 47 diodes. Setup/hold WNS are +0.780664 /
++0.254711 ns, with zero setup, hold, slew, or capacitance violations. This
+confirms the BIST blockage and antenna repair close their two earlier DRC
+classes, but does not close the overlap gate.
+
+Two routing/electrical blockers remain: global routing reports 28 overflow
+units (M2 5, M3 18, M4 5), and all three STA corners report one max-fanout
+violation at `fanout4157/X` (fanout 13, limit 8). IR reports an estimated
+0.000325 V worst drop, but is unqualified because `VSRC_LOC_FILES` is absent.
+The flow's manufacturing summary says DRC/LVS/antenna passed; it does not
+override the separate 22-finding overlap failure or make IR qualified. Exact
+metrics and report hashes are in the
+[`3019951 manifest`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/bist_m3_ant3_manifest.json).
+P10 remains a non-promoted physical control. The next closure experiment must
+classify and eliminate the 22 overlap findings, repair the fanout tree without
+reintroducing antenna violations, reduce GRT overflow to the approved limit,
+and provide qualified IR source locations.
