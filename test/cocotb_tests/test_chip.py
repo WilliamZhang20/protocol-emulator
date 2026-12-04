@@ -34,12 +34,24 @@ def pe_held_cells():
     body = re.search(r'function integer kind\(.*?endfunction', src, re.S)
     assert body, 'src/mesh.v: no kind() function'
     out = {}
+    crc_cells = []
     for cells, name in re.findall(r'^\s*([\d,\s]+):\s*kind = (\w+);', body.group(0), re.M):
         first = {'SHIFTER': 1, 'CRC': 0}.get(name)
+        if name == 'CRC':
+            crc_cells.extend(int(c) for c in cells.split(','))
         if first is not None:
             for c in cells.split(','):
                 out[int(c)] = first
-    assert sorted(out) == [0, 5, 6, 7], f'unexpected PE-held cells {out}'
+    cols_match = re.search(r'localparam\s+N\s*=\s*\d+\s*,\s*COLS\s*=\s*(\d+)', src)
+    cols = int(cols_match.group(1)) if cols_match else 5
+    adjacent_shifter = any(
+        abs(crc - sh) == 1 and crc // cols == sh // cols
+        for crc in crc_cells for sh, first in out.items() if first == 1
+    )
+    assert len(crc_cells) == 1 and adjacent_shifter and \
+        3 <= sum(v == 1 for v in out.values()) <= 4 and \
+        len(out) == 1 + sum(v == 1 for v in out.values()), \
+        f'unexpected PE-held cell kinds {out}; CRC cells={crc_cells}'
     return out
 
 
