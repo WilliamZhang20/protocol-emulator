@@ -63,6 +63,26 @@ The 30-workload pin regression is Slurm job 3022091 and has not completed in
 this snapshot; compilation was in progress. Passing image generation is not
 pin-level behavioral evidence.
 
+## Follow-up observed at 2026-12-04 23:16 UTC
+
+Job 3022091 completed with exit 2. It ran all four I3C pin sequences, which
+passed. Its compiled-program test included synthetic stress images and failed
+on `combo_srx64_stx64_srx16` when the host RX service overran; it therefore did
+not complete the named-workload set. The runner was fixed to copy only
+manifest entries whose category is `named` (30 image triplets, including the
+I3C image) and resubmitted as job 3022126. That job is running; no 30-program
+pin result is available yet. The stress overrun remains a separate service
+requirement question, not a named-protocol pass.
+
+The matched physical pair is still in detailed-route optimization. At the
+latest log check, job 3021918 (P10 control) had reached 20% of its first
+optimization iteration with 0 intermediate violations; job 3021919 (FLEX) was
+at 10% with 0 intermediate violations. These partial counts are not final
+DRT results. Obstruction-split job 3021146 was at 40% of an optimization
+iteration with 8,713 intermediate violations. Jigsaw search 3022084 was still
+running without a candidate output. No placement/locality winner or signoff
+pass is established.
+
 ## Reproduction and decision rule
 
 The two matched physical jobs were launched with
