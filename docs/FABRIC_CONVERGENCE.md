@@ -957,3 +957,15 @@ P10 remains a non-promoted physical control. The next closure experiment must
 classify and eliminate the 22 overlap findings, repair the fanout tree without
 reintroducing antenna violations, reduce GRT overflow to the approved limit,
 and provide qualified IR source locations.
+
+### SRAM PDN obstruction-split rerun submitted
+
+The matched P10/BIST-blockage/three-iteration antenna flow is being rerun with
+`odb_sram_stripes.py` splitting each SRAM-column M4 supply stripe around every
+intersected SRAM LEF M4 obstruction. The overlap checker remains enabled. The
+runner is
+[`run_bist_m3_ant3_obssplit.sbatch`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/run_bist_m3_ant3_obssplit.sbatch)
+on branch `fix/p10-sram-pdn-obstruction-split` at commit `b83f618`.
+Slurm job `3021146` is pending; there is no result yet. Submission `3021124`
+failed before the flow because `/tmp/protocol-emulator-obssplit` was not
+visible from the compute node, so it produced no design data.
