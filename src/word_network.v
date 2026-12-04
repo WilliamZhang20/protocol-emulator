@@ -40,6 +40,9 @@ module word_network (
   input  wire [7:0]  esc_repl1,
   input  wire [15:0] cmp_value,
   input  wire [15:0] cmp_mask,
+  input  wire        cmp_dynamic,       // enable a learned compare value
+  input  wire        cmp_capture_match, // accept a captured word as a match
+  input  wire        cmp_capture,       // capture the selected tap word on its handshake
   input  wire        split_msb_first,
   // bits to and from the mesh
   input  wire        gate_open,
@@ -78,6 +81,9 @@ module word_network (
   wire [NSRC-1:0]  sv, sr;
   wire [15:0]      kd [0:NSINK-1];
   wire [NSINK-1:0] kv, kr;
+  reg [15:0] learned_cmp_value;
+  reg         learned_cmp_valid;
+  wire [15:0] cmp_value_active = cmp_dynamic && learned_cmp_valid ? learned_cmp_value : cmp_value;
 
   assign sd[0] = 16'd0;    assign sv[0] = 1'b0;
   assign sd[1] = rd_data;  assign sv[1] = rd_valid;  assign rd_ready  = sr[1];
@@ -171,7 +177,7 @@ module word_network (
       if (kv[3] && kr[3]) begin
         c_q <= kd[3];
         c_v <= 1'b1;
-        c_m <= ((kd[3] ^ cmp_value) & cmp_mask) == 0;
+        c_m <= ((kd[3] ^ cmp_value_active) & cmp_mask) == 0;
       end
     end
   end
@@ -256,10 +262,24 @@ module word_network (
 
   // ---- compare tap ---------------------------------------------------------
   wire t_take = tap_sel != 0 && tap_sel < NSRC && sv[tap_sel] && sr[tap_sel];
-  wire t_hit  = ((sd[tap_sel] ^ cmp_value) & cmp_mask) == 0;
+  wire t_hit  = (cmp_capture_match && cmp_capture) ||
+                (((sd[tap_sel] ^ cmp_value_active) & cmp_mask) == 0);
   always @(posedge clk) begin
     tap_match    <= rst_n && t_take &&  t_hit;
     tap_mismatch <= rst_n && t_take && !t_hit;
+  end
+
+  // A program may learn a value from any selected tap handshake by driving
+  // cmp_capture from a fabric signal. This primitive has no protocol state:
+  // the program chooses the event, width, mask and subsequent response.
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      learned_cmp_value <= 16'd0;
+      learned_cmp_valid <= 1'b0;
+    end else if (cmp_dynamic && cmp_capture && t_take) begin
+      learned_cmp_value <= {8'd0, sd[tap_sel][7:0]};
+      learned_cmp_valid <= 1'b1;
+    end
   end
 endmodule
 `default_nettype wire

@@ -6,7 +6,7 @@
 // byte at a time: byte b holds vector bits [8b, 8b+8). The bits live where
 // they are read, one reset latch each, and every unused bit reads 0:
 //   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
-//   - the word network (117 bits) and the window wires (160 bits) here,
+//   - the word network and window wires (160 bits) here,
 //     bytes [960, 996), output as cfg_top (vector bits [7680, 7968)).
 //
 // A write is staged so each latch enable is glitch-free by construction:
@@ -44,7 +44,7 @@ module config_store (
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
   function used(input integer i);
-    used = i >= 128 || i < 117;              // window wires; word network
+    used = i >= 128 || i < 117 || (i >= 117 && i <= 123) || i == 125 || i == 127;
   endfunction
   function byte_used(input integer b);
     integer j;
