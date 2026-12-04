@@ -1,0 +1,80 @@
+# Matched 3×5 generic-flex physical experiment
+
+Snapshot: 2026-12-04 23:15 UTC. This is an in-progress engineering comparison,
+not a candidate selection or a signoff claim.
+
+## Question and controlled difference
+
+Compare the fixed P10 cell-3 timer against a protocol-neutral FLEX cell 3 that
+can select timer or logic per loaded image. Both runs use the same 3×5 map,
+source set, floorplan, SRAM/pad anchors, LibreLane configuration, PDN plugins,
+and flow. `mesh_p10_control.v` changes the cell-3 kind to `TIMER`; the FLEX
+source selects `FLEX`. Both include `tile_flex.v`. Region guidance is disabled
+(`MESH_REGION_GUIDANCE=false`); this pair therefore does not evaluate the
+Jane-Street-inspired geometry/locality objective.
+
+| Variant | Slurm job | Synthesized standard-cell area (µm²) | Detailed route at snapshot |
+|---|---:|---:|---|
+| P10 control | 3021918 | 423,112.1076 | First optimization iteration, 10%, 0 intermediate violations |
+| FLEX at cell 3 | 3021919 | 451,665.6606 | First optimization iteration, 10%, 0 intermediate violations |
+
+FLEX adds 28,553.5530 µm² (+6.75%) at the synthesis stage. This is not final
+placed area or proven area headroom. The route counts are partial checkpoints;
+neither job has a final route or downstream signoff report in this snapshot.
+
+## Exact run inputs
+
+Both copied runs record the same config SHA-256:
+`632bcf492a7f01304896d38520c2d60e5391cc995fef992e9a17d3bac35bcb36`.
+
+Shared source SHA-256 values:
+
+| File | SHA-256 |
+|---|---|
+| `src/tile_flex.v` | `031dc63d47ef1dc4993029b326ef8938840093284477a35c4221728c61c96aa3` |
+| `src/word_network.v` | `115d0cd9a2868f20edaf11fde53304aea5867c232971fb82c22387ef08930810` |
+| `src/tile_shifter.v` | `a17c3e77110b3a3e2f9c9a2f2bedd0d4894fa9cb924a4cef5f1fea05ada5dbd2` |
+
+The role-specific mesh hashes are P10 control
+`52f32110b78d88f5b19e5d083ff45353d8e41b0c3065857db3b0e66bce4dc566` and FLEX
+`5af7a98798b09949ed54e20281c118159bbfe4ffd5cc82ee8032ac0e04f20f11`. Full
+per-file hashes, including the physical plugins, are in each run's
+`source.sha256` under `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/{control,flex}/`.
+
+The exact physical config enables detailed-route antenna repair, post-antenna
+design repair, PDN violation errors, illegal-overlap errors, and KLayout DRC.
+It sets `RUN_MAGIC_DRC=1` but `MAGIC_DRC_USE_GDS=0`, using the SRAM abstract
+view for Magic. That is an explicit integration-view limitation in this flow;
+it does not establish zero full-GDS Magic findings or zero exceptions. LVS,
+all corners, antenna, fanout, KLayout, IR/EM, and manufacturing results must be
+read from completed reports before interpreting either candidate. IR evidence
+also remains unqualified until source-location and foundry-limit requirements
+are met.
+
+## Compiler/workload companion evidence
+
+The completed mode-aware compiler image build produced 33/34 images: all 30
+named standalone programs and 3/4 synthetic concurrency stresses. The I3C SDR
+image selected the generic FLEX logic mode. The one unmapped stress program is
+`combo_srx37_spi1h8_stx37`; a separate 1,000-case generated corpus is not a
+product coverage contract. The image-by-image source and hex hashes are in
+`/scratch/wzhang20/eda/flex_workload_build_20261204/images/flex_workload_build_summary.json`.
+The 30-workload pin regression is Slurm job 3022091 and has not completed in
+this snapshot; compilation was in progress. Passing image generation is not
+pin-level behavioral evidence.
+
+## Reproduction and decision rule
+
+The two matched physical jobs were launched with
+[`run_matched_pnr.sbatch`](run_matched_pnr.sbatch), role `control` or `flex`.
+The compiler workload build and pin regression use
+[`run_flex_workload_build.sbatch`](run_flex_workload_build.sbatch) and
+[`run_flex_named_pin.sbatch`](run_flex_named_pin.sbatch). Raw Slurm logs and
+run artifacts remain under `/scratch/wzhang20/eda/` with the job IDs above.
+
+Do not promote FLEX because it maps more workloads. First require the frozen
+required workload and pin behavior, approved area/timing margins, completed
+matched routing, and every applicable qualified physical/manufacturing gate
+with zero unresolved violations and exceptions. Compare locality and physical
+regularity only among candidates that pass those feasibility gates. The
+current pair provides no evidence yet for final feasibility or locality.
