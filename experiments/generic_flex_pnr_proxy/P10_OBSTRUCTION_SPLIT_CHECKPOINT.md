@@ -48,3 +48,14 @@ particularly `slurm.log` and
 `src/runs/current3x5_bist_m3_ant3_obssplit/`. Recheck Slurm job 3021146 and
 append its terminal reports before treating this checkpoint as a completed
 repair result. It is a P10 repair diagnostic, not the selected fabric.
+
+## Remaining max-fanout path localization
+
+The post-route slow-corner check identifies `fanout4157/X`: limit 8, fanout 13,
+slack -5. The routed DEF shows `net4157` carrying six antenna-diode A pins, five
+configuration-latch D sinks (PE2 logic byte 46 bit 2; PE14 timer bytes 49, 51,
+52, and 53 bit 2), and the next buffer input `fanout4156/A`. The violation is
+therefore on the generic configuration-data distribution path after antenna
+diode insertion, not on a protocol-specific datapath. Any repair must reduce
+the post-diode load and retain zero antenna violations; the report at job
+3019951 attributes the same fanout-13 condition to this net family.
