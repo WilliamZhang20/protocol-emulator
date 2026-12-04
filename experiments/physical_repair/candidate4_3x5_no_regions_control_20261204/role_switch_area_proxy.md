@@ -12,8 +12,8 @@ proxy, not integrated or behaviorally verified mesh RTL.
 
 | Top | Mapped area (um2) | Sequential area (um2) |
 |---|---:|---:|
-| `tile_timer` | 19,479.5874 | see Yosys log |
-| `tile_logic` | 31,915.9008 | see Yosys log |
+| `tile_timer` | 19,479.5874 | 2,939.3280 |
+| `tile_logic` | 31,915.9008 | 1,077.7536 |
 | `tile_flex` (both + mode/output mux) | 51,065.6454 | 4,017.0816 |
 
 Against one timer tile, the flex proxy adds 31,586.0580 um2 (+162.1% of that
@@ -27,7 +27,7 @@ figures. No placement, timing, routing, pin behavior, or signoff is represented.
 From the repository root:
 
 ```sh
-apptainer exec --bind /scratch . /scratch/wzhang20/eda/librelane-3.1.0.dev3/bin/yosys -s experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/role_switch_area_proxy.ys
+apptainer exec --bind /scratch /scratch/wzhang20/eda/librelane-3.1.0.dev3 yosys -s experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/role_switch_area_proxy.ys
 ```
 
 The run used Yosys 0.66 (`86f2ddebce7e98ce7cacc27e8a5c14cb53b51b51`) and the

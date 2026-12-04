@@ -531,7 +531,13 @@ map ([cell_config.v](../src/cell_config.v), [tile_logic.v](../src/tile_logic.v),
 mode-separated configuration storage or a compiler/RTL remapping, plus a
 per-image mode that remains fixed while the program runs. A local-output mux
 alone cannot implement the compiler union. Include the extra configuration
-state and selection logic in the area/timing trial.
+state and selection logic in the area/timing trial. A standalone IHP-typical
+Yosys proxy measured the dual-tile `tile_flex` at 51,065.6454 um2 versus
+19,479.5874 um2 for one timer tile: +31,586.0580 um2 before mesh integration.
+This is a single-cell synthesis proxy, not area fit or routed evidence; the
+Yosys version differs from the archived full-chip baseline. Reproduction,
+source hashes, and implementation sketch are in
+[`role_switch_area_proxy.md`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/role_switch_area_proxy.md).
 
 Rates, host-service intervals, burst lengths, and loss tolerance remain
 unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not
