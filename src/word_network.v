@@ -41,7 +41,7 @@ module word_network (
   input  wire [15:0] cmp_value,
   input  wire [15:0] cmp_mask,
   input  wire        cmp_dynamic,       // enable a learned compare value
-  input  wire        cmp_capture_match, // accept a captured word as a match
+  input  wire        cmp_capture_match, // compare future words with the learned value
   input  wire        cmp_capture,       // capture the selected tap word on its handshake
   input  wire        split_msb_first,
   // bits to and from the mesh
@@ -83,6 +83,7 @@ module word_network (
   wire [NSINK-1:0] kv, kr;
   reg [15:0] learned_cmp_value;
   reg         learned_cmp_valid;
+  reg         cmp_capture_armed;
   wire [15:0] cmp_value_active = cmp_dynamic && learned_cmp_valid ? learned_cmp_value : cmp_value;
 
   assign sd[0] = 16'd0;    assign sv[0] = 1'b0;
@@ -262,7 +263,8 @@ module word_network (
 
   // ---- compare tap ---------------------------------------------------------
   wire t_take = tap_sel != 0 && tap_sel < NSRC && sv[tap_sel] && sr[tap_sel];
-  wire t_hit  = (cmp_capture_match && cmp_capture) ||
+  wire t_capture = cmp_dynamic && cmp_capture_match && cmp_capture_armed && cmp_capture;
+  wire t_hit  = (t_capture && t_take) ||
                 (((sd[tap_sel] ^ cmp_value_active) & cmp_mask) == 0);
   always @(posedge clk) begin
     tap_match    <= rst_n && t_take &&  t_hit;
@@ -276,9 +278,13 @@ module word_network (
     if (!rst_n) begin
       learned_cmp_value <= 16'd0;
       learned_cmp_valid <= 1'b0;
+      cmp_capture_armed <= 1'b1;
     end else if (cmp_dynamic && cmp_capture && t_take) begin
       learned_cmp_value <= {8'd0, sd[tap_sel][7:0]};
       learned_cmp_valid <= 1'b1;
+      cmp_capture_armed <= 1'b0;
+    end else if (!cmp_capture) begin
+      cmp_capture_armed <= 1'b1;
     end
   end
 endmodule
