@@ -1,0 +1,252 @@
+{
+  "experiment": "same-15-PE 3x5 resource-mix/compiler placement screen",
+  "status": "compiler-only Pareto screen; no RTL, RTL behavior, physical implementation, or signoff result",
+  "workload_contract": "PRODUCT_SCREEN_V0 is provisional and not product-approved; 1,000 generated programs are an unweighted stress census",
+  "method": {
+    "mapper": "arrange.evaluate -> GroupsRRG Placement/census for each design",
+    "generated_corpus": "sweep.designs() plus sweep.combo_designs(1000, 13, '3', fit_resources=False); 30 standalone + 1,000 generated",
+    "product_screen": "30 standalone + four named concurrency cases from PRODUCT_SCREEN_V0",
+    "metrics": "mapped count, compiler placement mean_grid and mean_window; these are not physical locality, PPA, or signoff measurements",
+    "crc_adjacency_constraint": "cell 6 CRC retains east-neighbor cell 7 shifter; only logic cell 1 and shifter cell 9, 10, or 13 are changed"
+  },
+  "resource_mix": {
+    "P10": {
+      "sh": 4,
+      "tc": 5,
+      "io": 2,
+      "logic": 3,
+      "crc": 1
+    },
+    "screened_candidate": {
+      "sh": 3,
+      "tc": 7,
+      "io": 2,
+      "logic": 2,
+      "crc": 1
+    },
+    "total_pe_slots": 15
+  },
+  "results": {
+    "P10": {
+      "kind_map_row_major": [
+        "lg",
+        "lg",
+        "lg",
+        "tc",
+        "tc",
+        "tc",
+        "crc",
+        "sh",
+        "io",
+        "sh",
+        "sh",
+        "io",
+        "tc",
+        "sh",
+        "tc"
+      ],
+      "generated_1030": {
+        "mapped": 379,
+        "failures": 651,
+        "mean_grid": 1.261,
+        "mean_window": 0.013
+      },
+      "product_screen_34": {
+        "mapped": 33,
+        "failed": [
+          "combo_srx37_spi1h8_stx37"
+        ],
+        "mean_grid": 1.696,
+        "mean_window": 0.174
+      }
+    },
+    "candidate_swap_shifter_9_to_timer": {
+      "kind_map_row_major": [
+        "lg",
+        "tc",
+        "lg",
+        "tc",
+        "tc",
+        "tc",
+        "crc",
+        "sh",
+        "io",
+        "tc",
+        "sh",
+        "io",
+        "tc",
+        "sh",
+        "tc"
+      ],
+      "generated_1030": {
+        "mapped": 495,
+        "failures": 535,
+        "mean_grid": 1.636,
+        "mean_window": 0.132
+      },
+      "product_screen_34": {
+        "mapped": 29,
+        "failed": [
+          "i2c_target_rw",
+          "i3c_sdr_target",
+          "usb",
+          "usb_device",
+          "usb_device_in"
+        ],
+        "mean_grid": 1.502,
+        "mean_window": 0.082
+      }
+    },
+    "candidate_swap_shifter_10_to_timer": {
+      "kind_map_row_major": [
+        "lg",
+        "tc",
+        "lg",
+        "tc",
+        "tc",
+        "tc",
+        "crc",
+        "sh",
+        "io",
+        "sh",
+        "tc",
+        "io",
+        "tc",
+        "sh",
+        "tc"
+      ],
+      "generated_1030": {
+        "mapped": 495,
+        "failures": 535,
+        "mean_grid": 1.475,
+        "mean_window": 0.059
+      },
+      "product_screen_34": {
+        "mapped": 29,
+        "failed": [
+          "i2c_target_rw",
+          "i3c_sdr_target",
+          "usb",
+          "usb_device",
+          "usb_device_in"
+        ],
+        "mean_grid": 1.485,
+        "mean_window": 0.065
+      }
+    },
+    "candidate_swap_shifter_13_to_timer": {
+      "kind_map_row_major": [
+        "lg",
+        "tc",
+        "lg",
+        "tc",
+        "tc",
+        "tc",
+        "crc",
+        "sh",
+        "io",
+        "sh",
+        "sh",
+        "io",
+        "tc",
+        "tc",
+        "tc"
+      ],
+      "generated_1030": {
+        "mapped": 495,
+        "failures": 535,
+        "mean_grid": 1.591,
+        "mean_window": 0.091
+      },
+      "product_screen_34": {
+        "mapped": 29,
+        "failed": [
+          "i2c_target_rw",
+          "i3c_sdr_target",
+          "usb",
+          "usb_device",
+          "usb_device_in"
+        ],
+        "mean_grid": 1.584,
+        "mean_window": 0.085
+      }
+    },
+    "candidate_i3c_4logic4tc": {
+      "kind_map_row_major": [
+        "lg",
+        "lg",
+        "lg",
+        "lg",
+        "tc",
+        "tc",
+        "crc",
+        "sh",
+        "io",
+        "sh",
+        "sh",
+        "io",
+        "tc",
+        "sh",
+        "tc"
+      ],
+      "resource_mix": {
+        "sh": 4,
+        "tc": 4,
+        "io": 2,
+        "logic": 4,
+        "crc": 1,
+        "total_pe_slots": 15
+      },
+      "compiler_examples_70": {
+        "mapped": 38,
+        "failed": 32,
+        "method": "all examples/**/*.spt except families; each frontend MLIR/test plan lowered and built against mesh_3x5_sh4tc4lg4_win"
+      },
+      "known_workload_sets": {
+        "MUST_COMPILE": "15/16; failed spi",
+        "MUST_COMPILE_LOGIC": "23/26; failed spi, usb_device, usb_device_in",
+        "MUST_COMPILE_HOST": "2/2"
+      },
+      "failure_class": "spi, usb_device, and usb_device_in each require 5 merged timer/counter resources; this candidate has 4.",
+      "i3c_pin_functional": {
+        "passed": 4,
+        "failed": 0,
+        "simulator": "Verilator RTL top-level pins + host link",
+        "image": "/tmp/i3c_sdr_target.mesh_3x5_sh4tc4lg4_win.*"
+      },
+      "physical": {
+        "status": "not run",
+        "area": "unknown",
+        "timing": "unknown",
+        "congestion": "unknown",
+        "DRC_antenna_LVS_fanout_electrical": "unknown"
+      },
+      "decision": "reject as production candidate: gains full I3C pin behavior but loses three established logic-corpus workloads; no matched physical evidence."
+    }
+  },
+  "interpretation": [
+    "The 3sh/7tc/2io/2logic mix maps 116 more generated programs than P10 in this compiler model, but every tested placement loses the same five standalone PRODUCT_SCREEN_V0 programs, including I3C and USB variants, because the logic capacity fell from 3 to 2.",
+    "Candidate swap-at-cell-10 has the best compiler mean_grid among these three placements, but its full generated-corpus mean_grid is worse than P10 (1.475 vs 1.261). These mean distances are not routed physical locality.",
+    "This mix is not promotable under the provisional 34-row screen. It is retained only as a flexibility-versus-named-coverage Pareto observation; do not start PNR unless the frozen product contract explicitly permits those failures or a generic fabric/compiler change recovers them.",
+    "A same-15-PE 4logic/4timer 3x5 experiment passes all four I3C RTL pin cases, but only maps 38/70 source examples and loses spi, usb_device, and usb_device_in because each needs five merged timer/counter slots. It is not a promotable replacement for the 3logic/5timer candidate; area and physical behavior are unmeasured. Reproduction details and exact logs are in the side-branch source and current turn report."
+  ],
+  "provenance": {
+    "compiler_git_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+    "compiler_worktree_dirty": true,
+    "compiler_source_sha256": {
+      "experiments/arch_study/arrange.py": "6a8b65ced99d55f279b3c49da58fe071158c6d9e13d63a123a1d669f577d91da",
+      "experiments/arch_study/sweep.py": "9b7d886717bc43d6c16cbd2319f0aad69f2fef22132dde378ee25186df460361",
+      "experiments/arch_study/census.py": "36bccdd8a5c5cbd3c438aa96b9a479c4a0719178da79281d6b0fcb007f22e766",
+      "experiments/arch_study/groups_rrg.py": "883db9ce49224c07710671f61565472ad66c05327b9f85f55bb645554f3d8d3e",
+      "experiments/arch_study/combo_designs3.json": "c280764bc880729359c61f809366f68ae20198e01cea4cc976c7884f33a97009",
+      "experiments/arch_study/product_screen_v0_inputs.json": "6c2767d73f16125c504a69d3e57ca2f7046a8bb8d0c86118984530d7396adc04",
+      "backend/hardware/architecture.py": "e70ed8d699495f1c991671072b36db882abe9b2e1a0b0915c74ed449ab4be1b9",
+      "backend/hardware/targets.py": "474682ddd946db3977115af551b02cfa0a228ad5a7d4a52df62b0e45e09ddc1e",
+      "backend/mapping/router.py": "fcbe437fc1bc578bd853ad1078508a2cbcb16f0cefd2d7d67e9877fe138a41ba",
+      "backend/lowering/frontend.py": "d888920bf7be2f33d0e495cdffd099540c35d3ee174f67755bb4b008c8f4df43",
+      "target/debug/spatial": "ad16af266a8a3818a5db503bbd1762a77f550ca326c35a027d504f6b6825435a",
+      "libspatial_frontend.so": "95f5653e28116b6b3c7d3fbe313940a29e57dc3d199089cb86aeb3ecc6772cdb"
+    },
+    "generated_corpus_cache_sha256": "c280764bc880729359c61f809366f68ae20198e01cea4cc976c7884f33a97009"
+  }
+}

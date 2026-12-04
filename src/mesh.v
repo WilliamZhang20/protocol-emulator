@@ -5,7 +5,7 @@
 // Cell map (3 rows x 5 columns, cell number = 5 * row + column):
 //
 //            col 0      col 1     col 2     col 3     col 4
-//   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
+//   row 0    0 logic    1 logic   2 logic   3 logic   4 timer
 //   row 1    5 timer   6 crc*    7 shifter 8 io      9 shifter
 //   row 2   10 shifter 11 io     12 timer  13 shifter 14 timer
 //
@@ -114,10 +114,10 @@ module mesh (
   function integer kind(input integer c);
     case (c)
       8, 11:                kind = IO;
-      3, 4, 5, 12, 14:      kind = TIMER;
+      4, 5, 12, 14:         kind = TIMER;
       7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
-      default:              kind = LOGIC;     // 0, 1, 2
+      default:              kind = LOGIC;     // 0, 1, 2, 3
     endcase
   endfunction
 
