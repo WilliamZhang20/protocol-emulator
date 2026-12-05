@@ -1028,27 +1028,29 @@ Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
 
-#### Live checkpoint (2026-12-04 20:18 EST; interim, not signoff)
+#### Live checkpoint (2026-12-04 20:34 EST; interim, not signoff)
 
 Jobs `3022853` (P10, no regions) and `3022889` (P10, PE regions) remain active;
-neither has produced final GDS or signoff. `3022853` is in detailed routing;
-its second optimization iteration is at 60% with 11,797 violations, not a
-final count. `3022889` is in global-route optimization at extra iteration
-44/50, so there is not yet a final locality or region-benefit measurement.
+neither has produced final GDS or signoff. `3022853` reached zero DRT
+violations after five DRT iterations. Its post-route antenna check then
+found 39 net/pin violations, inserted 44 diodes, and restarted detailed route;
+the reroute is still in pin access. `3022889` is in global-route optimization
+at extra iteration 35/50, so there is not yet a final locality or region
+benefit measurement.
 The generic FLEX no-region run `3021919` terminated with a Magic DRC failure;
-its terminal result is detailed below. FLEX region-guided run `3023168` is at
-global-route extra iteration 47/50. Fanout repair `3022764` is in detailed
-routing at 60% of its second optimization iteration, with 15,883 violations.
+its terminal result is detailed below. FLEX region-guided run `3023168` is in
+global-route optimization at extra iteration 38/50. Fanout repair `3022764`
+reached zero DRT violations after five DRT iterations; its antenna check
+found 64 net violations, inserted 64 diodes, and restarted detailed route. It
+is currently in pin access.
 Jigsaw job `3022084` timed out at two hours before writing a result;
 the scratch JSON is the earlier preflight artifact, not output from this job.
 That search result cannot establish infeasibility: the exact capacity input
 includes a known feasible 15-box row-major layout with calculated maximum
 region utilization 0.802, outside utilization 0.709, and mean
-structural-edge center distance 315.86 µm. FLEX clearance run `3023242` has
-advanced through global routing and post-GRT antenna repair. P10 no-region
-clearance `3022853` is in detailed routing, and P10 region clearance `3022889`
-is in global-route optimization. Final exact-source reports remain pending for
-those runs.
+structural-edge center distance 315.86 µm. FLEX clearance run `3023242` is in
+its first DRT pass at 50% with 4,496 violations. Final exact-source reports
+remain pending for all five active runs.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
