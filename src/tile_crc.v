@@ -28,7 +28,7 @@ module tile_crc (
   input  wire [2:0]  param_addr,
   input  wire [15:0] param_data,
   // fabric
-  input  wire [51:0] source,
+  input  wire [59:0] source,
   input  wire        narrow,
   output wire [3:0]  locals,
   input  wire        seen_clear,

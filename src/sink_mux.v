@@ -13,10 +13,10 @@ module sink_mux #(
 ) (
   input  wire [47:0]      sel,     // configuration bits [192, 240)
   input  wire             narrow,
-  input  wire [51:0]      source,
+  input  wire [59:0]      source,
   output wire [SINKS-1:0] sinks
 );
-  wire [63:0] value = {10'd0, source, 2'b10};
+  wire [63:0] value = {2'b0, source, 2'b10};
 
   genvar k;
   generate for (k = 0; k < SINKS; k = k + 1) begin: sink

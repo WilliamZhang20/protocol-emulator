@@ -39,14 +39,14 @@ def pe_held_cells():
         if first is not None:
             for c in cells.split(','):
                 out[int(c)] = first
-    assert out.get(6) == 0 and 3 <= sum(v == 1 for v in out.values()) <= 4 and \
-        len(out) == 1 + sum(v == 1 for v in out.values()), \
+    assert out.get(7) == 0 and {c for c, v in out.items() if v == 1} == {8, 10, 13, 14} and \
+        len(out) == 5, \
         f'unexpected PE-held cells {out}'
     return out
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_sh4tc5_win')
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x6_sh4tc7_io3_abi_win_T2')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -252,7 +252,11 @@ class ChipPort:
         await self.write(CTL + 0x07, 0)
 
     async def flag(self, index):
-        return await self.read(CTL + 0x10 + index // 8) >> index % 8 & 1
+        # 3x6 adds one high byte of sticky cell flags at 0x29; 0x18 remains
+        # the parameter-cell register used by the existing host command ABI.
+        address = 0x10 + index // 8 if index < 64 else 0x29
+        bit = index % 8
+        return await self.read(CTL + address) >> bit & 1
 
     async def clear(self):
         async with self.lock:

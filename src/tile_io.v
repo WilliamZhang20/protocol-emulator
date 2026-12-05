@@ -21,7 +21,7 @@ module tile_io (
   input  wire [7:0]  cfg_data,
   input  wire        cfg_rn,
   // fabric
-  input  wire [51:0] source,
+  input  wire [59:0] source,
   input  wire        narrow,
   output wire [3:0]  locals,
   input  wire        seen_clear,

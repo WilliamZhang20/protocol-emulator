@@ -23,6 +23,7 @@ project:
     - "config_latch.v"
     - "mesh_soc.v"
     - "mesh.v"
+    - "mesh_3x6_interconnect.v"
     - "tile_io.v"
     - "tile_timer.v"
     - "tile_shifter.v"

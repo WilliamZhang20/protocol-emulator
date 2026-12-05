@@ -63,7 +63,7 @@ module host_interface (
   input  wire [7:0]   mem_rdata,
   // configuration store
   output wire         cfg_we,
-  output wire [9:0]   cfg_addr,
+  output wire [10:0]  cfg_addr,
   output wire [7:0]   cfg_data,
   output wire         cfg_clear,
   input  wire         cfg_busy,       // a configuration write still settling
@@ -91,20 +91,20 @@ module host_interface (
   output wire         pk_pop,
   // events, flags and per-cell registers
   output wire [3:0]   host_ev,
-  input  wire [59:0]  seen,
+  input  wire [71:0]  seen,
   output wire         seen_clear,
-  input  wire [14:0]  held_full,
-  input  wire [14:0]  rx_full,
-  input  wire [14:0]  rx_over,
-  input  wire [119:0] rx_hold,
-  output wire [14:0]  rx_pop,
+  input  wire [17:0]  held_full,
+  input  wire [17:0]  rx_full,
+  input  wire [17:0]  rx_over,
+  input  wire [143:0] rx_hold,
+  output wire [17:0]  rx_pop,
   // parameter port
   output reg          param_we,
-  output reg  [3:0]   param_cell,
+  output reg  [4:0]   param_cell,
   output reg  [2:0]   param_addr,
   output reg  [15:0]  param_data
 );
-  localparam CELLS = 15;
+  localparam CELLS = 18;
 
   // ---- command decode -------------------------------------------------------
   reg  s1, s2, s_prev;                  // strobe synchroniser
@@ -128,7 +128,7 @@ module host_interface (
   wire ctl_wr = wr && region == 4'd2;
 
   assign cfg_we     = wr && region == 4'd1 && hold;
-  assign cfg_addr   = addr[9:0];
+  assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2];
   assign mesh_hold  = hold;
@@ -141,17 +141,23 @@ module host_interface (
   assign seen_clear = (go && c_op == 3'd5) || (ctl_wr && reg_a == 8'h1D);
 
   // 0x30 + cell: that cell's received byte; the read pops it.
-  wire rx_sel = reg_a[7:4] == 4'h3 && reg_a[3:0] < CELLS;
-  genvar gc;
+  wire [7:0] rx_cell_wide = reg_a - 8'h30;
+  wire [4:0] rx_cell = rx_cell_wide[4:0];
+  wire rx_sel = reg_a >= 8'h30 && reg_a < 8'h30 + CELLS;
+  genvar gc, rc;
+  wire [7:0] rx_hold_byte [0:CELLS-1];
   generate for (gc = 0; gc < CELLS; gc = gc + 1) begin : pop
-    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && reg_a[3:0] == gc;
+    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && rx_cell == gc;
+  end
+  for (rc = 0; rc < CELLS; rc = rc + 1) begin : rx_byte_decode
+    assign rx_hold_byte[rc] = rx_hold[8*rc +: 8];
   end endgenerate
 
   // ---- control register reads -------------------------------------------------
-  wire [63:0] seen64 = {4'd0, seen};
-  wire [15:0] held16 = {1'b0, held_full};
-  wire [15:0] rxf16  = {1'b0, rx_full};
-  wire [15:0] rxo16  = {1'b0, rx_over};
+  wire [63:0] seen64 = seen[63:0];
+  wire [15:0] held16 = held_full[15:0];
+  wire [15:0] rxf16  = rx_full[15:0];
+  wire [15:0] rxo16  = rx_over[15:0];
   reg  [7:0]  ctl_q;
   always @(*) begin
     case (reg_a)
@@ -176,7 +182,7 @@ module host_interface (
       8'h15: ctl_q = seen64[47:40];
       8'h16: ctl_q = seen64[55:48];
       8'h17: ctl_q = seen64[63:56];
-      8'h18: ctl_q = {4'b0, param_cell};
+      8'h18: ctl_q = {3'b0, param_cell};
       8'h19: ctl_q = {5'b0, param_addr};
       8'h1A: ctl_q = param_data[7:0];
       8'h1B: ctl_q = param_data[15:8];
@@ -188,7 +194,11 @@ module host_interface (
       8'h23: ctl_q = rxf16[15:8];
       8'h24: ctl_q = rxo16[7:0];
       8'h25: ctl_q = rxo16[15:8];
-      default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
+      8'h26: ctl_q = {6'b0, held_full[17:16]};
+      8'h27: ctl_q = {6'b0, rx_full[17:16]};
+      8'h28: ctl_q = {6'b0, rx_over[17:16]};
+      8'h29: ctl_q = seen[71:64];
+      default: ctl_q = rx_sel ? rx_hold_byte[rx_cell] : 8'd0;
     endcase
   end
 
@@ -282,7 +292,7 @@ module host_interface (
           8'h0A: wr_length[7:0]   <= c_data;
           8'h0B: wr_length[10:8]  <= c_data[2:0];
           8'h0C: wr_done_s        <= 0;
-          8'h18: param_cell       <= c_data[3:0];
+          8'h18: param_cell       <= c_data[4:0];
           8'h19: param_addr       <= c_data[2:0];
           8'h1A: param_data[7:0]  <= c_data;
           8'h1B: param_data[15:8] <= c_data;

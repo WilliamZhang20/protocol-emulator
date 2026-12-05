@@ -1,0 +1,27 @@
+{
+ "contract": "mesh_3x6_sh4tc7_io3_abi_win_T2",
+ "params": {
+  "ROWS": 3,
+  "COLS": 6,
+  "WORD_PORT": 7,
+  "KINDS": "36'd23222210901",
+  "CTX4": "18'd0",
+  "LOGIC": "18'd163841",
+  "ACTOR": 2,
+  "GROUP": 2,
+  "GT": 2,
+  "GSPLIT": 1,
+  "GCELLS": "160'd1557017093546636520908156504464816342191355033104",
+  "GNG": 10,
+  "CFG_BITS": 9584
+ },
+ "streams": {
+  "packets": {
+   "port": "writer"
+  },
+  "reply": {
+   "port": "reader"
+  }
+ },
+ "clock_hz": 50000000
+}

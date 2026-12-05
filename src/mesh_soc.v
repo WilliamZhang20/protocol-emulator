@@ -31,17 +31,17 @@ module mesh_soc (
   input  wire          run_req,
   input  wire          mesh_hold,
   input  wire [3:0]    host_ev,
-  output wire [59:0]   seen,
+  output wire [71:0]   seen,
   input  wire          seen_clear,
   input  wire          param_we,
-  input  wire [3:0]    param_cell,
+  input  wire [4:0]    param_cell,
   input  wire [2:0]    param_addr,
   input  wire [15:0]   param_data,
   input  wire          cfg_strobe,      // configuration: the store's staged write
-  input  wire [9:0]    cfg_addr,
+  input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-  input  wire [287:0]  cfg_top,
+  input  wire [367:0]  cfg_top,
   input  wire [7:0]    pins,
   output wire [7:0]    pad_oe,
   output wire [7:0]    pad_out,
@@ -73,13 +73,13 @@ module mesh_soc (
   output reg           pk_overflow,
   input  wire          pk_pop,
   // shifter bytes for the host
-  output wire [14:0]   host_valid,
-  output wire [119:0]  host_byte,
-  output wire [14:0]   held_full,
-  input  wire [14:0]   rx_pop,
-  output wire [14:0]   rx_full,
-  output wire [14:0]   rx_over,
-  output wire [119:0]  rx_hold
+  output wire [17:0]   host_valid,
+  output wire [143:0]  host_byte,
+  output wire [17:0]   held_full,
+  input  wire [17:0]   rx_pop,
+  output wire [17:0]   rx_full,
+  output wire [17:0]   rx_over,
+  output wire [143:0]  rx_hold
 );
   // Word-network endpoints of the mesh.
   wire [15:0] m_rd_data, m_wr_data;

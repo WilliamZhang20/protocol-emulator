@@ -1,0 +1,80 @@
+{
+ "contract": "mesh_3x6_sh4tc7_io3_abi_win_T2",
+ "params": {
+  "ROWS": 3,
+  "COLS": 6,
+  "WORD_PORT": 7,
+  "KINDS": "36'd23222210901",
+  "CTX4": "18'd0",
+  "LOGIC": "18'd163841",
+  "ACTOR": 2,
+  "GROUP": 2,
+  "GT": 2,
+  "GSPLIT": 1,
+  "GCELLS": "160'd1557017093546636520908156504464816342191355033104",
+  "GNG": 10,
+  "CFG_BITS": 9584
+ },
+ "streams": {},
+ "clock_hz": 50000000,
+ "functions": {
+  "transfer": {
+   "args": {
+    "data": "reader"
+   },
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "send",
+     "arg": "data"
+    },
+    {
+     "op": "param",
+     "tile": "sent",
+     "reg": "limit",
+     "value": {
+      "op": "-",
+      "a": {
+       "len": "data"
+      },
+      "b": 1
+     },
+     "cell": 16,
+     "addr": 0
+    },
+    {
+     "op": "fire",
+     "event": "begin",
+     "index": 0
+    },
+    {
+     "op": "wait_bytes",
+     "count": {
+      "len": "data"
+     }
+    },
+    {
+     "op": "fire",
+     "event": "finish",
+     "index": 1
+    },
+    {
+     "op": "wait",
+     "signal": "cs_off.tick",
+     "flag": 8
+    },
+    {
+     "op": "wait",
+     "signal": "gap.tick",
+     "flag": 36
+    },
+    {
+     "op": "reply"
+    }
+   ],
+   "returns": "writer"
+  }
+ }
+}

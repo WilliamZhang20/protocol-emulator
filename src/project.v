@@ -36,12 +36,12 @@ module tt_um_protocol_emulator (
   wire [7:0]  mem_wdata, mem_rdata;
   // host <-> configuration store
   wire          cfg_we, cfg_clear, cfg_busy;
-  wire [9:0]    cfg_addr;
+  wire [10:0]   cfg_addr;
   wire [7:0]    cfg_data;
   wire          cfg_strobe, cfg_rn;      // the store's staged write, to the tiles
-  wire [9:0]    cfg_addr_q;
+  wire [10:0]   cfg_addr_q;
   wire [7:0]    cfg_data_q;
-  wire [287:0]  cfg_top;
+  wire [367:0]  cfg_top;
   // host <-> mesh
   wire          mesh_hold, run_req, ready;
   wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
@@ -50,12 +50,12 @@ module tt_um_protocol_emulator (
   wire [10:0]   pk_end;
   wire          pk_err, pk_overflow, pk_pop;
   wire [3:0]    host_ev;
-  wire [59:0]   seen;
+  wire [71:0]   seen;
   wire          seen_clear;
-  wire [14:0]   held_full, rx_pop, rx_full, rx_over;
-  wire [119:0]  rx_hold;
+  wire [17:0]   held_full, rx_pop, rx_full, rx_over;
+  wire [143:0]  rx_hold;
   wire          param_we;
-  wire [3:0]    param_cell;
+  wire [4:0]    param_cell;
   wire [2:0]    param_addr;
   wire [15:0]   param_data;
 
@@ -83,8 +83,8 @@ module tt_um_protocol_emulator (
   // Pads 0-3 on uio 0, 5, 6, 7.
   wire [7:0]   pad_oe, pad_out;
   wire [7:0]   pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
-  wire [14:0]  host_valid;
-  wire [119:0] host_byte;
+  wire [17:0]  host_valid;
+  wire [143:0] host_byte;
 
   mesh_soc fabric(
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),

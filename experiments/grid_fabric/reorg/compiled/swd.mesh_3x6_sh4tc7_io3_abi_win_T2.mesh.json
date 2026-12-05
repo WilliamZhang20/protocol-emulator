@@ -1,0 +1,260 @@
+{
+ "contract": "mesh_3x6_sh4tc7_io3_abi_win_T2",
+ "params": {
+  "ROWS": 3,
+  "COLS": 6,
+  "WORD_PORT": 7,
+  "KINDS": "36'd23222210901",
+  "CTX4": "18'd0",
+  "LOGIC": "18'd163841",
+  "ACTOR": 2,
+  "GROUP": 2,
+  "GT": 2,
+  "GSPLIT": 1,
+  "GCELLS": "160'd1557017093546636520908156504464816342191355033104",
+  "GNG": 10,
+  "CFG_BITS": 9584
+ },
+ "streams": {},
+ "clock_hz": 50000000,
+ "functions": {
+  "send8": {
+   "args": {
+    "value": "value"
+   },
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "fire",
+     "event": "_mode0",
+     "index": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "frame",
+     "value": 32775,
+     "cell": 10,
+     "addr": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "load",
+     "value": {
+      "arg": "value"
+     },
+     "cell": 10,
+     "addr": 7
+    },
+    {
+     "op": "fire",
+     "event": "go",
+     "index": 0
+    },
+    {
+     "op": "wait",
+     "signal": "bits.stop",
+     "flag": 41
+    },
+    {
+     "op": "wait_bytes",
+     "count": 1
+    }
+   ]
+  },
+  "send1": {
+   "args": {
+    "value": "value"
+   },
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "fire",
+     "event": "_mode0",
+     "index": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "frame",
+     "value": 32768,
+     "cell": 10,
+     "addr": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "load",
+     "value": {
+      "arg": "value"
+     },
+     "cell": 10,
+     "addr": 7
+    },
+    {
+     "op": "fire",
+     "event": "go",
+     "index": 0
+    },
+    {
+     "op": "wait",
+     "signal": "bits.stop",
+     "flag": 41
+    },
+    {
+     "op": "wait_bytes",
+     "count": 1
+    }
+   ]
+  },
+  "receive8": {
+   "args": {},
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "fire",
+     "event": "_mode1",
+     "index": 2
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "frame",
+     "value": 32775,
+     "cell": 10,
+     "addr": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "load",
+     "value": 255,
+     "cell": 10,
+     "addr": 7
+    },
+    {
+     "op": "fire",
+     "event": "go",
+     "index": 0
+    },
+    {
+     "op": "wait",
+     "signal": "bits.stop",
+     "flag": 41
+    },
+    {
+     "op": "wait_bytes",
+     "count": 1
+    },
+    {
+     "op": "reply",
+     "mask": 255
+    }
+   ],
+   "returns": "writer"
+  },
+  "receive6": {
+   "args": {},
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "fire",
+     "event": "_mode1",
+     "index": 2
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "frame",
+     "value": 32773,
+     "cell": 10,
+     "addr": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "load",
+     "value": 255,
+     "cell": 10,
+     "addr": 7
+    },
+    {
+     "op": "fire",
+     "event": "go",
+     "index": 0
+    },
+    {
+     "op": "wait",
+     "signal": "bits.stop",
+     "flag": 41
+    },
+    {
+     "op": "wait_bytes",
+     "count": 1
+    },
+    {
+     "op": "reply",
+     "mask": 63
+    }
+   ],
+   "returns": "writer"
+  },
+  "receive5": {
+   "args": {},
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "op": "fire",
+     "event": "_mode1",
+     "index": 2
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "frame",
+     "value": 32772,
+     "cell": 10,
+     "addr": 1
+    },
+    {
+     "op": "param",
+     "tile": "bits",
+     "reg": "load",
+     "value": 255,
+     "cell": 10,
+     "addr": 7
+    },
+    {
+     "op": "fire",
+     "event": "go",
+     "index": 0
+    },
+    {
+     "op": "wait",
+     "signal": "bits.stop",
+     "flag": 41
+    },
+    {
+     "op": "wait_bytes",
+     "count": 1
+    },
+    {
+     "op": "reply",
+     "mask": 31
+    }
+   ],
+   "returns": "writer"
+  }
+ }
+}

@@ -41,8 +41,8 @@
 //                  Shifter and CRC registers are written by the host over
 //                  the parameter port instead.
 //   held by config_store and passed in as cfg_top:
-//   word network at [7680, 7808): see the word_network instance below
-//   window wire w at [7808 + 5w, +5): 0 none, v = 1..16 local v - 1 of the
+//   word network at [9216, 9344): see the word_network instance below
+//   window wire w at [9344 + 5w, +5): 0 none, v = 1..16 local v - 1 of the
 //   source window (v - 1 = 4m + k: local k of the window's cell m)
 //
 // PE locals and sinks:
@@ -75,19 +75,19 @@ module mesh (
   input  wire          rst_n,
   input  wire          run_req,
   input  wire [3:0]    host_ev,
-  output wire [59:0]   seen,
+  output wire [71:0]   seen,
   input  wire          seen_clear,
   input  wire          param_we,
-  input  wire [3:0]    param_cell,
+  input  wire [4:0]    param_cell,
   input  wire [2:0]    param_addr,
   input  wire [15:0]   param_data,
   // configuration: the staged byte write (config_store) for the tiles'
   // own bits, and the word-network and window-wire bits held by the store
   input  wire          cfg_strobe,
-  input  wire [9:0]    cfg_addr,
+  input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-  input  wire [287:0]  cfg_top,         // vector bits [7680, 7968)
+  input  wire [367:0]  cfg_top,         // vector bits [9216, 9584)
   input  wire [7:0]    pins,            // pad levels
   output reg  [7:0]    pad_oe,
   output reg  [7:0]    pad_out,
@@ -100,91 +100,39 @@ module mesh (
   output wire          wr_valid,
   input  wire          wr_ready,
   // shifter bytes for the host
-  output wire [14:0]   host_valid,
-  output wire [119:0]  host_byte,
-  output wire [14:0]   held_full,       // a shifter's host-fed byte not taken yet
-  input  wire [14:0]   rx_pop,
-  output wire [14:0]   rx_full,
-  output wire [14:0]   rx_over,
-  output wire [119:0]  rx_hold
+  output wire [17:0]   host_valid,
+  output wire [143:0]  host_byte,
+  output wire [17:0]   held_full,       // a shifter's host-fed byte not taken yet
+  input  wire [17:0]   rx_pop,
+  output wire [17:0]   rx_full,
+  output wire [17:0]   rx_over,
+  output wire [143:0]  rx_hold
 );
-  localparam N = 15, COLS = 5;
+  localparam N = 18, COLS = 6;
   localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
 
   function integer kind(input integer c);
     case (c)
-      8, 11:                kind = IO;
-      3, 4, 5, 12, 14:      kind = TIMER;
-      7, 9, 10, 13:         kind = SHIFTER;
-      6:                    kind = CRC;
-      default:              kind = LOGIC;     // 0, 1, 2
+      5, 11, 12:           kind = IO;
+      1, 2, 3, 4, 6, 9, 16: kind = TIMER;
+      8, 10, 13, 14:       kind = SHIFTER;
+      7:                   kind = CRC;
+      default:             kind = LOGIC; // 0, 15, 17
     endcase
   endfunction
 
-  // --------------------------------------------------------------- windows
-  function integer win_cell(input integer g, input integer m);  // cell m of window g, ascending
-    win_cell = 5 * (g / 4) + (g % 4) + (m % 2) + 5 * (m / 2);
-  endfunction
-
-  // Sink lists. A sink selector v picks constant 0 (v = 0), constant 1
-  // (v = 1) or entry v - 2 of its cell's list. The list is a sequence of
-  // items, four entries each: Cx is the four locals of cell x, Wg the four
-  // window wires entering window g (from the source window in row 0, then
-  // in row 1; wire t of each). For each window holding the cell, in
-  // ascending order, the list names the cells not listed yet, then the
-  // window's incoming wires.
-  localparam [4:0] C0 = 0,  C1 = 1,  C2 = 2,  C3 = 3,  C4 = 4,
-                   C5 = 5,  C6 = 6,  C7 = 7,  C8 = 8,  C9 = 9,
-                   C10 = 10, C11 = 11, C12 = 12, C13 = 13, C14 = 14,
-                   W0 = 16, W1 = 17, W2 = 18, W3 = 19, W4 = 20, W5 = 21, W6 = 22, W7 = 23;
-  localparam [24:0] END5 = {5{5'd31}};
-  localparam [39:0] END8 = {8{5'd31}};
-  function [64:0] sink_items(input integer c);     // 13 items, the first in the top bits
-    case (c)
-      0:  sink_items = {C0, C1, C5, C6, W0, END8};
-      1:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, END5};
-      2:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, END5};
-      3:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, END5};
-      4:  sink_items = {C3, C4, C8, C9, W3, END8};
-      5:  sink_items = {C0, C1, C5, C6, W0, C10, C11, W4, END5};
-      6:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, C10, C11, W4, C12, W5};
-      7:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, C11, C12, W5, C13, W6};
-      8:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, C12, C13, W6, C14, W7};
-      9:  sink_items = {C3, C4, C8, C9, W3, C13, C14, W7, END5};
-      10: sink_items = {C5, C6, C10, C11, W4, END8};
-      11: sink_items = {C5, C6, C10, C11, W4, C7, C12, W5, END5};
-      12: sink_items = {C6, C7, C11, C12, W5, C8, C13, W6, END5};
-      13: sink_items = {C7, C8, C12, C13, W6, C9, C14, W7, END5};
-      14: sink_items = {C8, C9, C13, C14, W7, END8};
-      default: sink_items = {13{5'd31}};
-    endcase
-  endfunction
-  // Entry n of cell c's list: 4x + k for local k of cell x, 64 + w for
-  // window wire w, or -1 past the end.
-  function integer sink_entry(input integer c, input integer n);
-    reg [64:0] items;
-    reg [4:0]  item;
-    integer    k, g, src;
-    begin
-      items = sink_items(c);
-      item  = items[5 * (12 - n / 4) +: 5];
-      k     = n % 4;
-      g     = {27'd0, item} - 16;
-      src   = 4 * (k / 2) + ((g % 4) ^ 2);           // the source window in row k / 2
-      if (n >= 52 || item == 5'd31) sink_entry = -1;
-      else if (item < 16)           sink_entry = 4 * item + k;
-      else                          sink_entry = 64 + 4 * src + 2 * (g / 4) + k % 2;
-    end
-  endfunction
+  // The compiler's OverlapGeometry generates exact source-list tables for
+  // the 10 overlapping 2x2 windows and 48 directed-track wires.
   function integer sink_count(input integer c);
-    integer n;
-    begin
-      sink_count = 0;
-      for (n = 0; n < 52; n = n + 1)
-        if (sink_entry(c, n) >= 0) sink_count = n + 1;
-    end
+    case (c)
+      0, 5, 12, 17: sink_count = 20;
+      1, 4, 6, 11, 13, 16: sink_count = 32;
+      2, 3, 14, 15: sink_count = 36;
+      7, 10: sink_count = 52;
+      8, 9: sink_count = 60;
+      default: sink_count = 0;
+    endcase
   endfunction
-  // Selector width: 5 bits while the constants and entries fit in 32 values.
   function integer sink_bits(input integer c);
     sink_bits = 2 + sink_count(c) > 32 ? 6 : 5;
   endfunction
@@ -208,7 +156,16 @@ module mesh (
   // ---------------------------------------------------------- shared nets
   wire [3:0]   local_out [0:N-1];
   wire [7:0]   oe [0:N-1], ov [0:N-1];      // pad requests of the io cells
-  wire [31:0]  window_wire;
+  wire [47:0]  window_wire;
+  wire [71:0]  local_flat;
+  wire [1079:0] source_flat;
+  genvar lf;
+  generate for (lf = 0; lf < N; lf = lf + 1) begin: flatten_locals
+    assign local_flat[4*lf +: 4] = local_out[lf];
+  end endgenerate
+  mesh_3x6_interconnect routing(
+    .local_flat(local_flat), .cfg_top(cfg_top),
+    .window_wire(window_wire), .source_flat(source_flat));
   wire         gate_open;                    // the word port's gate sink
 
   // Shifter FIFO handshakes and the CRC <-> shifter link.
@@ -223,7 +180,7 @@ module mesh (
   wire [3:0]   rx_cell = wc[112:109];                // shifter feeding the network (15: none)
   wire [3:0]   tx_cell = wc[116:113];                // shifter fed by the network (15: none)
   wire         tap_match, tap_mismatch, wn_rx_ready, wn_tx_valid;
-  wire [5:0]   cmp_capture_sel = wc[122:117]; // cell*4 + local, 63 disables
+  wire [6:0]   cmp_capture_sel = wc[123:117]; // cell*4 + local, 127 disables
   wire         cmp_capture;
   wire [15:0]  wn_tx;
 
@@ -237,20 +194,14 @@ module mesh (
     localparam EAST = COL < COLS-1 ? c + 1 : c;      // neighbours (itself at an edge)
     localparam WEST = COL > 0      ? c - 1 : c;
     localparam [0:0] NARROW = sink_bits(c) == 5;
-    localparam [3:0] C4 = c;
+    localparam [4:0] C5 = c;
 
-    wire cfg_sel    = cfg_addr[9:6] == C4;
-    wire param_here = param_we && param_cell == C4;
+    wire cfg_sel    = cfg_addr[10:6] == C5;
+    wire param_here = param_we && param_cell == C5;
 
     // The cell's source list: entry n is a local of a cell in one of its
     // windows or a window wire entering one of them (sink_items).
-    wire [51:0] source;
-    for (n = 0; n < 52; n = n + 1) begin: src
-      localparam integer ENTRY = sink_entry(c, n);
-      if (ENTRY >= 64)     begin: w assign source[n] = window_wire[ENTRY-64]; end
-      else if (ENTRY >= 0) begin: l assign source[n] = local_out[ENTRY/4][ENTRY%4]; end
-      else                 begin: z assign source[n] = 1'b0; end
-    end
+    wire [59:0] source = source_flat[60*c +: 60];
 
     if (kind(c) == IO) begin: io
       tile_io tile(
@@ -300,7 +251,7 @@ module mesh (
         .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
         .source(source), .narrow(NARROW), .locals(local_out[c]),
         .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .is_tx(tx_cell == C4), .is_rx(rx_cell == C4),
+        .is_tx(tx_cell == C5[3:0]), .is_rx(rx_cell == C5[3:0]),
         .wn_tx_valid(wn_tx_valid), .wn_tx(wn_tx[8:0]), .wn_rx_ready(wn_rx_ready),
         .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
@@ -349,23 +300,6 @@ module mesh (
     end
   end endgenerate
 
-  // ---------------------------------------------------------- window wires
-  // Wire w = 4h + 2r + t leaves window h for the window two columns over in
-  // row r. Selector v picks local v - 1 of window h (0: none).
-  genvar h, m, k;
-  generate for (h = 0; h < 8; h = h + 1) begin: window
-    wire [15:0] locals;
-    for (m = 0; m < 4; m = m + 1) begin: member
-      localparam CELL = win_cell(h, m);
-      assign locals[4*m +: 4] = local_out[CELL];
-    end
-    for (k = 0; k < 4; k = k + 1) begin: wire_out
-      wire [4:0] v = cfg_top[128 + 5*(4*h+k) +: 5];
-      wire [3:0] i = v[3:0] - 4'd1;                  // v in 1..16 -> local 0..15
-      assign window_wire[4*h+k] = v != 5'd0 && v <= 5'd16 ? locals[i] : 1'b0;
-    end
-  end endgenerate
-
   // ------------------------------------------------------------------ pads
   integer p;
   always @* begin
@@ -381,15 +315,15 @@ module mesh (
   // wc: sink selects [31:0]; escape match0, match1, byte, repl0, repl1
   // [71:32]; compare value [87:72] and mask [103:88]; split msb-first [104];
   // compare-tap source [108:105]; rx cell [112:109]; tx cell [116:113].
-  wire       rx_on   = rx_cell < N;
-  wire [3:0] rx_from = rx_on ? rx_cell : 4'd0;
-  wire       tx_on   = tx_cell < N;
-  wire [3:0] tx_to   = tx_on ? tx_cell : 4'd0;
+  wire       rx_on   = rx_cell != 4'd15;
+  wire [4:0] rx_from = rx_on ? {1'b0, rx_cell} : 5'd0;
+  wire       tx_on   = tx_cell != 4'd15;
+  wire [4:0] tx_to   = tx_on ? {1'b0, tx_cell} : 5'd0;
   wire [1:0] rx_tag  = rx_on ? {rx_err[rx_from], rx_eop[rx_from]} : 2'b00;
   genvar cc;
   wire [N-1:0] cmp_capture_cell;
   generate for (cc = 0; cc < N; cc = cc + 1) begin: capture_decode
-    assign cmp_capture_cell[cc] = (cmp_capture_sel[5:2] == cc) &&
+    assign cmp_capture_cell[cc] = (cmp_capture_sel[6:2] == cc) &&
                                      local_out[cc][cmp_capture_sel[1:0]];
   end endgenerate
   assign cmp_capture = |cmp_capture_cell;
@@ -399,7 +333,7 @@ module mesh (
     .esc_match0(wc[39:32]), .esc_match1(wc[47:40]), .esc_byte(wc[55:48]),
     .esc_repl0(wc[63:56]), .esc_repl1(wc[71:64]),
     .cmp_value(wc[87:72]), .cmp_mask(wc[103:88]),
-    .cmp_dynamic(wc[127]),
+    .cmp_dynamic(wc[126]),
     .cmp_capture(cmp_capture),
     .gate_open(gate_open), .cmp_match(cmp_match),
     .split_msb_first(wc[104]), .tap_sel(wc[108:105]),
