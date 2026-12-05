@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 22:05 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 22:14 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -20,11 +20,11 @@ source of truth; this file is only the short execution queue.
    running full-GDS Magic DRC; its final STA already fails slow setup (−1.057254
    ns, 15 paths) and has 2 max-fanout violations. P10 CTS4/resizer `3023831`
    and corrected-clearance P10 `3023947` remain in detailed route with interim
-   violations. Region-fenced FLEX follow-up `3024153` is running at manual
-   macro placement;
-   it keeps the area-aware PE regions through detailed placement, unlike
-   `3023168`, which removes them after global placement. These are interim or
-   failing checkpoints, not a promotable result.
+   violations. Region-fenced FLEX follow-up `3024153` failed at post-GPL repair:
+   DPL could not place instance `_31611_` with all 15 PE regions retained
+   (`DPL-0017`) after inserting 8,167 buffers. The region-guided `3023168`
+   removes fences after GPL and is still the active soft-guidance experiment.
+   These are interim or failing checkpoints, not a promotable result.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
    the earlier 96 M4.b markers. Runs `3022853`, `3022889`, `3023168`,
    `3023242`, `3023831`, and initial clearance run `3023916` were

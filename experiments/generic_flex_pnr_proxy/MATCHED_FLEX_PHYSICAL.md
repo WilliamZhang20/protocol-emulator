@@ -286,12 +286,11 @@ The existing region FLEX run `3023168` uses
 `MESH_REGIONS_GPL_ONLY=true`; its stage-32 restore log removes all 15 mesh-cell
 regions after global placement, before detailed placement. It tests region
 guidance during global placement, not a final region-constrained arrangement.
-To test the locality objective directly, follow-up job `3024153` keeps the
-same FLEX source, 0.22 µm PDN configuration, and row-flex geometry search but
-sets `MESH_REGIONS_GPL_ONLY=false`, retaining the 15 region fences through
-detailed placement. Job `3024153` is running and its latest log is at manual
-macro placement, before region creation and global placement. Its first
-decision point is whether detailed placement can legalize the area-aware
-regions without overflow; if it passes, compare
-the critical-path endpoint distance and all routing/signoff gates against
-`3023242`.
+To test the locality objective directly, follow-up job `3024153` used the same
+FLEX source, 0.22 µm PDN configuration, and row-flex geometry search with
+`MESH_REGIONS_GPL_ONLY=false`, retaining the 15 region fences through detailed
+placement. It failed in post-GPL design repair: OpenROAD `DPL-0017` could not
+place instance `_31611_`. This rejects the exact fenced geometry/flow at this
+stage; it does not establish that every region geometry is infeasible. No
+locality endpoint comparison is available. Future region experiments need to
+change and record the geometry or legalization constraints and pass DPL first.

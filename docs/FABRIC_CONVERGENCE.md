@@ -1191,12 +1191,14 @@ modeled drop, but remains unqualified because `VSRC_LOC_FILES` is unset.
 FLEX region job `3023168` uses `MESH_REGIONS_GPL_ONLY=true`; its stage-32 log
 removes the 15 inclusive mesh-cell regions after global placement. It tests
 global-placement guidance but does not keep the region arrangement through
-detailed placement. Follow-up job `3024153` sets
+detailed placement. Follow-up job `3024153` set
 `MESH_REGIONS_GPL_ONLY=false` on the same generic FLEX source, 0.22 µm PDN
-setup, and area-aware row-flex region search. It is running at manual macro
-placement; it will first test whether the fences remain legal through detailed placement.
-If feasible, compare the resulting critical-path distance and final signoff
-against `3023242`; neither result is promotable while any physical gate fails.
+setup, and area-aware row-flex region search. It failed at post-GPL design
+repair with OpenROAD `DPL-0017`: detailed placement could not place instance
+`_31611_` with the 15 fences retained. This rejects the exact fenced
+geometry/flow at this stage, but does not prove every region geometry
+infeasible. Future region trials must pass DPL before locality benefits can be
+claimed. No endpoint-distance comparison exists for this failed job.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
