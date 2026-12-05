@@ -1000,8 +1000,17 @@ zero Magic markers and intact PDN/LVS remain required for acceptance.
 
 Dependent preflight job `3021220` failed before analysis with
 `ModuleNotFoundError: reader`; it produced no placement-capacity evidence.
-Retry `3022823` is queued with the pinned LibreLane image's `odbpy` directory
-on `PYTHONPATH`, writing to a separate retry artifact directory.
+Retry `3022823` completed successfully after adding the pinned LibreLane
+image's `odbpy` directory to `PYTHONPATH`. Its row-flex 3×5 geometry search
+fits all 15 cell regions at estimated GPL utilization 0.64–0.79, with zero
+fixed overlap and a selected 26 µm channel. This is a capacity estimate only;
+it does not establish that GPL, detailed placement, or routing will pass. The
+region boxes, per-cell areas, hashes, and result scope are recorded in
+[`region_preflight_3022823.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/region_preflight_3022823.json).
+Matched full PNR job `3022889` is now queued with PE-region guidance enabled,
+row-flex geometry search enabled, and the tested 0.22 µm SRAM M4 obstruction
+clearance. The isolated no-region clearance run is job `3022853`; comparing
+these will measure the routing and locality cost of the area-aware regions.
 Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.

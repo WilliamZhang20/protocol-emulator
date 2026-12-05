@@ -1,0 +1,45 @@
+{
+  "job_id": 3022823,
+  "status": "COMPLETED",
+  "exit_code": 0,
+  "elapsed_seconds": 23,
+  "input_odb": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_obssplit_20261204/src/runs/current3x5_bist_m3_ant3_obssplit/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb",
+  "method": "OpenROAD odb_mesh_regions.py preflight; 3x5, row-flex geometry search, GPL-only regions, 4 um margin, 0.85 target utilization, 26 um selected channel",
+  "result_scope": "Area/capacity estimate only; no placement, routing, or signoff was performed.",
+  "assignment": {
+    "movable_instances": 31631,
+    "seeded_instances": 16798,
+    "mesh_instances": 28082,
+    "mesh_stdcell_area_um2": 375267,
+    "total_stdcell_area_um2": 428209,
+    "unconstrained_instances": 3549,
+    "regions_created": 15,
+    "selected_channel_um": 26.0,
+    "target_utilization": 0.85,
+    "max_estimated_region_utilization": 0.79,
+    "fixed_overlap_um2": 0
+  },
+  "regions": [
+    {"cell": 0, "row": 0, "col": 0, "instances": 3006, "stdcell_area_um2": 38663, "box_um": [15.9, 496.7, 422.3, 693.9], "movable_capacity_um2": 57732, "estimated_utilization": 0.78},
+    {"cell": 1, "row": 0, "col": 1, "instances": 2156, "stdcell_area_um2": 29362, "box_um": [448.3, 496.7, 782.6, 693.9], "movable_capacity_um2": 43537, "estimated_utilization": 0.78},
+    {"cell": 2, "row": 0, "col": 2, "instances": 2134, "stdcell_area_um2": 29691, "box_um": [808.6, 496.7, 1144.3, 693.9], "movable_capacity_um2": 43788, "estimated_utilization": 0.79},
+    {"cell": 3, "row": 0, "col": 3, "instances": 1542, "stdcell_area_um2": 18717, "box_um": [1170.3, 496.7, 1428.5, 693.9], "movable_capacity_um2": 28506, "estimated_utilization": 0.76},
+    {"cell": 4, "row": 0, "col": 4, "instances": 1423, "stdcell_area_um2": 17741, "box_um": [1454.5, 496.7, 1708.3, 693.9], "movable_capacity_um2": 27648, "estimated_utilization": 0.74},
+    {"cell": 5, "row": 1, "col": 0, "instances": 1528, "stdcell_area_um2": 18518, "box_um": [15.9, 245.8, 340.9, 470.7], "movable_capacity_um2": 27700, "estimated_utilization": 0.78},
+    {"cell": 6, "row": 1, "col": 1, "instances": 3683, "stdcell_area_um2": 50282, "box_um": [366.9, 245.8, 795.4, 470.7], "movable_capacity_um2": 73966, "estimated_utilization": 0.79},
+    {"cell": 7, "row": 1, "col": 2, "instances": 2276, "stdcell_area_um2": 31877, "box_um": [821.4, 245.8, 1131.6, 470.7], "movable_capacity_um2": 47371, "estimated_utilization": 0.78},
+    {"cell": 8, "row": 1, "col": 3, "instances": 450, "stdcell_area_um2": 6031, "box_um": [1157.6, 245.8, 1296.9, 470.7], "movable_capacity_um2": 8924, "estimated_utilization": 0.78},
+    {"cell": 9, "row": 1, "col": 4, "instances": 1924, "stdcell_area_um2": 27726, "box_um": [1322.9, 245.8, 1708.3, 470.7], "movable_capacity_um2": 41277, "estimated_utilization": 0.78},
+    {"cell": 10, "row": 2, "col": 0, "instances": 2259, "stdcell_area_um2": 31046, "box_um": [15.9, 16.8, 442.7, 219.8], "movable_capacity_um2": 45681, "estimated_utilization": 0.79},
+    {"cell": 11, "row": 2, "col": 1, "instances": 454, "stdcell_area_um2": 6978, "box_um": [468.7, 16.8, 634.9, 219.8], "movable_capacity_um2": 11332, "estimated_utilization": 0.71},
+    {"cell": 12, "row": 2, "col": 2, "instances": 1613, "stdcell_area_um2": 19577, "box_um": [660.9, 16.8, 946.3, 219.8], "movable_capacity_um2": 35544, "estimated_utilization": 0.64},
+    {"cell": 13, "row": 2, "col": 3, "instances": 2198, "stdcell_area_um2": 31271, "box_um": [972.3, 16.8, 1335.6, 219.8], "movable_capacity_um2": 51368, "estimated_utilization": 0.71},
+    {"cell": 14, "row": 2, "col": 4, "instances": 1436, "stdcell_area_um2": 17785, "box_um": [1361.6, 16.8, 1708.3, 219.8], "movable_capacity_um2": 29402, "estimated_utilization": 0.70}
+  ],
+  "artifacts": {
+    "log": "/scratch/wzhang20/eda/p10_region_preflight_3021146_retry/region_preflight.log",
+    "script_sha256": "4e4417d871ffbbd706d06b4da81571bdc922a8bd83603417c5a14bff2875ffe5",
+    "def_sha256": "f9ba87d598bc8093c938aad0311fa17b0f516044ff3e09171640952fd4d536ea",
+    "odb_sha256": "290e1f2f21a794da01094425e0abaf557daced42444fdd0bda589fbbd3c78dc2"
+  }
+}
