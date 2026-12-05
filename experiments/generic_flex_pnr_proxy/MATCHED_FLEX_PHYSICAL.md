@@ -211,6 +211,20 @@ and signoff reports against both the no-region FLEX run and the P10 region run.
 This candidate remains exploratory until all zero-exception physical gates
 pass and the named workloads and I3C pin tests are verified on its exact image.
 
+### Region-guided FLEX placement checkpoint
+
+Job `3023168` has passed global placement and detailed placement, completed CTS,
+and reached global routing. Its area-aware region step selected a 24 µm
+channel and created 15 PE regions with no fixed-object overlap; estimated
+worst PE-region and outside-logic utilizations are both 0.83. At the CTS
+checkpoint, standard-cell area is 599,418 µm². These are interim geometry and
+area results, not final route or timing results. The current `odb_mesh_regions.py`
+keeps the 3×5 row-major cell assignment and varies row/column region sizes; it
+does not permute the blocks as a free-form jigsaw. Search job `3022084` is a
+separate geometry-only packing search and has not returned a candidate. A
+physical cell-function permutation remains to be evaluated after the current
+matched runs provide final constraints and locality data.
+
 ## Matched no-region FLEX with SRAM M4 clearance
 
 The initial P10/FLEX pair used an older SRAM stripe splitter (`odb_sram_stripes.py`
