@@ -988,6 +988,16 @@ are recorded in
 [`obssplit_signoff_3021146.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/obssplit_signoff_3021146.json).
 The 3×5 source map remains a physical control, not a promoted candidate.
 
+The 96 Magic markers are localized to the SRAM's short Metal4 LEF obstruction
+bar (master-frame y=39.085–45.205 µm; the placed macro starts at y=81 µm).
+The stripe splitter left only a 0.005 µm end margin, while the IHP Magic rule
+deck sets M4.b spacing to 0.210 µm. This gives a specific repair hypothesis,
+not a waiver. The splitter/plugin now default to 0.22 µm clearance and matched
+full PNR job `3022853` is testing that single change with the same RTL, resource
+map, floorplan, and signoff gates. Its runner is
+[`run_bist_m3_ant3_obssplit_gap022.sbatch`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/run_bist_m3_ant3_obssplit_gap022.sbatch);
+zero Magic markers and intact PDN/LVS remain required for acceptance.
+
 Dependent preflight job `3021220` failed before analysis with
 `ModuleNotFoundError: reader`; it produced no placement-capacity evidence.
 Retry `3022823` is queued with the pinned LibreLane image's `odbpy` directory

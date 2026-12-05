@@ -73,8 +73,11 @@ def lef_tall_metal4_obs():
               help="Minimum VPWR/VGND column pairs per SRAM region "
                    "(array L / band / array R); the macro's internal mesh "
                    "carries whatever a region is not fed directly")
+@click.option("--obs-clearance-um", default=0.22, type=float,
+              help="M4 keepout margin around SRAM LEF obstructions in um "
+                   "(IHP M4.b minimum spacing is 0.210 um)")
 @click_odb
-def extend(reader, layer, min_pairs):
+def extend(reader, layer, min_pairs, obs_clearance_um):
     block = reader.block
     tech = reader.tech
     m = tech.findLayer(layer)
@@ -180,7 +183,10 @@ def extend(reader, layer, min_pairs):
                 f"{inst.getName()} orientation {inst.getOrient()} unsupported"
             )
 
-        pad = max(1, int(0.005 * dbu))
+        # Do not terminate a top-level stripe only 5 nm from the macro OBS:
+        # canonical Magic sees the LEF obstruction, and IHP M4.b requires
+        # 210 nm spacing. Keep a small rounding margin above that rule.
+        pad = max(1, int(obs_clearance_um * dbu + 0.5))
         blocked = []
         for lx0, ly0, lx1, ly1 in metal4_obs:
             rx0, rx1 = ox + int(lx0 * dbu), ox + int(lx1 * dbu)

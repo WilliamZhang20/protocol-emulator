@@ -35,6 +35,13 @@ class ExtendPowerStripes(OdbpyStep):
             "regions (array L / band / array R).",
             default=2,
         ),
+        Variable(
+            "SRAM_PDN_OBS_CLEARANCE_UM",
+            float,
+            "Clearance around SRAM Metal4 LEF obstructions when extending "
+            "PDN stripes; must meet the technology's M4.b spacing rule.",
+            default=0.22,
+        ),
     ]
 
     def get_script_path(self):
@@ -43,6 +50,7 @@ class ExtendPowerStripes(OdbpyStep):
     def get_command(self):
         return super().get_command() + [
             "--min-pairs", str(self.config["SRAM_PDN_MIN_PAIRS"]),
+            "--obs-clearance-um", str(self.config["SRAM_PDN_OBS_CLEARANCE_UM"]),
         ]
 
 
