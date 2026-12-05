@@ -1,0 +1,9 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796353894" />
+    <testcase name="chip_compiled_programs" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="466" time="799.8804559707642" sim_time_ns="184341520.0" ratio_time="230461.3378461365" />
+    <testcase name="chip_i3c_sdr_target" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="487" time="3.0157277584075928" sim_time_ns="685840.0" ratio_time="227421.0588432382">
+      <failure error_type="AssertionError" error_msg="['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;ENTDAA assigns the private address before writes&quot;: line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']&#10;assert not ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;ENTDAA assigns the private address before writes&quot;: line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']" />
+    </testcase>
+  </testsuite>
+</testsuites>

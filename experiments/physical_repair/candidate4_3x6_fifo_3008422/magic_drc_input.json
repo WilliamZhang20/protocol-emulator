@@ -1,0 +1,7 @@
+{
+  "job_id": "3008919",
+  "variant": "candidate4-native 3x6 plus FIFO original route",
+  "gds_path": "/scratch/wzhang20/eda/candidate4_3x6_native/src/runs/native3x6b/final/gds/tt_um_protocol_emulator.gds",
+  "gds_sha256": "645574c7cafd2a337a041404187ce26ee00dbfbb7639db8bd03e5f0a7ee09006",
+  "magic_drc_use_gds": true
+}

@@ -1,0 +1,113 @@
+{
+  "job_id": 3013299,
+  "status": "COMPLETED exit 0; not signoff clean",
+  "terminal_stage": "80-misc-reportmanufacturability",
+  "gds": {
+    "klayout": {
+      "path_in_run": "66-klayout-streamout/tt_um_protocol_emulator.gds",
+      "sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269"
+    },
+    "magic": {
+      "path_in_run": "65-magic-streamout/tt_um_protocol_emulator.magic.gds",
+      "sha256": "8c541946a10b296043bf7200dc88a5df634d27d378bec5a9bcf305d3eea0569f"
+    }
+  },
+  "area_um2": {
+    "stdcell": 549899,
+    "macros": 98838.5
+  },
+  "utilization": 0.536958,
+  "global_route": {
+    "overflow_total": 28,
+    "overflow_by_layer": {
+      "Metal2": 5,
+      "Metal3": 18,
+      "Metal4": 5
+    },
+    "estimated_wire_um": 2767629,
+    "estimated_vias": 284065
+  },
+  "detailed_route": {
+    "drc_errors": 0,
+    "disconnected_pins": 0,
+    "critical_disconnected_pins": 0,
+    "wire_um": 2079744,
+    "vias": 290571
+  },
+  "post_route_sta": {
+    "fast": {
+      "setup_ws_ns": 10.4521,
+      "hold_ws_ns": 0.2388,
+      "setup_violations": 0,
+      "hold_violations": 0
+    },
+    "slow": {
+      "setup_ws_ns": 0.6063,
+      "hold_ws_ns": 0.9666,
+      "setup_violations": 0,
+      "hold_violations": 0
+    },
+    "typ": {
+      "setup_ws_ns": 7.6416,
+      "hold_ws_ns": 0.5088,
+      "setup_violations": 0,
+      "hold_violations": 0
+    },
+    "slew_violations": 0,
+    "cap_violations": 0,
+    "fanout_violations": 1,
+    "fanout_endpoint": "fanout4062/X (actual 10, limit 8)"
+  },
+  "antenna": {
+    "violating_nets": 1,
+    "violating_pins": 1,
+    "net": "net426",
+    "sink": "fabric.memory.bank1.ram.pin.in[4].ff.sram_pin_cell/D",
+    "metal3_cumulative_ratio": 422.32,
+    "limit": 200
+  },
+  "klayout_drc": {
+    "enabled": true,
+    "error_count": 0,
+    "report": "reports/drc.klayout.lyrdb"
+  },
+  "magic_drc": {
+    "enabled": false,
+    "status": "not run"
+  },
+  "pdn": {
+    "connected_shapes": true,
+    "reported_power_grid_violations": 0,
+    "ir_drop_source_locations_provided": false,
+    "ir_drop_signoff_valid": false
+  },
+  "magic_illegal_overlaps": {
+    "count": 22,
+    "gate_enabled": false
+  },
+  "known_open_gates": [
+    "max fanout",
+    "antenna",
+    "global-route congestion",
+    "Magic DRC",
+    "Magic illegal overlaps",
+    "IR-drop source locations",
+    "production-qualified PDK/foundry signoff",
+    "electrical/ESD/pad evidence"
+  ],
+  "lvs": {
+    "status": "PASS",
+    "gds_sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269",
+    "error_count": 0,
+    "device_difference_count": 0,
+    "net_difference_count": 0,
+    "property_fail_count": 0,
+    "unmatched_device_count": 0,
+    "unmatched_net_count": 0,
+    "unmatched_pin_count": 0,
+    "report_json": "reports/lvs.netgen.json",
+    "report_json_sha256": "c491bb01fdf7b112fbf5d2497ffb0d627322f2f5acf55948da2cee5cb025fbdf",
+    "report_rpt": "reports/lvs.netgen.rpt",
+    "report_rpt_sha256": "b10af1777d8f90958cdf58286e7b2caccda96f117895fa3e37d6e45cc6bd255b"
+  }
+}

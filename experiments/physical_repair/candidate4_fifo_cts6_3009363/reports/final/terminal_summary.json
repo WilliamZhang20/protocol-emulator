@@ -1,0 +1,112 @@
+{
+  "job_id": 3009363,
+  "state": "COMPLETED",
+  "exit_code": 0,
+  "observed_at_utc": "2026-12-03T15:11:23Z",
+  "final_gds_sha256": "57547d03acf90b0d8671c69411275550ca820753630892be14293c0a0c883959",
+  "metrics": {
+    "p10_fifo_cts6": {
+      "stdcell_area_um2": 549899,
+      "global_route_wire_um": 2767629,
+      "global_route_vias": 284065,
+      "detailed_route_wire_um": 2079744,
+      "detailed_route_vias": 290571,
+      "slow_setup_slack_ns": 0.6062599482924714,
+      "slow_setup_violations": 0,
+      "fast_hold_slack_ns": 0.2388422305313783,
+      "fast_hold_violations": 0,
+      "fanout_violations": 1,
+      "slew_violations": 0,
+      "cap_violations": 0,
+      "antenna_nets": 1,
+      "antenna_pins": 1,
+      "pdn_findings": 834,
+      "illegal_overlaps": 22,
+      "route_drc_errors": 0,
+      "klayout_drc_errors": 0,
+      "lvs_errors": 0,
+      "power_w": 0.009182355366647243,
+      "all_corners": {
+        "nom_fast_1p32V_m40C": {
+          "setup_slack_ns": 10.452080385922416,
+          "setup_violations": 0,
+          "hold_slack_ns": 0.2388422305313783,
+          "hold_violations": 0,
+          "max_fanout_violations": 1,
+          "max_slew_violations": 0,
+          "max_cap_violations": 0
+        },
+        "nom_slow_1p08V_125C": {
+          "setup_slack_ns": 0.6062599482924714,
+          "setup_violations": 0,
+          "hold_slack_ns": 0.9666131502146228,
+          "hold_violations": 0,
+          "max_fanout_violations": 1,
+          "max_slew_violations": 0,
+          "max_cap_violations": 0
+        },
+        "nom_typ_1p20V_25C": {
+          "setup_slack_ns": 7.641558713202628,
+          "setup_violations": 0,
+          "hold_slack_ns": 0.5088070109253721,
+          "hold_violations": 0,
+          "max_fanout_violations": 1,
+          "max_slew_violations": 0,
+          "max_cap_violations": 0
+        }
+      }
+    },
+    "fifo_default_cts_control": {
+      "stdcell_area_um2": 543366,
+      "global_route_wire_um": 2752516,
+      "global_route_vias": 460,
+      "detailed_route_wire_um": 2071094,
+      "detailed_route_vias": 288917,
+      "slow_setup_slack_ns": 1.477122466151797,
+      "slow_setup_violations": 0,
+      "fast_hold_slack_ns": 0.2527221836666427,
+      "fast_hold_violations": 0,
+      "fanout_violations": 148,
+      "slew_violations": 0,
+      "cap_violations": 0,
+      "antenna_nets": 2,
+      "antenna_pins": 2,
+      "pdn_findings": 834,
+      "illegal_overlaps": 22,
+      "route_drc_errors": 0,
+      "klayout_drc_errors": 0,
+      "lvs_errors": 0,
+      "power_w": 0.007858981378376484
+    },
+    "nofifo_cts6_control": {
+      "stdcell_area_um2": 544768,
+      "global_route_wire_um": 2749464,
+      "global_route_vias": 506,
+      "detailed_route_wire_um": 2062835,
+      "detailed_route_vias": 288436,
+      "slow_setup_slack_ns": 0.05171152541428251,
+      "slow_setup_violations": 0,
+      "fast_hold_slack_ns": 0.21766922214108958,
+      "fast_hold_violations": 0,
+      "fanout_violations": 0,
+      "slew_violations": 0,
+      "cap_violations": 0,
+      "antenna_nets": 2,
+      "antenna_pins": 2,
+      "pdn_findings": 834,
+      "illegal_overlaps": 22,
+      "route_drc_errors": 0,
+      "klayout_drc_errors": 0,
+      "lvs_errors": 0,
+      "power_w": 0.009057853370904922
+    }
+  },
+  "limitations": [
+    "Final Magic full-rule DRC is not yet complete; first attempt failed because reports/ was absent; fixed rerun job 3010414 is pending.",
+    "PDN report counts 834 findings and illegal-overlap checker reports 22; ERROR_ON_ILLEGAL_OVERLAPS=false. These remain open dispositions.",
+    "One antenna net and pin violation remains; max fanout has one violating net. CI precheck remains a separate active run."
+  ],
+  "stage_evidence": {
+    "global_route_metrics": "reports/final/global_route_metrics.json"
+  }
+}

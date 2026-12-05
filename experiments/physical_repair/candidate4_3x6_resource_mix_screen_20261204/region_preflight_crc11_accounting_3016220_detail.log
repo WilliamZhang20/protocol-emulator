@@ -1,0 +1,535 @@
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] mesh regions: 2 placement blockages removed for global placement
+[INFO] mesh regions: 33171 movable instances, 16899 seeded, 29341 in mesh cells (388989 um2 of 445078), 3830 unconstrained
+[INFO] mesh regions: cell 0 assigned stdcell area 34733 um2, 2459 instances; direct seeds 23682 um2, propagated 11052 um2
+[INFO] mesh regions: cell 0 direct seed area by source: cell_scope=23682 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.param_data\[15\] accounts for 261 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.param_data\[14\] accounts for 240 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[6\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[7\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[8\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[9\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[11\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 0 large instance _54905_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54906_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54907_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54908_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _55257_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _55287_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _55288_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _55289_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 assigned stdcell area 19695 um2, 1661 instances; direct seeds 10567 um2, propagated 9128 um2
+[INFO] mesh regions: cell 1 direct seed area by source: cell_scope=10567 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 227 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 1 large instance _54796_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55175_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55176_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55177_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55178_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55179_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55180_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55181_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 assigned stdcell area 19545 um2, 1647 instances; direct seeds 10442 um2, propagated 9103 um2
+[INFO] mesh regions: cell 2 direct seed area by source: cell_scope=10442 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 2 large instance _54797_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55143_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55144_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55145_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55146_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55147_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55148_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55149_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 assigned stdcell area 18774 um2, 1558 instances; direct seeds 10926 um2, propagated 7847 um2
+[INFO] mesh regions: cell 3 direct seed area by source: cell_scope=10926 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 3 large instance _54798_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55111_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55112_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55113_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55114_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55115_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55116_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55117_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 assigned stdcell area 18712 um2, 1558 instances; direct seeds 10612 um2, propagated 8099 um2
+[INFO] mesh regions: cell 4 direct seed area by source: cell_scope=10612 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 4 large instance _54799_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _54935_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _54947_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _54959_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _54971_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55079_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55080_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55081_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 assigned stdcell area 0 um2, 0 instances; direct seeds 0 um2, propagated 0 um2
+[INFO] mesh regions: cell 6 assigned stdcell area 18810 um2, 1548 instances; direct seeds 10845 um2, propagated 7965 um2
+[INFO] mesh regions: cell 6 direct seed area by source: cell_scope=10845 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 230 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 6 large instance _54800_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55047_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55048_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55049_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55050_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55051_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55052_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55053_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 assigned stdcell area 5730 um2, 378 instances; direct seeds 4752 um2, propagated 978 um2
+[INFO] mesh regions: cell 7 direct seed area by source: cell_scope=4752 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[26\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].io.tile.config_.byte_q\[50\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 7 large instance _54929_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54941_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54953_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54965_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _56100_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _56101_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _56102_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _56103_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 assigned stdcell area 30518 um2, 2238 instances; direct seeds 19913 um2, propagated 10605 um2
+[INFO] mesh regions: cell 8 direct seed area by source: cell_scope=19913 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[26\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 189 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 181 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.frame\[12\] accounts for 181 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[2\].latch_.latch.q accounts for 181 um2
+[INFO] mesh regions: cell 8 large instance _54801_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54875_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54876_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54877_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54878_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54879_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54880_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54881_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 assigned stdcell area 19254 um2, 1602 instances; direct seeds 11208 um2, propagated 8047 um2
+[INFO] mesh regions: cell 9 direct seed area by source: cell_scope=11208 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 9 large instance _54802_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55015_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55016_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55017_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55018_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55019_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55020_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55021_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 assigned stdcell area 36867 um2, 2776 instances; direct seeds 21680 um2, propagated 15187 um2
+[INFO] mesh regions: cell 10 direct seed area by source: cell_scope=21680 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.locals\[1\] accounts for 367 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.core.auto_pull accounts for 227 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[26\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.core.coder\[5\] accounts for 194 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[27\].stored.bit_\[6\].latch_.latch.q accounts for 191 um2
+[INFO] mesh regions: cell 10 large instance _54792_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54803_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54804_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54805_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54806_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54807_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54808_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54809_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 assigned stdcell area 49417 um2, 3609 instances; direct seeds 26514 um2, propagated 22903 um2
+[INFO] mesh regions: cell 11 direct seed area by source: cell_scope=18999, word_port_config=7515 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].crc.tile.core.ok accounts for 238 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[2\].bit_\[0\].stored.latch.en accounts for 229 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[13\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[12\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[11\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[10\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[9\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 direct seed net store.byte_\[8\].bit_\[0\].stored.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 11 large instance _54793_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54817_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54818_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54819_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54820_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54821_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54822_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _54823_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 assigned stdcell area 9181 um2, 608 instances; direct seeds 6815 um2, propagated 2366 um2
+[INFO] mesh regions: cell 12 direct seed area by source: cell_scope=6815 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[12\] accounts for 327 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.core.sync\[0\] accounts for 305 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.core.out\[0\] accounts for 238 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 12 large instance _55697_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55698_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55699_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55700_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55726_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55727_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55752_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55811_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 assigned stdcell area 28709 um2, 2049 instances; direct seeds 19066 um2, propagated 9644 um2
+[INFO] mesh regions: cell 13 direct seed area by source: cell_scope=19066 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[26\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.frame\[12\] accounts for 163 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.tx_word\[12\] accounts for 154 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.frame\[4\] accounts for 152 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.tx_word\[10\] accounts for 134 um2
+[INFO] mesh regions: cell 13 large instance _54794_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54861_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54862_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54863_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54864_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54865_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54866_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54867_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 14 assigned stdcell area 0 um2, 0 instances; direct seeds 0 um2, propagated 0 um2
+[INFO] mesh regions: cell 15 assigned stdcell area 29807 um2, 2109 instances; direct seeds 24164 um2, propagated 5643 um2
+[INFO] mesh regions: cell 15 direct seed area by source: cell_scope=24164 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[6\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[7\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[8\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[9\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[11\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[12\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[19\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 15 large instance _54921_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54922_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54923_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54924_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55910_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55911_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55912_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55913_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 assigned stdcell area 22041 um2, 1713 instances; direct seeds 10560 um2, propagated 11482 um2
+[INFO] mesh regions: cell 16 direct seed area by source: cell_scope=10560 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[25\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[47\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[49\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en accounts for 225 um2
+[INFO] mesh regions: cell 16 large instance _54795_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54925_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54926_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54927_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54930_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54931_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54932_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _54933_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 assigned stdcell area 27196 um2, 1828 instances; direct seeds 22887 um2, propagated 4309 um2
+[INFO] mesh regions: cell 17 direct seed area by source: cell_scope=22887 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[6\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[7\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[8\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[9\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[11\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[12\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[19\].stored.bit_\[0\].latch_.latch.en accounts for 227 um2
+[INFO] mesh regions: cell 17 large instance _54917_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54918_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54919_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54920_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55951_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55952_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55953_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55954_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: core 1208173 um2, blocked 98838 um2, taps 0 um2, GPL blockage charge 22398 um2 per region (2 rectangles), cells 388989 um2, outside 56089 um2
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 1.00, outside logic 0.64, score 1.181
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 0.97, outside logic 0.71, score 1.138
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 0.97, outside logic 0.73, score 1.135
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 0.99, outside logic 0.73, score 1.163
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 0.97, outside logic 0.78, score 1.144
+[INFO] mesh regions: area-aware channel 8 um: worst cell region 34576.08, outside logic 9.65, score 40677.738
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 1.03, outside logic 0.56, score 1.209
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 0.99, outside logic 0.61, score 1.167
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 1.08, outside logic 0.52, score 1.272
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 57323.72, outside logic 1.31, score 67439.668
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 1.03, outside logic 0.54, score 1.213
+[INFO] mesh regions: area-aware channel 10 um: worst cell region 0.99, outside logic 0.67, score 1.170
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 1.01, outside logic 0.56, score 1.188
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 1.03, outside logic 0.61, score 1.216
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 1.01, outside logic 0.57, score 1.194
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 1.06, outside logic 0.52, score 1.252
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 1.08, outside logic 0.60, score 1.275
+[INFO] mesh regions: area-aware channel 12 um: worst cell region 22335.12, outside logic 0.32, score 26276.610
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.04, outside logic 0.49, score 1.223
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.07, outside logic 0.54, score 1.256
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.07, outside logic 0.52, score 1.257
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.06, outside logic 0.53, score 1.248
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.06, outside logic 0.53, score 1.247
+[INFO] mesh regions: area-aware channel 14 um: worst cell region 1.09, outside logic 0.44, score 1.277
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.06, outside logic 0.45, score 1.252
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.08, outside logic 0.46, score 1.271
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.14, outside logic 0.38, score 1.340
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.10, outside logic 0.45, score 1.295
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.09, outside logic 0.43, score 1.278
+[INFO] mesh regions: area-aware channel 16 um: worst cell region 1.09, outside logic 0.46, score 1.280
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 1.10, outside logic 0.40, score 1.292
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 1.11, outside logic 0.42, score 1.305
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 1.09, outside logic 0.41, score 1.287
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 1.10, outside logic 0.41, score 1.295
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 1.18, outside logic 0.37, score 1.389
+[INFO] mesh regions: area-aware channel 18 um: worst cell region 33302.73, outside logic 0.53, score 39179.684
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 1.12, outside logic 0.37, score 1.323
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 1.15, outside logic 0.37, score 1.355
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 1.13, outside logic 0.37, score 1.330
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 1.14, outside logic 0.38, score 1.335
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 34576.08, outside logic 0.32, score 40677.738
+[INFO] mesh regions: area-aware channel 20 um: worst cell region 1.21, outside logic 0.36, score 1.422
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 1.15, outside logic 0.34, score 1.353
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 1.18, outside logic 0.34, score 1.389
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 33302.73, outside logic 0.26, score 39179.684
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 35401.12, outside logic 0.43, score 41648.378
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 1.18, outside logic 0.33, score 1.393
+[INFO] mesh regions: area-aware channel 22 um: worst cell region 1.24, outside logic 0.31, score 1.460
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 1.19, outside logic 0.31, score 1.404
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 1.20, outside logic 0.32, score 1.412
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 1.24, outside logic 0.32, score 1.457
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 25567.94, outside logic 0.34, score 30079.934
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 1.20, outside logic 0.33, score 1.407
+[INFO] mesh regions: area-aware channel 24 um: worst cell region 1.25, outside logic 0.31, score 1.475
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 1.23, outside logic 0.30, score 1.442
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 1.25, outside logic 0.31, score 1.467
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 1.33, outside logic 0.28, score 1.560
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 1.23, outside logic 0.30, score 1.444
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 1.28, outside logic 0.29, score 1.502
+[INFO] mesh regions: area-aware channel 26 um: worst cell region 22335.12, outside logic 0.20, score 26276.610
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 1.27, outside logic 0.28, score 1.494
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 1.29, outside logic 0.28, score 1.513
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 1.31, outside logic 0.29, score 1.540
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 1.28, outside logic 0.27, score 1.505
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 40290.35, outside logic 0.44, score 47400.410
+[INFO] mesh regions: area-aware channel 28 um: worst cell region 1.27, outside logic 0.29, score 1.493
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.32, outside logic 0.26, score 1.552
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.31, outside logic 0.27, score 1.538
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.31, outside logic 0.27, score 1.536
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.35, outside logic 0.27, score 1.588
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.31, outside logic 0.26, score 1.543
+[INFO] mesh regions: area-aware channel 30 um: worst cell region 1.30, outside logic 0.26, score 1.535
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 1.35, outside logic 0.25, score 1.587
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 1.35, outside logic 0.26, score 1.589
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 1.34, outside logic 0.25, score 1.580
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 40290.35, outside logic 0.31, score 47400.410
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 1.37, outside logic 0.25, score 1.607
+[INFO] mesh regions: area-aware channel 32 um: worst cell region 22846.56, outside logic 0.30, score 26878.308
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 1.40, outside logic 0.24, score 1.645
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 1.39, outside logic 0.25, score 1.634
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 1.40, outside logic 0.25, score 1.647
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 34576.08, outside logic 0.23, score 40677.738
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 1.39, outside logic 0.24, score 1.638
+[INFO] mesh regions: area-aware channel 34 um: worst cell region 25567.94, outside logic 0.19, score 30079.934
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 1.45, outside logic 0.23, score 1.707
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 1.43, outside logic 0.23, score 1.681
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 34576.08, outside logic 0.24, score 40677.738
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 57323.72, outside logic 0.24, score 67439.668
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 1.50, outside logic 0.22, score 1.768
+[INFO] mesh regions: area-aware channel 36 um: worst cell region 1.45, outside logic 0.23, score 1.704
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 1.49, outside logic 0.22, score 1.754
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 1.47, outside logic 0.22, score 1.734
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 33302.73, outside logic 0.26, score 39179.684
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 34576.08, outside logic 0.27, score 40677.738
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 34576.08, outside logic 0.28, score 40677.738
+[INFO] mesh regions: area-aware channel 38 um: worst cell region 22846.56, outside logic 0.23, score 26878.308
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 1.53, outside logic 0.21, score 1.798
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 1.52, outside logic 0.21, score 1.788
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 1.57, outside logic 0.20, score 1.849
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 33302.73, outside logic 0.21, score 39179.684
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 40290.35, outside logic 0.20, score 47400.410
+[INFO] mesh regions: area-aware channel 40 um: worst cell region 34576.08, outside logic 0.16, score 40677.738
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 1.63, outside logic 0.20, score 1.915
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 1.59, outside logic 0.20, score 1.876
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 1.70, outside logic 0.19, score 1.996
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 34576.08, outside logic 0.15, score 40677.738
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 1.83, outside logic 0.20, score 2.149
+[INFO] mesh regions: area-aware channel 42 um: worst cell region 1.65, outside logic 0.20, score 1.943
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 1.69, outside logic 0.19, score 1.986
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 1.65, outside logic 0.19, score 1.938
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 1.64, outside logic 0.19, score 1.931
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 1.64, outside logic 0.19, score 1.933
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 22846.56, outside logic 0.17, score 26878.308
+[INFO] mesh regions: area-aware channel 44 um: worst cell region 1.64, outside logic 0.20, score 1.926
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 1.75, outside logic 0.18, score 2.062
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 1.72, outside logic 0.19, score 2.019
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 34576.08, outside logic 0.17, score 40677.738
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 40290.35, outside logic 0.21, score 47400.410
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 57323.72, outside logic 0.20, score 67439.668
+[INFO] mesh regions: area-aware channel 46 um: worst cell region 57323.72, outside logic 0.21, score 67439.668
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 1.82, outside logic 0.18, score 2.142
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 1.78, outside logic 0.18, score 2.097
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 22671.87, outside logic 0.19, score 26672.790
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 1.86, outside logic 0.18, score 2.193
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 22335.12, outside logic 0.16, score 26276.610
+[INFO] mesh regions: area-aware channel 48 um: worst cell region 42765.48, outside logic 0.14, score 50312.330
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 1.87, outside logic 0.17, score 2.196
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 1.90, outside logic 0.17, score 2.237
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 33302.73, outside logic 0.17, score 39179.684
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 34576.08, outside logic 0.17, score 40677.738
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 1.89, outside logic 0.17, score 2.221
+[INFO] mesh regions: area-aware channel 50 um: worst cell region 35401.12, outside logic 0.20, score 41648.378
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 1.96, outside logic 0.17, score 2.311
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 1.92, outside logic 0.17, score 2.262
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 1.91, outside logic 0.17, score 2.249
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 2.13, outside logic 0.17, score 2.501
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 2.06, outside logic 0.16, score 2.420
+[INFO] mesh regions: area-aware channel 52 um: worst cell region 35401.12, outside logic 0.19, score 41648.378
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 2.12, outside logic 0.16, score 2.499
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 2.03, outside logic 0.16, score 2.388
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 2.01, outside logic 0.16, score 2.360
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 2.04, outside logic 0.16, score 2.401
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 2.26, outside logic 0.16, score 2.655
+[INFO] mesh regions: area-aware channel 54 um: worst cell region 34576.08, outside logic 0.16, score 40677.738
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 2.22, outside logic 0.15, score 2.611
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 2.12, outside logic 0.16, score 2.500
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 34576.08, outside logic 0.14, score 40677.738
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 34576.08, outside logic 0.17, score 40677.738
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 35401.12, outside logic 0.14, score 41648.378
+[INFO] mesh regions: area-aware channel 56 um: worst cell region 22335.12, outside logic 0.14, score 26276.610
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 2.35, outside logic 0.15, score 2.760
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 2.21, outside logic 0.15, score 2.604
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 40290.35, outside logic 0.17, score 47400.410
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 40290.35, outside logic 0.18, score 47400.410
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 34576.08, outside logic 0.17, score 40677.738
+[INFO] mesh regions: area-aware channel 58 um: worst cell region 40290.35, outside logic 0.17, score 47400.410
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 2.50, outside logic 0.15, score 2.940
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 2.32, outside logic 0.15, score 2.726
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 34576.08, outside logic 0.14, score 40677.738
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 2.31, outside logic 0.15, score 2.722
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 33302.73, outside logic 0.17, score 39179.684
+[INFO] mesh regions: area-aware channel 60 um: worst cell region 34576.08, outside logic 0.17, score 40677.738
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 2.40, outside logic 0.15, score 2.821
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 2.48, outside logic 0.14, score 2.918
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 6646.66, outside logic 0.14, score 7819.594
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 40290.35, outside logic 0.14, score 47400.410
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 2.40, outside logic 0.15, score 2.825
+[INFO] mesh regions: area-aware channel 62 um: worst cell region 40290.35, outside logic 0.15, score 47400.410
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 2.54, outside logic 0.14, score 2.993
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 2.68, outside logic 0.14, score 3.148
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 57323.72, outside logic 0.14, score 67439.668
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 34576.08, outside logic 0.14, score 40677.738
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 57323.72, outside logic 0.15, score 67439.668
+[INFO] mesh regions: area-aware channel 64 um: worst cell region 40290.35, outside logic 0.14, score 47400.410
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 2.69, outside logic 0.14, score 3.159
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 2.72, outside logic 0.14, score 3.202
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 33302.73, outside logic 0.14, score 39179.684
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 40290.35, outside logic 0.15, score 47400.410
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 42765.48, outside logic 0.10, score 50312.330
+[INFO] mesh regions: area-aware channel 66 um: worst cell region 40290.35, outside logic 0.18, score 47400.410
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 2.89, outside logic 0.13, score 3.395
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 2.96, outside logic 0.14, score 3.478
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 40290.35, outside logic 0.15, score 47400.410
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 2.94, outside logic 0.13, score 3.456
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 40290.35, outside logic 0.14, score 47400.410
+[INFO] mesh regions: area-aware channel 68 um: worst cell region 34576.08, outside logic 0.13, score 40677.738
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 3.01, outside logic 0.13, score 3.543
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 3.10, outside logic 0.13, score 3.650
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 3.08, outside logic 0.13, score 3.619
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 35401.12, outside logic 0.12, score 41648.378
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 40290.35, outside logic 0.15, score 47400.410
+[INFO] mesh regions: area-aware channel 70 um: worst cell region 22671.87, outside logic 0.14, score 26672.790
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 3.36, outside logic 0.13, score 3.955
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 3.16, outside logic 0.13, score 3.723
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 40290.35, outside logic 0.14, score 47400.410
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 22671.87, outside logic 0.13, score 26672.790
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 34576.08, outside logic 0.14, score 40677.738
+[INFO] mesh regions: area-aware channel 72 um: worst cell region 34576.08, outside logic 0.12, score 40677.738
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 3.37, outside logic 0.13, score 3.961
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 3.38, outside logic 0.13, score 3.979
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 40290.35, outside logic 0.12, score 47400.410
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 3.54, outside logic 0.13, score 4.165
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 74 um: worst cell region 35401.12, outside logic 0.11, score 41648.378
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 3.63, outside logic 0.12, score 4.273
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 33302.73, outside logic 0.13, score 39179.684
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 34576.08, outside logic 0.13, score 40677.738
+[INFO] mesh regions: area-aware channel 76 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 3.88, outside logic 0.12, score 4.570
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 34576.08, outside logic 0.12, score 40677.738
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 40290.35, outside logic 0.12, score 47400.410
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 78 um: worst cell region 22846.56, outside logic 0.12, score 26878.308
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 4.23, outside logic 0.12, score 4.978
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 40290.35, outside logic 0.12, score 47400.410
+[INFO] mesh regions: area-aware channel 80 um: worst cell region 34576.08, outside logic 0.12, score 40677.738
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 4.59, outside logic 0.12, score 5.400
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 35401.12, outside logic 0.09, score 41648.378
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 33302.73, outside logic 0.11, score 39179.684
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 57323.72, outside logic 0.13, score 67439.668
+[INFO] mesh regions: area-aware channel 82 um: worst cell region 34576.08, outside logic 0.10, score 40677.738
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 33302.73, outside logic 0.11, score 39179.684
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 5.66, outside logic 0.11, score 6.657
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 33302.73, outside logic 0.12, score 39179.684
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 34576.08, outside logic 0.12, score 40677.738
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 84 um: worst cell region 35401.12, outside logic 0.10, score 41648.378
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 33302.73, outside logic 0.11, score 39179.684
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 5.49, outside logic 0.11, score 6.464
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 34576.08, outside logic 0.11, score 40677.738
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 40290.35, outside logic 0.12, score 47400.410
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 34576.08, outside logic 0.12, score 40677.738
+[INFO] mesh regions: area-aware channel 86 um: worst cell region 57323.72, outside logic 0.13, score 67439.668
+[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's accounting (best cell utilization 0.97/0.85, outside utilization 0.73/0.85); refusing infeasible fences

@@ -1,0 +1,62 @@
+{
+  "stage": "45-openroad-stamidpnr-2; after CTS/resizer timing repair, before global routing",
+  "scope": "matched source/config, same run-stage metrics; estimates/pre-route only; not final all-corner signoff",
+  "control": {
+    "design__instance__area__stdcell": 539388,
+    "design__instance__utilization": 0.528258,
+    "design__instance__utilization__stdcell": 0.486227,
+    "design__instance__count__stdcell": 40904,
+    "route__wirelength__estimated": 1771930,
+    "timing__setup__ws__corner:nom_slow_1p08V_125C": -14.761055018324786,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 882,
+    "timing__hold__ws__corner:nom_fast_1p32V_m40C": -0.9122589608600854,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 2053,
+    "design__max_fanout_violation__count": 146,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "design__power_grid_violation__count": 834,
+    "power__total": 0.00755871,
+    "state_out_sha256": "ec85fb7af3a38909e66d3a0bb43888617ee5910024ebacef97e4f55223ecdee3",
+    "or_metrics_out_sha256": "6d5c5e08c7b49c9a4cd73f1dd44c24788eb2c7e7e49798f1d9a652af8c1d948c"
+  },
+  "variant": {
+    "design__instance__area__stdcell": 524576,
+    "design__instance__utilization": 0.515998,
+    "design__instance__utilization__stdcell": 0.472874,
+    "design__instance__count__stdcell": 39416,
+    "route__wirelength__estimated": 1718760,
+    "timing__setup__ws__corner:nom_slow_1p08V_125C": -13.671054009132028,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 1482,
+    "timing__hold__ws__corner:nom_fast_1p32V_m40C": -0.9269709706646873,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 2091,
+    "design__max_fanout_violation__count": 152,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "design__power_grid_violation__count": 834,
+    "power__total": 0.0076717,
+    "state_out_sha256": "081b106d509a79e5210c4c71e8e35b70504b0cccf7ea553584f9e3dac9af1a60",
+    "or_metrics_out_sha256": "fed232fbf0efbd95a221aa9bf589b88fcd09b7a1898686e4f43e88496e9991af"
+  },
+  "delta_variant_minus_control": {
+    "design__instance__area__stdcell": -14812,
+    "design__instance__utilization": -0.012260000000000049,
+    "design__instance__utilization__stdcell": -0.013353000000000004,
+    "design__instance__count__stdcell": -1488,
+    "route__wirelength__estimated": -53170,
+    "timing__setup__ws__corner:nom_slow_1p08V_125C": 1.0900010091927577,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 600,
+    "timing__hold__ws__corner:nom_fast_1p32V_m40C": -0.014712009804601855,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 38,
+    "design__max_fanout_violation__count": 6,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "design__power_grid_violation__count": 0,
+    "power__total": 0.00011299000000000031
+  },
+  "source_config_sha256": "6b8726ea706a1267af811d8c2ac960e4c09d972c6e2e6899e48a6830415de8b0",
+  "limitations": [
+    "Global-route and detailed-route results pending",
+    "Stage metrics are not final timing or signoff",
+    "No compiler placement mapping or product contract implied"
+  ]
+}

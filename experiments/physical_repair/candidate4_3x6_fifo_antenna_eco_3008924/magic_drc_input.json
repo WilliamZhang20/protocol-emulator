@@ -1,0 +1,7 @@
+{
+  "job_id": "3008952",
+  "variant": "candidate4-native 3x6 plus FIFO antenna ECO Magic streamout",
+  "gds_path": "/scratch/wzhang20/eda/candidate4_3x6_native/src/runs/antenna_eco_3x6_fifo_finish/12-magic-streamout/tt_um_protocol_emulator.magic.gds",
+  "gds_sha256": "20327194c1e2706e037fd7fdfdc22d3c2527bb90c395aff1f3e8be8605858038",
+  "magic_drc_use_gds": true
+}

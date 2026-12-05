@@ -1,0 +1,172 @@
+{
+  "experiment": "16-active 3x6 matched PNR interim evidence",
+  "slurm_job_id": 3015171,
+  "candidate": "3 shifters / 7 timer-counters / 2 IO / 3 logic / CRC + 2 switch-only cells",
+  "source_tree": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1",
+  "source_manifest_sha256": "523a125a5655492fef65c1fa3a52125d5bf691501f6f7140e620e0c5c8774729",
+  "exact_gds": {
+    "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/67-klayout-streamout/tt_um_protocol_emulator.klayout.gds",
+    "sha256": "f4bdd6a3a8c7fcc6fd2a42f62047ea8d0ef02ced81a1d092139d2afeace3b4bc",
+    "bytes": 39336496
+  },
+  "physical_status": {
+    "detailed_route": "complete",
+    "route_drc_errors": 0,
+    "slow_setup_wns_ns": -1.2082495346222506,
+    "slow_setup_tns_ns": -13.843527604974643,
+    "slow_setup_violating_paths": 30,
+    "post_repair_antenna_nets": 2,
+    "post_repair_antenna_pins": 2,
+    "magic_drc": "116189 experimental full-GDS findings; all macro-contained; canonical LEF/DEF integration check 3016070 pending",
+    "klayout_drc": "0 items",
+    "lvs": "Circuits match uniquely",
+    "ir_signoff": "unqualified; VSRC_LOC_FILES unset",
+    "pnr_state": "FAILED on noncanonical full-GDS Magic DRC gate; route/STA/KLayout/LVS evidence completed"
+  },
+  "critical_path_locality": {
+    "start": "fabric.fabric.cells[7].crc.tile.core.additive",
+    "end": "fabric.rd_left[0]",
+    "start_xy_um": [
+      955.2,
+      166.32
+    ],
+    "end_xy_um": [
+      71.04,
+      510.3
+    ],
+    "placed_center_distance_um": 948.7155242747955,
+    "routed_length_um": "not inferred from this metric"
+  },
+  "source_report_hashes": {
+    "slow_max_rpt": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt",
+      "sha256": "cc5265de3a64c43cb2f99758f613f2026278c1b0096dc1e541b25df2aa0cb71d",
+      "bytes": 37282147
+    },
+    "slow_violator_list": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/nom_slow_1p08V_125C/violator_list.rpt",
+      "sha256": "1dc70c4b63ba9c05923bc77d7663ebeeaaad57a3c0873a72a18a9d089dd0db11",
+      "bytes": 1698
+    },
+    "slow_checks_rpt": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt",
+      "sha256": "b5fc9cffcae9fca394b3d55c517e8c791df0ffc1de25c21e0442a2a03911725e",
+      "bytes": 68274
+    },
+    "antenna_report": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/55-openroad-checkantennas-1/reports/antenna.rpt",
+      "sha256": "06e6692ccdbda3c055b661be0d31ff8915f49a98ab89534c392e9a41e9b57150",
+      "bytes": 8660
+    },
+    "gds": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/67-klayout-streamout/tt_um_protocol_emulator.klayout.gds",
+      "sha256": "f4bdd6a3a8c7fcc6fd2a42f62047ea8d0ef02ced81a1d092139d2afeace3b4bc",
+      "bytes": 39336496
+    },
+    "magic_drc_report": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/71-magic-drc/reports/drc.magic.rpt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "post_route_sta_state": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/state_out.json",
+      "sha256": "650643cac12995d12028885b94c71ec939cf0a5b66cacef0b71a0285d75ede01",
+      "bytes": 12466
+    },
+    "post_route_sta_slow_violator_list": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/nom_slow_1p08V_125C/violator_list.rpt",
+      "sha256": "1dc70c4b63ba9c05923bc77d7663ebeeaaad57a3c0873a72a18a9d089dd0db11",
+      "bytes": 1698
+    },
+    "post_route_sta_slow_checks": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/64-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt",
+      "sha256": "b5fc9cffcae9fca394b3d55c517e8c791df0ffc1de25c21e0442a2a03911725e",
+      "bytes": 68274
+    },
+    "antenna_metrics": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/55-openroad-checkantennas-1/or_metrics_out.json",
+      "sha256": "452a64f21cd94b1ef0fb7dc15ec576526710f3f361c0fd9255701a86bb94c3b1",
+      "bytes": 194
+    },
+    "antenna_summary": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/55-openroad-checkantennas-1/reports/antenna_summary.rpt",
+      "sha256": "df9aa324f39bc6f28e8dccff18f4ba249104106bf53a1e8ae3fc878f3a5c9f65",
+      "bytes": 1716
+    },
+    "ir_drop_report": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/65-openroad-irdropreport/irdrop.rpt",
+      "sha256": "79326c9c010a826c28a2a6fbe13bd002510d9ff05606d8486083c2a2deee6a85",
+      "bytes": 1120
+    },
+    "route_metrics": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/53-openroad-detailedrouting/or_metrics_out.json",
+      "sha256": "e1dea4f8fcecf5b0ea6ffcd3fafb8696f1226c4048c8596e8b5ff487122aae02",
+      "bytes": 3216
+    },
+    "route_drc_xml": {
+      "path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/53-openroad-detailedrouting/tt_um_protocol_emulator.drc.xml",
+      "sha256": "acd5e12a14769b63414aee164ee605abd38e7d0e02944f109837f7e148605b51",
+      "bytes": 177
+    }
+  },
+  "archived_reports": {
+    "detailed_route.log": {
+      "sha256": "84756dc3090443269930224d5c90decee9d9512730add644ee4bed4c3a5e06d2",
+      "bytes": 32216
+    },
+    "detailed_route_drc.xml": {
+      "sha256": "acd5e12a14769b63414aee164ee605abd38e7d0e02944f109837f7e148605b51",
+      "bytes": 177
+    },
+    "detailed_route_metrics.json": {
+      "sha256": "e1dea4f8fcecf5b0ea6ffcd3fafb8696f1226c4048c8596e8b5ff487122aae02",
+      "bytes": 3216
+    },
+    "ir_drop.rpt": {
+      "sha256": "79326c9c010a826c28a2a6fbe13bd002510d9ff05606d8486083c2a2deee6a85",
+      "bytes": 1120
+    },
+    "post_repair_antenna_summary.rpt": {
+      "sha256": "df9aa324f39bc6f28e8dccff18f4ba249104106bf53a1e8ae3fc878f3a5c9f65",
+      "bytes": 1716
+    },
+    "post_route_sta_metrics.json": {
+      "sha256": "ebab458d58fb4efbd5acc4e268767bc98c8a50754aa74f97644a2dd63cbecfa6",
+      "bytes": 2013
+    },
+    "post_route_summary.rpt": {
+      "sha256": "fd1d2fcfe99e2a94763dd5d02d59700bb714522d004883fd96fbcb3f582f18f8",
+      "bytes": 1184
+    },
+    "slow_critical_path_excerpt.rpt": {
+      "sha256": "0082a918c289c636fae003b4b4655abc567a29ce7f715cc21f186dd1a2bbdd2c",
+      "bytes": 10075
+    }
+  },
+  "observed_at_utc": "2026-12-04 05:16 UTC",
+  "final_flow_result": {
+    "slurm_job_id": 3015171,
+    "state": "FAILED",
+    "exit_code": "2:0",
+    "failed_gate": "Magic full-GDS DRC experimental override",
+    "magic_full_gds_count": 116189,
+    "magic_report_sha256": "72a01312abc4bc5ec3abdd82bb1d1ca84b68cda1c3e464764d1dd6a12eacd369",
+    "magic_coordinate_containment": {
+      "inside_macro0": 58099,
+      "inside_macro1": 58090,
+      "outside_or_crossing": 0
+    },
+    "klayout_drc": "0 errors",
+    "lvs": "Circuits match uniquely",
+    "lvs_report_sha256": "a9c0363ebac3ccd1878dcba5757afe1d5e3ec1178637808a38187687ccaa5a5d",
+    "magic_illegal_overlap_errors": 22,
+    "slow_setup_wns_ns": -1.2082495346222506,
+    "slow_setup_tns_ns": -13.843527604974643,
+    "slow_setup_paths": 30,
+    "post_repair_antenna_nets": 2,
+    "post_repair_antenna_pins": 2,
+    "canonical_magic_check_job": 3016070,
+    "canonical_magic_state": "RUNNING",
+    "physical_log_sha256": "6fd8c82c4c25fbc99d3c91ef7b47ee50311dc819412e9a0f2130e9c2ab37a99c"
+  }
+}

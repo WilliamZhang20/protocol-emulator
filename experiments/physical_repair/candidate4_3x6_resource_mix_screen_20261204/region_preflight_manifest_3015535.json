@@ -1,0 +1,55 @@
+{
+  "experiment": "saved-ODB 3x6 hard-region capacity preflight; no physical flow mutation",
+  "slurm_job_id": 3015535,
+  "slurm_state": "FAILED",
+  "slurm_exit_code": "1:0",
+  "runner": "run_region_preflight.sbatch",
+  "runner_sha256": "8ac55ca859bd0a1c6a43c165841a8bca7865d369c810b041ce23b96f0fa517da",
+  "estimator": "../../../odb_mesh_regions.py",
+  "estimator_sha256": "3b128174ada70fbc935fb708457317dd28ede7873fe56606f311f25c3524c073",
+  "log": "region_preflight_16_17.log",
+  "log_sha256": "b088e2245f9419154900dc86a6495ecda3698492063729cf2af35f632c1bf7f9",
+  "settings": {
+    "rows": 3,
+    "cols": 6,
+    "cell_bits": 512,
+    "margin_um": 4.0,
+    "max_fanout": 24,
+    "target_cell_utilization": 0.85,
+    "outside_utilization_limit": 0.85
+  },
+  "variants": {
+    "16active": {
+      "job_id": 3015535,
+      "source_odb": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb",
+      "source_odb_sha256": "5d1dbbab2026d59e8abbe9589bd623b4ca3d8d7d3c4d520d917b65ab0a4b35d5",
+      "preflight_result": {
+        "best_cell_utilization": 1.56,
+        "cell_limit": 0.85,
+        "outside_utilization": 0.99,
+        "outside_limit": 0.85,
+        "assigned_area_um2": 407618,
+        "total_movable_area_um2": 444085,
+        "region_cells": 30799,
+        "unconstrained_instances": 2366,
+        "internal_exit": 1
+      }
+    },
+    "17active": {
+      "job_id": 3015535,
+      "source_odb": "/scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb",
+      "source_odb_sha256": "7dc938aab3a19201f583381d0d85b94622f1ea46be556e3380981631b29a4a0b",
+      "preflight_result": {
+        "best_cell_utilization_reported": 34811.8,
+        "cell_limit": 0.85,
+        "outside_utilization": 4.13,
+        "outside_limit": 0.85,
+        "assigned_area_um2": 437673,
+        "total_movable_area_um2": 473898,
+        "region_cells": 33144,
+        "unconstrained_instances": 2354,
+        "internal_exit": 1
+      }
+    }
+  }
+}

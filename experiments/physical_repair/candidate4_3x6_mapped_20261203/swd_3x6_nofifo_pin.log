@@ -1,0 +1,106 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796292098
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 23760.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 33180.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 42600.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 52020.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 61440.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 70860.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 80280.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+ 89700.00ns INFO     cocotb.tb                          call send8([0x9E]): 471 clocks, host delay 0
+ 99120.00ns INFO     cocotb.tb                          call send8([0xE7]): 471 clocks, host delay 0
+108540.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+117960.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+127380.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+136800.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+146220.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+155640.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+165060.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+174480.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+183900.00ns INFO     cocotb.tb                          call send8([0xA5]): 471 clocks, host delay 0
+194920.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+206080.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+217240.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+228400.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+238300.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+247860.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+257280.00ns INFO     cocotb.tb                          call send8([0xB1]): 471 clocks, host delay 0
+266620.00ns INFO     cocotb.tb                          call receive5([]): 467 clocks, host delay 0
+276180.00ns INFO     cocotb.tb                          call send8([0xF1]): 478 clocks, host delay 0
+285600.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+295020.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+304440.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+309660.00ns INFO     cocotb.tb                          call send1([0x01]): 261 clocks, host delay 0
+319100.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+328520.00ns INFO     cocotb.tb                          call send8([0xBD]): 471 clocks, host delay 0
+339540.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+350700.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+361860.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+373020.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+382920.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+392480.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+392880.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh4tc7_io3_abi_win_T2: test "line reset, switch, DP read, SELECT write and readback" passed
+551200.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+695160.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+839120.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+983080.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+1127040.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+1271000.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+1414960.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+1558920.00ns INFO     cocotb.tb                          call send8([0x9E]): 7198 clocks, host delay 997
+1702880.00ns INFO     cocotb.tb                          call send8([0xE7]): 7198 clocks, host delay 997
+1846840.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+1990800.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2134760.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2278720.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2422680.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2566640.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2710600.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+2854560.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+2998520.00ns INFO     cocotb.tb                          call send8([0xA5]): 7198 clocks, host delay 997
+3164020.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+3329660.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+3495300.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+3660940.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+3826580.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+3970680.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+4114640.00ns INFO     cocotb.tb                          call send8([0xB1]): 7198 clocks, host delay 997
+4280140.00ns INFO     cocotb.tb                          call receive5([]): 8275 clocks, host delay 997
+4424240.00ns INFO     cocotb.tb                          call send8([0xF1]): 7205 clocks, host delay 997
+4568200.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+4712160.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+4856120.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+5000080.00ns INFO     cocotb.tb                          call send1([0x01]): 7198 clocks, host delay 997
+5144060.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+5288020.00ns INFO     cocotb.tb                          call send8([0xBD]): 7198 clocks, host delay 997
+5453520.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+5619160.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+5784800.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+5950440.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+6116080.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+6260180.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+6260580.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh4tc7_io3_abi_win_T2: test "line reset, switch, DP read, SELECT write and readback" passed (host delay 997)
+6260580.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+6260580.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                         ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *******************************************************************************************************
+                                                         ** cocotb_tests.test_chip.chip_compiled_programs   PASS     6260580.00          30.16     207555.70  **
+                                                         *******************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                             6260580.00          30.16     207550.10  **
+                                                         *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6-nofifo-rate/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'

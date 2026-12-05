@@ -1,0 +1,46 @@
+{
+  "stage": "50-openroad-repairantennas complete; before post-GRT STA/detailed route",
+  "scope": "Matched candidate-4 FIFO/default-CTS control and logic-to-TC variant, same stage",
+  "control": {
+    "design__instance__area__stdcell": 543142,
+    "design__instance__count__stdcell": 41210,
+    "design__instance__utilization": 0.531365,
+    "global_route__wirelength": 2752516,
+    "global_route__vias": 97462,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "antenna_diodes_count": 36,
+    "design__instance__area__class:antenna_cell": 195.955,
+    "state_out_sha256": "260c016b81ec88f554590115c77c5dd463e23b9b8fef8dc71025b36a2aed3c25"
+  },
+  "variant": {
+    "design__instance__area__stdcell": 529709,
+    "design__instance__count__stdcell": 39842,
+    "design__instance__utilization": 0.520246,
+    "global_route__wirelength": 2697566,
+    "global_route__vias": 92745,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "antenna_diodes_count": 42,
+    "design__instance__area__class:antenna_cell": 228.614,
+    "state_out_sha256": "0d4b2d408e80cade313e26dc88694e2047835d8c775451a751034cc47499e214"
+  },
+  "delta_variant_minus_control": {
+    "design__instance__area__stdcell": -13433,
+    "design__instance__count__stdcell": -1368,
+    "design__instance__utilization": -0.01111899999999999,
+    "global_route__wirelength": -54950,
+    "global_route__vias": -4717,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "antenna_diodes_count": 6,
+    "design__instance__area__class:antenna_cell": 32.65899999999999,
+    "stdcell_area_percent": -2.4732022196773618,
+    "global_route_wirelength_percent": -1.9963553345375695,
+    "global_route_vias_percent": -4.839835012620308
+  },
+  "limitations": [
+    "Antenna clear is at this OpenROAD pre-DRT checkpoint",
+    "Not final detailed-route DRC, all-corner timing, Magic, PDN, overlap, or LVS"
+  ]
+}

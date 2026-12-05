@@ -1,0 +1,14 @@
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Overflow
+---------------------------------------------------------------------------------------
+Metal1               0             0            0.00%             0 /  0 /  0
+Metal2          191585        111843           58.38%             0 /  1 /  5
+Metal3          236601        151719           64.12%             1 /  0 / 18
+Metal4          185381         16340            8.81%             0 /  1 /  5
+---------------------------------------------------------------------------------------
+Total           613567        279902           45.62%             1 /  2 / 28
+
+[INFO GRT-0018] Total wirelength: 2767629 um
+[INFO GRT-0014] Routed nets: 41087
+[WARNING GRT-0115] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
+[INFO GRT-0303] Global routing runtime

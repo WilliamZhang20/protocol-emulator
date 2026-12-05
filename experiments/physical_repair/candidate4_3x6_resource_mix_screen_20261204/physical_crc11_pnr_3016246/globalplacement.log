@@ -1,0 +1,53 @@
+[WARNING ORD-0032] Invalid thread number specification: None.
+Reading timing models for corner nom_typ_1p20V_25C…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_typ_1p20V_25C.lib'…
+Reading OpenROAD database at '/home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource16_crc11_pnr/30-odb-applydeftemplate/tt_um_protocol_emulator.odb'…
+Reading design constraints file at '/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_chip_pnr.sdc'…
+[INFO] Setting signal min routing layer to: Metal2 and clock min routing layer to Metal2. 
+[INFO] Setting signal max routing layer to: Metal4 and clock max routing layer to Metal4. 
++ global_placement -density 0.4 -routability_driven -pad_right 0 -pad_left 0 -init_wirelength_coef 0.25
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.480  3.780 ) um
+[INFO GPL-0004] CoreBBox: (  2.880  3.780 ) ( 1721.280 706.860 ) um
+[INFO GPL-0036] Movable instances area:     445077.763 um^2
+[INFO GPL-0037] Total instances area:       545014.915 um^2
+[INFO GPL-0035] Pin density area adjust:     61267.332 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:              4810
+[INFO GPL-0007] Movable instances:                3830
+[INFO GPL-0008] Fixed instances:                     2
+[INFO GPL-0009] Dummy instances:                   978
+[INFO GPL-0010] Number of nets:                  33206
+[INFO GPL-0011] Number of pins:                 118923
+[INFO GPL-0012] Die BBox:  (  0.000  0.000 ) ( 1724.160 710.640 ) um
+[INFO GPL-0013] Core BBox: (  2.880  3.780 ) ( 1721.280 706.860 ) um
+[INFO GPL-0016] Core area:                  1208172.672 um^2
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                1208172.672 um^2
+[INFO GPL-0017] Fixed instances area:       1010464.762 um^2
+[INFO GPL-0018] Movable instances area:      60695.210 um^2
+[INFO GPL-0019] Utilization:                    30.699 %
+[INFO GPL-0020] Standard cells area:         60695.210 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0032] ---- Initialize Region: mesh_cell_0
+[INFO GPL-0006] Number of instances:              2499
+[INFO GPL-0007] Movable instances:                2459
+[INFO GPL-0008] Fixed instances:                     0
+[INFO GPL-0009] Dummy instances:                    40
+[INFO GPL-0010] Number of nets:                  33206
+[INFO GPL-0011] Number of pins:                 118923
+[INFO GPL-0012] Die BBox:  (  0.000  0.000 ) ( 1724.160 710.640 ) um
+[INFO GPL-0013] Core BBox: (  2.880  3.780 ) ( 1721.280 706.860 ) um
+[INFO GPL-0016] Core area:                  1208172.672 um^2
+[INFO GPL-0014] Region name: mesh_cell_0.
+[INFO GPL-0015] Region area:                 60627.922 um^2
+[INFO GPL-0017] Fixed instances area:        22716.288 um^2
+[INFO GPL-0018] Movable instances area:      39137.174 um^2
+[INFO GPL-0019] Utilization:                   103.233 %
+[INFO GPL-0020] Standard cells area:         39137.174 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[ERROR GPL-0301] Utilization 103.233 % exceeds 100%.
+Error: gpl.tcl, 88 GPL-0301

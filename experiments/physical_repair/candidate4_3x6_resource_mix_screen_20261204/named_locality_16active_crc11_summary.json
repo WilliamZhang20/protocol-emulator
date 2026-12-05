@@ -1,0 +1,22 @@
+{
+  "job_id": 3015901,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "result": {
+    "mapped": 34,
+    "total": 34
+  },
+  "summary": {
+    "mean_critical_hops": 0.7941176470588235,
+    "max_critical_hops": 2,
+    "mean_track_wires": 3.8823529411764706,
+    "max_track_wires": 19
+  },
+  "compiler_git_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+  "compiler_worktree_dirty": true,
+  "runner_sha256": "e179b693b76e2100b35c109244c5127b010dc1bc2c6e0e15eb6d40aa5fea2d08",
+  "source_file": "named_locality_16active_crc11.json",
+  "source_sha256": "adf78f92fbc36540f900a399f9f03b5c498881253ce48a239c6f14838a3f72fd",
+  "screen_only": true,
+  "pnr_launched": false
+}

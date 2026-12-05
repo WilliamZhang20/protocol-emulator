@@ -1,0 +1,30 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796291990
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 46200.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+149040.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh4tc7_io3_abi_win_T2: test "256 stored bytes at two-cycle bit rate" passed
+235140.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+337980.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh4tc7_io3_abi_win_T2: test "256 stored bytes at two-cycle bit rate" passed (host delay 997)
+337980.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+337980.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   PASS      337980.00           1.65     204542.19  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                              337980.00           1.65     204456.01  **
+                                                        *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6-nofifo-rate/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'

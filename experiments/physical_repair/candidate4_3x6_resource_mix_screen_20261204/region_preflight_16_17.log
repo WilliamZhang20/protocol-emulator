@@ -1,0 +1,105 @@
+PREFLIGHT 16active ODB /scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] mesh regions: 2 placement blockages removed for global placement
+[INFO] mesh regions: 33165 movable instances, 17763 seeded, 30799 in mesh cells (407618 um2 of 444085), 2366 unconstrained
+[INFO] mesh regions: cell 0 assigned stdcell area 126157 um2, 7742 instances
+[INFO] mesh regions: cell 1 assigned stdcell area 15988 um2, 1423 instances
+[INFO] mesh regions: cell 2 assigned stdcell area 15328 um2, 1358 instances
+[INFO] mesh regions: cell 3 assigned stdcell area 15431 um2, 1368 instances
+[INFO] mesh regions: cell 4 assigned stdcell area 15328 um2, 1378 instances
+[INFO] mesh regions: cell 5 assigned stdcell area 0 um2, 0 instances
+[INFO] mesh regions: cell 6 assigned stdcell area 14742 um2, 1318 instances
+[INFO] mesh regions: cell 7 assigned stdcell area 25256 um2, 1865 instances
+[INFO] mesh regions: cell 8 assigned stdcell area 30036 um2, 2151 instances
+[INFO] mesh regions: cell 9 assigned stdcell area 16021 um2, 1432 instances
+[INFO] mesh regions: cell 10 assigned stdcell area 41316 um2, 3288 instances
+[INFO] mesh regions: cell 11 assigned stdcell area 4336 um2, 315 instances
+[INFO] mesh regions: cell 12 assigned stdcell area 6840 um2, 619 instances
+[INFO] mesh regions: cell 13 assigned stdcell area 29978 um2, 2205 instances
+[INFO] mesh regions: cell 14 assigned stdcell area 0 um2, 0 instances
+[INFO] mesh regions: cell 15 assigned stdcell area 18714 um2, 1604 instances
+[INFO] mesh regions: cell 16 assigned stdcell area 15036 um2, 1333 instances
+[INFO] mesh regions: cell 17 assigned stdcell area 17110 um2, 1400 instances
+[INFO] mesh regions: core 1208173 um2, blocked 98838 um2, taps 0 um2, GPL blockage charge 22398 um2 per region (2 rectangles), cells 407618 um2, outside 36468 um2
+[INFO] mesh regions: channel 8 um: worst cell region 1.40, outside logic inf
+[INFO] mesh regions: channel 10 um: worst cell region 1.44, outside logic inf
+[INFO] mesh regions: channel 12 um: worst cell region 1.48, outside logic 4.16
+[INFO] mesh regions: channel 14 um: worst cell region 1.52, outside logic 1.59
+[INFO] mesh regions: channel 16 um: worst cell region 1.56, outside logic 0.99
+[INFO] mesh regions: channel 18 um: worst cell region 1.60, outside logic 0.72
+[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's accounting (best cell utilization 1.56/0.85, outside utilization 0.99/0.85); refusing infeasible fences
+PREFLIGHT_EXIT 16active 1
+PREFLIGHT 17active ODB /scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] mesh regions: 2 placement blockages removed for global placement
+[INFO] mesh regions: 35498 movable instances, 19029 seeded, 33144 in mesh cells (437673 um2 of 473898), 2354 unconstrained
+[INFO] mesh regions: cell 0 assigned stdcell area 127757 um2, 8055 instances
+[INFO] mesh regions: cell 1 assigned stdcell area 15716 um2, 1385 instances
+[INFO] mesh regions: cell 2 assigned stdcell area 16010 um2, 1403 instances
+[INFO] mesh regions: cell 3 assigned stdcell area 15011 um2, 1325 instances
+[INFO] mesh regions: cell 4 assigned stdcell area 15568 um2, 1379 instances
+[INFO] mesh regions: cell 5 assigned stdcell area 25300 um2, 1757 instances
+[INFO] mesh regions: cell 6 assigned stdcell area 14717 um2, 1294 instances
+[INFO] mesh regions: cell 7 assigned stdcell area 25505 um2, 1838 instances
+[INFO] mesh regions: cell 8 assigned stdcell area 30010 um2, 2184 instances
+[INFO] mesh regions: cell 9 assigned stdcell area 16406 um2, 1476 instances
+[INFO] mesh regions: cell 10 assigned stdcell area 43126 um2, 3469 instances
+[INFO] mesh regions: cell 11 assigned stdcell area 4326 um2, 291 instances
+[INFO] mesh regions: cell 12 assigned stdcell area 7241 um2, 660 instances
+[INFO] mesh regions: cell 13 assigned stdcell area 29103 um2, 2141 instances
+[INFO] mesh regions: cell 14 assigned stdcell area 0 um2, 0 instances
+[INFO] mesh regions: cell 15 assigned stdcell area 19175 um2, 1751 instances
+[INFO] mesh regions: cell 16 assigned stdcell area 15682 um2, 1388 instances
+[INFO] mesh regions: cell 17 assigned stdcell area 17021 um2, 1348 instances
+[INFO] mesh regions: core 1208173 um2, blocked 98838 um2, taps 0 um2, GPL blockage charge 22398 um2 per region (2 rectangles), cells 437673 um2, outside 36224 um2
+[INFO] mesh regions: channel 8 um: worst cell region 34811.80, outside logic inf
+[INFO] mesh regions: channel 10 um: worst cell region 34811.80, outside logic inf
+[INFO] mesh regions: channel 12 um: worst cell region 34811.80, outside logic 4.13
+[INFO] mesh regions: channel 14 um: worst cell region 34811.80, outside logic 1.58
+[INFO] mesh regions: channel 16 um: worst cell region 34811.80, outside logic 0.98
+[INFO] mesh regions: channel 18 um: worst cell region 34811.80, outside logic 0.71
+[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's accounting (best cell utilization 34811.80/0.85, outside utilization 4.13/0.85); refusing infeasible fences
+PREFLIGHT_EXIT 17active 1
+
+scontrol show job 3015535
+JobId=3015535 JobName=mesh3x6-regions
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=11492317 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=1:0
+   RunTime=00:00:19 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-03T23:26:23 EligibleTime=2026-12-03T23:26:23
+   AccrueTime=2026-12-03T23:26:23
+   StartTime=2026-12-03T23:26:42 EndTime=2026-12-03T23:27:01 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-03T23:26:42 Scheduler=Main
+   Partition=debug AllocNode:Sid=tri-login01:2020508
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0012
+   BatchHost=tri0012
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_region_preflight-3015535.log
+   TresPerTask=cpu=1
+
+sacct -j 3015535
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3015535      mesh3x6-r+ def-yashp+   00:00:19                         00:00:00   00:00:00      0:0 
+3015535.bat+      batch def-yashp+   00:00:19                         00:00:00   00:00:00      0:0 
+3015535.ext+     extern def-yashp+   00:00:19                         00:00:00   00:00:00      0:0 
+

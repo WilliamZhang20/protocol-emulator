@@ -1,0 +1,402 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f /scratch/wzhang20/eda/candidate4_3x6_16active_crc11/pin_results.xml
+"make" -f Makefile /scratch/wzhang20/eda/candidate4_3x6_16active_crc11/pin_results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f /scratch/wzhang20/eda/candidate4_3x6_16active_crc11/pin_results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE=chip_compiled_programs COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /scratch/wzhang20/eda/candidate4_3x6_16active_crc11/pin_sim_build/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.051 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796363284
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 96075.00ns INFO     cocotb.tb                          call transmit([]): 2958 clocks, host delay 0
+ 96575.00ns INFO     cocotb.tb                          host polls=0
+ 96575.00ns INFO     cocotb.tb                          crc_link_trace.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "profile direct CRC events on a complete Ethernet frame" passed
+267175.00ns INFO     cocotb.tb                          call transmit([]): 5938 clocks, host delay 997
+267675.00ns INFO     cocotb.tb                          host polls=0
+267675.00ns INFO     cocotb.tb                          crc_link_trace.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "profile direct CRC events on a complete Ethernet frame" passed (host delay 997)
+378325.00ns INFO     cocotb.tb                          host polls=0
+378325.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "receives a frame with its boundary and FCS" passed
+539075.00ns INFO     cocotb.tb                          host polls=0
+539075.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "receives frames back to back" passed
+632650.00ns INFO     cocotb.tb                          host polls=0
+632650.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "flags a frame whose FCS is wrong" passed
+48669125.00ns INFO     cocotb.tb                          call transmit([]): 1920069 clocks, host delay 0
+48669650.00ns INFO     cocotb.tb                          host polls=0
+48669650.00ns INFO     cocotb.tb                          ethernet_tx_coded.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "real-time link pulses and a stored frame" passed
+96706125.00ns INFO     cocotb.tb                          call transmit([]): 1920069 clocks, host delay 0
+144706300.00ns INFO     cocotb.tb                          call transmit([]): 1920006 clocks, host delay 0
+144706825.00ns INFO     cocotb.tb                          host polls=0
+144706825.00ns INFO     cocotb.tb                          ethernet_tx_coded.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "repeated sessions restart CRC and framing" passed
+144772345.00ns INFO     cocotb.tb                          host polls=0
+144772345.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "acknowledges its address and passes the data bytes" passed
+144860005.00ns INFO     cocotb.tb                          host polls=0
+144860005.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "another address is not acknowledged and nothing is stored" passed
+145005245.00ns INFO     cocotb.tb                          host polls=0
+145005245.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "a repeated START readdresses within one transaction" passed
+145037625.00ns INFO     cocotb.tb                          host polls=0
+145037625.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "a fast bus: 12 clocks per SCL period" passed
+145112665.00ns INFO     cocotb.tb                          host polls=0
+145112665.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "acknowledges its address and passes the data bytes written" passed
+145200305.00ns INFO     cocotb.tb                          host polls=0
+145200305.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends the armed bytes to a read" passed
+145340745.00ns INFO     cocotb.tb                          host polls=0
+145340745.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "a register read: write the register number, repeated START, read" passed
+145437925.00ns INFO     cocotb.tb                          host polls=0
+145437925.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "another address is answered neither way" passed
+145508585.00ns INFO     cocotb.tb                          host polls=0
+145508585.00ns INFO     cocotb.tb                          i2c_uart_tx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "I2C writes and a UART transmission at the same time" passed
+145602005.00ns INFO     cocotb.tb                          host polls=0
+145602005.00ns INFO     cocotb.tb                          i2c_uart_tx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "a slow I2C bus beside a long UART stream" passed
+145625565.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+145634205.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145642845.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145651485.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145660125.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145668765.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145677405.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145686045.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145694685.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145707525.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145720365.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145733205.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145746045.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 642 clocks, host delay 0
+145754685.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145763325.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145763725.00ns INFO     cocotb.tb                          host polls=0
+145763725.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "reset and read a 32-bit IDCODE" passed
+145985845.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+146193045.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146400245.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146607445.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146814645.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+147021845.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147229045.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+147436245.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147643445.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147850645.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148057845.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148265045.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148472245.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 10360 clocks, host delay 997
+148679445.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+148886645.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+148887045.00ns INFO     cocotb.tb                          host polls=0
+148887045.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "reset and read a 32-bit IDCODE" passed (host delay 997)
+148910605.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+148919245.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148927885.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148936525.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148945165.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148953805.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148962445.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148971085.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148979725.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148988365.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148997005.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149005645.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 432 clocks, host delay 0
+149014285.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149022925.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 432 clocks, host delay 0
+149031565.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149040205.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149048845.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149057485.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149066125.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149078965.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 642 clocks, host delay 0
+149087605.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149096245.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149104905.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149113545.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149122185.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149135025.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 642 clocks, host delay 0
+149143665.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149152305.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149152725.00ns INFO     cocotb.tb                          host polls=0
+149152725.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "select IR and write and read the user DR" passed
+149374845.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+149582045.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+149789245.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+149996445.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150203645.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150410845.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+150618045.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150825245.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+151032445.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151239645.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151446845.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151654045.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 10360 clocks, host delay 997
+151861245.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+152068445.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 10360 clocks, host delay 997
+152275645.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+152482845.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+152690045.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+152897245.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153104445.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153311645.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 10360 clocks, host delay 997
+153518845.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+153726045.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153933265.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+154140465.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154347665.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154554865.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 10360 clocks, host delay 997
+154762065.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+154969265.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154969685.00ns INFO     cocotb.tb                          host polls=0
+154969685.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "select IR and write and read the user DR" passed (host delay 997)
+155052085.00ns INFO     cocotb.tb                          host polls=0
+155052085.00ns INFO     cocotb.tb                          loopback.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "bytes come back" passed
+155098165.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+155508185.00ns INFO     cocotb.tb                          host polls=0
+155508185.00ns INFO     cocotb.tb                          memory_bandwidth.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at sustained UART rate" passed
+155594145.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156004165.00ns INFO     cocotb.tb                          host polls=0
+156004165.00ns INFO     cocotb.tb                          memory_bandwidth.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at sustained UART rate" passed (host delay 997)
+156050245.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+156153085.00ns INFO     cocotb.tb                          host polls=0
+156153085.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at two-cycle bit rate" passed
+156239045.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156341885.00ns INFO     cocotb.tb                          host polls=0
+156341885.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at two-cycle bit rate" passed (host delay 997)
+156387965.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+156593185.00ns INFO     cocotb.tb                          host polls=0
+156593185.00ns INFO     cocotb.tb                          memory_bandwidth_fast.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at four-cycle bit rate" passed
+156679145.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156884365.00ns INFO     cocotb.tb                          host polls=0
+156884365.00ns INFO     cocotb.tb                          memory_bandwidth_fast.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "256 stored bytes at four-cycle bit rate" passed (host delay 997)
+156888865.00ns INFO     cocotb.tb                          call wait_for_high([]): 74 clocks, host delay 0
+156889265.00ns INFO     cocotb.tb                          host polls=0
+156889265.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "actor takes the high transition" passed
+156913705.00ns INFO     cocotb.tb                          call wait_for_high([]): 1071 clocks, host delay 997
+156914105.00ns INFO     cocotb.tb                          host polls=0
+156914105.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "actor takes the high transition" passed (host delay 997)
+156918605.00ns INFO     cocotb.tb                          call wait_for_low([]): 74 clocks, host delay 0
+156919005.00ns INFO     cocotb.tb                          host polls=0
+156919005.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "actor takes the low transition" passed
+156943445.00ns INFO     cocotb.tb                          call wait_for_low([]): 1071 clocks, host delay 997
+156943845.00ns INFO     cocotb.tb                          host polls=0
+156943845.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "actor takes the low transition" passed (host delay 997)
+156970765.00ns INFO     cocotb.tb                          host polls=0
+156970765.00ns INFO     cocotb.tb                          protocol_control_controller.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "controller backend advances protocol and starts the shifter" passed
+156996405.00ns INFO     cocotb.tb                          host polls=0
+156996405.00ns INFO     cocotb.tb                          protocol_control_extended_actor.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "extended actor advances a five-state protocol and starts the shifter" passed
+157002025.00ns INFO     cocotb.tb                          call wait_for_action([]): 74 clocks, host delay 0
+157002425.00ns INFO     cocotb.tb                          host polls=0
+157002425.00ns INFO     cocotb.tb                          protocol_control_extended_actor_fast.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "extended actor handles consecutive one-cycle pulses" passed
+157027985.00ns INFO     cocotb.tb                          call wait_for_action([]): 1071 clocks, host delay 997
+157028385.00ns INFO     cocotb.tb                          host polls=0
+157028385.00ns INFO     cocotb.tb                          protocol_control_extended_actor_fast.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "extended actor handles consecutive one-cycle pulses" passed (host delay 997)
+159799045.00ns INFO     cocotb.tb                          host polls=0
+159799045.00ns INFO     cocotb.tb                          ps2.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "keyboard make and break codes" passed
+163319085.00ns INFO     cocotb.tb                          host polls=0
+163319085.00ns INFO     cocotb.tb                          ps2.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "all-zero all-one and alternating data at another clock rate" passed
+166099965.00ns INFO     cocotb.tb                          host polls=0
+166099965.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "scan codes still arrive" passed
+170666225.00ns INFO     cocotb.tb                          host polls=0
+170666225.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends a command and gets the keyboard's acknowledge" passed
+174500585.00ns INFO     cocotb.tb                          host polls=0
+174500585.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "commands between scan codes" passed
+174534885.00ns INFO     cocotb.tb                          call transfer([0xA5, 0x3C, 0x81]): 794 clocks, host delay 0
+174535305.00ns INFO     cocotb.tb                          host polls=0
+174535305.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "exchanges bytes with a device" passed
+174741505.00ns INFO     cocotb.tb                          call transfer([0xA5, 0x3C, 0x81]): 9389 clocks, host delay 997
+174741925.00ns INFO     cocotb.tb                          host polls=0
+174741925.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "exchanges bytes with a device" passed (host delay 997)
+174770025.00ns INFO     cocotb.tb                          call transfer([0x10]): 484 clocks, host delay 0
+174783485.00ns INFO     cocotb.tb                          call transfer([0x20, 0x30]): 673 clocks, host delay 0
+174783905.00ns INFO     cocotb.tb                          host polls=0
+174783905.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "back-to-back transactions" passed
+174989305.00ns INFO     cocotb.tb                          call transfer([0x10]): 9349 clocks, host delay 997
+175176825.00ns INFO     cocotb.tb                          call transfer([0x20, 0x30]): 9376 clocks, host delay 997
+175177245.00ns INFO     cocotb.tb                          host polls=0
+175177245.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "back-to-back transactions" passed (host delay 997)
+175210245.00ns INFO     cocotb.tb                          host polls=0
+175210245.00ns INFO     cocotb.tb                          spi_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "answers a command with the armed bytes" passed
+175246965.00ns INFO     cocotb.tb                          host polls=0
+175246965.00ns INFO     cocotb.tb                          spi_target.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "transactions back to back, each its own packet" passed
+175258325.00ns INFO     cocotb.tb                          call send([]): 200 clocks, host delay 0
+175364745.00ns INFO     cocotb.tb                          call send_again([]): 200 clocks, host delay 0
+175470185.00ns INFO     cocotb.tb                          call single([]): 151 clocks, host delay 0
+175483405.00ns INFO     cocotb.tb                          host polls=0
+175483405.00ns INFO     cocotb.tb                          stored_bytes.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "stored bytes stream through FIFO backpressure and can be replayed" passed
+175534645.00ns INFO     cocotb.tb                          call send([]): 2194 clocks, host delay 997
+175680945.00ns INFO     cocotb.tb                          call send_again([]): 2194 clocks, host delay 997
+175826265.00ns INFO     cocotb.tb                          call single([]): 2145 clocks, host delay 997
+175839485.00ns INFO     cocotb.tb                          host polls=0
+175839485.00ns INFO     cocotb.tb                          stored_bytes.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "stored bytes stream through FIFO backpressure and can be replayed" passed (host delay 997)
+175863125.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175872545.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175881965.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175891385.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175900805.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175910225.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175919645.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175929065.00ns INFO     cocotb.tb                          call send8([0x9E]): 471 clocks, host delay 0
+175938485.00ns INFO     cocotb.tb                          call send8([0xE7]): 471 clocks, host delay 0
+175947905.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175957325.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175966745.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175976165.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175985585.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175995005.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+176004425.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+176013845.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176023265.00ns INFO     cocotb.tb                          call send8([0xA5]): 471 clocks, host delay 0
+176034285.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+176045445.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176056605.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176067765.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176077665.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+176087225.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+176096645.00ns INFO     cocotb.tb                          call send8([0xB1]): 471 clocks, host delay 0
+176105985.00ns INFO     cocotb.tb                          call receive5([]): 467 clocks, host delay 0
+176115545.00ns INFO     cocotb.tb                          call send8([0xF1]): 478 clocks, host delay 0
+176124965.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176134385.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176143805.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176149025.00ns INFO     cocotb.tb                          call send1([0x01]): 261 clocks, host delay 0
+176158465.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176167885.00ns INFO     cocotb.tb                          call send8([0xBD]): 471 clocks, host delay 0
+176178905.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+176190065.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176201225.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176212385.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176222285.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+176231845.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+176232245.00ns INFO     cocotb.tb                          host polls=0
+176232245.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "line reset, switch, DP read, SELECT write and readback" passed
+176390425.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176534385.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176678345.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176822305.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176966265.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177110225.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177254185.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177398145.00ns INFO     cocotb.tb                          call send8([0x9E]): 7198 clocks, host delay 997
+177542105.00ns INFO     cocotb.tb                          call send8([0xE7]): 7198 clocks, host delay 997
+177686065.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177830025.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177973985.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178117945.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178261905.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178405865.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178549825.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178693785.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+178837745.00ns INFO     cocotb.tb                          call send8([0xA5]): 7198 clocks, host delay 997
+179003245.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+179168885.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179334525.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179500165.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179665805.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+179809905.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+179953865.00ns INFO     cocotb.tb                          call send8([0xB1]): 7198 clocks, host delay 997
+180119365.00ns INFO     cocotb.tb                          call receive5([]): 8275 clocks, host delay 997
+180263465.00ns INFO     cocotb.tb                          call send8([0xF1]): 7205 clocks, host delay 997
+180407425.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180551385.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180695345.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180839305.00ns INFO     cocotb.tb                          call send1([0x01]): 7198 clocks, host delay 997
+180983285.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+181127245.00ns INFO     cocotb.tb                          call send8([0xBD]): 7198 clocks, host delay 997
+181292745.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+181458385.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181624025.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181789665.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181955305.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+182099405.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+182099805.00ns INFO     cocotb.tb                          host polls=0
+182099805.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "line reset, switch, DP read, SELECT write and readback" passed (host delay 997)
+182155485.00ns INFO     cocotb.tb                          host polls=0
+182155485.00ns INFO     cocotb.tb                          uart.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "loopback" passed
+182223445.00ns INFO     cocotb.tb                          host polls=0
+182223445.00ns INFO     cocotb.tb                          uart.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "talks to a terminal" passed
+182292425.00ns INFO     cocotb.tb                          host polls=33
+182292425.00ns INFO     cocotb.tb                          uart_pair_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "both receive at once" passed
+182330585.00ns INFO     cocotb.tb                          host polls=0
+182330585.00ns INFO     cocotb.tb                          uart_pair_tx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "each sends alone" passed
+182411985.00ns INFO     cocotb.tb                          host polls=0
+182411985.00ns INFO     cocotb.tb                          uart_pair_tx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "both stream at once" passed
+182497665.00ns INFO     cocotb.tb                          host polls=45
+182497665.00ns INFO     cocotb.tb                          uart_trio.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "all three ports at once" passed
+182597225.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 3189 clocks, host delay 0
+182597645.00ns INFO     cocotb.tb                          host polls=0
+182597645.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends a data packet" passed
+182777165.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 7187 clocks, host delay 997
+182777585.00ns INFO     cocotb.tb                          host polls=0
+182777585.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends a data packet" passed (host delay 997)
+182893385.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 4001 clocks, host delay 0
+182922305.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 1446 clocks, host delay 0
+182922725.00ns INFO     cocotb.tb                          host polls=0
+182922725.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends packets back to back" passed
+183118485.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 7999 clocks, host delay 997
+183226945.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 5423 clocks, host delay 997
+183227365.00ns INFO     cocotb.tb                          host polls=0
+183227365.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "sends packets back to back" passed (host delay 997)
+183362625.00ns INFO     cocotb.tb                          host polls=0
+183362625.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "acknowledges a good data packet on its own" passed
+183550945.00ns INFO     cocotb.tb                          host polls=0
+183550945.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "answers with whatever the firmware armed" passed
+183712925.00ns INFO     cocotb.tb                          host polls=0
+183712925.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "answers only data packets: every packet on the bus, the answer included" passed
+183839605.00ns INFO     cocotb.tb                          host polls=0
+183839605.00ns INFO     cocotb.tb                          usb_device_in.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "answers an IN token with the armed data packet and its CRC16" passed
+184094165.00ns INFO     cocotb.tb                          host polls=0
+184094165.00ns INFO     cocotb.tb                          usb_device_in.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "answers only IN, with stuffed data and an empty data packet" passed
+184199805.00ns INFO     cocotb.tb                          host polls=0
+184199805.00ns INFO     cocotb.tb                          usb_device_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "receives tokens, data and a handshake with their boundaries" passed
+184345485.00ns INFO     cocotb.tb                          host polls=0
+184345485.00ns INFO     cocotb.tb                          usb_device_rx.mesh_3x6_sh3tc7_io2_logic3_crc11_T2: test "a SETUP transaction and a stuffed data packet back to back" passed
+184345485.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+184345485.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                           ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *******************************************************************************************************
+                                                           ** cocotb_tests.test_chip.chip_compiled_programs   PASS   184345485.00         816.91     225662.49  **
+                                                           *******************************************************************************************************
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0                           184345485.00         816.92     225658.89  **
+                                                           *******************************************************************************************************
+-Info: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+
+scontrol show job 3016066
+JobId=3016066 JobName=pin3x6-crc11
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=11473620 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:13:51 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-04T00:47:49 EligibleTime=2026-12-04T00:47:49
+   AccrueTime=2026-12-04T00:47:49
+   StartTime=2026-12-04T00:47:50 EndTime=2026-12-04T01:01:41 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-04T00:47:50 Scheduler=Main
+   Partition=debug AllocNode:Sid=tri-login01:2532109
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0028
+   BatchHost=tri0028
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_pin.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_pin.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_pin.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_pin.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pin-3016066.log
+   TresPerTask=cpu=1
+
+sacct -j 3016066
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3016066      pin3x6-cr+ def-yashp+   00:13:51                         00:00:00   00:00:00      0:0 
+3016066.bat+      batch def-yashp+   00:13:51                         00:00:00   00:00:00      0:0 
+3016066.ext+     extern def-yashp+   00:13:51                         00:00:00   00:00:00      0:0 
+

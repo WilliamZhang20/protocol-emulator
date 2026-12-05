@@ -1,0 +1,10 @@
+read_verilog -lib src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v
+read_verilog -lib tools/blackbox/sg13cmos5l_buf_1.v tools/blackbox/sg13cmos5l_buf_4.v tools/blackbox/sg13cmos5l_dfrbpq_1.v tools/blackbox/sg13cmos5l_dlhrq_1.v
+read_verilog src/project.v src/mesh_host.v src/mesh_cfg.v src/mesh_soc.v src/mesh.v src/ctx_switch.v src/io_tile.v src/wnet.v src/grid_timer.v src/fabric_shifter.v src/fabric_crc.v src/fabric_counter.v src/config_bank.v src/grid_stream_tiles.v src/grid_stream_memory.v src/memory_tiles.v src/program_memory.v
+hierarchy -check -top tt_um_protocol_emulator
+synth -top tt_um_protocol_emulator -flatten -noabc
+check -assert
+dfflibmap -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+abc -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+clean
+stat -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib

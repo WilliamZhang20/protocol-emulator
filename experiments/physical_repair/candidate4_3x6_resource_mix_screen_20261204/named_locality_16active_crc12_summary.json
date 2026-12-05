@@ -1,0 +1,23 @@
+{
+  "job_id": 3015791,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "result": {
+    "mapped": 32,
+    "total": 34
+  },
+  "summary": {
+    "mean_critical_hops": 0.5,
+    "max_critical_hops": 2,
+    "mean_track_wires": 2.6875,
+    "max_track_wires": 17
+  },
+  "unmapped_workloads": [
+    "usb",
+    "usb_device_in"
+  ],
+  "source_file": "named_locality_16active_crc12.json",
+  "source_sha256": "ab63a53fea759c7a185aec4b2c85a36ceedbbd75e25933c0e010d3dab508440e",
+  "screen_only": true,
+  "pnr_launched": false
+}

@@ -1,0 +1,3897 @@
+{
+    "STD_CELL_LIBRARY": "sg13cmos5l_stdcell",
+    "PAD_CELL_LIBRARY": "sg13cmos5l_io",
+    "VDD_PIN": "VPWR",
+    "GND_PIN": "VGND",
+    "TECH_LEFS": {
+        "nom_*": "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
+        "min_*": "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef",
+        "max_*": "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.lef"
+    },
+    "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
+    "DEFAULT_MAX_TRAN": null,
+    "DEFAULT_CORNER": "nom_typ_1p20V_25C",
+    "STA_CORNERS": [
+        "nom_fast_1p32V_m40C",
+        "nom_slow_1p08V_125C",
+        "nom_typ_1p20V_25C"
+    ],
+    "RT_MIN_LAYER": "Metal2",
+    "RT_MAX_LAYER": "Metal4",
+    "SCL_GROUND_PINS": [
+        "VSS"
+    ],
+    "SCL_POWER_PINS": [
+        "VDD"
+    ],
+    "TRISTATE_CELLS": [
+        "sg13cmos5l_ebufn_*",
+        "sg13cmos5l_einvn_*"
+    ],
+    "FILL_CELLS": [
+        "sg13cmos5l_fill_1",
+        "sg13cmos5l_fill_2"
+    ],
+    "DECAP_CELLS": [
+        "sg13cmos5l_decap_*"
+    ],
+    "CELL_LIBS": {
+        "nom_typ_1p20V_25C": [
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib"
+        ],
+        "nom_fast_1p32V_m40C": [
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib",
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_fast_1p32V_3p6V_m40C.lib"
+        ],
+        "nom_slow_1p08V_125C": [
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib",
+            "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_slow_1p08V_3p0V_125C.lib"
+        ]
+    },
+    "CELL_LEFS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef"
+    ],
+    "CELL_GDS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/gds/sg13cmos5l_stdcell.gds"
+    ],
+    "CELL_VERILOG_MODELS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v"
+    ],
+    "CELL_BB_VERILOG_MODELS": null,
+    "CELL_SPICE_MODELS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/spice/sg13cmos5l_stdcell.spice"
+    ],
+    "CELL_CDLS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/cdl/sg13cmos5l_stdcell.cdl"
+    ],
+    "SYNTH_EXCLUDED_CELL_FILE": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/synth_exclude.cells",
+    "PNR_EXCLUDED_CELL_FILE": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/pnr_exclude.cells",
+    "OUTPUT_CAP_LOAD": 6,
+    "MAX_FANOUT_CONSTRAINT": 10,
+    "MAX_TRANSITION_CONSTRAINT": null,
+    "MAX_CAPACITANCE_CONSTRAINT": null,
+    "CLOCK_UNCERTAINTY_CONSTRAINT": 0.25,
+    "CLOCK_TRANSITION_CONSTRAINT": 0.15,
+    "TIME_DERATING_CONSTRAINT": 5,
+    "IO_DELAY_CONSTRAINT": 20,
+    "SYNTH_DRIVING_CELL": "sg13cmos5l_buf_4/X",
+    "SYNTH_CLK_DRIVING_CELL": null,
+    "SYNTH_TIEHI_CELL": "sg13cmos5l_tiehi/L_HI",
+    "SYNTH_TIELO_CELL": "sg13cmos5l_tielo/L_LO",
+    "SYNTH_BUFFER_CELL": "sg13cmos5l_buf_1/A/X",
+    "PLACE_SITE": "CoreSite",
+    "CELL_PAD_EXCLUDE": [
+        "sg13cmos5l_fill_*",
+        "sg13cmos5l_decap_*"
+    ],
+    "DIODE_CELL": "sg13cmos5l_antennanp/A",
+    "WELLTAP_CELL": null,
+    "ENDCAP_CELL": null,
+    "DESIGN_DIR": "/home/runner/work/protocol-emulator/protocol-emulator/src",
+    "PDK_ROOT": "/home/runner/pdk",
+    "DESIGN_NAME": "tt_um_protocol_emulator",
+    "PDK": "ihp-sg13cmos5l",
+    "CLOCK_PERIOD": 20,
+    "CLOCK_PORT": "clk",
+    "CLOCK_NET": null,
+    "VDD_NETS": null,
+    "GND_NETS": null,
+    "DIE_AREA": [
+        0,
+        0,
+        1724.16,
+        710.64
+    ],
+    "EXTRA_EXCLUDED_CELLS": null,
+    "MACROS": {
+        "RM_IHPSG13_1P_1024x8_c2_bm_bist": {
+            "gds": [
+                "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_1024x8_c2_bm_bist.gds"
+            ],
+            "lef": [
+                "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_1024x8_c2_bm_bist.lef"
+            ],
+            "instances": {
+                "fabric.memory.bank0.ram.sram": {
+                    "location": [
+                        2.88,
+                        81
+                    ],
+                    "orientation": "N",
+                    "array": null
+                },
+                "fabric.memory.bank1.ram.sram": {
+                    "location": [
+                        1574.4,
+                        81
+                    ],
+                    "orientation": "N",
+                    "array": null
+                }
+            },
+            "vh": [],
+            "nl": [
+                "/home/runner/work/protocol-emulator/protocol-emulator/src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v"
+            ],
+            "pnl": [],
+            "spef": {},
+            "lib": {
+                "nom_typ_1p20V_25C": [
+                    "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_typ_1p20V_25C.lib"
+                ],
+                "nom_fast_1p32V_m40C": [
+                    "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_fast_1p32V_m55C.lib"
+                ],
+                "nom_slow_1p08V_125C": [
+                    "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_slow_1p08V_125C.lib"
+                ]
+            },
+            "spice": [
+                "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/cdl/RM_IHPSG13_1P_1024x8_c2_bm_bist.cdl"
+            ],
+            "sdf": {},
+            "json_h": null
+        }
+    },
+    "EXTRA_LEFS": null,
+    "EXTRA_VERILOG_MODELS": null,
+    "EXTRA_SPICE_MODELS": null,
+    "EXTRA_CDLS": null,
+    "EXTRA_LIBS": null,
+    "EXTRA_GDS": null,
+    "FALLBACK_SDC": "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/scripts/base.sdc",
+    "PAD_LIBS": {},
+    "PAD_LEFS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lef/sg13cmos5l_io.lef"
+    ],
+    "PAD_GDS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/gds/sg13cmos5l_io.gds"
+    ],
+    "PAD_VERILOG_MODELS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v"
+    ],
+    "PAD_SPICE_MODELS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/spice/sg13cmos5l_io.spi"
+    ],
+    "PAD_CDLS": [
+        "/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/cdl/sg13cmos5l_io.cdl"
+    ],
+    "PAD_CORNER": [
+        "sg13cmos5l_Corner"
+    ],
+    "PAD_FILLERS": [
+        "sg13cmos5l_Filler10000",
+        "sg13cmos5l_Filler4000",
+        "sg13cmos5l_Filler2000",
+        "sg13cmos5l_Filler1000",
+        "sg13cmos5l_Filler400",
+        "sg13cmos5l_Filler200"
+    ],
+    "PAD_SITE_NAME": "sg13cmos5l_ioSite",
+    "PAD_CORNER_SITE_NAME": "sg13cmos5l_cornerSite",
+    "PAD_FAKE_SITES": null,
+    "PAD_BONDPAD_NAME": "bondpad_70x70",
+    "PAD_BONDPAD_WIDTH": 70,
+    "PAD_BONDPAD_HEIGHT": 70,
+    "PAD_BONDPAD_OFFSETS": {
+        "sg13cmos5l_IOPad*": [
+            5,
+            -70
+        ]
+    },
+    "PAD_PLACE_IO_TERMINALS": null,
+    "PAD_EDGE_SPACING": 140,
+    "PAD_ROTATION_HORIZONTAL": "R0",
+    "PAD_ROTATION_VERTICAL": "R0",
+    "PAD_ROTATION_CORNER": "R0",
+    "RUN_TAP_ENDCAP_INSERTION": true,
+    "RUN_POST_GPL_DESIGN_REPAIR": true,
+    "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "RUN_CTS": true,
+    "RUN_POST_CTS_RESIZER_TIMING": true,
+    "RUN_POST_GRT_RESIZER_TIMING": false,
+    "RUN_HEURISTIC_DIODE_INSERTION": false,
+    "RUN_ANTENNA_REPAIR": true,
+    "RUN_DRT": true,
+    "RUN_FILL_INSERTION": true,
+    "RUN_MCSTA": true,
+    "RUN_SPEF_EXTRACTION": true,
+    "RUN_IRDROP_REPORT": true,
+    "RUN_LVS": true,
+    "RUN_MAGIC_STREAMOUT": true,
+    "RUN_KLAYOUT_STREAMOUT": true,
+    "RUN_MAGIC_WRITE_LEF": true,
+    "RUN_KLAYOUT_XOR": false,
+    "RUN_MAGIC_DRC": false,
+    "RUN_KLAYOUT_DRC": true,
+    "RUN_EQY": false,
+    "RUN_LINTER": true,
+    "VERILOG_FILES": [
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/project.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/host_interface.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/config_store.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/config_latch.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_soc.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/mesh.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/tile_io.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/tile_timer.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/tile_shifter.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/tile_crc.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/tile_logic.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/cell_config.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/sink_mux.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/io_pe.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/timer_pe.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/shifter_pe.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/crc_pe.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/logic_pe.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/word_network.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/config_bank.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/stream_reader.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/stream_writer.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/stream_memory.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/stream_bank.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/sram_wrapper.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/sram_pin_ff.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/sram_pin_dly.v",
+        "/home/runner/work/protocol-emulator/protocol-emulator/src/sram_pin_buf.v"
+    ],
+    "VERILOG_INCLUDE_DIRS": null,
+    "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+    "LINTER_INCLUDE_PDK_MODELS": true,
+    "LINTER_RELATIVE_INCLUDES": true,
+    "LINTER_ERROR_ON_LATCH": true,
+    "LINTER_ERROR_ON_MULTIDRIVEN": true,
+    "VERILOG_DEFINES": null,
+    "LINTER_DEFINES": null,
+    "LINTER_DISABLE_WARNINGS": [
+        "DECLFILENAME",
+        "EOFNEWLINE"
+    ],
+    "LINTER_DISABLE_WARNINGS_BLACKBOX": [
+        "UNDRIVEN",
+        "UNUSEDSIGNAL"
+    ],
+    "LINTER_VLTS": null,
+    "ERROR_ON_LINTER_TIMING_CONSTRUCTS": true,
+    "ERROR_ON_LINTER_ERRORS": true,
+    "ERROR_ON_LINTER_WARNINGS": false,
+    "SYNTH_LATCH_MAP": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/latch_map.v",
+    "SYNTH_TRISTATE_MAP": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tribuff_map.v",
+    "SYNTH_CSA_MAP": null,
+    "SYNTH_RCA_MAP": null,
+    "SYNTH_FA_MAP": null,
+    "SYNTH_CLOCKGATE_MIN_WIDTH": null,
+    "SYNTH_CLOCKGATE_POSEDGE_ICG": null,
+    "SYNTH_CLOCKGATE_NEGEDGE_ICG": null,
+    "YOSYS_LOG_LEVEL": "ALL",
+    "SYNTH_CORNER": null,
+    "SYNTH_SHOW": false,
+    "SYNTH_PARAMETERS": null,
+    "USE_SLANG": false,
+    "SLANG_ARGUMENTS": null,
+    "SYNTH_CHECKS_ALLOW_TRISTATE": true,
+    "SYNTH_AUTONAME": false,
+    "SYNTH_STRATEGY": "AREA 0",
+    "SYNTH_ABC_BUFFERING": false,
+    "SYNTH_ABC_LEGACY_REFACTOR": false,
+    "SYNTH_ABC_LEGACY_REWRITE": false,
+    "SYNTH_ABC_DFF": false,
+    "SYNTH_ABC_USE_MFS3": false,
+    "SYNTH_ABC_AREA_USE_NF": false,
+    "SYNTH_ABC_STRATEGY_SCRIPT": null,
+    "SYNTH_DIRECT_WIRE_BUFFERING": true,
+    "SYNTH_SPLITNETS": true,
+    "SYNTH_SIZING": false,
+    "SYNTH_HIERARCHY_MODE": "flatten",
+    "SYNTH_KEEP_HIERARCHY_MIN_COST": null,
+    "SYNTH_KEEP_HIERARCHY_INSTANCES": null,
+    "SYNTH_KEEP_HIERARCHY_MODULES": null,
+    "SYNTH_SHARE_RESOURCES": true,
+    "SYNTH_ADDER_TYPE": "YOSYS",
+    "SYNTH_EXTRA_MAPPING_FILE": null,
+    "SYNTH_ELABORATE_ONLY": false,
+    "SYNTH_MUL_BOOTH": true,
+    "SYNTH_TIE_UNDEFINED": "low",
+    "SYNTH_WRITE_NOATTR": true,
+    "SYNTH_NORMALIZE_SINGLE_BIT_VECTORS": true,
+    "SYNTH_ARITH_TREE": true,
+    "ERROR_ON_UNMAPPED_CELLS": true,
+    "ERROR_ON_SYNTH_CHECKS": true,
+    "ERROR_ON_NL_ASSIGN_STATEMENTS": true,
+    "PNR_SDC_FILE": "/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_chip_pnr.sdc",
+    "SIGNOFF_SDC_FILE": "/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_chip.sdc",
+    "PNR_CORNERS": null,
+    "SET_RC_VERBOSE": false,
+    "LAYERS_RC": {},
+    "VIAS_R": null,
+    "SIGNAL_WIRE_RC_LAYERS": null,
+    "CLOCK_WIRE_RC_LAYERS": null,
+    "PDN_CONNECT_MACROS_TO_GRID": true,
+    "PDN_MACRO_CONNECTIONS": [
+        "fabric.memory.bank0.ram.sram VPWR VGND VDD! VSS!",
+        "fabric.memory.bank0.ram.sram VPWR VGND VDDARRAY! VSS!",
+        "fabric.memory.bank1.ram.sram VPWR VGND VDD! VSS!",
+        "fabric.memory.bank1.ram.sram VPWR VGND VDDARRAY! VSS!"
+    ],
+    "PDN_ENABLE_GLOBAL_CONNECTIONS": true,
+    "STA_EXTRA_CORNER_TCL_FILE": null,
+    "DEDUPLICATE_CORNERS": false,
+    "OPENROAD_THREADS": null,
+    "STA_MACRO_PRIORITIZE_NL": true,
+    "STA_MAX_VIOLATOR_COUNT": null,
+    "EXTRA_SPEFS": null,
+    "STA_THREADS": null,
+    "FP_FLIP_SITES": null,
+    "FP_TRACKS_INFO": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/sg13cmos5l_stdcell/tracks.info",
+    "FP_SIZING": "absolute",
+    "FP_ASPECT_RATIO": 1,
+    "FP_CORE_UTIL": 50,
+    "FP_OBSTRUCTIONS": [
+        [
+            149.76,
+            78.5,
+            152.76,
+            417.5
+        ],
+        [
+            1571.4,
+            78.5,
+            1574.4,
+            417.5
+        ]
+    ],
+    "PL_SOFT_OBSTRUCTIONS": null,
+    "CORE_AREA": null,
+    "BOTTOM_MARGIN_MULT": 1,
+    "TOP_MARGIN_MULT": 1,
+    "LEFT_MARGIN_MULT": 6,
+    "RIGHT_MARGIN_MULT": 6,
+    "EXTRA_SITES": null,
+    "MACRO_PLACEMENT_CFG": null,
+    "FP_MACRO_HORIZONTAL_HALO": 0,
+    "FP_MACRO_VERTICAL_HALO": 0,
+    "FP_PRUNE_THRESHOLD": null,
+    "FP_TAPCELL_DIST": 0,
+    "PDN_OBSTRUCTIONS": null,
+    "PDN_SKIPTRIM": false,
+    "PDN_CORE_RING": false,
+    "PDN_ENABLE_RAILS": true,
+    "PDN_HORIZONTAL_HALO": 0,
+    "PDN_VERTICAL_HALO": 0,
+    "PDN_MULTILAYER": false,
+    "PDN_RAIL_OFFSET": 0,
+    "PDN_VWIDTH": 2.1,
+    "PDN_HWIDTH": 2,
+    "PDN_VSPACING": 2,
+    "PDN_HSPACING": 4,
+    "PDN_VPITCH": 48.34,
+    "PDN_HPITCH": 50,
+    "PDN_VOFFSET": 16.185,
+    "PDN_HOFFSET": 10,
+    "PDN_CORE_RING_VWIDTH": 2,
+    "PDN_CORE_RING_HWIDTH": 2,
+    "PDN_CORE_RING_VSPACING": 1,
+    "PDN_CORE_RING_HSPACING": 1,
+    "PDN_CORE_RING_VOFFSET": 2,
+    "PDN_CORE_RING_HOFFSET": 2,
+    "PDN_CORE_RING_CONNECT_TO_PADS": false,
+    "PDN_CORE_RING_CONNECT_TO_PAD_LAYERS": null,
+    "PDN_CORE_RING_ALLOW_OUT_OF_DIE": true,
+    "PDN_RAIL_LAYER": "Metal1",
+    "PDN_RAIL_WIDTH": 0.44,
+    "PDN_HORIZONTAL_LAYER": "TopMetal1",
+    "PDN_VERTICAL_LAYER": "Metal4",
+    "PDN_CORE_HORIZONTAL_LAYER": null,
+    "PDN_CORE_VERTICAL_LAYER": null,
+    "PDN_EXTEND_TO": "core_ring",
+    "PDN_ENABLE_PINS": true,
+    "PDN_CFG": "/home/runner/work/protocol-emulator/protocol-emulator/src/pdn_cfg.tcl",
+    "SRAM_PDN_MIN_PAIRS": 2,
+    "ROUTING_OBSTRUCTIONS": [
+        [
+            "Metal3",
+            134.88,
+            80.4,
+            150.28,
+            81
+        ],
+        [
+            "Metal3",
+            1706.4,
+            80.4,
+            1721.8,
+            81
+        ],
+        [
+            "Metal2",
+            2.88,
+            82,
+            149.76,
+            417.46
+        ],
+        [
+            "Metal3",
+            2.88,
+            82,
+            149.76,
+            417.46
+        ],
+        [
+            "Metal4",
+            2.88,
+            82,
+            149.76,
+            417.46
+        ],
+        [
+            "Metal2",
+            1574.4,
+            82,
+            1721.28,
+            417.46
+        ],
+        [
+            "Metal3",
+            1574.4,
+            82,
+            1721.28,
+            417.46
+        ],
+        [
+            "Metal4",
+            1574.4,
+            82,
+            1721.28,
+            417.46
+        ]
+    ],
+    "MESH_REGIONS": false,
+    "MESH_REGION_MARGIN": 4.0,
+    "MESH_REGION_MAX_FANOUT": 24,
+    "GPL_BLOCKAGES": [
+        [
+            2.88,
+            0,
+            152.76,
+            78.5
+        ],
+        [
+            1571.4,
+            0,
+            1721.28,
+            78.5
+        ]
+    ],
+    "RT_CLOCK_MIN_LAYER": null,
+    "RT_CLOCK_MAX_LAYER": null,
+    "GRT_ADJUSTMENT": 0.3,
+    "GRT_MACRO_EXTENSION": 2,
+    "GRT_LAYER_ADJUSTMENTS": [
+        0,
+        0,
+        0,
+        0,
+        0
+    ],
+    "PL_OPTIMIZE_MIRRORING": true,
+    "PL_MAX_DISPLACEMENT_X": 500,
+    "PL_MAX_DISPLACEMENT_Y": 100,
+    "DPL_CELL_PADDING": 0,
+    "RSZ_DONT_TOUCH_RX": "$^",
+    "RSZ_DONT_TOUCH_LIST": null,
+    "RSZ_CORNERS": null,
+    "PL_TARGET_DENSITY_PCT": 40,
+    "PL_SKIP_INITIAL_PLACEMENT": false,
+    "PL_WIRE_LENGTH_COEF": 0.25,
+    "PL_MIN_PHI_COEFFICIENT": null,
+    "PL_MAX_PHI_COEFFICIENT": null,
+    "GPL_CELL_PADDING": 0,
+    "PL_KEEP_RESIZE_BELOW_OVERFLOW": null,
+    "PL_GENERATE_GIF": false,
+    "PL_GENERATE_GIF_PAUSE": 100000,
+    "IO_PIN_PLACEMENT_MODE": "matching",
+    "IO_PIN_ORDER_CFG": null,
+    "FP_DEF_TEMPLATE": "/home/runner/work/protocol-emulator/protocol-emulator/tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def",
+    "IO_PIN_H_LAYER": "Metal3",
+    "IO_PIN_V_LAYER": "Metal2",
+    "IO_PIN_V_EXTENSION": 0,
+    "IO_PIN_H_EXTENSION": 0,
+    "IO_PIN_V_THICKNESS_MULT": 2,
+    "IO_PIN_H_THICKNESS_MULT": 2,
+    "IO_PIN_V_LENGTH": 2,
+    "IO_PIN_H_LENGTH": 2,
+    "IO_PIN_CORNER_AVOIDANCE": null,
+    "IO_PIN_MIN_DISTANCE": null,
+    "IO_PIN_MIN_DISTANCE_IN_TRACKS": null,
+    "IO_EXCLUDE_PIN_REGION": null,
+    "ERRORS_ON_UNMATCHED_IO": "unmatched_design",
+    "FP_TEMPLATE_MATCH_MODE": "strict",
+    "FP_TEMPLATE_COPY_POWER_PINS": false,
+    "PL_TIMING_DRIVEN": false,
+    "PL_ROUTABILITY_DRIVEN": true,
+    "PL_ROUTABILITY_OVERFLOW_THRESHOLD": null,
+    "MESH_REGIONS_GPL_ONLY": false,
+    "ERROR_ON_PDN_VIOLATIONS": false,
+    "MANUAL_GLOBAL_PLACEMENTS": {
+        "fabric.memory.bank0.ram.pin.ck.sram_pin_cell": {
+            "location": [
+                68.64,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[0].d": {
+            "location": [
+                4.32,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[1].d": {
+            "location": [
+                4.32,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[2].d": {
+            "location": [
+                4.32,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[3].d": {
+            "location": [
+                4.32,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[4].d": {
+            "location": [
+                4.32,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[5].d": {
+            "location": [
+                4.32,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[6].d": {
+            "location": [
+                4.32,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].dly.g[7].d": {
+            "location": [
+                4.32,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[0].ff.sram_pin_cell": {
+            "location": [
+                46.08,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[0].d": {
+            "location": [
+                81.6,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[1].d": {
+            "location": [
+                82.56,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[2].d": {
+            "location": [
+                78.24,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[3].d": {
+            "location": [
+                81.6,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[4].d": {
+            "location": [
+                78.24,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[5].d": {
+            "location": [
+                78.24,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[6].d": {
+            "location": [
+                78.72,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].dly.g[7].d": {
+            "location": [
+                81.6,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[10].ff.sram_pin_cell": {
+            "location": [
+                85.92,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[0].d": {
+            "location": [
+                77.28,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[1].d": {
+            "location": [
+                77.28,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[2].d": {
+            "location": [
+                79.2,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[3].d": {
+            "location": [
+                77.28,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[4].d": {
+            "location": [
+                79.2,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[5].d": {
+            "location": [
+                78.72,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[6].d": {
+            "location": [
+                79.2,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].dly.g[7].d": {
+            "location": [
+                77.28,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[11].ff.sram_pin_cell": {
+            "location": [
+                78.72,
+                22.68
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[0].d": {
+            "location": [
+                91.2,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[1].d": {
+            "location": [
+                86.88,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[2].d": {
+            "location": [
+                91.2,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[3].d": {
+            "location": [
+                86.88,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[4].d": {
+            "location": [
+                82.56,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[5].d": {
+            "location": [
+                82.56,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[6].d": {
+            "location": [
+                80.64,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].dly.g[7].d": {
+            "location": [
+                85.92,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[12].ff.sram_pin_cell": {
+            "location": [
+                76.32,
+                11.34
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[0].d": {
+            "location": [
+                85.92,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[1].d": {
+            "location": [
+                81.6,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[2].d": {
+            "location": [
+                85.92,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[3].d": {
+            "location": [
+                91.2,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[4].d": {
+            "location": [
+                86.88,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[5].d": {
+            "location": [
+                83.04,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[6].d": {
+            "location": [
+                83.04,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].dly.g[7].d": {
+            "location": [
+                79.68,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[13].ff.sram_pin_cell": {
+            "location": [
+                80.16,
+                18.9
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[0].d": {
+            "location": [
+                58.08,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[1].d": {
+            "location": [
+                53.76,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[2].d": {
+            "location": [
+                58.08,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[3].d": {
+            "location": [
+                58.08,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[4].d": {
+            "location": [
+                58.08,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[5].d": {
+            "location": [
+                58.08,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[6].d": {
+            "location": [
+                58.08,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].dly.g[7].d": {
+            "location": [
+                58.08,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[14].ff.sram_pin_cell": {
+            "location": [
+                53.76,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[0].d": {
+            "location": [
+                49.44,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[1].d": {
+            "location": [
+                49.44,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[2].d": {
+            "location": [
+                49.44,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[3].d": {
+            "location": [
+                53.76,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[4].d": {
+            "location": [
+                53.76,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[5].d": {
+            "location": [
+                53.76,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[6].d": {
+            "location": [
+                53.76,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].dly.g[7].d": {
+            "location": [
+                62.4,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[15].ff.sram_pin_cell": {
+            "location": [
+                42.24,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[0].d": {
+            "location": [
+                92.64,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[1].d": {
+            "location": [
+                88.32,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[2].d": {
+            "location": [
+                88.32,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[3].d": {
+            "location": [
+                88.32,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[4].d": {
+            "location": [
+                88.32,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[5].d": {
+            "location": [
+                88.32,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[6].d": {
+            "location": [
+                88.32,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].dly.g[7].d": {
+            "location": [
+                88.32,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[16].ff.sram_pin_cell": {
+            "location": [
+                84,
+                15.12
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[0].d": {
+            "location": [
+                84,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[1].d": {
+            "location": [
+                92.64,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[2].d": {
+            "location": [
+                92.64,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[3].d": {
+            "location": [
+                92.64,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[4].d": {
+            "location": [
+                92.64,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[5].d": {
+            "location": [
+                92.64,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[6].d": {
+            "location": [
+                92.64,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].dly.g[7].d": {
+            "location": [
+                84,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[17].ff.sram_pin_cell": {
+            "location": [
+                91.68,
+                22.68
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[0].d": {
+            "location": [
+                72,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[1].d": {
+            "location": [
+                66.24,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[2].d": {
+            "location": [
+                74.88,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[3].d": {
+            "location": [
+                72,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[4].d": {
+            "location": [
+                74.88,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[5].d": {
+            "location": [
+                74.4,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[6].d": {
+            "location": [
+                74.4,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].dly.g[7].d": {
+            "location": [
+                74.88,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[18].ff.sram_pin_cell": {
+            "location": [
+                67.68,
+                15.12
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[0].d": {
+            "location": [
+                66.24,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[1].d": {
+            "location": [
+                84,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[2].d": {
+            "location": [
+                62.4,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[3].d": {
+            "location": [
+                53.76,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[4].d": {
+            "location": [
+                62.4,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[5].d": {
+            "location": [
+                84,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[6].d": {
+            "location": [
+                62.4,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].dly.g[7].d": {
+            "location": [
+                74.4,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[19].ff.sram_pin_cell": {
+            "location": [
+                67.2,
+                18.9
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[0].d": {
+            "location": [
+                15.36,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[1].d": {
+            "location": [
+                15.36,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[2].d": {
+            "location": [
+                15.36,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[3].d": {
+            "location": [
+                15.36,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[4].d": {
+            "location": [
+                15.36,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[5].d": {
+            "location": [
+                15.36,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[6].d": {
+            "location": [
+                15.36,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].dly.g[7].d": {
+            "location": [
+                15.36,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[1].ff.sram_pin_cell": {
+            "location": [
+                11.04,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[0].d": {
+            "location": [
+                53.76,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[1].d": {
+            "location": [
+                56.16,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[2].d": {
+            "location": [
+                60.48,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[3].d": {
+            "location": [
+                64.8,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[4].d": {
+            "location": [
+                69.12,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[5].d": {
+            "location": [
+                66.24,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[6].d": {
+            "location": [
+                66.24,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].dly.g[7].d": {
+            "location": [
+                72.48,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[20].ff.sram_pin_cell": {
+            "location": [
+                57.6,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[0].d": {
+            "location": [
+                26.4,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[1].d": {
+            "location": [
+                26.4,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[2].d": {
+            "location": [
+                26.4,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[3].d": {
+            "location": [
+                26.4,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[4].d": {
+            "location": [
+                26.4,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[5].d": {
+            "location": [
+                26.4,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[6].d": {
+            "location": [
+                26.4,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].dly.g[7].d": {
+            "location": [
+                26.88,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[2].ff.sram_pin_cell": {
+            "location": [
+                24,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[0].d": {
+            "location": [
+                37.92,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[1].d": {
+            "location": [
+                37.92,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[2].d": {
+            "location": [
+                37.92,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[3].d": {
+            "location": [
+                37.92,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[4].d": {
+            "location": [
+                37.92,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[5].d": {
+            "location": [
+                37.92,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[6].d": {
+            "location": [
+                37.92,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].dly.g[7].d": {
+            "location": [
+                37.92,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[3].ff.sram_pin_cell": {
+            "location": [
+                36.96,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[0].d": {
+            "location": [
+                110.4,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[1].d": {
+            "location": [
+                110.4,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[2].d": {
+            "location": [
+                110.4,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[3].d": {
+            "location": [
+                110.4,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[4].d": {
+            "location": [
+                110.4,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[5].d": {
+            "location": [
+                110.4,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[6].d": {
+            "location": [
+                110.4,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].dly.g[7].d": {
+            "location": [
+                110.4,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[4].ff.sram_pin_cell": {
+            "location": [
+                106.08,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[0].d": {
+            "location": [
+                121.92,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[1].d": {
+            "location": [
+                121.92,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[2].d": {
+            "location": [
+                121.92,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[3].d": {
+            "location": [
+                121.92,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[4].d": {
+            "location": [
+                121.92,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[5].d": {
+            "location": [
+                121.92,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[6].d": {
+            "location": [
+                121.92,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].dly.g[7].d": {
+            "location": [
+                121.44,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[5].ff.sram_pin_cell": {
+            "location": [
+                119.04,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[0].d": {
+            "location": [
+                132.96,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[1].d": {
+            "location": [
+                132.96,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[2].d": {
+            "location": [
+                132.96,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[3].d": {
+            "location": [
+                132.96,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[4].d": {
+            "location": [
+                132.96,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[5].d": {
+            "location": [
+                132.96,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[6].d": {
+            "location": [
+                132.96,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].dly.g[7].d": {
+            "location": [
+                132.96,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[6].ff.sram_pin_cell": {
+            "location": [
+                132,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[0].d": {
+            "location": [
+                144,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[1].d": {
+            "location": [
+                144,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[2].d": {
+            "location": [
+                144,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[3].d": {
+            "location": [
+                144,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[4].d": {
+            "location": [
+                144,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[5].d": {
+            "location": [
+                144,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[6].d": {
+            "location": [
+                144,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].dly.g[7].d": {
+            "location": [
+                144,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[7].ff.sram_pin_cell": {
+            "location": [
+                139.68,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[0].d": {
+            "location": [
+                70.56,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[1].d": {
+            "location": [
+                70.56,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[2].d": {
+            "location": [
+                70.56,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[3].d": {
+            "location": [
+                66.24,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[4].d": {
+            "location": [
+                70.56,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[5].d": {
+            "location": [
+                74.88,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[6].d": {
+            "location": [
+                70.56,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].dly.g[7].d": {
+            "location": [
+                70.56,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[8].ff.sram_pin_cell": {
+            "location": [
+                59.04,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[0].d": {
+            "location": [
+                59.04,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[1].d": {
+            "location": [
+                63.36,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[2].d": {
+            "location": [
+                67.68,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[3].d": {
+            "location": [
+                70.08,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[4].d": {
+            "location": [
+                73.44,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[5].d": {
+            "location": [
+                70.08,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[6].d": {
+            "location": [
+                70.08,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].dly.g[7].d": {
+            "location": [
+                70.08,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.in[9].ff.sram_pin_cell": {
+            "location": [
+                65.76,
+                22.68
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[0].buf_.sram_pin_cell": {
+            "location": [
+                11.52,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[1].buf_.sram_pin_cell": {
+            "location": [
+                23.04,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[2].buf_.sram_pin_cell": {
+            "location": [
+                34.08,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[3].buf_.sram_pin_cell": {
+            "location": [
+                45.6,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[4].buf_.sram_pin_cell": {
+            "location": [
+                103.2,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[5].buf_.sram_pin_cell": {
+            "location": [
+                114.72,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[6].buf_.sram_pin_cell": {
+            "location": [
+                125.76,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank0.ram.pin.out[7].buf_.sram_pin_cell": {
+            "location": [
+                137.28,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.ck.sram_pin_cell": {
+            "location": [
+                1640.16,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[0].d": {
+            "location": [
+                1575.84,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[1].d": {
+            "location": [
+                1575.84,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[2].d": {
+            "location": [
+                1575.84,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[3].d": {
+            "location": [
+                1575.84,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[4].d": {
+            "location": [
+                1575.84,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[5].d": {
+            "location": [
+                1575.84,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[6].d": {
+            "location": [
+                1575.84,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].dly.g[7].d": {
+            "location": [
+                1575.84,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[0].ff.sram_pin_cell": {
+            "location": [
+                1571.52,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[0].d": {
+            "location": [
+                1651.68,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[1].d": {
+            "location": [
+                1658.88,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[2].d": {
+            "location": [
+                1659.36,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[3].d": {
+            "location": [
+                1655.04,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[4].d": {
+            "location": [
+                1650.72,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[5].d": {
+            "location": [
+                1649.76,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[6].d": {
+            "location": [
+                1650.72,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].dly.g[7].d": {
+            "location": [
+                1650.24,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[10].ff.sram_pin_cell": {
+            "location": [
+                1656,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[0].d": {
+            "location": [
+                1656.48,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[1].d": {
+            "location": [
+                1652.16,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[2].d": {
+            "location": [
+                1654.56,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[3].d": {
+            "location": [
+                1650.24,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[4].d": {
+            "location": [
+                1654.08,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[5].d": {
+            "location": [
+                1650.24,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[6].d": {
+            "location": [
+                1652.16,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].dly.g[7].d": {
+            "location": [
+                1652.64,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[11].ff.sram_pin_cell": {
+            "location": [
+                1660.8,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[0].d": {
+            "location": [
+                1663.2,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[1].d": {
+            "location": [
+                1667.04,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[2].d": {
+            "location": [
+                1662.72,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[3].d": {
+            "location": [
+                1658.4,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[4].d": {
+            "location": [
+                1658.88,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[5].d": {
+            "location": [
+                1654.56,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[6].d": {
+            "location": [
+                1655.04,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].dly.g[7].d": {
+            "location": [
+                1654.56,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[12].ff.sram_pin_cell": {
+            "location": [
+                1649.28,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[0].d": {
+            "location": [
+                1671.84,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[1].d": {
+            "location": [
+                1672.8,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[2].d": {
+            "location": [
+                1668.48,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[3].d": {
+            "location": [
+                1669.44,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[4].d": {
+            "location": [
+                1665.12,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[5].d": {
+            "location": [
+                1660.8,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[6].d": {
+            "location": [
+                1656.48,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].dly.g[7].d": {
+            "location": [
+                1656.96,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[13].ff.sram_pin_cell": {
+            "location": [
+                1667.52,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[0].d": {
+            "location": [
+                1628.64,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[1].d": {
+            "location": [
+                1629.12,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[2].d": {
+            "location": [
+                1629.6,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[3].d": {
+            "location": [
+                1625.28,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[4].d": {
+            "location": [
+                1629.6,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[5].d": {
+            "location": [
+                1629.6,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[6].d": {
+            "location": [
+                1629.6,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].dly.g[7].d": {
+            "location": [
+                1629.6,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[14].ff.sram_pin_cell": {
+            "location": [
+                1621.92,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[0].d": {
+            "location": [
+                1624.8,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[1].d": {
+            "location": [
+                1625.28,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[2].d": {
+            "location": [
+                1624.32,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[3].d": {
+            "location": [
+                1628.64,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[4].d": {
+            "location": [
+                1625.28,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[5].d": {
+            "location": [
+                1625.28,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[6].d": {
+            "location": [
+                1625.28,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].dly.g[7].d": {
+            "location": [
+                1633.92,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[15].ff.sram_pin_cell": {
+            "location": [
+                1615.68,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[0].d": {
+            "location": [
+                1668,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[1].d": {
+            "location": [
+                1663.68,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[2].d": {
+            "location": [
+                1667.52,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[3].d": {
+            "location": [
+                1663.2,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[4].d": {
+            "location": [
+                1664.16,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[5].d": {
+            "location": [
+                1659.84,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[6].d": {
+            "location": [
+                1664.16,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].dly.g[7].d": {
+            "location": [
+                1659.84,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[16].ff.sram_pin_cell": {
+            "location": [
+                1668.96,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[0].d": {
+            "location": [
+                1677.12,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[1].d": {
+            "location": [
+                1673.76,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[2].d": {
+            "location": [
+                1677.12,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[3].d": {
+            "location": [
+                1672.8,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[4].d": {
+            "location": [
+                1668.48,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[5].d": {
+            "location": [
+                1669.92,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[6].d": {
+            "location": [
+                1665.6,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].dly.g[7].d": {
+            "location": [
+                1661.28,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[17].ff.sram_pin_cell": {
+            "location": [
+                1650.24,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[0].d": {
+            "location": [
+                1651.68,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[1].d": {
+            "location": [
+                1647.36,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[2].d": {
+            "location": [
+                1647.84,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[3].d": {
+            "location": [
+                1643.52,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[4].d": {
+            "location": [
+                1646.4,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[5].d": {
+            "location": [
+                1643.52,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[6].d": {
+            "location": [
+                1646.4,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].dly.g[7].d": {
+            "location": [
+                1643.52,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[18].ff.sram_pin_cell": {
+            "location": [
+                1656,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[0].d": {
+            "location": [
+                1647.36,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[1].d": {
+            "location": [
+                1643.04,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[2].d": {
+            "location": [
+                1643.04,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[3].d": {
+            "location": [
+                1645.92,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[4].d": {
+            "location": [
+                1632.96,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[5].d": {
+            "location": [
+                1645.92,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[6].d": {
+            "location": [
+                1647.84,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].dly.g[7].d": {
+            "location": [
+                1645.92,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[19].ff.sram_pin_cell": {
+            "location": [
+                1625.76,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[0].d": {
+            "location": [
+                1586.88,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[1].d": {
+            "location": [
+                1586.88,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[2].d": {
+            "location": [
+                1586.88,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[3].d": {
+            "location": [
+                1586.88,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[4].d": {
+            "location": [
+                1586.88,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[5].d": {
+            "location": [
+                1586.88,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[6].d": {
+            "location": [
+                1586.88,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].dly.g[7].d": {
+            "location": [
+                1586.88,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[1].ff.sram_pin_cell": {
+            "location": [
+                1584.48,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[0].d": {
+            "location": [
+                1638.72,
+                37.8
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[1].d": {
+            "location": [
+                1632.96,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[2].d": {
+            "location": [
+                1637.28,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[3].d": {
+            "location": [
+                1634.88,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[4].d": {
+            "location": [
+                1637.28,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[5].d": {
+            "location": [
+                1634.88,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[6].d": {
+            "location": [
+                1637.28,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].dly.g[7].d": {
+            "location": [
+                1644,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[20].ff.sram_pin_cell": {
+            "location": [
+                1636.32,
+                30.24
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[0].d": {
+            "location": [
+                1597.92,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[1].d": {
+            "location": [
+                1597.92,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[2].d": {
+            "location": [
+                1597.92,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[3].d": {
+            "location": [
+                1597.92,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[4].d": {
+            "location": [
+                1597.92,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[5].d": {
+            "location": [
+                1597.92,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[6].d": {
+            "location": [
+                1597.92,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].dly.g[7].d": {
+            "location": [
+                1598.4,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[2].ff.sram_pin_cell": {
+            "location": [
+                1593.6,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[0].d": {
+            "location": [
+                1609.44,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[1].d": {
+            "location": [
+                1609.44,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[2].d": {
+            "location": [
+                1609.44,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[3].d": {
+            "location": [
+                1609.44,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[4].d": {
+            "location": [
+                1609.44,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[5].d": {
+            "location": [
+                1609.44,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[6].d": {
+            "location": [
+                1609.44,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].dly.g[7].d": {
+            "location": [
+                1609.44,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[3].ff.sram_pin_cell": {
+            "location": [
+                1605.12,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[0].d": {
+            "location": [
+                1681.92,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[1].d": {
+            "location": [
+                1681.92,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[2].d": {
+            "location": [
+                1681.92,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[3].d": {
+            "location": [
+                1681.92,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[4].d": {
+            "location": [
+                1681.92,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[5].d": {
+            "location": [
+                1681.92,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[6].d": {
+            "location": [
+                1681.92,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].dly.g[7].d": {
+            "location": [
+                1681.92,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[4].ff.sram_pin_cell": {
+            "location": [
+                1677.6,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[0].d": {
+            "location": [
+                1693.44,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[1].d": {
+            "location": [
+                1693.44,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[2].d": {
+            "location": [
+                1693.44,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[3].d": {
+            "location": [
+                1693.44,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[4].d": {
+            "location": [
+                1693.44,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[5].d": {
+            "location": [
+                1693.44,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[6].d": {
+            "location": [
+                1693.44,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].dly.g[7].d": {
+            "location": [
+                1692.96,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[5].ff.sram_pin_cell": {
+            "location": [
+                1690.56,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[0].d": {
+            "location": [
+                1704.48,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[1].d": {
+            "location": [
+                1704.48,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[2].d": {
+            "location": [
+                1704.48,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[3].d": {
+            "location": [
+                1704.48,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[4].d": {
+            "location": [
+                1704.48,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[5].d": {
+            "location": [
+                1704.48,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[6].d": {
+            "location": [
+                1704.48,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].dly.g[7].d": {
+            "location": [
+                1704.48,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[6].ff.sram_pin_cell": {
+            "location": [
+                1703.52,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[0].d": {
+            "location": [
+                1715.52,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[1].d": {
+            "location": [
+                1715.52,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[2].d": {
+            "location": [
+                1715.52,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[3].d": {
+            "location": [
+                1715.52,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[4].d": {
+            "location": [
+                1715.52,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[5].d": {
+            "location": [
+                1715.52,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[6].d": {
+            "location": [
+                1715.52,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].dly.g[7].d": {
+            "location": [
+                1715.52,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[7].ff.sram_pin_cell": {
+            "location": [
+                1681.92,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[0].d": {
+            "location": [
+                1642.08,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[1].d": {
+            "location": [
+                1634.88,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[2].d": {
+            "location": [
+                1633.44,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[3].d": {
+            "location": [
+                1637.76,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[4].d": {
+            "location": [
+                1642.08,
+                52.92
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[5].d": {
+            "location": [
+                1637.76,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[6].d": {
+            "location": [
+                1642.08,
+                64.26
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].dly.g[7].d": {
+            "location": [
+                1648.32,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[8].ff.sram_pin_cell": {
+            "location": [
+                1646.4,
+                34.02
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[0].d": {
+            "location": [
+                1634.4,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[1].d": {
+            "location": [
+                1638.72,
+                41.58
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[2].d": {
+            "location": [
+                1639.2,
+                45.36
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[3].d": {
+            "location": [
+                1641.6,
+                49.14
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[4].d": {
+            "location": [
+                1639.2,
+                56.7
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[5].d": {
+            "location": [
+                1641.6,
+                60.48
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[6].d": {
+            "location": [
+                1639.2,
+                68.04
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].dly.g[7].d": {
+            "location": [
+                1641.6,
+                71.82
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.in[9].ff.sram_pin_cell": {
+            "location": [
+                1637.28,
+                26.46
+            ],
+            "orientation": "N",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[0].buf_.sram_pin_cell": {
+            "location": [
+                1583.04,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[1].buf_.sram_pin_cell": {
+            "location": [
+                1594.56,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[2].buf_.sram_pin_cell": {
+            "location": [
+                1605.6,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[3].buf_.sram_pin_cell": {
+            "location": [
+                1617.12,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[4].buf_.sram_pin_cell": {
+            "location": [
+                1674.72,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[5].buf_.sram_pin_cell": {
+            "location": [
+                1686.24,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[6].buf_.sram_pin_cell": {
+            "location": [
+                1697.28,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        },
+        "fabric.memory.bank1.ram.pin.out[7].buf_.sram_pin_cell": {
+            "location": [
+                1708.8,
+                75.6
+            ],
+            "orientation": "FS",
+            "array": null
+        }
+    },
+    "DIODE_PADDING": null,
+    "GRT_ALLOW_CONGESTION": true,
+    "GRT_ANTENNA_REPAIR_ITERS": 3,
+    "GRT_OVERFLOW_ITERS": 50,
+    "GRT_ANTENNA_REPAIR_MARGIN": 10,
+    "GRT_ANTENNA_REPAIR_JUMPER_ONLY": false,
+    "GRT_ANTENNA_REPAIR_DIODE_ONLY": false,
+    "DESIGN_REPAIR_BUFFER_INPUT_PORTS": true,
+    "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
+    "DESIGN_REPAIR_TIE_FANOUT": true,
+    "DESIGN_REPAIR_TIE_SEPARATION": false,
+    "DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+    "DESIGN_REPAIR_MAX_SLEW_PCT": 20,
+    "DESIGN_REPAIR_MAX_CAP_PCT": 20,
+    "DESIGN_REPAIR_REMOVE_BUFFERS": false,
+    "CTS_BALANCE_LEVELS": null,
+    "CTS_SINK_BUFFER_MAX_CAP_DERATE_PCT": null,
+    "CTS_DELAY_BUFFER_DERATE_PCT": null,
+    "CTS_OBSTRUCTION_AWARE": null,
+    "CTS_SINK_CLUSTERING_ENABLE": true,
+    "CTS_SINK_CLUSTERING_SIZE": null,
+    "CTS_SINK_CLUSTERING_MAX_DIAMETER": null,
+    "CTS_MACRO_CLUSTERING_SIZE": null,
+    "CTS_MACRO_CLUSTERING_MAX_DIAMETER": null,
+    "CTS_CLK_MAX_WIRE_LENGTH": 0,
+    "CTS_DISABLE_POST_PROCESSING": false,
+    "CTS_DISTANCE_BETWEEN_BUFFERS": 0,
+    "CTS_CORNERS": null,
+    "CTS_ROOT_BUFFER": "sg13cmos5l_buf_8",
+    "CTS_CLK_BUFFERS": [
+        "sg13cmos5l_buf_8",
+        "sg13cmos5l_buf_4",
+        "sg13cmos5l_buf_2",
+        "sg13cmos5l_buf_1"
+    ],
+    "CTS_MAX_CAP": null,
+    "CTS_MAX_SLEW": null,
+    "CTS_APPLY_NDR": "half",
+    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.25,
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 1.5,
+    "PL_RESIZER_HOLD_MAX_BUFFER_PCT": 50,
+    "PL_RESIZER_SETUP_MAX_BUFFER_PCT": 50,
+    "PL_RESIZER_ALLOW_SETUP_VIOS": false,
+    "PL_RESIZER_SETUP_GATE_CLONING": true,
+    "PL_RESIZER_SETUP_BUFFERING": true,
+    "PL_RESIZER_SETUP_BUFFER_REMOVAL": true,
+    "PL_RESIZER_SETUP_REPAIR_TNS_PCT": null,
+    "PL_RESIZER_SETUP_MAX_UTIL_PCT": null,
+    "PL_RESIZER_HOLD_REPAIR_TNS_PCT": null,
+    "PL_RESIZER_HOLD_MAX_UTIL_PCT": null,
+    "PL_RESIZER_FIX_HOLD_FIRST": false,
+    "GRT_DESIGN_REPAIR_RUN_GRT": true,
+    "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+    "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 25,
+    "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 25,
+    "DIODE_ON_PORTS": "none",
+    "HEURISTIC_ANTENNA_THRESHOLD": 90,
+    "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.25,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.5,
+    "GRT_RESIZER_HOLD_MAX_BUFFER_PCT": 50,
+    "GRT_RESIZER_SETUP_MAX_BUFFER_PCT": 50,
+    "GRT_RESIZER_ALLOW_SETUP_VIOS": false,
+    "GRT_RESIZER_SETUP_GATE_CLONING": true,
+    "GRT_RESIZER_RUN_GRT": true,
+    "GRT_RESIZER_SETUP_BUFFERING": true,
+    "GRT_RESIZER_SETUP_BUFFER_REMOVAL": true,
+    "GRT_RESIZER_SETUP_REPAIR_TNS_PCT": null,
+    "GRT_RESIZER_SETUP_MAX_UTIL_PCT": null,
+    "GRT_RESIZER_HOLD_REPAIR_TNS_PCT": null,
+    "GRT_RESIZER_HOLD_MAX_UTIL_PCT": null,
+    "GRT_RESIZER_FIX_HOLD_FIRST": false,
+    "DRT_OPT_ITERS": 24,
+    "DRT_SAVE_SNAPSHOTS": false,
+    "DRT_ANTENNA_REPAIR_ITERS": 1,
+    "DRT_ANTENNA_REPAIR_MARGIN": 10,
+    "DRT_ANTENNA_REPAIR_JUMPER_ONLY": false,
+    "DRT_ANTENNA_REPAIR_DIODE_ONLY": false,
+    "DRT_SAVE_DRC_REPORT_ITERS": null,
+    "NON_DEFAULT_RULES": null,
+    "DRT_ASSIGN_NDR": null,
+    "DRT_DISABLE_AUTO_TAPER": null,
+    "INSERT_ECO_DIODES": [
+        {
+            "target": "fabric.memory.bank1.ram.pin.in[11].ff.sram_pin_cell/D",
+            "placement": null
+        },
+        {
+            "target": "_46927_/A",
+            "placement": null
+        }
+    ],
+    "ERROR_ON_TR_DRC": true,
+    "IGNORE_DISCONNECTED_MODULES": null,
+    "ERROR_ON_DISCONNECTED_PINS": true,
+    "ERROR_ON_LONG_WIRE": true,
+    "WIRE_LENGTH_THRESHOLD": null,
+    "RCX_MERGE_VIA_WIRE_RES": true,
+    "RCX_SDC_FILE": null,
+    "RCX_RULESETS": {
+        "nom_*": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/librelane/IHP_rcx_patterns.rules"
+    },
+    "VSRC_LOC_FILES": null,
+    "MAGIC_DEF_LABELS": false,
+    "MAGIC_GDS_POLYGON_SUBCELLS": false,
+    "MAGIC_GDS_MERGE": true,
+    "MAGIC_DEF_NO_BLOCKAGES": true,
+    "MAGIC_INCLUDE_GDS_POINTERS": false,
+    "MAGICRC": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.magicrc",
+    "MAGIC_TECH": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tech",
+    "MAGIC_PDK_SETUP": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.tcl",
+    "CELL_MAGS": [],
+    "CELL_MAGLEFS": [],
+    "MAGIC_CAPTURE_ERRORS": true,
+    "MAGIC_ZEROIZE_ORIGIN": false,
+    "MAGIC_DISABLE_CIF_INFO": true,
+    "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
+    "KLAYOUT_TECH": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyt",
+    "KLAYOUT_PROPERTIES": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyp",
+    "KLAYOUT_DEF_LAYER_MAP": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.map",
+    "KLAYOUT_CONFLICT_RESOLUTION": "RenameCell",
+    "KLAYOUT_RENDER_GRID_VISBLE": false,
+    "KLAYOUT_RENDER_SHOW_RULER": false,
+    "KLAYOUT_RENDER_BACKGROUND_COLOR": "white",
+    "KLAYOUT_RENDER_TEXT_VISIBLE": false,
+    "KLAYOUT_RENDER_RESOLUTION": 1000,
+    "KLAYOUT_RENDER_OVERSAMPLING": 0,
+    "MAGIC_LEF_WRITE_USE_GDS": false,
+    "MAGIC_WRITE_FULL_LEF": false,
+    "MAGIC_WRITE_LEF_PINONLY": true,
+    "KLAYOUT_XOR_THREADS": null,
+    "KLAYOUT_XOR_IGNORE_LAYERS": null,
+    "KLAYOUT_XOR_TILE_SIZE": null,
+    "ERROR_ON_XOR_ERROR": true,
+    "MAGIC_DRC_USE_GDS": false,
+    "MAGIC_GDS_FLATGLOB": null,
+    "MAGIC_DRC_MAGLEFS": null,
+    "KLAYOUT_DRC_RUNSET": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc",
+    "KLAYOUT_DRC_OPTIONS": {
+        "no_recommended": 1,
+        "run_mode": "deep"
+    },
+    "KLAYOUT_DRC_THREADS": null,
+    "ERROR_ON_MAGIC_DRC": true,
+    "ERROR_ON_KLAYOUT_DRC": true,
+    "MAGIC_EXT_USE_GDS": false,
+    "MAGIC_EXT_ABSTRACT_CELLS": [
+        "RM_IHPSG13_.*"
+    ],
+    "MAGIC_EXT_UNIQUE": "all",
+    "MAGIC_EXT_SHORT_RESISTOR": false,
+    "MAGIC_EXT_ABSTRACT": false,
+    "MAGIC_FEEDBACK_CONVERSION_THRESHOLD": 10000,
+    "ERROR_ON_ILLEGAL_OVERLAPS": false,
+    "NETGEN_SETUP": "/home/runner/pdk/ihp-sg13cmos5l/libs.tech/netgen/ihp-sg13cmos5l_setup.tcl",
+    "LVS_INCLUDE_MARCO_NETLISTS": false,
+    "LVS_FLATTEN_CELLS": null,
+    "LVS_IGNORE_CELLS": null,
+    "ERROR_ON_LVS_ERROR": true,
+    "EQY_SCRIPT": null,
+    "EQY_FORCE_ACCEPT_PDK": false,
+    "TIMING_VIOLATION_CORNERS": [
+        "*typ*"
+    ],
+    "SETUP_VIOLATION_CORNERS": null,
+    "HOLD_VIOLATION_CORNERS": [
+        "*"
+    ],
+    "MAX_SLEW_VIOLATION_CORNERS": [
+        ""
+    ],
+    "MAX_CAP_VIOLATION_CORNERS": [
+        ""
+    ],
+    "meta": {
+        "version": 1,
+        "flow": "Classic",
+        "substituting_steps": {
+            "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
+            "+Odb.AddRoutingObstructions": "Project.MeshRegions",
+            "+OpenROAD.GlobalPlacement": "Project.RestoreObstructions",
+            "-OpenROAD.RepairDesignPostGPL": "Odb.ManualGlobalPlacement",
+            "-OpenROAD.DetailedPlacement": "Project.FirmManualPlacements",
+            "-OpenROAD.GlobalPlacementSkipIO": "Project.AddGplBlockages",
+            "+Project.RestoreObstructions": "Project.DropGplBlockages",
+            "+OpenROAD.DetailedRouting": "Odb.InsertECODiodes",
+            "+Odb.InsertECODiodes": "OpenROAD.DetailedRouting"
+        },
+        "step": null,
+        "librelane_version": "3.1.0.dev3"
+    }
+}

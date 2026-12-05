@@ -47,13 +47,15 @@ SRAM_BLACKBOX := src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v
 # Every kept IHP cell the RTL instantiates under SYNTHESIS has a stub here.
 CELL_BLACKBOX := $(sort $(wildcard tools/blackbox/*.v))
 
-.PHONY: help precommit install-hooks verify lint dead-check synth-check chip-synth-check gds-config-check pdn-def-check pdn-extract-check sim gl-local memory-test stream-test formal clean
+.PHONY: help precommit install-hooks verify lint dead-check synth-check chip-synth-check gds-config-check pdn-def-check pdn-extract-check sim i3c-peer-test word-network-capture-test gl-local memory-test stream-test formal clean
 
 help:
 	@echo "make precommit         lint and the chip regression (the pre-commit hook)"
 	@echo "make verify            every local check below except formal and gl-local"
 	@echo "make lint              Verilator lint plus the part-select and pure-function checks"
 	@echo "make sim               the chip regression: every compiled program at the chip's pins"
+	@echo "make i3c-peer-test     standalone I3C ENTDAA and private-write peer regression"
+	@echo "make word-network-capture-test generic dynamic compare capture primitive"
 	@echo "make stream-test       unit tests of the SRAM stream reader, writer and banks"
 	@echo "make memory-test       exercise the foundry SRAM model through sram_wrapper"
 	@echo "make synth-check       yosys synthesis with both SRAM macros in place"
@@ -67,11 +69,15 @@ help:
 	@echo "make install-hooks     install the pre-commit hook"
 
 precommit: lint sim
+	$(MAKE) i3c-peer-test
+	$(MAKE) word-network-capture-test
 
 install-hooks:
 	git config core.hooksPath .githooks
 
 verify: lint synth-check gds-config-check chip-synth-check memory-test stream-test sim
+	$(MAKE) i3c-peer-test
+	$(MAKE) word-network-capture-test
 
 # LibreLane's synthesis checks: no undriven or multiply driven wire, and no
 # combinational loop.
@@ -106,6 +112,14 @@ sim:
 	$(MAKE) -C test clean
 	$(MAKE) -C test SIM=$(SIM)
 
+i3c-peer-test:
+	$(MAKE) -C test -f Makefile.i3c
+
+word-network-capture-test:
+	mkdir -p test/sim_build
+	$(EDA_BIN)/iverilog -g2012 -s word_network_capture_tb -o test/sim_build/word_network_capture.vvp src/word_network.v test/word_network_capture_tb.v
+	$(EDA_BIN)/vvp test/sim_build/word_network_capture.vvp
+
 # Gate-level cocotb run on a CI netlist (the tt_submission artifact's
 # tt_um_protocol_emulator.v) with the public IHP cell models, e.g.
 #   make gl-local NETLIST=.../tt_um_protocol_emulator.v PDK_ROOT=<dir with ihp-sg13cmos5l/>
@@ -129,6 +143,10 @@ memory-test:
 	$(BUILD_DIR)/verilator/sram_wrapper/Vsram_wrapper_tb
 
 stream-test:
+	mkdir -p $(BUILD_DIR)/verilator/stream $(BUILD_DIR)/verilator/arbiter_bound \
+		$(BUILD_DIR)/verilator/credit_latency $(BUILD_DIR)/verilator/bank_order \
+		$(BUILD_DIR)/verilator/cross_bank $(BUILD_DIR)/verilator/multi_reader \
+		$(BUILD_DIR)/verilator/credit_mutation
 	$(VERILATOR) --binary --assert --timing -Wno-fatal -DFUNCTIONAL -DGRID_STREAM_ASSERT --top-module stream_tb \
 		--Mdir $(abspath $(BUILD_DIR)/verilator/stream) \
 		test/stream/stream_tb.sv src/stream_reader.v src/stream_writer.v src/stream_memory.v src/stream_bank.v src/sram_wrapper.v src/sram_pin_ff.v src/sram_pin_dly.v src/sram_pin_buf.v $(SRAM_MODELS) -MAKEFLAGS -j1

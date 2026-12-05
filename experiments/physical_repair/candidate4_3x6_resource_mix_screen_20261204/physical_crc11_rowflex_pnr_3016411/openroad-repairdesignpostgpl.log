@@ -1,0 +1,66 @@
+[WARNING ORD-0032] Invalid thread number specification: None.
+Reading timing models for corner nom_fast_1p32V_m40C…
+Reading timing library for the 'nom_fast_1p32V_m40C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib'…
+Reading timing library for the 'nom_fast_1p32V_m40C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_fast_1p32V_3p6V_m40C.lib'…
+Reading timing library for the 'nom_fast_1p32V_m40C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_fast_1p32V_m55C.lib'…
+Reading timing models for corner nom_slow_1p08V_125C…
+Reading timing library for the 'nom_slow_1p08V_125C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib'…
+Reading timing library for the 'nom_slow_1p08V_125C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_slow_1p08V_3p0V_125C.lib'…
+Reading timing library for the 'nom_slow_1p08V_125C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_slow_1p08V_125C.lib'…
+Reading timing models for corner nom_typ_1p20V_25C…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_typ_1p20V_25C.lib'…
+Reading OpenROAD database at '/home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource16_crc11_pnr3/37-odb-manualglobalplacement/tt_um_protocol_emulator.odb'…
+Reading design constraints file at '/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_chip_pnr.sdc'…
+[INFO RSZ-0027] Inserted 18 sg13cmos5l_buf_1 input buffers.
++ repair_design -verbose -max_wire_length 400.0 -slew_margin 20.0 -cap_margin 20.0
+[WARNING RSZ-0065] max wire length less than 4688u increases wire delays.
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     33224
+     1000 |     +0.1% |       0 |      58 |            36 |     32224
+     2000 |     +0.2% |       0 |     136 |            69 |     31224
+     3000 |     +0.4% |       0 |     260 |           126 |     30224
+     4000 |     +0.6% |       0 |     368 |           176 |     29224
+     5000 |     +0.8% |       0 |     497 |           225 |     28224
+     6000 |     +1.0% |       0 |     593 |           264 |     27224
+     7000 |     +1.2% |       0 |     734 |           311 |     26224
+     8000 |     +1.4% |       0 |     882 |           367 |     25224
+     9000 |     +1.8% |       0 |    1096 |           430 |     24224
+    10000 |     +1.9% |       0 |    1178 |           458 |     23224
+    11000 |     +2.1% |       0 |    1259 |           503 |     22224
+    12000 |     +2.3% |       0 |    1403 |           572 |     21224
+    13000 |     +2.4% |       0 |    1469 |           621 |     20224
+    14000 |     +2.6% |       0 |    1589 |           700 |     19224
+    15000 |     +2.8% |       0 |    1682 |           760 |     18224
+    16000 |     +2.9% |       0 |    1745 |           801 |     17224
+    17000 |     +3.1% |       0 |    1840 |           854 |     16224
+    18000 |     +3.4% |       0 |    2025 |           950 |     15224
+    19000 |     +3.6% |       0 |    2150 |          1010 |     14224
+    20000 |     +3.8% |       0 |    2244 |          1048 |     13224
+    21000 |     +4.1% |       0 |    2429 |          1097 |     12224
+    22000 |     +4.3% |       0 |    2521 |          1136 |     11224
+    23000 |     +4.5% |       0 |    2660 |          1182 |     10224
+    24000 |     +5.0% |       0 |    2998 |          1292 |      9224
+    25000 |     +5.4% |       0 |    3267 |          1433 |      8224
+    26000 |     +5.8% |       0 |    3543 |          1567 |      7224
+    27000 |     +6.4% |       0 |    3835 |          1671 |      6224
+    28000 |     +7.7% |       0 |    4490 |          1794 |      5224
+    29000 |     +9.1% |       0 |    5387 |          1891 |      4224
+    30000 |    +11.3% |       0 |    6694 |          2166 |      3224
+    31000 |    +11.8% |       0 |    7078 |          2318 |      2224
+    32000 |    +12.0% |       0 |    7201 |          2336 |      1224
+    33000 |    +12.0% |       0 |    7201 |          2336 |       224
+    final |    +12.0% |       0 |    7201 |          2336 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 194 slew violations.
+[INFO RSZ-0035] Found 1461 fanout violations.
+[INFO RSZ-0036] Found 3 capacitance violations.
+[INFO RSZ-0037] Found 1037 long wires.
+[INFO RSZ-0038] Inserted 7201 buffers in 2336 nets.
+[INFO RSZ-0042] Inserted 70 tie sg13cmos5l_tielo instances.
+[INFO RSZ-0042] Inserted 1964 tie sg13cmos5l_tiehi instances.
++ detailed_placement -max_displacement  500 100 
+[ERROR DPL-0017] cannot place instance _30574_.
+Error: repair_design.tcl, 71 DPL-0017

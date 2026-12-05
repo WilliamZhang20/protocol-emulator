@@ -1,0 +1,60 @@
+{
+  "stage": "46-openroad-globalrouting completed; after GRT, before DRT/signoff",
+  "scope": "Matched FIFO/default-CTS source/config; physical variant changes only mesh cell 1 kind",
+  "control_3007372": {
+    "stdcell_area_um2": 539388,
+    "stdcell_count": 40904,
+    "total_utilization": 0.528258,
+    "stdcell_utilization": 0.486227,
+    "global_route_wirelength_um": 2756253,
+    "global_route_vias": 282174,
+    "overflow_total": 28,
+    "overflow_by_layer": {
+      "Metal2": 5,
+      "Metal3": 18,
+      "Metal4": 5
+    },
+    "state_out_sha256": "b928d39e14013353b0386ea9062098beca6d00dad8a5ff1fe8f7ede4a12bff66",
+    "or_metrics_sha256": "df147e1a4bdbf2099c3741326fa094494c085d5615e7e1defcb866b9d86ef271",
+    "log_sha256": "16128693517a18b8fc004c2cae96b88a7d635094299dd1713f7ccc4467949b7d"
+  },
+  "logic_to_tc_variant_3009952": {
+    "stdcell_area_um2": 524576,
+    "stdcell_count": 39416,
+    "total_utilization": 0.515998,
+    "stdcell_utilization": 0.472874,
+    "global_route_wirelength_um": 2705083,
+    "global_route_vias": 273405,
+    "overflow_total": 22,
+    "overflow_by_layer": {
+      "Metal2": 5,
+      "Metal3": 15,
+      "Metal4": 2
+    },
+    "state_out_sha256": "b17517b4a82d06bd1aa0300ea797cdafc6391d65e3c5d07b50d44eb3a695919a",
+    "or_metrics_sha256": "d43e331c596fa3d4552fe6a49e288d94c3c9ff8035dc38b0dfb58d898d8ff177",
+    "log_sha256": "bb6a0d5354f50d08fb5792d0d3ecaa64323e3de35757b924d0bfcb8543b1975e"
+  },
+  "delta_variant_minus_control": {
+    "stdcell_area_um2": -14812,
+    "stdcell_count": -1488,
+    "total_utilization": -0.012260000000000049,
+    "stdcell_utilization": -0.013353000000000004,
+    "global_route_wirelength_um": -51170,
+    "global_route_vias": -8769,
+    "overflow_total": -6,
+    "overflow_by_layer": {
+      "Metal2": 0,
+      "Metal3": -3,
+      "Metal4": -3
+    },
+    "stdcell_area_percent": -2.7460751815019946,
+    "wirelength_percent": -1.8565059158212271,
+    "vias_percent": -3.107656977609563
+  },
+  "limitations": [
+    "GRT overflow is not detailed-route DRC",
+    "Final all-corner STA/DRT/antenna/PDN/LVS/Magic remain pending",
+    "No product compiler placement mapping claimed"
+  ]
+}

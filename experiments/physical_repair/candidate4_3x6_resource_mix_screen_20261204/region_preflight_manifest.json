@@ -1,0 +1,187 @@
+{
+  "experiment": "saved-ODB 3x6 hard-region capacity preflight; no physical flow mutation",
+  "purpose": "Compare row-major inclusive-fence capacity on exact saved pre-GPL ODBs; corrected estimator excludes empty/unfenced PE boxes from outside area.",
+  "runner": "run_region_preflight.sbatch",
+  "runner_sha256": "a2265e59171990a59c83a3d9e69ce758a95110b5bfdd7e26601357205fd3851b",
+  "estimator": "../../../odb_mesh_regions.py",
+  "estimator_sha256": "d91bbe2c9d79950c4c3213f96ec0f4f75bb0c1a53b0a3a619c45c7601537379b",
+  "settings": {
+    "rows": 3,
+    "cols": 6,
+    "cell_bits": 512,
+    "margin_um": 4.0,
+    "max_fanout": 24,
+    "target_cell_utilization": 0.85,
+    "outside_utilization_limit": 0.85
+  },
+  "runs": [
+    {
+      "slurm_job_id": 3015535,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Superseded initial estimate; incorrectly charged empty/unfenced PE boxes against outside logic.",
+      "log": "region_preflight_16_17.log",
+      "log_sha256": "b088e2245f9419154900dc86a6495ecda3698492063729cf2af35f632c1bf7f9",
+      "estimator_sha256": "3b128174ada70fbc935fb708457317dd28ede7873fe56606f311f25c3524c073"
+    },
+    {
+      "slurm_job_id": 3015576,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Corrected outside-area accounting; both candidates remain infeasible under current sizing heuristic.",
+      "log": "region_preflight_corrected_3015576.log",
+      "log_sha256": "084e20044b1ba266da9e80d4bda9eeb77c9b96b15d12efae3b7c0588f4b316c2",
+      "estimator_sha256": "23425f41008ee6f9b7ef566401ccaa839dd02df54f942a7d7f113c93633fb7f2"
+    },
+    {
+      "slurm_job_id": 3015581,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Diagnostic rerun; prints largest flattened instances per cell to trace assignment skew.",
+      "log": "region_preflight_diagnostic_3015581.log",
+      "log_sha256": "1bc6f550dee2ae73b0d39917a3ec3a8645d175df21618f0a7140490986a3b000",
+      "estimator_sha256": "23425f41008ee6f9b7ef566401ccaa839dd02df54f942a7d7f113c93633fb7f2"
+    },
+    {
+      "slurm_job_id": 3015596,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Split assigned area into direct seed and propagated area. Cell 0 remains highly skewed; this exposed direct cell-scope seeds as the major source.",
+      "log": "region_preflight_seed_split_3015596.log",
+      "log_sha256": "49d0eb3260dc1360c52ab53ff53f022ab31c7c37f1854a4ebaf0bb7cbcd0c01c"
+    },
+    {
+      "slurm_job_id": 3015620,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Categorized direct seed area: cell 0 is mostly cell-scope aliases plus configuration storage.",
+      "log": "region_preflight_seed_sources_3015620.log",
+      "log_sha256": "4bc5ecd8280b5bdacef688a2cf2097ad8dd5e60a65e42029665637a9f8fb8e30"
+    },
+    {
+      "slurm_job_id": 3015625,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Traced high-area seed nets; shared configuration-data nets carry cells[0] aliases.",
+      "log": "region_preflight_seed_nets_3015625.log",
+      "log_sha256": "40c85a9e0356de2c81f1715b995351d754e76f77fab873616effc9cf387d36b8"
+    },
+    {
+      "slurm_job_id": 3015630,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Excluded high-fanout cells[] aliases from direct seeds. Assignment skew decreased, but current 3x6 region sizing remains infeasible.",
+      "log": "region_preflight_fanout_filtered_3015630.log",
+      "log_sha256": "50565ad7f55776bd908456090701dd858da83638cf3a4b49557a3854d7037021",
+      "estimator_sha256": "68e4b8b9a13335d56492cc044a72d7880b82f0678e947a8467a234e2c9a5aa67"
+    },
+    {
+      "slurm_job_id": 3015680,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Deterministic obstruction-aware nonuniform row/column coordinate search; no tested geometry meets both 0.85 limits.",
+      "log": "region_preflight_area_search_3015680.log",
+      "log_sha256": "8f66997523ab22a2399008277dd6060ab9d8c76edbe63120f975ce29ab3441ce",
+      "estimator_sha256": "d91bbe2c9d79950c4c3213f96ec0f4f75bb0c1a53b0a3a619c45c7601537379b",
+      "runner_sha256": "a2265e59171990a59c83a3d9e69ce758a95110b5bfdd7e26601357205fd3851b"
+    },
+    {
+      "slurm_job_id": 3015739,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Corrected top-level config-store ownership; exact ODBs still reject 0.85 fences. 16-active best sampled geometry 1.01/0.86; 17-active 1.05/1.05.",
+      "scratch_log": "/scratch/wzhang20/eda/candidate4_3x6_region_preflight-3015739.log",
+      "scratch_log_sha256": "d8fa1782116a6c721e95eb5771d2c456b2cc76b17416581bb85c136df3bb7166",
+      "archived_combined_log": "region_preflight_wordport_3015739_multistart_3015742.log",
+      "runner_sha256_note": "Preflight ran with --word-port-cell 7 and before job-numbered output-directory isolation; result log and source ODB hashes retained."
+    },
+    {
+      "slurm_job_id": 3015742,
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "interpretation": "Deterministic multi-start geometry search found no geometry meeting 0.85 cell/outside utilization. Best 16-active 1.01/0.88; 17-active 1.05/1.05.",
+      "scratch_log": "/scratch/wzhang20/eda/candidate4_3x6_region_preflight-3015742.log",
+      "scratch_log_sha256": "cfed47861bb38443f14d7839bcedb255a5ffbbb8fef685146d9745a779462203",
+      "archived_combined_log": "region_preflight_wordport_3015739_multistart_3015742.log",
+      "runner_sha256": "97e2b3b854cc6e6e63f37f19aae92b27b3fd4f28855358c4c777cf720a104c82",
+      "estimator_sha256": "290abab654b5abd6c67347d625541d290669085ba43b7b7ea27f5b94a8b131a7"
+    }
+  ],
+  "source_odb_sha256": {
+    "16active": "5d1dbbab2026d59e8abbe9589bd623b4ca3d8d7d3c4d520d917b65ab0a4b35d5",
+    "17active": "7dc938aab3a19201f583381d0d85b94622f1ea46be556e3380981631b29a4a0b"
+  },
+  "latest_results": {
+    "16active": {
+      "job_id": 3015742,
+      "best_cell_utilization": 1.01,
+      "cell_limit": 0.85,
+      "outside_utilization": 0.88,
+      "outside_limit": 0.85,
+      "internal_exit": 1
+    },
+    "17active": {
+      "job_id": 3015742,
+      "best_cell_utilization": 1.05,
+      "cell_limit": 0.85,
+      "outside_utilization": 1.05,
+      "outside_limit": 0.85,
+      "internal_exit": 1
+    }
+  },
+  "diagnostic": {
+    "fanout_alias_fix_job_id": 3015630,
+    "filtered_seed_rule": "Do not assign a cell_scope net as a direct seed when ITerm fanout exceeds max_fanout.",
+    "cell0_area_um2_before_filter": {
+      "16active": 126157,
+      "17active": 127757
+    },
+    "cell0_area_um2_after_filter": {
+      "16active": 86850,
+      "17active": 73187
+    },
+    "direct_seed_area_after_filter_um2": {
+      "16active": 48962,
+      "17active": 44569
+    },
+    "unresolved": "Area-aware row/column geometry search is still needed; the corrected classifier does not make either capacity screen pass.",
+    "top_store_ownership_fix": {
+      "job_id": 3015739,
+      "rule": "Top-level store.byte_[0..15] word-network configuration follows the configured CRC/word-port cell; bytes 16..35 are shared window-wire configuration and remain global. No top-store byte index is interpreted as a PE config address.",
+      "word_port_cell": 7,
+      "cell0_assigned_area_before_um2": {
+        "16active": 86850,
+        "17active": 73187
+      },
+      "cell0_assigned_area_after_um2": {
+        "16active": 46046,
+        "17active": 34706
+      },
+      "word_port_config_area_at_crc_cell7_um2": {
+        "16active": 7709,
+        "17active": 7535
+      },
+      "result": "Ownership correction improves classification but does not make current 3x6 region geometry feasible."
+    }
+  },
+  "geometry_search": {
+    "mode": "Pairwise coordinate descent over nonuniform column widths and row heights; job 3015742 adds four deterministic random starts alongside area-weighted and uniform starts for each margin.",
+    "random_seed": 20261204,
+    "result": "No tested geometry meets both 0.85 limits. Multi-start did not improve the feasible score; this does not prove every geometry infeasible."
+  },
+  "followup_combined_log": {
+    "path": "region_preflight_wordport_3015739_multistart_3015742.log",
+    "sha256": "a21b63094a1c00cb6cde854fbdbf14afe829f96a2123f843effef2912dc9c8f6",
+    "bytes": 217608,
+    "individual_scratch_logs": [
+      {
+        "job_id": 3015739,
+        "sha256": "d8fa1782116a6c721e95eb5771d2c456b2cc76b17416581bb85c136df3bb7166"
+      },
+      {
+        "job_id": 3015742,
+        "sha256": "cfed47861bb38443f14d7839bcedb255a5ffbbb8fef685146d9745a779462203"
+      }
+    ]
+  }
+}

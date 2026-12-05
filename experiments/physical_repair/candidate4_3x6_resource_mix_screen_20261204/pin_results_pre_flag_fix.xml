@@ -1,0 +1,11 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796349492" />
+    <testcase name="chip_compiled_programs" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="459" time="977.905946969986" sim_time_ns="215934460.0" ratio_time="220813.1167103205">
+      <failure error_type="AssertionError" error_msg="['usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;sends a data packet&quot;: line 66: transmit: no _logic1.q1', 'usb.mesh_3x6_s...esh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;sends packets back to back&quot; (host delay 997): line 72: transmit: no _logic1.q1']&#10;assert not ['usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;sends a data packet&quot;: line 66: transmit: no _logic1.q1', 'usb.mesh_3x6_s...esh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;sends packets back to back&quot; (host delay 997): line 72: transmit: no _logic1.q1']" />
+    </testcase>
+    <testcase name="chip_i3c_sdr_target" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="480" time="3.0017335414886475" sim_time_ns="685840.0" ratio_time="228481.30605885555">
+      <failure error_type="AssertionError" error_msg="['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;ENTDAA assigns the private address before writes&quot;: line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']&#10;assert not ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 &quot;ENTDAA assigns the private address before writes&quot;: line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']" />
+    </testcase>
+  </testsuite>
+</testsuites>

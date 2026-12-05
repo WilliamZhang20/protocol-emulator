@@ -14,13 +14,17 @@ import os
 from pathlib import Path
 
 import cocotb
+from cocotb.utils import get_sim_time
 from cocotb.triggers import ClockCycles, FallingEdge, Lock, RisingEdge, Timer
 
 from cocotb_tests.test_compiled import Failure
 from cocotb_tests.test_mesh_compiled import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+_src_dir = Path(os.environ.get('SRC_DIR', ROOT / 'src')).resolve()
+RTL_ROOT = Path(os.environ.get('CHIP_RTL_ROOT', _src_dir.parent if _src_dir.name == 'src' else ROOT))
+COMPILED = Path(os.environ.get(
+    'CHIP_COMPILED_DIR', ROOT / 'experiments/grid_fabric/reorg/compiled'))
 
 
 def pe_held_cells():
@@ -30,21 +34,54 @@ def pe_held_cells():
     table, the one place the chip's cell kinds are set; a table that cannot
     be read fails loudly instead of silently skipping the register writes."""
     import re
-    src = (ROOT / 'src/mesh.v').read_text()
+    src = (RTL_ROOT / 'src/mesh.v').read_text()
     body = re.search(r'function integer kind\(.*?endfunction', src, re.S)
     assert body, 'src/mesh.v: no kind() function'
     out = {}
+    crc_cells = []
     for cells, name in re.findall(r'^\s*([\d,\s]+):\s*kind = (\w+);', body.group(0), re.M):
         first = {'SHIFTER': 1, 'CRC': 0}.get(name)
+        if name == 'CRC':
+            crc_cells.extend(int(c) for c in cells.split(','))
         if first is not None:
             for c in cells.split(','):
                 out[int(c)] = first
-    assert sorted(out) == [0, 5, 6, 7], f'unexpected PE-held cells {out}'
+    if not crc_cells:
+        # Parameterized generic resource maps encode the built-in kinds in
+        # KINDS, with LOGIC and NONE masks overriding those two-bit fields.
+        def parameter(name, width):
+            match = re.search(
+                rf'parameter\s+\[\d+:0\]\s+{name}\s*=\s*{width}\x27d(\d+)', src)
+            assert match, f'src/mesh.v: missing {name} resource-map parameter'
+            return int(match.group(1))
+        kinds = parameter('KINDS', 36)
+        logic = parameter('LOGIC_MASK', 18)
+        none = parameter('NONE_MASK', 18)
+        for cell in range(18):
+            if none >> cell & 1 or logic >> cell & 1:
+                continue
+            kind = kinds >> (2 * cell) & 3
+            if kind == 2:
+                out[cell] = 1
+            elif kind == 3:
+                out[cell] = 0
+                crc_cells.append(cell)
+    cols_match = re.search(r'localparam\s+N\s*=\s*\d+\s*,\s*COLS\s*=\s*(\d+)', src)
+    cols = int(os.environ.get('CHIP_COLS', cols_match.group(1) if cols_match else '5'))
+    adjacent_shifter = any(
+        abs(crc - sh) == 1 and
+        crc // cols == sh // cols
+        for crc in crc_cells for sh, first in out.items() if first == 1
+    )
+    assert len(crc_cells) == 1 and adjacent_shifter and \
+        3 <= sum(v == 1 for v in out.values()) <= 4 and \
+        len(out) == 1 + sum(v == 1 for v in out.values()), \
+        f'unexpected PE-held cell kinds {out}; CRC cells={crc_cells}'
     return out
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = 'mesh_3x5_A3H_win'      # the chip's mesh (src/project.v)
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_sh4tc5_win')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -109,6 +146,10 @@ class ChipPort:
         self.dut, self.vector, self.interface = dut, vector, interface
         self.link, self.addr, self.got = Link(dut), None, {}
         self.lock, self.held_queues, self.feeders = Lock(), {}, []
+        self.poll_count = 0
+        self.mem_trace = None
+        self.run_started = cocotb.triggers.Event()
+        self.clock_hz = interface.get('clock_hz', 50_000_000)
         self.host_streams = {s['cell']: name for name, s in interface['streams'].items() if s['port'] == 'host'}
 
     def bus(self, wires):
@@ -116,22 +157,70 @@ class ChipPort:
         return self.link.bus
 
     def tasks(self):
-        return [self._receive()] if self.host_streams else []
+        tasks = [self._receive()] if self.host_streams else []
+        # Internal grant tracing is deliberately RTL-only. Shared RTL/GL tests
+        # continue to observe only top-level pins; this optional branch is
+        # disabled whenever the gate-level flow is selected.
+        if os.environ.get('TRACE_HOST_SERVICE') and os.environ.get('GATES') != 'yes':
+            self.mem_trace = _MemoryTrace(self.dut, list(self.host_streams))
+            tasks.append(self.mem_trace.run())
+        return tasks
+
+    def summary(self):
+        if self.mem_trace:
+            return f'host polls={self.poll_count}; {self.mem_trace.summary()}'
+        return f'host polls={self.poll_count}'
 
     async def _receive(self):
         """Receive streams outside the word network, over the pins: poll the
         receive registers (CTL 0x22/0x23), read each full one at 0x30 + cell
         (the read empties it); an overrun (0x24/0x25) lost a byte."""
+        # Optional phase control for the host-service experiment. This branch
+        # is inactive in normal RTL/GL regressions; when selected, wait until
+        # the host starts the fabric, then offset the first poll relative to
+        # that event. All observations still use the public host link/pins.
+        if 'HOST_RX_START_DELAY_CYCLES' in os.environ:
+            await self.run_started.wait()
+            await ClockCycles(self.dut.clk,
+                              int(os.environ['HOST_RX_START_DELAY_CYCLES']))
         for name in self.host_streams.values():
             self.got.setdefault(name, [])
         while True:
-            full = await self.read(CTL + 0x22) | await self.read(CTL + 0x23) << 8
+            cycle_ns = 1e9 / self.clock_hz
+            poll_start = int(get_sim_time(unit='ns') / cycle_ns)
+            if os.environ.get('FAST_HOST_RX_POLL'):
+                # Read only mask bytes containing a host-serviced cell. The
+                # default path retains the original five-register poll for
+                # apples-to-apples trace comparisons.
+                full_bytes = {}
+                for addr in sorted({0x22 + cell // 8 for cell in self.host_streams}):
+                    full_bytes[addr] = await self.read(CTL + addr)
+                full = sum(value << (8 * (addr - 0x22)) for addr, value in full_bytes.items())
+            else:
+                full = await self.read(CTL + 0x22) | await self.read(CTL + 0x23) << 8
+            delivered = 0
             for cell, name in self.host_streams.items():
                 if full >> cell & 1:
                     self.got[name].append(await self.read(CTL + 0x30 + cell))
-            over = await self.read(CTL + 0x24) | await self.read(CTL + 0x25) << 8
+                    delivered += 1
+            if os.environ.get('FAST_HOST_RX_POLL'):
+                over_bytes = {}
+                for addr in sorted({0x24 + cell // 8 for cell in self.host_streams}):
+                    over_bytes[addr] = await self.read(CTL + addr)
+                over = sum(value << (8 * (addr - 0x24)) for addr, value in over_bytes.items())
+            else:
+                over = await self.read(CTL + 0x24) | await self.read(CTL + 0x25) << 8
+            self.poll_count += 1
+            if os.environ.get('TRACE_HOST_SERVICE'):
+                poll_end = int(get_sim_time(unit='ns') / cycle_ns)
+                self.dut._log.info(
+                    'host-service poll=%d start=%d duration=%d cycles full=0x%04x '
+                    'delivered=%d overrun=0x%04x',
+                    self.poll_count, poll_start, poll_end - poll_start,
+                    full, delivered, over)
             if any(over >> c & 1 for c in self.host_streams):
-                raise Failure('a receive register overran: the host read too slowly for the line')
+                trace = f'; {self.mem_trace.summary()}' if self.mem_trace else ''
+                raise Failure('a receive register overran: the host read too slowly for the line' + trace)
 
     async def command(self, op, data=0):
         dut = self.dut
@@ -209,6 +298,7 @@ class ChipPort:
 
     async def run(self):
         await self.write(CTL + 0x00, 1)
+        self.run_started.set()
 
     async def send(self, base, length):
         await self._pair(0x02, base); await self._pair(0x04, length)
@@ -241,6 +331,11 @@ class ChipPort:
         await self.write(CTL + 0x07, 0)
 
     async def flag(self, index):
+        # The 3x6 host map keeps parameter registers at 0x18-0x1B, so its
+        # final eight cell flags are exposed in the extension register 0x29.
+        # The 3x5 map has only 60 flags and uses the contiguous 0x10-0x17 bank.
+        if index >= 64:
+            return await self.read(CTL + 0x29) >> (index - 64) & 1
         return await self.read(CTL + 0x10 + index // 8) >> index % 8 & 1
 
     async def clear(self):
@@ -275,10 +370,88 @@ class ChipPort:
                 await self.param(cell, 7, queue.pop(0))
 
 
+class _MemoryTrace:
+    """RTL-only SRAM grant and queue telemetry for host-service experiments."""
+
+    def __init__(self, dut, host_cells):
+        # This hierarchy is accessed only by ChipPort.tasks' explicit
+        # TRACE_HOST_SERVICE and non-gate-level guard.
+        self.clk = dut.clk
+        fabric = dut.user_project.fabric
+        memory = fabric.memory
+        self.banks = [(memory.bank0.req, memory.bank0.ready),
+                      (memory.bank1.req, memory.bank1.ready)]
+        self.rx_full = fabric.rx_full
+        self.rx_over = fabric.rx_over
+        self.reader_queued = fabric.rd_queued
+        self.reader_outstanding = fabric.rd_outstanding
+        self.writer_queued = fabric.wr_queued
+        self.rx_counts = {}
+        try:
+            mesh = fabric.fabric
+            for cell in host_cells:
+                self.rx_counts[cell] = mesh.cells[cell].shifter.tile.rx_count
+        except (AttributeError, IndexError, TypeError):
+            # Some simulators omit generated hierarchy from VPI. The public
+            # full/overrun vectors and SRAM grants remain available in RTL.
+            self.rx_counts = {}
+        self.rx_count_highwater = {cell: 0 for cell in self.rx_counts}
+        self.cycles = 0
+        self.requests = [[0] * 3 for _ in self.banks]
+        self.grants = [[0] * 3 for _ in self.banks]
+        self.waits = [[0] * 3 for _ in self.banks]
+        self.conflict_cycles = [0] * len(self.banks)
+        self.rx_full_highwater = 0
+        self.rx_over_first = None
+        self.reader_queued_highwater = 0
+        self.reader_outstanding_highwater = 0
+        self.writer_queued_highwater = 0
+
+    async def run(self):
+        while True:
+            await RisingEdge(self.clk)
+            await Timer(1, unit='ps')
+            self.cycles += 1
+            for bank, (req_sig, ready_sig) in enumerate(self.banks):
+                req, ready = int(req_sig.value), int(ready_sig.value)
+                self.conflict_cycles[bank] += int(req.bit_count() > 1)
+                for client in range(3):
+                    self.requests[bank][client] += (req >> client) & 1
+                    self.grants[bank][client] += (ready >> client) & 1
+                    self.waits[bank][client] += ((req & ~ready) >> client) & 1
+            full = int(self.rx_full.value)
+            self.rx_full_highwater = max(self.rx_full_highwater, full.bit_count())
+            over = int(self.rx_over.value)
+            if over and self.rx_over_first is None:
+                self.rx_over_first = (self.cycles, over)
+            self.reader_queued_highwater = max(self.reader_queued_highwater,
+                                               int(self.reader_queued.value))
+            self.reader_outstanding_highwater = max(self.reader_outstanding_highwater,
+                                                    int(self.reader_outstanding.value))
+            self.writer_queued_highwater = max(self.writer_queued_highwater,
+                                               int(self.writer_queued.value))
+            for cell, signal in self.rx_counts.items():
+                self.rx_count_highwater[cell] = max(self.rx_count_highwater[cell],
+                                                    int(signal.value))
+
+    def summary(self):
+        banks = []
+        for i in range(len(self.banks)):
+            banks.append(f'bank{i}: req={self.requests[i]}, grants={self.grants[i]}, '
+                         f'waits={self.waits[i]}, conflict_cycles={self.conflict_cycles[i]}')
+        return ('RTL SRAM trace cycles=%d; %s; rx_full_highwater=%d; '
+                'reader_queued_highwater=%d; reader_outstanding_highwater=%d; '
+                'writer_queued_highwater=%d; rx_fifo_highwater=%s; first_overrun=%s' %
+                (self.cycles, '; '.join(banks), self.rx_full_highwater,
+                 self.reader_queued_highwater, self.reader_outstanding_highwater,
+                 self.writer_queued_highwater, self.rx_count_highwater,
+                 self.rx_over_first))
+
+
 # Under gate-level simulation (GATES=yes) a subset that still covers every
 # path: the host link and configuration (all), SRAM streams both ways
-# (uart), the autonomous wire-timed target (i2c_target) and the
-# host-sequenced function (spi, without the host-delay repeat), and the
+# (uart), the autonomous wire-timed I2C target, the dedicated I3C target test,
+# the host-sequenced function (spi, without the host-delay repeat), and the
 # host-fed holding and receive registers (uart_pair_tx, uart_pair_rx), and
 # three shifters at once (uart_trio: A3H's shifter in cell 0), and three
 # UART receivers at once, which A3H's switches cannot route (compiler
@@ -293,14 +466,34 @@ LONG_PROGRAMS = ('ethernet_tx_coded',)
 @cocotb.test()
 async def chip_compiled_programs(dut):
     only = os.environ.get('CHIP_PROGRAM')
+    # The I3C image has its own pin-level test below so it can be selected by
+    # name and reported independently in RTL and gate-level regressions.
+    if only == 'i3c_sdr_target':
+        return
     gl = os.environ.get('GATES') == 'yes'
     stems = sorted(str(p)[:-len('.plan.json')] for p in COMPILED.glob(f'*.{CONTRACT}.plan.json'))
     names = [only] if only else GL_PROGRAMS if gl else None
     if names:
         stems = [s for s in stems if Path(s).name.split('.')[0] in names]
+    stems = [s for s in stems if Path(s).name.split('.')[0] != 'i3c_sdr_target']
     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
     failures = []
     for stem in stems:
         failures += await run_program(dut, stem, ChipPort,
                                       host_delay=not gl and Path(stem).name.split('.')[0] not in LONG_PROGRAMS)
+    assert not failures, failures
+
+
+@cocotb.test()
+async def chip_i3c_sdr_target(dut):
+    """Run the I3C SDR target image through the chip's bonded pins and host link."""
+    only = os.environ.get('CHIP_PROGRAM')
+    if only and only != 'i3c_sdr_target':
+        return
+    stem = COMPILED / f'i3c_sdr_target.{CONTRACT}'
+    assert Path(str(stem) + '.plan.json').is_file(), f'missing compiled I3C program {stem}'
+    failures = await run_program(
+        dut, str(stem), ChipPort,
+        host_delay=os.environ.get('GATES') != 'yes',
+    )
     assert not failures, failures

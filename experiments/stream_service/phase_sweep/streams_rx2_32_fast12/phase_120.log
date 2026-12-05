@@ -1,0 +1,78 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.051 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796298903
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/2)
+ 23380.00ns INFO     cocotb.tb                          host-service poll=1 start=1040 duration=129 cycles full=0x0200 delivered=1 overrun=0x0000
+ 26260.00ns INFO     cocotb.tb                          host-service poll=2 start=1169 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 29140.00ns INFO     cocotb.tb                          host-service poll=3 start=1313 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 32020.00ns INFO     cocotb.tb                          host-service poll=4 start=1457 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 34900.00ns INFO     cocotb.tb                          host-service poll=5 start=1601 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 37780.00ns INFO     cocotb.tb                          host-service poll=6 start=1745 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 40100.00ns INFO     cocotb.tb                          host-service poll=7 start=1889 duration=116 cycles full=0x0200 delivered=1 overrun=0x0000
+ 42140.00ns INFO     cocotb.tb                          host-service poll=8 start=2005 duration=102 cycles full=0x0200 delivered=1 overrun=0x0000
+ 44540.00ns INFO     cocotb.tb                          host-service poll=9 start=2107 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 46940.00ns INFO     cocotb.tb                          host-service poll=10 start=2227 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 49340.00ns INFO     cocotb.tb                          host-service poll=11 start=2347 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 51740.00ns INFO     cocotb.tb                          host-service poll=12 start=2467 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 54140.00ns INFO     cocotb.tb                          host-service poll=13 start=2587 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 56540.00ns INFO     cocotb.tb                          host-service poll=14 start=2707 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 58940.00ns INFO     cocotb.tb                          host-service poll=15 start=2827 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 61340.00ns INFO     cocotb.tb                          host-service poll=16 start=2947 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 63740.00ns INFO     cocotb.tb                          host-service poll=17 start=3067 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 66140.00ns INFO     cocotb.tb                          host-service poll=18 start=3187 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 68540.00ns INFO     cocotb.tb                          host-service poll=19 start=3307 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 70940.00ns INFO     cocotb.tb                          host-service poll=20 start=3427 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 73340.00ns INFO     cocotb.tb                          host-service poll=21 start=3547 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 75740.00ns INFO     cocotb.tb                          host-service poll=22 start=3667 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 78140.00ns INFO     cocotb.tb                          host-service poll=23 start=3787 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 80540.00ns INFO     cocotb.tb                          host-service poll=24 start=3907 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 82940.00ns INFO     cocotb.tb                          host-service poll=25 start=4027 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 85340.00ns INFO     cocotb.tb                          host-service poll=26 start=4147 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 87740.00ns INFO     cocotb.tb                          host-service poll=27 start=4267 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 90140.00ns INFO     cocotb.tb                          host-service poll=28 start=4387 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 92540.00ns INFO     cocotb.tb                          host-service poll=29 start=4507 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 94940.00ns INFO     cocotb.tb                          host-service poll=30 start=4627 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+ 97340.00ns INFO     cocotb.tb                          host-service poll=31 start=4747 duration=120 cycles full=0x0200 delivered=1 overrun=0x0000
+100580.00ns INFO     cocotb.tb                          host-service poll=32 start=4867 duration=162 cycles full=0x0200 delivered=1 overrun=0x0000
+102740.00ns INFO     cocotb.tb                          host-service poll=33 start=5029 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+104900.00ns INFO     cocotb.tb                          host-service poll=34 start=5137 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+107060.00ns INFO     cocotb.tb                          host-service poll=35 start=5245 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+109220.00ns INFO     cocotb.tb                          host-service poll=36 start=5353 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+111380.00ns INFO     cocotb.tb                          host-service poll=37 start=5461 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+113540.00ns INFO     cocotb.tb                          host-service poll=38 start=5569 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+115700.00ns INFO     cocotb.tb                          host-service poll=39 start=5677 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+117860.00ns INFO     cocotb.tb                          host-service poll=40 start=5785 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+120020.00ns INFO     cocotb.tb                          host-service poll=41 start=5893 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+122180.00ns INFO     cocotb.tb                          host-service poll=42 start=6001 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+124340.00ns INFO     cocotb.tb                          host-service poll=43 start=6109 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+126500.00ns INFO     cocotb.tb                          host-service poll=44 start=6217 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+128660.00ns INFO     cocotb.tb                          host-service poll=45 start=6325 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+130820.00ns INFO     cocotb.tb                          host-service poll=46 start=6433 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000
+131800.00ns INFO     cocotb.tb                          host polls=46; RTL SRAM trace cycles=5725; bank0: req=[32, 32, 0], grants=[32, 32, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[32, 0, 32], grants=[32, 0, 32], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=2; reader_outstanding_highwater=2; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=None
+131800.00ns INFO     cocotb.tb                          streams_rx2_32_fast12.mesh_3x5_sh4tc5_win: test "receive on two links while answering on a third" passed
+131800.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+131800.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_i3c_sdr_target (2/2)
+                                                            Run the I3C SDR target image through the chip's bonded pins and host link.
+131800.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_i3c_sdr_target passed
+131800.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   PASS      131800.00           0.84     157826.19  **
+                                                        ** cocotb_tests.test_chip.chip_i3c_sdr_target      PASS           0.00           0.00          0.00  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                              131800.00           0.84     157656.45  **
+                                                        *******************************************************************************************************
+-Info: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'

@@ -1,0 +1,43 @@
+{
+  "candidate": "candidate4-native 3x6 16-active generic resource point",
+  "source": "derived from candidate4_3x6_17active_none with only NONE_MASK expanded to cells 5 and 14",
+  "row_major_kind_map": [
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "timer",
+    "none",
+    "timer",
+    "crc",
+    "shifter",
+    "timer",
+    "shifter",
+    "io",
+    "io",
+    "shifter",
+    "none",
+    "logic",
+    "timer",
+    "logic"
+  ],
+  "capacity": {
+    "shifters": 3,
+    "timer_counters": 7,
+    "io": 2,
+    "logic": 3,
+    "crc": 1,
+    "switch_only": 2
+  },
+  "parameter_values": {
+    "KINDS": 4968601940,
+    "LOGIC_MASK": 163841,
+    "NONE_MASK": 16416
+  },
+  "source_sha256": {
+    "src/project.v": "30da02e84683eeffeb47c079e6cdf5687838ec27217a8207b44552fec28fbaab",
+    "src/mesh_soc.v": "c08930a4b3426ae15236a41c9a3e6bec77e200cbe930ca6bec0246180ff42667",
+    "src/mesh.v": "95504faa03e85b1f2818dce35303d8a1781ad06c273ada3cca82b4d42fb832e5"
+  },
+  "scope": "generic resource removal only; no protocol-specific behavior"
+}

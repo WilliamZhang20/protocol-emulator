@@ -1,0 +1,3455 @@
+{
+  "experiment": "candidate4-native 3x6 16active named placement/locality screen",
+  "variant": "16active",
+  "target": "mesh_3x6_sh3tc7_io2_logic3_crc_none_T2",
+  "kind_map_row_major": [
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "timer",
+    "none",
+    "timer",
+    "crc",
+    "shifter",
+    "timer",
+    "shifter",
+    "io",
+    "io",
+    "shifter",
+    "none",
+    "logic",
+    "timer",
+    "logic"
+  ],
+  "workloads": [
+    "crc_link_trace",
+    "ethernet_rx",
+    "ethernet_tx_coded",
+    "i2c_target",
+    "i2c_target_rw",
+    "i2c_uart_tx",
+    "i3c_sdr_target",
+    "jtag",
+    "loopback",
+    "memory_bandwidth",
+    "memory_bandwidth_bit2",
+    "memory_bandwidth_fast",
+    "protocol_control",
+    "protocol_control_controller",
+    "protocol_control_extended_actor",
+    "protocol_control_extended_actor_fast",
+    "ps2",
+    "ps2_host",
+    "spi",
+    "spi_target",
+    "stored_bytes",
+    "swd",
+    "uart",
+    "uart_pair_rx",
+    "uart_pair_tx",
+    "uart_trio",
+    "usb",
+    "usb_device",
+    "usb_device_in",
+    "usb_device_rx",
+    "combo_srx16_srx64_stx23",
+    "combo_stx23_stx16_srx37",
+    "combo_srx64_stx64_srx16",
+    "combo_srx37_spi1h8_stx37"
+  ],
+  "result": {
+    "mapped": 34,
+    "total": 34
+  },
+  "summary": {
+    "mean_critical_hops": 0.7058823529411765,
+    "max_critical_hops": 2,
+    "mean_track_wires": 3.8823529411764706,
+    "max_track_wires": 22
+  },
+  "results": {
+    "crc_link_trace": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 1,
+      "critical_hops": 1,
+      "critical_net": "crc_link_trace/bits.out",
+      "binding": {
+        "crc_link_trace/fcs": 7,
+        "crc_link_trace/begin_frame": 12,
+        "crc_link_trace/tx_out": 11,
+        "crc_link_trace/bits": 8,
+        "crc_link_trace/half_bit": 9
+      },
+      "communication_edges": [
+        {
+          "net": "crc_link_trace/half_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "crc_link_trace/half_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "crc_link_trace/begin_frame",
+          "source_cell": 12,
+          "sink_cell": 7,
+          "shared_region": true
+        },
+        {
+          "net": "crc_link_trace/bits.out",
+          "source_cell": 8,
+          "sink_cell": 11,
+          "shared_region": false
+        }
+      ]
+    },
+    "ethernet_rx": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 4,
+      "critical_hops": 1,
+      "critical_net": "ethernet_rx/rx.stop",
+      "binding": {
+        "ethernet_rx/fcs": 7,
+        "ethernet_rx/rd_p_rise": 11,
+        "ethernet_rx/rd_p": 11,
+        "ethernet_rx/rx": 8,
+        "ethernet_rx/_logic0": 17,
+        "ethernet_rx/half": 4,
+        "ethernet_rx/gap": 16
+      },
+      "communication_edges": [
+        {
+          "net": "ethernet_rx/rd_p_rise",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/rd_p_rise",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/rd_p_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/rd_p_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/rx.stop",
+          "source_cell": 8,
+          "sink_cell": 4,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_rx/rx.stop",
+          "source_cell": 8,
+          "sink_cell": 7,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/gap.tick",
+          "source_cell": 16,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/gap.tick",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_rx/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_rx/half.tick",
+          "source_cell": 4,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_rx/rd_p",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        }
+      ]
+    },
+    "ethernet_tx_coded": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 3,
+      "critical_hops": 1,
+      "critical_net": "ethernet_tx_coded/cadence.tick",
+      "binding": {
+        "ethernet_tx_coded/fcs": 7,
+        "ethernet_tx_coded/begin_frame": 12,
+        "ethernet_tx_coded/td_p_out": 11,
+        "ethernet_tx_coded/td_n_out": 11,
+        "ethernet_tx_coded/bits": 8,
+        "ethernet_tx_coded/_logic0": 15,
+        "ethernet_tx_coded/half_bit": 1,
+        "ethernet_tx_coded/tail": 9,
+        "ethernet_tx_coded/cadence": 2,
+        "ethernet_tx_coded/pulse": 16
+      },
+      "communication_edges": [
+        {
+          "net": "ethernet_tx_coded/half_bit.tick",
+          "source_cell": 1,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/half_bit.tick",
+          "source_cell": 1,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/begin_frame",
+          "source_cell": 12,
+          "sink_cell": 7,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/bits.stop",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/bits.stop",
+          "source_cell": 8,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/tail.tick",
+          "source_cell": 9,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/tail.tick",
+          "source_cell": 9,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/_logic0.q2",
+          "source_cell": 15,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/pulse.fall",
+          "source_cell": 16,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_tx_coded/_logic0.q1",
+          "source_cell": 15,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_tx_coded/pulse.level",
+          "source_cell": 16,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/cadence.tick",
+          "source_cell": 2,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "ethernet_tx_coded/bits.active",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "ethernet_tx_coded/bits.out",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        }
+      ]
+    },
+    "i2c_target": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 9,
+      "critical_hops": 1,
+      "critical_net": "i2c_target/sda_rise_when_scl",
+      "binding": {
+        "i2c_target/sda_fall_when_scl": 12,
+        "i2c_target/scl_fall": 11,
+        "i2c_target/sda_rise_when_scl": 12,
+        "i2c_target/scl_rise": 11,
+        "i2c_target/sda": 11,
+        "i2c_target/scl": 11,
+        "i2c_target/sda_out": 11,
+        "i2c_target/rx": 10,
+        "i2c_target/_ctl0": 15,
+        "i2c_target/_ctl1": 17
+      },
+      "communication_edges": [
+        {
+          "net": "i2c_target/_ctl0.q0",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/sda",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/_ctl0.q1",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/_ctl1.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/_ctl0.q2",
+          "source_cell": 15,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/sda_fall_when_scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/sda_rise_when_scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/scl",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/_ctl1.q1",
+          "source_cell": 17,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target/rx.word",
+          "source_cell": 10,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target/_ctl0.q3",
+          "source_cell": 15,
+          "sink_cell": 17,
+          "shared_region": false
+        }
+      ]
+    },
+    "i2c_target_rw": {
+      "mapped": true,
+      "trials": 2,
+      "track_wires": 16,
+      "critical_hops": 2,
+      "critical_net": "i2c_target_rw/sda_fall_when_scl",
+      "binding": {
+        "i2c_target_rw/sda_fall_when_scl": 12,
+        "i2c_target_rw/scl_fall": 11,
+        "i2c_target_rw/sda_rise_when_scl": 11,
+        "i2c_target_rw/scl_rise": 11,
+        "i2c_target_rw/sda": 11,
+        "i2c_target_rw/sda_out": 11,
+        "i2c_target_rw/rx": 10,
+        "i2c_target_rw/tx": 8,
+        "i2c_target_rw/_ctl0": 15,
+        "i2c_target_rw/_ctl1": 0,
+        "i2c_target_rw/_logic0": 17
+      },
+      "communication_edges": [
+        {
+          "net": "i2c_target_rw/_ctl0.q0",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/sda",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/sda",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/_logic0.q1",
+          "source_cell": 17,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/_ctl1.q0",
+          "source_cell": 0,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/_ctl0.q1",
+          "source_cell": 15,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/sda_fall_when_scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/sda_fall_when_scl",
+          "source_cell": 12,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/sda_rise_when_scl",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/sda_rise_when_scl",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/_ctl1.q1",
+          "source_cell": 0,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/rx.word",
+          "source_cell": 10,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_target_rw/_ctl0.q2",
+          "source_cell": 15,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_target_rw/tx.out",
+          "source_cell": 8,
+          "sink_cell": 0,
+          "shared_region": false
+        }
+      ]
+    },
+    "i2c_uart_tx": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 10,
+      "critical_hops": 1,
+      "critical_net": "i2c_uart_tx/sender.out",
+      "binding": {
+        "i2c_uart_tx/sda_fall_when_scl": 12,
+        "i2c_uart_tx/scl_fall": 11,
+        "i2c_uart_tx/sda_rise_when_scl": 11,
+        "i2c_uart_tx/scl_rise": 11,
+        "i2c_uart_tx/sda": 11,
+        "i2c_uart_tx/scl": 12,
+        "i2c_uart_tx/sda_out": 11,
+        "i2c_uart_tx/tx_out": 11,
+        "i2c_uart_tx/rx": 10,
+        "i2c_uart_tx/sender": 8,
+        "i2c_uart_tx/_ctl0": 15,
+        "i2c_uart_tx/_ctl1": 17,
+        "i2c_uart_tx/tx_bit": 2
+      },
+      "communication_edges": [
+        {
+          "net": "i2c_uart_tx/_ctl0.q0",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/sda",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/_ctl0.q1",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/sender.active",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/sender.stop",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/tx_bit.tick",
+          "source_cell": 2,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/_ctl1.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/sender.out",
+          "source_cell": 8,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/_ctl0.q2",
+          "source_cell": 15,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/sda_fall_when_scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/sda_rise_when_scl",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/_ctl1.q1",
+          "source_cell": 17,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i2c_uart_tx/rx.word",
+          "source_cell": 10,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "i2c_uart_tx/_ctl0.q3",
+          "source_cell": 15,
+          "sink_cell": 17,
+          "shared_region": false
+        }
+      ]
+    },
+    "i3c_sdr_target": {
+      "mapped": true,
+      "trials": 21,
+      "track_wires": 16,
+      "critical_hops": 2,
+      "critical_net": "i3c_sdr_target/sda_rise_when_scl",
+      "binding": {
+        "i3c_sdr_target/sda_fall_when_scl": 11,
+        "i3c_sdr_target/scl_fall": 11,
+        "i3c_sdr_target/sda_rise_when_scl": 12,
+        "i3c_sdr_target/scl_rise": 11,
+        "i3c_sdr_target/sda": 11,
+        "i3c_sdr_target/sda_out": 11,
+        "i3c_sdr_target/rx": 10,
+        "i3c_sdr_target/tx": 8,
+        "i3c_sdr_target/_ctl0": 15,
+        "i3c_sdr_target/_ctl1": 0,
+        "i3c_sdr_target/_logic0": 17
+      },
+      "communication_edges": [
+        {
+          "net": "i3c_sdr_target/_ctl0.q0",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/scl_rise",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/sda",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/sda",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/_logic0.q1",
+          "source_cell": 17,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/scl_fall",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/_ctl1.q0",
+          "source_cell": 0,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/_ctl0.q1",
+          "source_cell": 15,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/sda_fall_when_scl",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/sda_fall_when_scl",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/sda_rise_when_scl",
+          "source_cell": 12,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/sda_rise_when_scl",
+          "source_cell": 12,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/_ctl1.q1",
+          "source_cell": 0,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/rx.word",
+          "source_cell": 10,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "i3c_sdr_target/_ctl0.q3",
+          "source_cell": 15,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "i3c_sdr_target/tx.out",
+          "source_cell": 8,
+          "sink_cell": 0,
+          "shared_region": false
+        }
+      ]
+    },
+    "jtag": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 3,
+      "critical_hops": 1,
+      "critical_net": "jtag/mode.out",
+      "binding": {
+        "jtag/tdo": 11,
+        "jtag/go": 11,
+        "jtag/tck_out": 12,
+        "jtag/tms_out": 12,
+        "jtag/tdi_out": 11,
+        "jtag/data": 10,
+        "jtag/mode": 8,
+        "jtag/clock": 3,
+        "jtag/clock~rise": 16
+      },
+      "communication_edges": [
+        {
+          "net": "jtag/data.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/data.active",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/data.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/data.stop",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/go",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/go",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "jtag/clock.fall",
+          "source_cell": 3,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/clock.fall",
+          "source_cell": 3,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/clock~rise.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/tdo",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "jtag/clock.level",
+          "source_cell": 3,
+          "sink_cell": 12,
+          "shared_region": false
+        },
+        {
+          "net": "jtag/mode.out",
+          "source_cell": 8,
+          "sink_cell": 12,
+          "shared_region": false
+        },
+        {
+          "net": "jtag/data.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "loopback": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "loopback/sender.stop",
+      "binding": {
+        "loopback/in_wire_fall": 11,
+        "loopback/in_wire": 11,
+        "loopback/out_wire_out": 12,
+        "loopback/sender": 13,
+        "loopback/receiver": 10,
+        "loopback/send_clock": 6,
+        "loopback/read_clock": 4
+      },
+      "communication_edges": [
+        {
+          "net": "loopback/sender.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/sender.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/send_clock.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/in_wire_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/in_wire_fall",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/receiver.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/read_clock.tick",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/in_wire",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "loopback/sender.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        }
+      ]
+    },
+    "memory_bandwidth": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "memory_bandwidth/sender.stop",
+      "binding": {
+        "memory_bandwidth/tx_out": 11,
+        "memory_bandwidth/sender": 10,
+        "memory_bandwidth/bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "memory_bandwidth/sender.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth/bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "memory_bandwidth_bit2": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "memory_bandwidth_bit2/sender.stop",
+      "binding": {
+        "memory_bandwidth_bit2/tx_out": 11,
+        "memory_bandwidth_bit2/sender": 10,
+        "memory_bandwidth_bit2/bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "memory_bandwidth_bit2/sender.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_bit2/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_bit2/bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_bit2/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "memory_bandwidth_fast": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "memory_bandwidth_fast/sender.stop",
+      "binding": {
+        "memory_bandwidth_fast/tx_out": 11,
+        "memory_bandwidth_fast/sender": 10,
+        "memory_bandwidth_fast/bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "memory_bandwidth_fast/sender.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_fast/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_fast/bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "memory_bandwidth_fast/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "protocol_control": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": null,
+      "binding": {
+        "protocol_control/sample": 2
+      },
+      "communication_edges": []
+    },
+    "protocol_control_controller": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "protocol_control_controller/tx_bit.tick",
+      "binding": {
+        "protocol_control_controller/tx_out": 11,
+        "protocol_control_controller/sender": 10,
+        "protocol_control_controller/control_tick": 3,
+        "protocol_control_controller/tx_bit": 9,
+        "protocol_control_controller/_handshake_action1": 4
+      },
+      "communication_edges": [
+        {
+          "net": "protocol_control_controller/sender.active",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_controller/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_controller/control_tick.tick",
+          "source_cell": 3,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_controller/_handshake_action1.reached",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_controller/tx_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_controller/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "protocol_control_extended_actor": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "protocol_control_extended_actor/tx_bit.tick",
+      "binding": {
+        "protocol_control_extended_actor/tx_out": 11,
+        "protocol_control_extended_actor/sender": 10,
+        "protocol_control_extended_actor/control_tick": 3,
+        "protocol_control_extended_actor/tx_bit": 9,
+        "protocol_control_extended_actor/_handshake_action1": 4
+      },
+      "communication_edges": [
+        {
+          "net": "protocol_control_extended_actor/sender.active",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_extended_actor/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_extended_actor/control_tick.tick",
+          "source_cell": 3,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_extended_actor/_handshake_action1.reached",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_extended_actor/tx_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "protocol_control_extended_actor/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "protocol_control_extended_actor_fast": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "protocol_control_extended_actor_fast/tick.tick",
+      "binding": {
+        "protocol_control_extended_actor_fast/tick": 16,
+        "protocol_control_extended_actor_fast/_handshake_action1": 9
+      },
+      "communication_edges": [
+        {
+          "net": "protocol_control_extended_actor_fast/tick.tick",
+          "source_cell": 16,
+          "sink_cell": 9,
+          "shared_region": true
+        }
+      ]
+    },
+    "ps2": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "ps2/psdata",
+      "binding": {
+        "ps2/psclk_fall": 11,
+        "ps2/psdata": 11,
+        "ps2/receiver": 10
+      },
+      "communication_edges": [
+        {
+          "net": "ps2/psclk_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "ps2/psdata",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        }
+      ]
+    },
+    "ps2_host": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 4,
+      "critical_hops": 1,
+      "critical_net": "ps2_host/cmd.out",
+      "binding": {
+        "ps2_host/psclk_fall": 11,
+        "ps2_host/psdata": 11,
+        "ps2_host/psclk_out": 11,
+        "ps2_host/psdata_out": 11,
+        "ps2_host/receiver": 10,
+        "ps2_host/cmd": 8,
+        "ps2_host/_ctl0": 17,
+        "ps2_host/_logic0": 15,
+        "ps2_host/inhibit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "ps2_host/psclk_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/psclk_fall",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/psdata",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/cmd.active",
+          "source_cell": 8,
+          "sink_cell": 10,
+          "shared_region": false
+        },
+        {
+          "net": "ps2_host/cmd.active",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/_ctl0.q0",
+          "source_cell": 17,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "ps2_host/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "ps2_host/inhibit.tick",
+          "source_cell": 16,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/inhibit.tick",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/_ctl0.q1",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "ps2_host/cmd.out",
+          "source_cell": 8,
+          "sink_cell": 11,
+          "shared_region": false
+        }
+      ]
+    },
+    "spi": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 3,
+      "critical_hops": 1,
+      "critical_net": "spi/finish",
+      "binding": {
+        "spi/miso": 11,
+        "spi/begin": 11,
+        "spi/finish": 11,
+        "spi/cs_out": 12,
+        "spi/sck_out": 11,
+        "spi/mosi_out": 11,
+        "spi/bits": 10,
+        "spi/_ctl0": 17,
+        "spi/_ctl1": 15,
+        "spi/sent": 16,
+        "spi/sck_clock": 4,
+        "spi/cs_off": 9,
+        "spi/gap": 2,
+        "spi/sck_clock~rise": 3
+      },
+      "communication_edges": [
+        {
+          "net": "spi/bits.word",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "spi/begin",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "spi/begin",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "spi/begin",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.active",
+          "source_cell": 10,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.active",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.active",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.stop",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "spi/finish",
+          "source_cell": 11,
+          "sink_cell": 9,
+          "shared_region": false
+        },
+        {
+          "net": "spi/cs_off.tick",
+          "source_cell": 9,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "spi/cs_off.tick",
+          "source_cell": 9,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "spi/cs_off.tick",
+          "source_cell": 9,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "spi/gap.tick",
+          "source_cell": 2,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "spi/_ctl0.q0",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi/sck_clock.fall",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi/sck_clock~rise.tick",
+          "source_cell": 3,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi/miso",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi/_ctl1.q1",
+          "source_cell": 15,
+          "sink_cell": 12,
+          "shared_region": false
+        },
+        {
+          "net": "spi/sck_clock.level",
+          "source_cell": 4,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "spi/bits.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "spi/sent.at_least",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        }
+      ]
+    },
+    "spi_target": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 4,
+      "critical_hops": 1,
+      "critical_net": "spi_target/sck_rise",
+      "binding": {
+        "spi_target/cs_fall": 11,
+        "spi_target/sck_rise": 12,
+        "spi_target/mosi": 12,
+        "spi_target/cs": 11,
+        "spi_target/sck_fall": 11,
+        "spi_target/miso_out": 11,
+        "spi_target/rx": 8,
+        "spi_target/tx": 10,
+        "spi_target/_logic0": 17
+      },
+      "communication_edges": [
+        {
+          "net": "spi_target/cs_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/cs_fall",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "spi_target/sck_rise",
+          "source_cell": 12,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "spi_target/mosi",
+          "source_cell": 12,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "spi_target/cs",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/cs",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/cs",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/cs",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "spi_target/sck_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/tx.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "spi_target/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "stored_bytes": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "stored_bytes/sender.stop",
+      "binding": {
+        "stored_bytes/tx_out": 11,
+        "stored_bytes/sender": 10,
+        "stored_bytes/bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "stored_bytes/sender.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "stored_bytes/sender.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "stored_bytes/bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "stored_bytes/sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "swd": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 1,
+      "critical_hops": 1,
+      "critical_net": "swd/go",
+      "binding": {
+        "swd/swdio": 11,
+        "swd/go": 11,
+        "swd/_mode0": 11,
+        "swd/_mode1": 11,
+        "swd/swclk_out": 11,
+        "swd/swdio_out": 11,
+        "swd/bits": 10,
+        "swd/_ctl0": 17,
+        "swd/_logic0": 15,
+        "swd/clock": 16
+      },
+      "communication_edges": [
+        {
+          "net": "swd/bits.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "swd/bits.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_logic0.q1",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "swd/swdio",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_ctl0.q0",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "swd/clock.level",
+          "source_cell": 16,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "swd/bits.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_ctl0.q1",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_mode1",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "swd/_mode0",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "swd/clock.rise",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "swd/clock.fall",
+          "source_cell": 16,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "swd/clock.fall",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "swd/go",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        }
+      ]
+    },
+    "uart": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "uart/tx_bit.tick",
+      "binding": {
+        "uart/rx_fall": 11,
+        "uart/rx": 11,
+        "uart/tx_out": 12,
+        "uart/sender": 13,
+        "uart/receiver": 10,
+        "uart/tx_bit": 6,
+        "uart/rx_bit": 4
+      },
+      "communication_edges": [
+        {
+          "net": "uart/sender.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart/sender.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart/tx_bit.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart/rx_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart/rx_fall",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "uart/receiver.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "uart/rx_bit.tick",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart/rx",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart/sender.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        }
+      ]
+    },
+    "uart_pair_rx": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "uart_pair_rx/rx1_fall",
+      "binding": {
+        "uart_pair_rx/rx0_fall": 12,
+        "uart_pair_rx/rx0": 12,
+        "uart_pair_rx/rx1_fall": 11,
+        "uart_pair_rx/rx1": 11,
+        "uart_pair_rx/receiver0": 13,
+        "uart_pair_rx/receiver1": 10,
+        "uart_pair_rx/bit0": 6,
+        "uart_pair_rx/bit1": 16
+      },
+      "communication_edges": [
+        {
+          "net": "uart_pair_rx/rx0_fall",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/rx0_fall",
+          "source_cell": 12,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/receiver0.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/bit0.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/rx0",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/rx1_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/rx1_fall",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/receiver1.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/bit1.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_rx/rx1",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        }
+      ]
+    },
+    "uart_pair_tx": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "uart_pair_tx/sender1.stop",
+      "binding": {
+        "uart_pair_tx/tx0_out": 12,
+        "uart_pair_tx/tx1_out": 11,
+        "uart_pair_tx/sender0": 13,
+        "uart_pair_tx/sender1": 10,
+        "uart_pair_tx/bit0": 6,
+        "uart_pair_tx/bit1": 3
+      },
+      "communication_edges": [
+        {
+          "net": "uart_pair_tx/sender0.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/sender0.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/bit0.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/sender1.active",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/sender1.stop",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/bit1.tick",
+          "source_cell": 3,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/sender0.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        },
+        {
+          "net": "uart_pair_tx/sender1.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        }
+      ]
+    },
+    "uart_trio": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 2,
+      "critical_hops": 1,
+      "critical_net": "uart_trio/rx1_fall",
+      "binding": {
+        "uart_trio/rx0_fall": 11,
+        "uart_trio/rx0": 11,
+        "uart_trio/rx1_fall": 11,
+        "uart_trio/rx1": 11,
+        "uart_trio/tx0_out": 12,
+        "uart_trio/sender0": 13,
+        "uart_trio/receiver0": 10,
+        "uart_trio/receiver1": 8,
+        "uart_trio/tbit0": 6,
+        "uart_trio/rbit0": 16,
+        "uart_trio/rbit1": 9
+      },
+      "communication_edges": [
+        {
+          "net": "uart_trio/sender0.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/sender0.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/tbit0.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rx0_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rx0_fall",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/receiver0.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rbit0.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rx0",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rx1_fall",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "uart_trio/rx1_fall",
+          "source_cell": 11,
+          "sink_cell": 9,
+          "shared_region": false
+        },
+        {
+          "net": "uart_trio/receiver1.stop",
+          "source_cell": 8,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rbit1.tick",
+          "source_cell": 9,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "uart_trio/rx1",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "uart_trio/sender0.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        }
+      ]
+    },
+    "usb": {
+      "mapped": true,
+      "trials": 43,
+      "track_wires": 22,
+      "critical_hops": 2,
+      "critical_net": "usb/check.out",
+      "binding": {
+        "usb/check": 7,
+        "usb/dp_out": 11,
+        "usb/dm_out": 11,
+        "usb/bits": 8,
+        "usb/_logic0": 15,
+        "usb/_logic1": 0,
+        "usb/_logic2": 17,
+        "usb/bit": 1,
+        "usb/ones": 16,
+        "usb/check_bits": 6
+      },
+      "communication_edges": [
+        {
+          "net": "usb/bits.active",
+          "source_cell": 8,
+          "sink_cell": 1,
+          "shared_region": true
+        },
+        {
+          "net": "usb/bits.active",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb/bits.active",
+          "source_cell": 8,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic1.q1",
+          "source_cell": 0,
+          "sink_cell": 1,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic1.q1",
+          "source_cell": 0,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic1.q1",
+          "source_cell": 0,
+          "sink_cell": 7,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic2.q2",
+          "source_cell": 17,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bit.tick",
+          "source_cell": 1,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "usb/bit.tick",
+          "source_cell": 1,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bit.tick",
+          "source_cell": 1,
+          "sink_cell": 16,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bit.tick",
+          "source_cell": 1,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic2.q0",
+          "source_cell": 17,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic2.q0",
+          "source_cell": 17,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic2.q1",
+          "source_cell": 17,
+          "sink_cell": 6,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic2.q1",
+          "source_cell": 17,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic0.q2",
+          "source_cell": 15,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bits.out",
+          "source_cell": 8,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bits.out",
+          "source_cell": 8,
+          "sink_cell": 7,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic1.q2",
+          "source_cell": 0,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic2.q3",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic2.q3",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic1.q3",
+          "source_cell": 0,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "usb/ones.at_least",
+          "source_cell": 16,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb/ones.at_least",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "usb/check_bits.at_least",
+          "source_cell": 6,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bits.word",
+          "source_cell": 8,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb/bits.word",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb/_logic1.q0",
+          "source_cell": 0,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic0.q1",
+          "source_cell": 15,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb/check.out",
+          "source_cell": 7,
+          "sink_cell": 17,
+          "shared_region": false
+        }
+      ]
+    },
+    "usb_device": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 14,
+      "critical_hops": 2,
+      "critical_net": "usb_device/_ctl0.q0",
+      "binding": {
+        "usb_device/check": 7,
+        "usb_device/dp_rise": 11,
+        "usb_device/dp": 11,
+        "usb_device/dm": 11,
+        "usb_device/dp_out": 11,
+        "usb_device/dm_out": 11,
+        "usb_device/rx": 8,
+        "usb_device/tx": 10,
+        "usb_device/_ctl0": 0,
+        "usb_device/_logic0": 17,
+        "usb_device/_logic1": 15,
+        "usb_device/bit": 4,
+        "usb_device/turn": 9,
+        "usb_device/tx_bit": 2,
+        "usb_device/eop": 3,
+        "usb_device/eop_j": 16
+      },
+      "communication_edges": [
+        {
+          "net": "usb_device/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/rx.stop",
+          "source_cell": 8,
+          "sink_cell": 4,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/rx.stop",
+          "source_cell": 8,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/bit.tick",
+          "source_cell": 4,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/dp",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/dp",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/_logic1.q1",
+          "source_cell": 15,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/turn.tick",
+          "source_cell": 9,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/eop.reached",
+          "source_cell": 3,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/eop.reached",
+          "source_cell": 3,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_ctl0.q0",
+          "source_cell": 0,
+          "sink_cell": 10,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/_logic0.q3",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q3",
+          "source_cell": 17,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q3",
+          "source_cell": 17,
+          "sink_cell": 3,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/tx.active",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/tx.active",
+          "source_cell": 10,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/tx.active",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q2",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/_logic0.q1",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/tx_bit.tick",
+          "source_cell": 2,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/tx_bit.tick",
+          "source_cell": 2,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/_logic1.q0",
+          "source_cell": 15,
+          "sink_cell": 0,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/tx.out",
+          "source_cell": 10,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/eop_j.at_least",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device/check.ok",
+          "source_cell": 7,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device/dm",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        }
+      ]
+    },
+    "usb_device_in": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 10,
+      "critical_hops": 1,
+      "critical_net": "usb_device_in/tx_bit.tick",
+      "binding": {
+        "usb_device_in/fcs": 7,
+        "usb_device_in/dp_rise": 11,
+        "usb_device_in/dp": 11,
+        "usb_device_in/dm": 11,
+        "usb_device_in/dp_out": 11,
+        "usb_device_in/dm_out": 11,
+        "usb_device_in/rx": 10,
+        "usb_device_in/tx": 8,
+        "usb_device_in/_ctl0": 0,
+        "usb_device_in/_ctl1": 17,
+        "usb_device_in/_logic0": 15,
+        "usb_device_in/bit": 4,
+        "usb_device_in/turn": 3,
+        "usb_device_in/tx_bit": 1,
+        "usb_device_in/eop": 2,
+        "usb_device_in/eop_j": 9
+      },
+      "communication_edges": [
+        {
+          "net": "usb_device_in/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/rx.stop",
+          "source_cell": 10,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/rx.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/bit.tick",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/dp",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/dp",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/_logic0.q3",
+          "source_cell": 15,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/turn.tick",
+          "source_cell": 3,
+          "sink_cell": 1,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/turn.tick",
+          "source_cell": 3,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/turn.tick",
+          "source_cell": 3,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/turn.tick",
+          "source_cell": 3,
+          "sink_cell": 7,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/turn.tick",
+          "source_cell": 3,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/eop.reached",
+          "source_cell": 2,
+          "sink_cell": 1,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/eop.reached",
+          "source_cell": 2,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/_ctl0.q0",
+          "source_cell": 0,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/_logic0.q2",
+          "source_cell": 15,
+          "sink_cell": 2,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/_logic0.q2",
+          "source_cell": 15,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/_logic0.q2",
+          "source_cell": 15,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/tx.active",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/tx.active",
+          "source_cell": 8,
+          "sink_cell": 17,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/tx.active",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/tx.active",
+          "source_cell": 8,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/_logic0.q0",
+          "source_cell": 15,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/_ctl1.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/_ctl1.q0",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/_logic0.q1",
+          "source_cell": 15,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "#mismatch",
+          "source_cell": 7,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "#match",
+          "source_cell": 7,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/tx_bit.tick",
+          "source_cell": 1,
+          "sink_cell": 0,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/tx_bit.tick",
+          "source_cell": 1,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/dm",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "usb_device_in/tx.out",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_in/eop_j.at_least",
+          "source_cell": 9,
+          "sink_cell": 15,
+          "shared_region": true
+        }
+      ]
+    },
+    "usb_device_rx": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 0,
+      "critical_hops": 0,
+      "critical_net": "usb_device_rx/rx.stop",
+      "binding": {
+        "usb_device_rx/dp_rise": 11,
+        "usb_device_rx/dp": 11,
+        "usb_device_rx/dm": 11,
+        "usb_device_rx/rx": 10,
+        "usb_device_rx/_logic0": 17,
+        "usb_device_rx/bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "usb_device_rx/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/dp_rise",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/rx.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/dp",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/dp",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/_logic0.q0",
+          "source_cell": 17,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "usb_device_rx/dm",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        }
+      ]
+    },
+    "combo_srx16_srx64_stx23": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 1,
+      "critical_hops": 1,
+      "critical_net": "combo_srx16_srx64_stx23/u2_sender.out",
+      "binding": {
+        "combo_srx16_srx64_stx23/u0_rx_fall": 12,
+        "combo_srx16_srx64_stx23/u0_rx": 12,
+        "combo_srx16_srx64_stx23/u1_rx_fall": 11,
+        "combo_srx16_srx64_stx23/u1_rx": 11,
+        "combo_srx16_srx64_stx23/u2_tx_out": 11,
+        "combo_srx16_srx64_stx23/u0_receiver": 13,
+        "combo_srx16_srx64_stx23/u1_receiver": 10,
+        "combo_srx16_srx64_stx23/u2_sender": 8,
+        "combo_srx16_srx64_stx23/u0_rx_bit": 6,
+        "combo_srx16_srx64_stx23/u1_rx_bit": 4,
+        "combo_srx16_srx64_stx23/u2_tx_bit": 2
+      },
+      "communication_edges": [
+        {
+          "net": "combo_srx16_srx64_stx23/u0_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u0_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u0_receiver.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u0_rx_bit.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u0_rx",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u1_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u1_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u1_receiver.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u1_rx_bit.tick",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u1_rx",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u2_sender.active",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u2_sender.stop",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u2_tx_bit.tick",
+          "source_cell": 2,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx16_srx64_stx23/u2_sender.out",
+          "source_cell": 8,
+          "sink_cell": 11,
+          "shared_region": false
+        }
+      ]
+    },
+    "combo_stx23_stx16_srx37": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 1,
+      "critical_hops": 1,
+      "critical_net": "combo_stx23_stx16_srx37/u1_sender.out",
+      "binding": {
+        "combo_stx23_stx16_srx37/u2_rx_fall": 12,
+        "combo_stx23_stx16_srx37/u2_rx": 12,
+        "combo_stx23_stx16_srx37/u0_tx_out": 11,
+        "combo_stx23_stx16_srx37/u1_tx_out": 11,
+        "combo_stx23_stx16_srx37/u0_sender": 10,
+        "combo_stx23_stx16_srx37/u1_sender": 8,
+        "combo_stx23_stx16_srx37/u2_receiver": 13,
+        "combo_stx23_stx16_srx37/u0_tx_bit": 9,
+        "combo_stx23_stx16_srx37/u1_tx_bit": 3,
+        "combo_stx23_stx16_srx37/u2_rx_bit": 6
+      },
+      "communication_edges": [
+        {
+          "net": "combo_stx23_stx16_srx37/u0_sender.active",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u0_sender.stop",
+          "source_cell": 10,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u0_tx_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u1_sender.active",
+          "source_cell": 8,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u1_sender.stop",
+          "source_cell": 8,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u1_tx_bit.tick",
+          "source_cell": 3,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u2_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u2_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u2_receiver.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u2_rx_bit.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u2_rx",
+          "source_cell": 12,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u0_sender.out",
+          "source_cell": 10,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "combo_stx23_stx16_srx37/u1_sender.out",
+          "source_cell": 8,
+          "sink_cell": 11,
+          "shared_region": false
+        }
+      ]
+    },
+    "combo_srx64_stx64_srx16": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 2,
+      "critical_hops": 1,
+      "critical_net": "combo_srx64_stx64_srx16/u0_rx_fall",
+      "binding": {
+        "combo_srx64_stx64_srx16/u0_rx_fall": 12,
+        "combo_srx64_stx64_srx16/u0_rx": 11,
+        "combo_srx64_stx64_srx16/u2_rx_fall": 11,
+        "combo_srx64_stx64_srx16/u2_rx": 11,
+        "combo_srx64_stx64_srx16/u1_tx_out": 12,
+        "combo_srx64_stx64_srx16/u0_receiver": 8,
+        "combo_srx64_stx64_srx16/u1_sender": 13,
+        "combo_srx64_stx64_srx16/u2_receiver": 10,
+        "combo_srx64_stx64_srx16/u0_rx_bit": 9,
+        "combo_srx64_stx64_srx16/u1_tx_bit": 6,
+        "combo_srx64_stx64_srx16/u2_rx_bit": 16
+      },
+      "communication_edges": [
+        {
+          "net": "combo_srx64_stx64_srx16/u0_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u0_rx_fall",
+          "source_cell": 12,
+          "sink_cell": 9,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u0_receiver.stop",
+          "source_cell": 8,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u0_rx_bit.tick",
+          "source_cell": 9,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u0_rx",
+          "source_cell": 11,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u1_sender.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u1_sender.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u1_tx_bit.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u2_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u2_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u2_receiver.stop",
+          "source_cell": 10,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u2_rx_bit.tick",
+          "source_cell": 16,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u2_rx",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx64_stx64_srx16/u1_sender.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        }
+      ]
+    },
+    "combo_srx37_spi1h8_stx37": {
+      "mapped": true,
+      "trials": 1,
+      "track_wires": 6,
+      "critical_hops": 1,
+      "critical_net": "combo_srx37_spi1h8_stx37/sent.at_least",
+      "binding": {
+        "combo_srx37_spi1h8_stx37/u0_rx_fall": 11,
+        "combo_srx37_spi1h8_stx37/u0_rx": 11,
+        "combo_srx37_spi1h8_stx37/miso": 12,
+        "combo_srx37_spi1h8_stx37/begin": 11,
+        "combo_srx37_spi1h8_stx37/finish": 11,
+        "combo_srx37_spi1h8_stx37/cs_out": 11,
+        "combo_srx37_spi1h8_stx37/sck_out": 11,
+        "combo_srx37_spi1h8_stx37/mosi_out": 12,
+        "combo_srx37_spi1h8_stx37/u2_tx_out": 12,
+        "combo_srx37_spi1h8_stx37/u0_receiver": 10,
+        "combo_srx37_spi1h8_stx37/bits": 8,
+        "combo_srx37_spi1h8_stx37/u2_sender": 13,
+        "combo_srx37_spi1h8_stx37/_ctl0": 15,
+        "combo_srx37_spi1h8_stx37/_ctl1": 17,
+        "combo_srx37_spi1h8_stx37/u0_rx_bit": 4,
+        "combo_srx37_spi1h8_stx37/sent": 2,
+        "combo_srx37_spi1h8_stx37/sck_clock": 3,
+        "combo_srx37_spi1h8_stx37/cs_off": 16,
+        "combo_srx37_spi1h8_stx37/gap": 9,
+        "combo_srx37_spi1h8_stx37/u2_tx_bit": 6,
+        "combo_srx37_spi1h8_stx37/sck_clock~fall": 1
+      },
+      "communication_edges": [
+        {
+          "net": "combo_srx37_spi1h8_stx37/u0_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u0_rx_fall",
+          "source_cell": 11,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u0_receiver.stop",
+          "source_cell": 10,
+          "sink_cell": 4,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u0_rx_bit.tick",
+          "source_cell": 4,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u0_rx",
+          "source_cell": 11,
+          "sink_cell": 10,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.word",
+          "source_cell": 8,
+          "sink_cell": 2,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/begin",
+          "source_cell": 11,
+          "sink_cell": 15,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/begin",
+          "source_cell": 11,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/begin",
+          "source_cell": 11,
+          "sink_cell": 2,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.active",
+          "source_cell": 8,
+          "sink_cell": 1,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.active",
+          "source_cell": 8,
+          "sink_cell": 15,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.active",
+          "source_cell": 8,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.stop",
+          "source_cell": 8,
+          "sink_cell": 1,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.stop",
+          "source_cell": 8,
+          "sink_cell": 3,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/finish",
+          "source_cell": 11,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/cs_off.tick",
+          "source_cell": 16,
+          "sink_cell": 16,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/cs_off.tick",
+          "source_cell": 16,
+          "sink_cell": 17,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/cs_off.tick",
+          "source_cell": 16,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/gap.tick",
+          "source_cell": 9,
+          "sink_cell": 9,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/_ctl0.q0",
+          "source_cell": 15,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/sck_clock.rise",
+          "source_cell": 3,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/sck_clock~fall.tick",
+          "source_cell": 1,
+          "sink_cell": 8,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/miso",
+          "source_cell": 12,
+          "sink_cell": 8,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u2_sender.active",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u2_sender.stop",
+          "source_cell": 13,
+          "sink_cell": 6,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u2_tx_bit.tick",
+          "source_cell": 6,
+          "sink_cell": 13,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/_ctl1.q1",
+          "source_cell": 17,
+          "sink_cell": 11,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/sck_clock.level",
+          "source_cell": 3,
+          "sink_cell": 11,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/bits.out",
+          "source_cell": 8,
+          "sink_cell": 12,
+          "shared_region": false
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/u2_sender.out",
+          "source_cell": 13,
+          "sink_cell": 12,
+          "shared_region": true
+        },
+        {
+          "net": "combo_srx37_spi1h8_stx37/sent.at_least",
+          "source_cell": 2,
+          "sink_cell": 15,
+          "shared_region": false
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 21.0,
+  "compiler_git_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+  "compiler_worktree_dirty": true,
+  "compiler_sources": {
+    "backend/mapping/router.py": "fcbe437fc1bc578bd853ad1078508a2cbcb16f0cefd2d7d67e9877fe138a41ba",
+    "backend/hardware/architecture.py": "e70ed8d699495f1c991671072b36db882abe9b2e1a0b0915c74ed449ab4be1b9",
+    "experiments/arch_study/sweep.py": "9b7d886717bc43d6c16cbd2319f0aad69f2fef22132dde378ee25186df460361",
+    "experiments/arch_study/groups_rrg.py": "883db9ce49224c07710671f61565472ad66c05327b9f85f55bb645554f3d8d3e"
+  },
+  "interpretation": "First-feasible compiler placement and routed-track proxies only; not physical locality, timing, PPA, or signoff.",
+  "runner_sha256": "9636cfc37f7a72068607e5036c3aa7da101a1a6e06e2858cfc208a462b861c02"
+}

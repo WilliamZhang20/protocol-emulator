@@ -1,0 +1,156 @@
+{
+  "observed_at_utc": "2026-12-03 16:08",
+  "job_id": 3009745,
+  "state": "COMPLETED",
+  "latest_completed_stage": "80-misc-reportmanufacturability",
+  "metrics_scope": "Final physical metrics from completed LibreLane flow; see reports/final_metrics.json and reports/final_metrics_summary.json",
+  "alternate": {
+    "area_um2": 427978.782,
+    "sequential_area_um2": 101014.9056,
+    "report": "src/runs/crc6cand3_fifo/06-yosys-synthesis/yosys-synthesis.log",
+    "report_sha256": "7a842ca772271075b9f82b791328417d438489669cda65c8cbad6da8e7c260b2"
+  },
+  "control": {
+    "job_id": 3007372,
+    "area_um2": 428167.8576,
+    "sequential_area_um2": 101014.9056,
+    "report": "/scratch/wzhang20/eda/candidate4_fifo/src/runs/fifo/06-yosys-synthesis/yosys-synthesis.log",
+    "report_sha256": "5ec0e5b273179694823a1201ffa8641bc942d22043abd1323021775deee0493a"
+  },
+  "delta_um2": -189.0756,
+  "delta_percent": -0.044158,
+  "limitations": [
+    "Negative slow-corner setup WNS and 28 setup violations make this placement a timing no-go.",
+    "Four antenna nets/pins remain after diode repair; fanout violations remain 145.",
+    "This crc6cand_3 map is not the historical anneal0-LR arrangement.",
+    "Standalone Magic reports 116192 raw markers, all centers inside SRAM macro boxes; the report is not clean and does not independently qualify SRAM geometry."
+  ],
+  "post_cts_intermediate": {
+    "stage": "43-openroad-stamidpnr-1; nominal corner only; before detailed routing and not final signoff",
+    "alternate": {
+      "max_fanout_violations": 143,
+      "hold_wns_ns": -0.0644509,
+      "setup_wns_ns": 0,
+      "report_sha256": "a4cdf374b7e288b92a41cfa89fa08889e5fbac004083a8582095caf9df8131ec"
+    },
+    "control_3007372": {
+      "max_fanout_violations": 146,
+      "hold_wns_ns": -0.0800184,
+      "setup_wns_ns": 0,
+      "report_sha256": "4c5a10555d93a1c79c24811cd7561e133a94ad7a7b06c849454f4b4b389edc1d"
+    },
+    "delta": {
+      "fanout_violations": -3,
+      "hold_wns_ns": 0.0155675,
+      "setup_wns_ns": 0
+    }
+  },
+  "global_route_checkpoint": {
+    "stage": "46-openroad-globalrouting completed its 50 congestion iterations; PNR is in post-GRT antenna repair. Detailed route and downstream signoff pending.",
+    "alternate": {
+      "stdcell_area_um2": 537912,
+      "wirelength_um": 2771236,
+      "vias": 282656,
+      "overflow_by_layer": {
+        "Metal2": 11,
+        "Metal3": 19,
+        "Metal4": 5,
+        "total": 35
+      },
+      "log_sha256": "13117a77327fc0a56eb5a9523c1eee3991567a898a76d5134917e0f251b0ff8b",
+      "metrics_sha256": "393036a7a7986e84a6d945db5e45464e291967e2f2b82c2a51432f546ee8d60c"
+    },
+    "control_3007372": {
+      "stdcell_area_um2": 539388,
+      "wirelength_um": 2756253,
+      "vias": 282174,
+      "overflow_by_layer": {
+        "Metal2": 5,
+        "Metal3": 18,
+        "Metal4": 5,
+        "total": 28
+      },
+      "log_sha256": "16128693517a18b8fc004c2cae96b88a7d635094299dd1713f7ccc4467949b7d",
+      "metrics_sha256": "df147e1a4bdbf2099c3741326fa094494c085d5615e7e1defcb866b9d86ef271"
+    },
+    "delta_alternate_minus_control": {
+      "stdcell_area_um2": -1476,
+      "stdcell_area_percent": -0.27365,
+      "wirelength_um": 14983,
+      "wirelength_percent": 0.5436,
+      "vias": 482,
+      "vias_percent": 0.1708,
+      "overflow": 7,
+      "overflow_by_layer": {
+        "Metal2": 6,
+        "Metal3": 1,
+        "Metal4": 0
+      }
+    }
+  },
+  "latest_observed_stage": "detailed route iteration 1 at 80%, 17,663 intermediate violations",
+  "detailed_route_iteration_0_checkpoint": {
+    "iteration": 0,
+    "progress_percent": 30,
+    "intermediate_violations": 4924,
+    "prior_checkpoints": [
+      {
+        "progress_percent": 10,
+        "intermediate_violations": 0
+      },
+      {
+        "progress_percent": 20,
+        "intermediate_violations": 0
+      }
+    ],
+    "snapshot_file": "reports/physical_log_drt_iter0_30pct.log",
+    "snapshot_sha256": "41bc0d7d826cd298169451516822faa75fb9314c8995bcf7032944dd3ff0ff10",
+    "is_final": false,
+    "warning": "DRT optimizer count; not final route DRC."
+  },
+  "latest_drt_checkpoint": {
+    "iteration": 1,
+    "progress_percent": 80,
+    "intermediate_violations": 17663,
+    "is_final": false,
+    "snapshot_file": "reports/physical_log_live_3009745_iter1_80pct.log",
+    "snapshot_sha256": "d0c93cf20985ebd9acbad97eca487860ba91ffe03736fa1342a1903637882723",
+    "source_log": "/scratch/wzhang20/eda/candidate4_arrangement_cand3/physical.log"
+  },
+  "exit_code": "0:0",
+  "terminal_result": {
+    "job_id": 3009745,
+    "gds": "gds/tt_um_protocol_emulator.gds",
+    "gds_sha256": "6900e248ea9b4ee197c252d53512f04820a70888d6576f50db66cdba74e3ef7b",
+    "stdcell_area_um2": 541996,
+    "global_route_overflow": 35,
+    "global_route_wire_um": 2771236,
+    "global_route_vias": 282656,
+    "detailed_route_wire_um": 2089077,
+    "detailed_route_vias": 290096,
+    "detailed_route_drc": 0,
+    "klayout_drc": 0,
+    "lvs_error_count": 0,
+    "slow_setup_wns_ns": -1.505663,
+    "slow_setup_violations": 28,
+    "fast_hold_wns_ns": 0.253075,
+    "fast_hold_violations": 0,
+    "max_fanout_violations": 145,
+    "antenna_nets_pins": 4,
+    "antenna_diodes_inserted": 47,
+    "magic_overlap_findings": 22,
+    "full_rule_magic_job_3009747": "failed before scan: STEP_DIR/reports absent",
+    "full_rule_magic_retry_3010566": "COMPLETED exit 0",
+    "full_rule_magic_report_sha256": "a4662820a862482a55f20d43444f0f3cde1f398018b560e629b47fbe60cc74a2",
+    "magic_raw_markers": 116192,
+    "magic_centers_per_macro": {
+      "fabric.memory.bank0.ram.sram": 58097,
+      "fabric.memory.bank1.ram.sram": 58095
+    },
+    "magic_centers_outside_macros": 0,
+    "magic_rule_deltas": {
+      "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": 6,
+      "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": 10
+    }
+  }
+}

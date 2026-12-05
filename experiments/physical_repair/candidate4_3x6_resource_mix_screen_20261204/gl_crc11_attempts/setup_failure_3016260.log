@@ -1,0 +1,39 @@
+
+scontrol show job 3016260
+JobId=3016260 JobName=gl3x6-crc11
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1469423 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=1:0
+   RunTime=00:00:04 TimeLimit=04:00:00 TimeMin=N/A
+   SubmitTime=2026-12-04T01:16:55 EligibleTime=2026-12-04T01:16:55
+   AccrueTime=2026-12-04T01:16:55
+   StartTime=2026-12-04T01:16:56 EndTime=2026-12-04T01:17:00 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-04T01:16:56 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:2727329
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0127
+   BatchHost=tri0127
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_16active_crc11_gl-3016260.log
+   TresPerTask=cpu=1
+
+sacct -j 3016260
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3016260      gl3x6-crc+ def-yashp+   00:00:04                         00:00:00   00:00:00      0:0 
+3016260.bat+      batch def-yashp+   00:00:04                         00:00:00   00:00:00      0:0 
+3016260.ext+     extern def-yashp+   00:00:04                         00:00:00   00:00:00      0:0 
+

@@ -1,0 +1,197 @@
+{
+  "scope": "Matched GRT and DPL comparison of GPL PE-region guidance enabled vs disabled. Same submitted RTL/config/PDK/flow except MESH_REGION_GUIDANCE. Both physical jobs are terminal; region-guided job was cancelled after GRT failure and no-region control completed streamout but failed Magic DRC.",
+  "job_ids": {
+    "region_guided": "3016463",
+    "no_region_guidance": "3016831"
+  },
+  "controlled_delta": {
+    "MESH_REGION_GUIDANCE": {
+      "region_guided": true,
+      "control": false
+    },
+    "same_obstruction_lifecycle": true
+  },
+  "config_hashes": {
+    "region_guided": "95967dbce435708036f16e1bae23e1b06a1d89d640e5021e50db7d81a99851b7",
+    "no_region_guidance": "18d3f1ab41f227da2e012434915384d04bdaf9e7dc81e9c72ecbf8ed45885d61"
+  },
+  "results": {
+    "region_guided": {
+      "log_path": "/scratch/wzhang20/eda/candidate4_3x5_current_preflight3/src/runs/current3x5_generic_region_pnr/46-openroad-globalrouting/openroad-globalrouting.log",
+      "log_sha256": "da5f1fede05774cf943abd97b076e40f3f5acddaef773b49cd452a3bfdfbbba4",
+      "layers": {
+        "Metal1": {
+          "resource": 0,
+          "demand": 0,
+          "usage_percent": 0.0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "total_overflow": 0
+        },
+        "Metal2": {
+          "resource": 191585,
+          "demand": 161613,
+          "usage_percent": 84.36,
+          "max_horizontal_overflow": 2,
+          "max_vertical_overflow": 9,
+          "total_overflow": 635
+        },
+        "Metal3": {
+          "resource": 236601,
+          "demand": 287012,
+          "usage_percent": 121.31,
+          "max_horizontal_overflow": 76,
+          "max_vertical_overflow": 1,
+          "total_overflow": 73543
+        },
+        "Metal4": {
+          "resource": 185381,
+          "demand": 75361,
+          "usage_percent": 40.65,
+          "max_horizontal_overflow": 3,
+          "max_vertical_overflow": 7,
+          "total_overflow": 253
+        }
+      },
+      "total": {
+        "resource": 613567,
+        "demand": 523986,
+        "usage_percent": 85.4,
+        "max_horizontal_overflow": 81,
+        "max_vertical_overflow": 17,
+        "total_overflow": 74431
+      },
+      "wirelength_um": 5028948,
+      "vias": 376346,
+      "stdcell_area_um2": 570979.0,
+      "all_instance_area_um2": 669817.0
+    },
+    "no_region_guidance": {
+      "log_path": "/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204/src/runs/current3x5_no_regions_control/46-openroad-globalrouting/openroad-globalrouting.log",
+      "log_sha256": "d1fdbb6c2b252ecc1ad4cc8f32cc78bdd51e824496e223c8a45d8389062d33af",
+      "layers": {
+        "Metal1": {
+          "resource": 0,
+          "demand": 0,
+          "usage_percent": 0.0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "total_overflow": 0
+        },
+        "Metal2": {
+          "resource": 191585,
+          "demand": 111843,
+          "usage_percent": 58.38,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 1,
+          "total_overflow": 5
+        },
+        "Metal3": {
+          "resource": 236601,
+          "demand": 151719,
+          "usage_percent": 64.12,
+          "max_horizontal_overflow": 1,
+          "max_vertical_overflow": 0,
+          "total_overflow": 18
+        },
+        "Metal4": {
+          "resource": 185381,
+          "demand": 16340,
+          "usage_percent": 8.81,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 1,
+          "total_overflow": 5
+        }
+      },
+      "total": {
+        "resource": 613567,
+        "demand": 279902,
+        "usage_percent": 45.62,
+        "max_horizontal_overflow": 1,
+        "max_vertical_overflow": 2,
+        "total_overflow": 28
+      },
+      "wirelength_um": 2767629,
+      "vias": 284065,
+      "stdcell_area_um2": 545900.0,
+      "all_instance_area_um2": 644739.0
+    }
+  },
+  "delta_region_guided_minus_no_region": {
+    "wirelength_um": 2261319,
+    "vias": 92281,
+    "stdcell_area_um2": 25079.0,
+    "all_instance_area_um2": 25078.0,
+    "overflow_Metal1_units": 0,
+    "overflow_Metal4_units": 248,
+    "overflow_Metal3_units": 73525,
+    "overflow_Metal2_units": 630,
+    "overflow_total_units": 74403
+  },
+  "relative_changes_percent": {
+    "wirelength_um": 81.70600177986283,
+    "vias": 32.48587471177371,
+    "stdcell_area_um2": 4.594064847041583,
+    "all_instance_area_um2": 3.8896359612184157
+  },
+  "interpretation": "GPL PE-region guidance caused a large GRT regression in this matched trial. No-guidance reduces total overflow from 74,431 to 28 and Metal3 overflow from 73,543 to 18. This rejects the current PE-region boxes as a placement strategy; it does not prove the no-region control is tapeout-ready.",
+  "detailed_placement_comparison": {
+    "region_guided": {
+      "logical_neighbor_distance_um": {
+        "count": 22,
+        "mean": 294.20204008298856,
+        "median": 288.190205494137,
+        "p95_nearest_rank": 451.4127656125464,
+        "min": 157.727886999231,
+        "max": 552.6268542914283,
+        "population_sd": 91.58911272941573
+      },
+      "equal_area_core_density": {
+        "mean": 0.4061527602571046,
+        "min": 0.23610109929717435,
+        "max": 0.61619210668588,
+        "population_sd": 0.11535931701092556,
+        "coefficient_of_variation": 0.28402938081203805
+      },
+      "mean_pe_bbox_aspect_ratio": 1.5965876556294387,
+      "pe_bbox_area_cv": 0.6550700201332277,
+      "def_sha256": "746a14ad1e0bc73f69d47ea39d88ce71793ec1a47d752dc07d9b5920607285a6"
+    },
+    "no_region_guidance": {
+      "logical_neighbor_distance_um": {
+        "count": 22,
+        "mean": 409.83884611681384,
+        "median": 354.00933392150944,
+        "p95_nearest_rank": 838.5242434764639,
+        "min": 92.63980417466921,
+        "max": 861.3265743506888,
+        "population_sd": 227.66825475259148
+      },
+      "equal_area_core_density": {
+        "mean": 0.3833603652309758,
+        "min": 0.21807983420436422,
+        "max": 0.4521084880158597,
+        "population_sd": 0.08558058339115447,
+        "coefficient_of_variation": 0.22323795351037898
+      },
+      "mean_pe_bbox_aspect_ratio": 2.56704246667176,
+      "pe_bbox_area_cv": 1.1393065010427066,
+      "def_sha256": "5b24545d37b9074399d85c04f1080b7ff29410e40f5312277354c2a19b2025d8"
+    },
+    "no_region_def_matches_p10_def": true,
+    "configured_link_weighted_euclidean_centroid_mean_um": {
+      "region_guided": 420.2600557656804,
+      "no_region_guidance": 494.52128361530777,
+      "workloads": 30,
+      "links": 372
+    },
+    "interpretation": "GPL region guidance improves logical PE centroid locality (including configured-link weighted distance) and compacts source-group bboxes, but worsens equal-area core density and produces catastrophic GRT overflow. The no-region control DPL DEF is byte-identical to P10. Locality gain does not justify the measured routability regression."
+  },
+  "no_region_control_terminal": {
+    "state": "FAILED",
+    "exit_code": "2:0",
+    "failed_gate": "4 Magic DRC errors",
+    "gds_sha256": "b60ef6e735bd3dd53ac83847969c54c4eecb58dc89caf9fe5b69f3f2f30d8a22",
+    "signoff_summary": "signoff_summary.json"
+  }
+}

@@ -1,0 +1,442 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+mkdir -p sim_build/rtl
+/home/wzhang20/.local/verilator-5.050/bin/verilator -cc --exe -Mdir sim_build/rtl --top-module tb --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal -DFUNCTIONAL -I/scratch/wzhang20/eda/candidate4_3x6_17active_none/src --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS "-Wl,-rpath,/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/libs -L/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/libs -lcocotbvpi_verilator"  /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/project.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/host_interface.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/config_store.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/config_latch.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_soc.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/tile_io.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/tile_timer.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/tile_shifter.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/tile_crc.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/tile_logic.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/cell_config.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/sink_mux.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/io_pe.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/timer_pe.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/shifter_pe.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/crc_pe.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/logic_pe.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/word_network.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/config_bank.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/stream_reader.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/stream_writer.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/stream_memory.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/stream_bank.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/sram_wrapper.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/sram_pin_ff.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/sram_pin_dly.v /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/sram_pin_buf.v models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPSG13_1P_1024x8_c2_bm_bist.v /home/wzhang20/Documents/protocol-emulator/test/tb.v /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/share/lib/verilator/verilator.cpp
+%Warning-UNOPTFLAT: /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:7:22: Signal unoptimizable: Circular combinational logic: 'tb.user_project.fabric.fabric.routing.window_wire'
+    7 |   output wire [47:0] window_wire,
+      |                      ^~~~~~~~~~~
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh.v:172:1: ... note: In file included from 'mesh.v'
+                    ... For warning description see https://verilator.org/warn/UNOPTFLAT?v=5.050
+                    ... Use "/* verilator lint_off UNOPTFLAT */" and lint_on around source to disable this message.
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:7:22:      Example path: tb.user_project.fabric.fabric.routing.window_wire
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:163:24:      Example path: ASSIGNW
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:162:15:      Example path: tb.user_project.fabric.fabric.routing.choices_w8
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:7:22:      Example path: ASSIGNW
+                    /scratch/wzhang20/eda/candidate4_3x6_17active_none/src/mesh_3x6_interconnect.v:7:22:      Example path: tb.user_project.fabric.fabric.routing.window_wire
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 2.800 MB sources in 33 modules, into 49.570 MB in 35 C++ files needing 0.001 MB
+- Verilator: Walltime 2.229 s (elab=0.080, cvt=1.793, bld=0.000); cpu 1.959 s on 1 threads; allocated 224.895 MB
+make -C sim_build/rtl  -f Vtop.mk
+make[2]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test/sim_build/rtl'
+ccache g++  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -Os  -c -o verilator.o /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/share/lib/verilator/verilator.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -c -o verilated.o /home/wzhang20/.local/verilator-5.050/share/verilator/include/verilated.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -c -o verilated_dpi.o /home/wzhang20/.local/verilator-5.050/share/verilator/include/verilated_dpi.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -c -o verilated_vpi.o /home/wzhang20/.local/verilator-5.050/share/verilator/include/verilated_vpi.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -c -o verilated_timing.o /home/wzhang20/.local/verilator-5.050/share/verilator/include/verilated_timing.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -c -o verilated_threads.o /home/wzhang20/.local/verilator-5.050/share/verilator/include/verilated_threads.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -x c++-header Vtop__pch.h -o Vtop__pch.h.fast.gch
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__0.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__1.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__2.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__3.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__4.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__5.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__6.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__7.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__8.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__9.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop___024root__10.cpp
+ccache g++ -Os  -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.fast -c Vtop__Dpi.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -x c++-header Vtop__pch.h -o Vtop__pch.h.slow.gch
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__ConstPool__0__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop___024root__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop___024root__0__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__0__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__1__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__2__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__3__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__4__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__5__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__6__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__7__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__8__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__9__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__10__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__ctor__11__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__0__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__1__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__2__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__3__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__4__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__dtor__5__Slow.cpp
+ccache g++   -I.  -MMD -I/home/wzhang20/.local/verilator-5.050/share/verilator/include -I/home/wzhang20/.local/verilator-5.050/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable      -fcoroutines -include Vtop__pch.h.slow -c Vtop__Syms__Slow.cpp
+g++ -fuse-ld=mold   -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_timing.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/libs -L/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o Vtop
+rm Vtop__ALL.verilator_deplist.tmp
+make[2]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test/sim_build/rtl'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796353894
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/2)
+ 95550.00ns INFO     cocotb.tb                          call transmit([]): 2958 clocks, host delay 0
+ 96050.00ns INFO     cocotb.tb                          host polls=0
+ 96050.00ns INFO     cocotb.tb                          crc_link_trace.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "profile direct CRC events on a complete Ethernet frame" passed
+266125.00ns INFO     cocotb.tb                          call transmit([]): 5938 clocks, host delay 997
+266625.00ns INFO     cocotb.tb                          host polls=0
+266625.00ns INFO     cocotb.tb                          crc_link_trace.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "profile direct CRC events on a complete Ethernet frame" passed (host delay 997)
+376750.00ns INFO     cocotb.tb                          host polls=0
+376750.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "receives a frame with its boundary and FCS" passed
+536975.00ns INFO     cocotb.tb                          host polls=0
+536975.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "receives frames back to back" passed
+630025.00ns INFO     cocotb.tb                          host polls=0
+630025.00ns INFO     cocotb.tb                          ethernet_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "flags a frame whose FCS is wrong" passed
+48665800.00ns INFO     cocotb.tb                          call transmit([]): 1920069 clocks, host delay 0
+48666325.00ns INFO     cocotb.tb                          host polls=0
+48666325.00ns INFO     cocotb.tb                          ethernet_tx_coded.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "real-time link pulses and a stored frame" passed
+96702100.00ns INFO     cocotb.tb                          call transmit([]): 1920069 clocks, host delay 0
+144702275.00ns INFO     cocotb.tb                          call transmit([]): 1920006 clocks, host delay 0
+144702800.00ns INFO     cocotb.tb                          host polls=0
+144702800.00ns INFO     cocotb.tb                          ethernet_tx_coded.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "repeated sessions restart CRC and framing" passed
+144768180.00ns INFO     cocotb.tb                          host polls=0
+144768180.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "acknowledges its address and passes the data bytes" passed
+144855700.00ns INFO     cocotb.tb                          host polls=0
+144855700.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "another address is not acknowledged and nothing is stored" passed
+145000800.00ns INFO     cocotb.tb                          host polls=0
+145000800.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a repeated START readdresses within one transaction" passed
+145033040.00ns INFO     cocotb.tb                          host polls=0
+145033040.00ns INFO     cocotb.tb                          i2c_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a fast bus: 12 clocks per SCL period" passed
+145108220.00ns INFO     cocotb.tb                          host polls=0
+145108220.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "acknowledges its address and passes the data bytes written" passed
+145196000.00ns INFO     cocotb.tb                          host polls=0
+145196000.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends the armed bytes to a read" passed
+145336580.00ns INFO     cocotb.tb                          host polls=0
+145336580.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a register read: write the register number, repeated START, read" passed
+145433900.00ns INFO     cocotb.tb                          host polls=0
+145433900.00ns INFO     cocotb.tb                          i2c_target_rw.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "another address is answered neither way" passed
+145504280.00ns INFO     cocotb.tb                          host polls=0
+145504280.00ns INFO     cocotb.tb                          i2c_uart_tx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "I2C writes and a UART transmission at the same time" passed
+145597420.00ns INFO     cocotb.tb                          host polls=0
+145597420.00ns INFO     cocotb.tb                          i2c_uart_tx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a slow I2C bus beside a long UART stream" passed
+145621960.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+145630600.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145639240.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145647880.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145656520.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145665160.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145673800.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145682440.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145691080.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145703920.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145716760.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145729600.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+145742440.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 642 clocks, host delay 0
+145751080.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+145759720.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+145760120.00ns INFO     cocotb.tb                          host polls=0
+145760120.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "reset and read a 32-bit IDCODE" passed
+145983220.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+146190420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146397620.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146604820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+146812020.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+147019220.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147226420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+147433620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147640820.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+147848020.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148055220.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148262420.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+148469620.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 10360 clocks, host delay 997
+148676820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+148884020.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+148884420.00ns INFO     cocotb.tb                          host polls=0
+148884420.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "reset and read a 32-bit IDCODE" passed (host delay 997)
+148908960.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+148917600.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148926240.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148934880.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148943520.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148952160.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148960800.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148969440.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+148978080.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148986720.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+148995360.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149004000.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 432 clocks, host delay 0
+149012640.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149021280.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 432 clocks, host delay 0
+149029920.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149038560.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149047200.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149055840.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149064480.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149077320.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 642 clocks, host delay 0
+149085960.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149094600.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149103260.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149111900.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149120540.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149133380.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 642 clocks, host delay 0
+149142020.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+149150660.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+149151080.00ns INFO     cocotb.tb                          host polls=0
+149151080.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "select IR and write and read the user DR" passed
+149374180.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+149581380.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+149788580.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+149995780.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150202980.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150410180.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+150617380.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+150824580.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+151031780.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151238980.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151446180.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+151653380.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 10360 clocks, host delay 997
+151860580.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+152067780.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 10360 clocks, host delay 997
+152274980.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+152482180.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+152689380.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+152896580.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153103780.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153310980.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 10360 clocks, host delay 997
+153518180.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+153725380.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+153932600.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+154139800.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154347000.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154554200.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 10360 clocks, host delay 997
+154761400.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+154968600.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+154969020.00ns INFO     cocotb.tb                          host polls=0
+154969020.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "select IR and write and read the user DR" passed (host delay 997)
+155051140.00ns INFO     cocotb.tb                          host polls=0
+155051140.00ns INFO     cocotb.tb                          loopback.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "bytes come back" passed
+155097220.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+155507240.00ns INFO     cocotb.tb                          host polls=0
+155507240.00ns INFO     cocotb.tb                          memory_bandwidth.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at sustained UART rate" passed
+155593200.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156003220.00ns INFO     cocotb.tb                          host polls=0
+156003220.00ns INFO     cocotb.tb                          memory_bandwidth.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at sustained UART rate" passed (host delay 997)
+156049300.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+156152140.00ns INFO     cocotb.tb                          host polls=0
+156152140.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at two-cycle bit rate" passed
+156238100.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156340940.00ns INFO     cocotb.tb                          host polls=0
+156340940.00ns INFO     cocotb.tb                          memory_bandwidth_bit2.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at two-cycle bit rate" passed (host delay 997)
+156387020.00ns INFO     cocotb.tb                          call send([]): 1936 clocks, host delay 0
+156592240.00ns INFO     cocotb.tb                          host polls=0
+156592240.00ns INFO     cocotb.tb                          memory_bandwidth_fast.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at four-cycle bit rate" passed
+156678200.00ns INFO     cocotb.tb                          call send([]): 3930 clocks, host delay 997
+156883420.00ns INFO     cocotb.tb                          host polls=0
+156883420.00ns INFO     cocotb.tb                          memory_bandwidth_fast.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "256 stored bytes at four-cycle bit rate" passed (host delay 997)
+156887920.00ns INFO     cocotb.tb                          call wait_for_high([]): 74 clocks, host delay 0
+156888320.00ns INFO     cocotb.tb                          host polls=0
+156888320.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "actor takes the high transition" passed
+156912760.00ns INFO     cocotb.tb                          call wait_for_high([]): 1071 clocks, host delay 997
+156913160.00ns INFO     cocotb.tb                          host polls=0
+156913160.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "actor takes the high transition" passed (host delay 997)
+156917660.00ns INFO     cocotb.tb                          call wait_for_low([]): 74 clocks, host delay 0
+156918060.00ns INFO     cocotb.tb                          host polls=0
+156918060.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "actor takes the low transition" passed
+156942500.00ns INFO     cocotb.tb                          call wait_for_low([]): 1071 clocks, host delay 997
+156942900.00ns INFO     cocotb.tb                          host polls=0
+156942900.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "actor takes the low transition" passed (host delay 997)
+156969820.00ns INFO     cocotb.tb                          host polls=0
+156969820.00ns INFO     cocotb.tb                          protocol_control_controller.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "controller backend advances protocol and starts the shifter" passed
+156995460.00ns INFO     cocotb.tb                          host polls=0
+156995460.00ns INFO     cocotb.tb                          protocol_control_extended_actor.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "extended actor advances a five-state protocol and starts the shifter" passed
+157001080.00ns INFO     cocotb.tb                          call wait_for_action([]): 74 clocks, host delay 0
+157001480.00ns INFO     cocotb.tb                          host polls=0
+157001480.00ns INFO     cocotb.tb                          protocol_control_extended_actor_fast.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "extended actor handles consecutive one-cycle pulses" passed
+157027040.00ns INFO     cocotb.tb                          call wait_for_action([]): 1071 clocks, host delay 997
+157027440.00ns INFO     cocotb.tb                          host polls=0
+157027440.00ns INFO     cocotb.tb                          protocol_control_extended_actor_fast.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "extended actor handles consecutive one-cycle pulses" passed (host delay 997)
+159797960.00ns INFO     cocotb.tb                          host polls=0
+159797960.00ns INFO     cocotb.tb                          ps2.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "keyboard make and break codes" passed
+163317860.00ns INFO     cocotb.tb                          host polls=0
+163317860.00ns INFO     cocotb.tb                          ps2.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "all-zero all-one and alternating data at another clock rate" passed
+166098320.00ns INFO     cocotb.tb                          host polls=0
+166098320.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "scan codes still arrive" passed
+170664160.00ns INFO     cocotb.tb                          host polls=0
+170664160.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends a command and gets the keyboard's acknowledge" passed
+174498100.00ns INFO     cocotb.tb                          host polls=0
+174498100.00ns INFO     cocotb.tb                          ps2_host.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "commands between scan codes" passed
+174533100.00ns INFO     cocotb.tb                          call transfer([0xA5, 0x3C, 0x81]): 794 clocks, host delay 0
+174533520.00ns INFO     cocotb.tb                          host polls=0
+174533520.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "exchanges bytes with a device" passed
+174740420.00ns INFO     cocotb.tb                          call transfer([0xA5, 0x3C, 0x81]): 9389 clocks, host delay 997
+174740840.00ns INFO     cocotb.tb                          host polls=0
+174740840.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "exchanges bytes with a device" passed (host delay 997)
+174769640.00ns INFO     cocotb.tb                          call transfer([0x10]): 484 clocks, host delay 0
+174783100.00ns INFO     cocotb.tb                          call transfer([0x20, 0x30]): 673 clocks, host delay 0
+174783520.00ns INFO     cocotb.tb                          host polls=0
+174783520.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "back-to-back transactions" passed
+174989620.00ns INFO     cocotb.tb                          call transfer([0x10]): 9349 clocks, host delay 997
+175177140.00ns INFO     cocotb.tb                          call transfer([0x20, 0x30]): 9376 clocks, host delay 997
+175177560.00ns INFO     cocotb.tb                          host polls=0
+175177560.00ns INFO     cocotb.tb                          spi.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "back-to-back transactions" passed (host delay 997)
+175210840.00ns INFO     cocotb.tb                          host polls=0
+175210840.00ns INFO     cocotb.tb                          spi_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "answers a command with the armed bytes" passed
+175247840.00ns INFO     cocotb.tb                          host polls=0
+175247840.00ns INFO     cocotb.tb                          spi_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "transactions back to back, each its own packet" passed
+175259200.00ns INFO     cocotb.tb                          call send([]): 200 clocks, host delay 0
+175365620.00ns INFO     cocotb.tb                          call send_again([]): 200 clocks, host delay 0
+175471060.00ns INFO     cocotb.tb                          call single([]): 151 clocks, host delay 0
+175484280.00ns INFO     cocotb.tb                          host polls=0
+175484280.00ns INFO     cocotb.tb                          stored_bytes.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "stored bytes stream through FIFO backpressure and can be replayed" passed
+175535520.00ns INFO     cocotb.tb                          call send([]): 2194 clocks, host delay 997
+175681820.00ns INFO     cocotb.tb                          call send_again([]): 2194 clocks, host delay 997
+175827140.00ns INFO     cocotb.tb                          call single([]): 2145 clocks, host delay 997
+175840360.00ns INFO     cocotb.tb                          host polls=0
+175840360.00ns INFO     cocotb.tb                          stored_bytes.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "stored bytes stream through FIFO backpressure and can be replayed" passed (host delay 997)
+175863720.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175873140.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175882560.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175891980.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175901400.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175910820.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175920240.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175929660.00ns INFO     cocotb.tb                          call send8([0x9E]): 471 clocks, host delay 0
+175939080.00ns INFO     cocotb.tb                          call send8([0xE7]): 471 clocks, host delay 0
+175948500.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175957920.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175967340.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175976760.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175986180.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+175995600.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+176005020.00ns INFO     cocotb.tb                          call send8([0xFF]): 471 clocks, host delay 0
+176014440.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176023860.00ns INFO     cocotb.tb                          call send8([0xA5]): 471 clocks, host delay 0
+176034880.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+176046040.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176057200.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176068360.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176078260.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+176087820.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+176097240.00ns INFO     cocotb.tb                          call send8([0xB1]): 471 clocks, host delay 0
+176106580.00ns INFO     cocotb.tb                          call receive5([]): 467 clocks, host delay 0
+176116140.00ns INFO     cocotb.tb                          call send8([0xF1]): 478 clocks, host delay 0
+176125560.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176134980.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176144400.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176149620.00ns INFO     cocotb.tb                          call send1([0x01]): 261 clocks, host delay 0
+176159060.00ns INFO     cocotb.tb                          call send8([0x00]): 471 clocks, host delay 0
+176168480.00ns INFO     cocotb.tb                          call send8([0xBD]): 471 clocks, host delay 0
+176179500.00ns INFO     cocotb.tb                          call receive8([]): 551 clocks, host delay 0
+176190660.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176201820.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176212980.00ns INFO     cocotb.tb                          call receive8([]): 558 clocks, host delay 0
+176222880.00ns INFO     cocotb.tb                          call receive6([]): 495 clocks, host delay 0
+176232440.00ns INFO     cocotb.tb                          call send8([0x00]): 478 clocks, host delay 0
+176232840.00ns INFO     cocotb.tb                          host polls=0
+176232840.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "line reset, switch, DP read, SELECT write and readback" passed
+176390740.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176534700.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176678660.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176822620.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+176966580.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177110540.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177254500.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177398460.00ns INFO     cocotb.tb                          call send8([0x9E]): 7198 clocks, host delay 997
+177542420.00ns INFO     cocotb.tb                          call send8([0xE7]): 7198 clocks, host delay 997
+177686380.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177830340.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+177974300.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178118260.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178262220.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178406180.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178550140.00ns INFO     cocotb.tb                          call send8([0xFF]): 7198 clocks, host delay 997
+178694100.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+178838060.00ns INFO     cocotb.tb                          call send8([0xA5]): 7198 clocks, host delay 997
+179003560.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+179169200.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179334840.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179500480.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+179666120.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+179810220.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+179954180.00ns INFO     cocotb.tb                          call send8([0xB1]): 7198 clocks, host delay 997
+180119680.00ns INFO     cocotb.tb                          call receive5([]): 8275 clocks, host delay 997
+180263780.00ns INFO     cocotb.tb                          call send8([0xF1]): 7205 clocks, host delay 997
+180407740.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180551700.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180695660.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+180839620.00ns INFO     cocotb.tb                          call send1([0x01]): 7198 clocks, host delay 997
+180983600.00ns INFO     cocotb.tb                          call send8([0x00]): 7198 clocks, host delay 997
+181127560.00ns INFO     cocotb.tb                          call send8([0xBD]): 7198 clocks, host delay 997
+181293060.00ns INFO     cocotb.tb                          call receive8([]): 8275 clocks, host delay 997
+181458700.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181624340.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181789980.00ns INFO     cocotb.tb                          call receive8([]): 8282 clocks, host delay 997
+181955620.00ns INFO     cocotb.tb                          call receive6([]): 8282 clocks, host delay 997
+182099720.00ns INFO     cocotb.tb                          call send8([0x00]): 7205 clocks, host delay 997
+182100120.00ns INFO     cocotb.tb                          host polls=0
+182100120.00ns INFO     cocotb.tb                          swd.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "line reset, switch, DP read, SELECT write and readback" passed (host delay 997)
+182155520.00ns INFO     cocotb.tb                          host polls=0
+182155520.00ns INFO     cocotb.tb                          uart.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "loopback" passed
+182223200.00ns INFO     cocotb.tb                          host polls=0
+182223200.00ns INFO     cocotb.tb                          uart.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "talks to a terminal" passed
+182291900.00ns INFO     cocotb.tb                          host polls=33
+182291900.00ns INFO     cocotb.tb                          uart_pair_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "both receive at once" passed
+182330060.00ns INFO     cocotb.tb                          host polls=0
+182330060.00ns INFO     cocotb.tb                          uart_pair_tx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "each sends alone" passed
+182411460.00ns INFO     cocotb.tb                          host polls=0
+182411460.00ns INFO     cocotb.tb                          uart_pair_tx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "both stream at once" passed
+182497900.00ns INFO     cocotb.tb                          host polls=46
+182497900.00ns INFO     cocotb.tb                          uart_trio.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "all three ports at once" passed
+182597320.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 3189 clocks, host delay 0
+182597740.00ns INFO     cocotb.tb                          host polls=0
+182597740.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends a data packet" passed
+182777120.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 7187 clocks, host delay 997
+182777540.00ns INFO     cocotb.tb                          host polls=0
+182777540.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends a data packet" passed (host delay 997)
+182893200.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 4001 clocks, host delay 0
+182922120.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 1446 clocks, host delay 0
+182922540.00ns INFO     cocotb.tb                          host polls=0
+182922540.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends packets back to back" passed
+183118160.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 7999 clocks, host delay 997
+183226620.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 5423 clocks, host delay 997
+183227040.00ns INFO     cocotb.tb                          host polls=0
+183227040.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "sends packets back to back" passed (host delay 997)
+183361180.00ns INFO     cocotb.tb                          host polls=0
+183361180.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "acknowledges a good data packet on its own" passed
+183548380.00ns INFO     cocotb.tb                          host polls=0
+183548380.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "answers with whatever the firmware armed" passed
+183709240.00ns INFO     cocotb.tb                          host polls=0
+183709240.00ns INFO     cocotb.tb                          usb_device.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "answers only data packets: every packet on the bus, the answer included" passed
+183836200.00ns INFO     cocotb.tb                          host polls=0
+183836200.00ns INFO     cocotb.tb                          usb_device_in.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "answers an IN token with the armed data packet and its CRC16" passed
+184091040.00ns INFO     cocotb.tb                          host polls=0
+184091040.00ns INFO     cocotb.tb                          usb_device_in.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "answers only IN, with stuffed data and an empty data packet" passed
+184196260.00ns INFO     cocotb.tb                          host polls=0
+184196260.00ns INFO     cocotb.tb                          usb_device_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "receives tokens, data and a handshake with their boundaries" passed
+184341520.00ns INFO     cocotb.tb                          host polls=0
+184341520.00ns INFO     cocotb.tb                          usb_device_rx.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a SETUP transaction and a stuffed data packet back to back" passed
+184341520.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+184341520.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_i3c_sdr_target (2/2)
+                                                               Run the I3C SDR target image through the chip's bonded pins and host link.
+184512980.00ns ERROR    cocotb.tb                          i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "ENTDAA assigns the private address before writes" failed: line 96: ctl.entdaa() returned [0x12, 0x34, 0x56, 0x78, 0x9A, 0xFF, 0xFF, 0xFF], expected [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1
+184684440.00ns ERROR    cocotb.tb                          i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "private reads send the armed bytes to the controller" failed: line 105: ctl.entdaa() returned [0x12, 0x34, 0x56, 0x78, 0x9A, 0xFF, 0xFF, 0xFF], expected [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1
+184855900.00ns ERROR    cocotb.tb                          i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "a repeated START begins a private read" failed: line 114: ctl.entdaa() returned [0x12, 0x34, 0x56, 0x78, 0x9A, 0xFF, 0xFF, 0xFF], expected [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1
+185027360.00ns ERROR    cocotb.tb                          i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2: test "other addresses are not acknowledged" failed: line 128: ctl.entdaa() returned [0x12, 0x34, 0x56, 0x78, 0x9A, 0xFF, 0xFF, 0xFF], expected [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1
+185027360.00ns WARNING  ..c_sdr_target.chip_i3c_sdr_target ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 "ENTDAA assigns the private address before writes": line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']
+                                                           assert not ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 "ENTDAA assigns the private address before writes": line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']
+                                                           Traceback (most recent call last):
+                                                             File "/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py", line 499, in chip_i3c_sdr_target
+                                                               assert not failures, failures
+                                                           AssertionError: ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 "ENTDAA assigns the private address before writes": line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']
+                                                           assert not ['i3c_sdr_target.mesh_3x6_sh4tc7_io2_logic3_crc_none_T2 "ENTDAA assigns the private address before writes": line 96: c...7, 0x44]; identity=[18, 52, 86, 120, 154, 255, 255, 255], ACKs=[True, True, True, False], starts=1, repeated_starts=1']
+185027360.00ns WARNING  cocotb.regression                  cocotb_tests.test_chip.chip_i3c_sdr_target failed
+185027360.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                           ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *******************************************************************************************************
+                                                           ** cocotb_tests.test_chip.chip_compiled_programs   PASS   184341520.00         799.88     230461.34  **
+                                                           ** cocotb_tests.test_chip.chip_i3c_sdr_target      FAIL      685840.00           3.02     227421.06  **
+                                                           *******************************************************************************************************
+                                                           ** TESTS=2 PASS=1 FAIL=1 SKIP=0                           185027360.00         802.92     230442.59  **
+                                                           *******************************************************************************************************
+-Info: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 1
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'

@@ -1,0 +1,62 @@
+{
+  "status": "provisional matched global-route comparison; Anneal0-LR detailed route still running",
+  "anneal_job_id": 3013545,
+  "baseline_job_id": 3013299,
+  "match_basis": "same resource multiset, FIFO RTL except PE kind placement, CTS clustering, PDK, floorplan, SDC, and flow configuration; see parent experiment_manifest.json",
+  "candidates": [
+    {
+      "label": "P10 candidate-4",
+      "metrics": {
+        "global_route__wirelength": 2767629,
+        "global_route__vias": 284065,
+        "design__instance__area__stdcell": 545900,
+        "design__instance__area__macros": 98838.5,
+        "design__instance__utilization": 0.533648,
+        "design__instance__utilization__stdcell": 0.492097
+      },
+      "grt_overflow": {
+        "Metal2": 5,
+        "Metal3": 18,
+        "Metal4": 5,
+        "total": 28
+      },
+      "source_log": "p10_globalrouting.log",
+      "source_log_sha256": "0d9bd6db60424f1d2382dec0736b797e1629301d562682aa1c9b5277d5a38c9c",
+      "source_state_out": "p10_globalroute_state_out.json",
+      "source_state_out_sha256": "6104b91c1089f3580fa96781488c85a74458c736f1cfd1b7aff2946c409df707"
+    },
+    {
+      "label": "Anneal0-LR",
+      "metrics": {
+        "global_route__wirelength": 2760991,
+        "global_route__vias": 284660,
+        "design__instance__area__stdcell": 544708,
+        "design__instance__area__macros": 98838.5,
+        "design__instance__utilization": 0.532661,
+        "design__instance__utilization__stdcell": 0.491023
+      },
+      "grt_overflow": {
+        "Metal2": 3,
+        "Metal3": 17,
+        "Metal4": 2,
+        "total": 22
+      },
+      "source_log": "anneal0_globalrouting.log",
+      "source_log_sha256": "02cbfae091e630968b7b8d5236648427445b9f2127de7f977aeadd5e66a2eff3",
+      "source_state_out": "anneal0_globalroute_state_out.json",
+      "source_state_out_sha256": "bf95edb4f7100150c70ce73c06feab6aa555bd113eb1d5d76ce1fe5c07173d76"
+    }
+  ],
+  "anneal_minus_p10": {
+    "overflow_total": -6,
+    "overflow_percent": -21.4286,
+    "global_route__wirelength": -6638,
+    "global_route__wirelength_percent": -0.2398442854876892,
+    "global_route__vias": 595,
+    "global_route__vias_percent": 0.209459102670162,
+    "design__instance__area__stdcell": -1192,
+    "design__instance__area__stdcell_percent": -0.21835501007511082,
+    "design__instance__utilization": -0.0009869999999999601
+  },
+  "interpretation": "Anneal0-LR is provisionally better on GRT overflow, estimated wirelength, and standard-cell area; it has slightly more estimated vias. These are GRT-stage results only. Detailed-route, timing, antenna, fanout, KLayout DRC, LVS and other signoff results are not yet available for Anneal0-LR."
+}

@@ -1,0 +1,104 @@
+{
+  "job_id": 3013299,
+  "experiment": "P10 exact-source full PNR replay with integrated post-extension PDN connectivity gate",
+  "status_at_archive": "COMPLETED exit 0; KLayout DRC zero; not signoff clean",
+  "run_tag": "p10_final_odb",
+  "baseline_gds_sha256": "57547d03acf90b0d8671c69411275550ca820753630892be14293c0a0c883959",
+  "source_manifest_sha256": "11e0240b338bc30a1bd810452af653007f0ac7f92219e8cf3470770688c848fe",
+  "flow_changes": {
+    "design_input_changes": [],
+    "ERROR_ON_PDN_VIOLATIONS": true,
+    "plugin_sha256": "fa1fc9d629c80741c825b0ba657ae28cb12618bc961d8c2640bce0606b6f8a25",
+    "config_sha256": "4b5362492f913516779a92fbe842286703646263c3b6a6d0039fa0ba35a0aa50"
+  },
+  "post_extension_checkpoint": {
+    "odb_scratch_path": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203/src/runs/p10_final_odb/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+    "odb_sha256": "c254f7da0698ecfb63a93bed97aac4f4480da2bf6d7b20027740c24c094437ae",
+    "check_log": "post-extend-pdn-check.log",
+    "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b",
+    "result": "PASS: PSM-0040 reports all VPWR and VGND shapes connected",
+    "scope_limit": "This is the saved ODB immediately after Project.ExtendPowerStripes; it does not establish final routed connectivity or complete signoff."
+  },
+  "global_route_checkpoint": {
+    "stage": "46-openroad-globalrouting; followed by antenna repair stage 50 when observed",
+    "metrics_file": "global-route-metrics.json",
+    "metrics_sha256": "2951aae845370498c33de8dce1c808f799eab1da59d7fcb18f882b80edca0c00",
+    "summary_file": "global-route-summary.log",
+    "summary_sha256": "608984b84d9c85ef947eb266376f584f25a82cafec2cc217201dddd2410e66c9",
+    "result": {
+      "total_overflow": 28,
+      "overflow_by_layer": {
+        "Metal2": 5,
+        "Metal3": 18,
+        "Metal4": 5
+      },
+      "wirelength_um": 2767629,
+      "vias": 284065,
+      "stdcell_area_um2": 545900,
+      "instance_utilization": 0.533648
+    },
+    "interpretation": "Global route completed with nonzero congestion overflow. Detailed route completed with zero route DRC and disconnected pins. KLayout DRC and Netgen LVS are also zero on the KLayout-streamout GDS; the exact checkpoint lists the remaining physical/signoff failures."
+  },
+  "final_checkpoint": "post_route_checkpoint.json",
+  "post_route_checkpoint_sha256": "a128ddcd97009d7bddbe889270d379d9522fa69ff2c2976c40c0a365948c86d7",
+  "terminal_gds": {
+    "klayout_streamout_sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269",
+    "magic_streamout_sha256": "8c541946a10b296043bf7200dc88a5df634d27d378bec5a9bcf305d3eea0569f"
+  },
+  "klayout_drc": {
+    "enabled": true,
+    "result": "0 items",
+    "report_json": "reports/drc.klayout.json",
+    "report_json_sha256": "995e157024993ddd6c3b610b8087d3c69b5184c52eb1deddcd1da1bcabad24f6",
+    "report_lyrdb": "reports/drc.klayout.lyrdb",
+    "report_lyrdb_sha256": "6ddf86fdaa7d21ce5e10cf8ecc210816890f79d560f212d25b5d12bb9ed02bae"
+  },
+  "followups": {
+    "actual_gds_extract_initial_job": {
+      "job_id": 3013656,
+      "state": "FAILED before flow start",
+      "reason": "missing PYTHONPATH prevented loading custom PDN flow plugin",
+      "retry_job_id": 3013804,
+      "retry_addition": "project root exported on PYTHONPATH",
+      "retry_dependency": "afterany:3013299 (baseline complete; no longer serialized behind Anneal0)",
+      "retry_1_failure": "invalid empty Tcl regex after MAGIC_EXT_ABSTRACT_CELLS=[] override",
+      "retry_2_job_id": 3013938,
+      "retry_2_config": "config_actual_gds_extract.json with MAGIC_EXT_ABSTRACT_CELLS=[\"^$\"]; resolved config verified, Magic.SpiceExtraction running"
+    },
+    "exact_gds_magic_drc_job": {
+      "job_id": 3013847,
+      "state": "COMPLETED exit 0; full-rule scan finished 2026-12-03 19:39 EST",
+      "run_script": "magic_drc/run.sbatch",
+      "environment": "magic_drc/env.tcl",
+      "dependency": "afterany:3013804",
+      "report": "reports/magic_full/drc.magic.rpt",
+      "report_sha256": "9441bda7f36abc49f00f09c3ae3d8815f5e6861ba1b8f6d3f6e48f19e114d6eb",
+      "classification": "reports/magic_full/classification.json",
+      "classification_sha256": "ef51ebe357c147d02276890fddfcc8f24feb599f8d13ed3a63af3f5eaedf9b33",
+      "gds_sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269",
+      "result": "116190 raw markers; all marker centers fall inside SRAM macro boxes (58097 bank0, 58093 bank1); zero outside or ambiguous. Compared with two standalone macro reports, +5 N-well spacing and +9 contact-overlap markers. This is localization, not clean DRC or macro qualification."
+    },
+    "anneal0_lr_job": {
+      "job_id": 3013545,
+      "state": "RUNNING; at 2026-12-03 19:35 EST, DRT iteration 2 reached 10% with 13,388 transient violations; prior iteration 1 routed 2,066,342 um / 281,573 vias (intermediate only)"
+    },
+    "post_antenna_repair_job": {
+      "job_id": 3013724,
+      "state": "PENDING",
+      "dependencies": [
+        3013545,
+        3013847,
+        3013938
+      ]
+    }
+  },
+  "lvs": {
+    "gds_sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269",
+    "status": "PASS",
+    "error_count": 0,
+    "report_json": "reports/lvs.netgen.json",
+    "report_json_sha256": "c491bb01fdf7b112fbf5d2497ffb0d627322f2f5acf55948da2cee5cb025fbdf",
+    "report_rpt": "reports/lvs.netgen.rpt",
+    "report_rpt_sha256": "b10af1777d8f90958cdf58286e7b2caccda96f117895fa3e37d6e45cc6bd255b"
+  }
+}

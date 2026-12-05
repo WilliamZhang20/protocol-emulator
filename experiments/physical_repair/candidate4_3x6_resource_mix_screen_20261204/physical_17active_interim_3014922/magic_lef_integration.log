@@ -1,0 +1,191 @@
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+────────────────────────────── Design Rule Checks ──────────────────────────────
+[00:31:06] VERBOSE  Running 'Magic.DRC' at                          step.py:1138
+                    '../../../../../scratch/wzhang20/eda/candidate4             
+                    _3x6_17active_magic_lef_check/out'…                         
+[00:31:06] VERBOSE  Logging subprocess to                           step.py:1338
+                    '../../../../../scratch/wzhang20/eda/candidate4             
+                    _3x6_17active_magic_lef_check/out/magic-drc.log             
+                    '…                                                          
+                                                                                
+Magic 8.3 revision 674 - Compiled on Sat Jul 11 12:11:55 UTC 2026.              
+Starting magic under Tcl interpreter                                            
+Using the terminal as the console.                                              
+WARNING: RLIMIT_NOFILE is above 1024 and Tcl_Version<9 this may cause runtime   
+issues [rlim_cur=524288]                                                        
+Using NULL graphics device.                                                     
+Processing system .magicrc file                                                 
+Switching to WIRING tool.                                                       
+Switching to NETLIST tool.                                                      
+Switching to PICK tool.                                                         
+Switching to BOX tool.                                                          
+Sourcing design .magicrc for technology ihp-sg13cmos5l ...                      
+2 Magic internal units = 1 Lambda                                               
+Input style sg13cmos5l(): scaleFactor=2, multiplier=2                           
+The following types are not handled by extraction and will be treated as        
+non-electrical types:                                                           
+    pblock pbase sealcont difffill sealvia1 sealvia2 sealvia3 sealvia4 seal     
+glass thruvia inductor                                                          
+Scaled tech values by 2 / 1 to match internal grid scaling                      
+Loading ihp-sg13cmos5l Device Generator Menu ...                                
+Loading                                                                         
+"/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/
+site-packages/librelane/scripts/magic/wrapper.tcl" from command line.           
+> lef read                                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.
+lef                                                                             
+Reading LEF data from file                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_tech.
+lef.                                                                            
+This action cannot be undone.                                                   
+LEF read, Line 82 (Message): Unknown keyword "MAXIMUMDENSITY" in LEF file;      
+ignoring.                                                                       
+LEF read, Line 83 (Message): Unknown keyword "DENSITYCHECKSTEP" in LEF file;    
+ignoring.                                                                       
+LEF read, Line 84 (Message): Unknown keyword "DENSITYCHECKWINDOW" in LEF file;  
+ignoring.                                                                       
+LEF read, Line 90 (Message): Unknown keyword "MINIMUMCUT" in LEF file; ignoring.
+LEF read, Line 94 (Message): Unknown keyword "ANTENNACUMAREARATIO" in LEF file; 
+ignoring.                                                                       
+LEF read, Line 95 (Message): Unknown keyword "ANTENNACUMDIFFAREARATIO" in LEF   
+file; ignoring.                                                                 
+LEF read, Line 124 (Message): Unknown keyword "MAXIMUMDENSITY" in LEF file;     
+ignoring.                                                                       
+LEF read, Line 125 (Message): Unknown keyword "DENSITYCHECKSTEP" in LEF file;   
+ignoring.                                                                       
+LEF read, Line 126 (Message): Unknown keyword "DENSITYCHECKWINDOW" in LEF file; 
+ignoring.                                                                       
+LEF read, Line 132 (Message): Unknown keyword "MINIMUMCUT" in LEF file;         
+ignoring.                                                                       
+LEF read, Line 137 (Message): Unknown keyword "ANTENNACUMAREARATIO" in LEF file;
+ignoring.                                                                       
+LEF read, Line 138 (Message): Unknown keyword "ANTENNACUMDIFFAREARATIO" in LEF  
+file; ignoring.                                                                 
+LEF read, Line 165 (Message): Unknown keyword "MAXIMUMDENSITY" in LEF file;     
+ignoring.                                                                       
+LEF read, Line 166 (Message): Unknown keyword "DENSITYCHECKSTEP" in LEF file;   
+ignoring.                                                                       
+LEF read, Line 167 (Message): Unknown keyword "DENSITYCHECKWINDOW" in LEF file; 
+ignoring.                                                                       
+LEF read, Line 173 (Message): Unknown keyword "MINIMUMCUT" in LEF file;         
+ignoring.                                                                       
+LEF read, Line 178 (Message): Unknown keyword "ANTENNACUMAREARATIO" in LEF file;
+ignoring.                                                                       
+LEF read, Line 179 (Message): Unknown keyword "ANTENNACUMDIFFAREARATIO" in LEF  
+file; ignoring.                                                                 
+LEF read, Line 207 (Message): Unknown keyword "MAXIMUMDENSITY" in LEF file;     
+ignoring.                                                                       
+LEF read, Line 208 (Message): Unknown keyword "DENSITYCHECKSTEP" in LEF file;   
+ignoring.                                                                       
+LEF read, Line 209 (Message): Unknown keyword "DENSITYCHECKWINDOW" in LEF file; 
+ignoring.                                                                       
+LEF read, Line 215 (Message): Unknown keyword "MINIMUMCUT" in LEF file;         
+ignoring.                                                                       
+LEF read, Line 220 (Message): Unknown keyword "ANTENNACUMAREARATIO" in LEF file;
+ignoring.                                                                       
+LEF read, Line 221 (Message): Unknown keyword "ANTENNACUMDIFFAREARATIO" in LEF  
+file; ignoring.                                                                 
+LEF read, Line 247 (Message): Unknown keyword "MAXIMUMDENSITY" in LEF file;     
+ignoring.                                                                       
+LEF read, Line 248 (Message): Unknown keyword "DENSITYCHECKSTEP" in LEF file;   
+ignoring.                                                                       
+LEF read, Line 249 (Message): Unknown keyword "DENSITYCHECKWINDOW" in LEF file; 
+ignoring.                                                                       
+LEF read, Line 254 (Message): Unknown keyword "ANTENNACUMAREARATIO" in LEF file;
+ignoring.                                                                       
+LEF read, Line 255 (Message): Unknown keyword "ANTENNACUMDIFFAREARATIO" in LEF  
+file; ignoring.                                                                 
+LEF read: Processed 901 lines.                                                  
+> lef read                                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdce
+ll.lef                                                                          
+Reading LEF data from file                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdce
+ll.lef.                                                                         
+This action cannot be undone.                                                   
+LEF read, Line 6473 (Message): Unknown keyword "ANTENNAMAXCUTCAR" in LEF file;  
+ignoring.                                                                       
+LEF read: Processed 7927 lines.                                                 
+> lef read                                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_1024x
+8_c2_bm_bist.lef                                                                
+Reading LEF data from file                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_1024x
+8_c2_bm_bist.lef.                                                               
+This action cannot be undone.                                                   
+LEF read, Line 844 (Message): Unknown keyword "ANTENNAMAXCUTCAR" in LEF file;   
+ignoring.                                                                       
+LEF read: Processed 1432 lines.                                                 
+> lef read                                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lef/sg13cmos5l_io.lef    
+Reading LEF data from file                                                      
+/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lef/sg13cmos5l_io.lef.   
+This action cannot be undone.                                                   
+LEF read: Processed 3056 lines.                                                 
+> def read                                                                      
+/home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource17_pnr/62
+-odb-cellfrequencytables/tt_um_protocol_emulator.def -noblockage                
+Reading DEF data from file                                                      
+/home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource17_pnr/62
+-odb-cellfrequencytables/tt_um_protocol_emulator.def.                           
+This action cannot be undone.                                                   
+  Processed 3 vias total.                                                       
+  Processed 2 non-default rules total.                                          
+  Processed 108009 subcell instances total.                                     
+  Processed 45 pins total.                                                      
+  Processed 2 special nets total.                                               
+  Processed 46247 nets total.                                                   
+DEF read: Processed 907913 lines.                                               
+[INFO] Loading tt_um_protocol_emulator                                          
+                                                                                
+DRC style is now "drc(full)"                                                    
+Loading DRC CIF style.                                                          
+[INFO] COUNT: 4                                                                 
+[INFO] Should be divided by 3 or 4                                              
+[INFO] DRC Checking DONE                                                        
+(/scratch/wzhang20/eda/candidate4_3x6_17active_magic_lef_check/out/reports/drc.m
+agic.rpt)                                                                       
+[INFO] Saving mag view with DRC errors                                          
+(/scratch/wzhang20/eda/candidate4_3x6_17active_magic_lef_check/out/views/tt_um_p
+rotocol_emulator.drc.mag)                                                       
+[INFO] Saved                                                                    
+
+scontrol show job 3015883
+JobId=3015883 JobName=mesh17-magic-lef
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1479344 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:14:03 TimeLimit=03:00:00 TimeMin=N/A
+   SubmitTime=2026-12-04T00:30:58 EligibleTime=2026-12-04T00:30:58
+   AccrueTime=2026-12-04T00:30:58
+   StartTime=2026-12-04T00:30:59 EndTime=2026-12-04T00:45:02 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-04T00:30:59 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:2421749
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0469
+   BatchHost=tri0469
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=4,mem=767000M,node=1,billing=4
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_17active_magic_lef.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_17active_magic_lef.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_17active_magic_lef.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_17active_magic_lef.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_17active_magic_lef_check/slurm.log
+   TresPerTask=cpu=4
+
+sacct -j 3015883
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3015883      mesh17-ma+ def-yashp+   00:14:03                         00:00:00   00:00:00      0:0 
+3015883.bat+      batch def-yashp+   00:14:03                         00:00:00   00:00:00      0:0 
+3015883.ext+     extern def-yashp+   00:14:03                         00:00:00   00:00:00      0:0 
+

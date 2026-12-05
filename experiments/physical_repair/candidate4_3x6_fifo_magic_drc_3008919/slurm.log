@@ -1,0 +1,359 @@
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+
+Magic 8.3 revision 674 - Compiled on Sat Jul 11 12:11:55 UTC 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+WARNING: RLIMIT_NOFILE is above 1024 and Tcl_Version<9 this may cause runtime issues [rlim_cur=524288]
+Using NULL graphics device.
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Sourcing design .magicrc for technology ihp-sg13cmos5l ...
+2 Magic internal units = 1 Lambda
+Input style sg13cmos5l(): scaleFactor=2, multiplier=2
+The following types are not handled by extraction and will be treated as non-electrical types:
+    pblock pbase sealcont difffill sealvia1 sealvia2 sealvia3 sealvia4 seal glass thruvia inductor 
+Scaled tech values by 2 / 1 to match internal grid scaling
+Loading ihp-sg13cmos5l Device Generator Menu ...
+Loading "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/scripts/magic/wrapper.tcl" from command line.
+Warning: Calma reading is not undoable!  I hope that's OK.
+Library written using GDS-II Release 6.0
+Library name: LIB
+Reading "VIA_M1_Activ_db_0x02835b9b".
+Reading "VIA_M1_GatPoly_db_0x0283451d".
+Reading "lvsres_db_0x0283509a".
+Reading "lvsres_db_0x02834b9a".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_SUB".
+Reading "RM_IHPSG13_1P_BITKIT_CELL".
+Reading "RM_IHPSG13_1P_BITKIT_TAP".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_2x1".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_SRAM".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_TAP".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_EDGE_TB".
+Reading "RM_IHPSG13_1P_BITKIT_EDGE_LR".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_CORNER".
+Reading "VIA_M4_M3_db_0x0283361c".
+Reading "RSC_IHPSG13_DFPQD_MSAFFX2N_half".
+Reading "VIA_M2_M1_db_0x0283059b".
+Reading "VIA_M2_M1_db_0x0283059c".
+Reading "VIA_M3_M2_db_0x028305a0".
+Reading "VIA_M3_M2_db_0x028305a1".
+Reading "VIA_M2_M1_db_0x028305a2".
+Reading "VIA_M2_M1_db_0x028305a3".
+Reading "VIA_M3_M2_db_0x028305a4".
+Reading "VIA_M2_M1_db_0x028305a5".
+Reading "VIA_M3_M2_db_0x0283a69d".
+Reading "VIA_M4_M3_db_0x0283a69e".
+Reading "VIA_M3_M2_db_0x0283a69f".
+Reading "VIA_M3_M2_db_0x0400d91e".
+Reading "VIA_M3_M2_db_0x0400ab9b".
+Reading "lvsres_db_0x04007e9a".
+Reading "VIA_M2_M1_db_0x0283be9b".
+Reading "VIA_M2_M1_db_0x0283beab".
+Reading "RSC_IHPSG13_INVX4".
+Reading "RSC_IHPSG13_FILLCAP4".
+Reading "VIA_M3_M2_db_0x0283059e".
+Reading "VIA_M2_M1_db_0x0283059f".
+Reading "RSC_IHPSG13_CINVX2".
+Reading "RSC_IHPSG13_INVX2".
+Reading "RSC_IHPSG13_FILLCAP8".
+Reading "RSC_IHPSG13_FILL1".
+Reading "VIA_M3_M2_db_0x0400d39e".
+Reading "VIA_M4_M3_db_0x0283a69b".
+Reading "RSC_IHPSG13_FILL2".
+Reading "RSC_IHPSG13_NAND3X2".
+Reading "VIA_M3_M2_db_0x0400d921".
+Reading "RSC_IHPSG13_LHPQX2".
+Reading "RSC_IHPSG13_NOR3X2".
+Reading "RSC_IHPSG13_NAND2X2".
+Reading "lvsres_db_0x0400b71a".
+Reading "VIA_M3_M2_db_0x0400ab9c".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_edge_lr".
+Reading "RM_IHPSG13_1P_COLUMN_256".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_EDGE_LR".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_POWER_ramblk".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_tap_lr".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_TAP_LR".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_POWER_ramtap".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_corner".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_CORNER".
+Reading "VIA_M2_M1_db_0x0283be9d".
+Reading "VIA_M3_M2_db_0x0283be9e".
+Reading "VIA_M3_M2_db_0x0283be9f".
+Reading "VIA_M3_M2_db_0x0283bea1".
+Reading "VIA_M2_M1_db_0x0283bea3".
+Reading "VIA_M2_M1_db_0x0283bea4".
+Reading "VIA_M2_M1_db_0x0283bea7".
+Reading "VIA_M3_M2_db_0x0283bea8".
+Reading "VIA_M4_M3_db_0x0283bea9".
+Reading "VIA_M2_M1_db_0x0283beaa".
+Reading "VIA_M3_M2_db_0x0283beac".
+Reading "VIA_M3_M2_db_0x0283beae".
+Reading "VIA_M3_M2_db_0x0283beaf".
+Reading "VIA_M3_M2_db_0x0283beb0".
+Reading "VIA_M3_M2_db_0x0283beb1".
+Reading "RSC_IHPSG13_DFPQD_MSAFFX2N".
+Reading "lvsres_db_0x0283151a".
+Reading "RSC_IHPSG13_NOR2X2".
+Reading "RSC_IHPSG13_CINVX4_WN".
+Reading "RM_IHPSG13_1P_BLDRV".
+CIF file read warning: CIF style sg13cmos5l(): units rescaled by factor of 5 / 1
+Reading "RSC_IHPSG13_TIEH".
+Reading "VIA_M3_M2_db_0x02839d1b".
+Reading "VIA_M3_M2_db_0x02839d1d".
+Reading "RM_IHPSG13_1P_ROWDEC0".
+Reading "RM_IHPSG13_1P_DEC_LE_l1wire".
+Reading "RM_IHPSG13_1P_DEC_LE_tap".
+Reading "RM_IHPSG13_1P_DEC02".
+Reading "RM_IHPSG13_1P_DEC_LE_l2empty".
+Reading "RM_IHPSG13_1P_DEC03".
+Reading "RM_IHPSG13_1P_DEC_LE_l0wire".
+Reading "RM_IHPSG13_1P_DEC_LE_l2wire".
+Reading "RM_IHPSG13_1P_DEC01".
+Reading "RM_IHPSG13_1P_DEC_LE_l1empty".
+Reading "RM_IHPSG13_1P_DEC04".
+Reading "RM_IHPSG13_1P_DEC00".
+Reading "RM_IHPSG13_1P_ROWREG0".
+Reading "VIA_M3_M2_db_0x02838420".
+Reading "VIA_M4_M3_db_0x02837622".
+Reading "VIA_M3_M2_db_0x0283701f".
+Reading "RSC_IHPSG13_MX2IX1".
+Reading "RSC_IHPSG13_CDLYX1".
+Reading "RSC_IHPSG13_CDLYX1_DUMMY".
+Reading "RSC_IHPSG13_CBUFX4".
+Reading "VIA_M2_M1_db_0x043aed9b".
+Reading "VIA_M2_M1_db_0x043aeda3".
+Reading "RSC_IHPSG13_WLDRVX4".
+Reading "VIA_M2_M1_db_0x0283bea5".
+Reading "RSC_IHPSG13_DFNQMX2IX1".
+Reading "RSC_IHPSG13_AND2X2".
+Reading "RSC_IHPSG13_CBUFX2".
+Reading "VIA_M3_M2_db_0x02839d23".
+Reading "VIA_M3_M2_db_0x0283959d".
+Reading "RSC_IHPSG13_CINVX8".
+Reading "VIA_M2_M1_db_0x02838424".
+Reading "VIA_M2_M1_db_0x02838425".
+Reading "RSC_IHPSG13_CDLYX2".
+Reading "RSC_IHPSG13_MX2X2".
+Reading "RSC_IHPSG13_CGATEPX4".
+Reading "RSC_IHPSG13_CINVX4".
+Reading "RSC_IHPSG13_XOR2X2".
+Reading "RSC_IHPSG13_DFNQX2".
+Reading "RSC_IHPSG13_TIEL".
+Reading "RSC_IHPSG13_OA12X1".
+Reading "RSC_IHPSG13_CBUFX8".
+Reading "RSC_IHPSG13_CNAND2X2".
+Reading "VIA_M2_M1_db_0x0283bea0".
+Reading "VIA_M3_M2_db_0x0283bea2".
+Reading "VIA_M3_M2_db_0x043aeda0".
+Reading "RM_IHPSG13_1P_COLCTRL2_end".
+Reading "RM_IHPSG13_1P_COLCTRL2".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL4".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL1C2".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL4C2".
+Reading "RM_IHPSG13_1P_ROWDEC8".
+Reading "RM_IHPSG13_1P_ROWREG8".
+Reading "RM_IHPSG13_1P_CTRL".
+Reading "RM_IHPSG13_1P_COLDEC2".
+Reading "RM_IHPSG13_1P_DLY_MUX".
+Reading "RM_IHPSG13_1P_DLY_2".
+Reading "RM_IHPSG13_1P_COLDRV13X4".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL1".
+Reading "RM_IHPSG13_1P_WLDRV16X4".
+Reading "RM_IHPSG13_1P_WLDRV16X4_tap".
+Reading "RM_IHPSG13_1P_DLY_4".
+Reading "RM_IHPSG13_1P_MATRIX_256x16".
+Reading "VIA_Via1_YY".
+Reading "VIA_Via3_XY".
+Reading "VIA_Via2_YX".
+Reading "VIA_Via1_XY".
+Reading "VIA_via1_2_2100_440_1_5_410_410".
+Reading "VIA_via2_3_2100_440_1_5_410_410".
+Reading "VIA_via3_4_2100_440_1_5_410_410".
+Reading "sg13cmos5l_buf_2".
+Reading "sg13cmos5l_buf_1".
+Reading "sg13cmos5l_tielo".
+Reading "RM_IHPSG13_1P_1024x8_c2_bm_bist".
+Reading "sg13cmos5l_dlygate4sd3_1".
+Reading "sg13cmos5l_buf_4".
+Reading "sg13cmos5l_dlhrq_1".
+Reading "sg13cmos5l_inv_4".
+Reading "sg13cmos5l_inv_2".
+Reading "sg13cmos5l_inv_8".
+Reading "sg13cmos5l_buf_8".
+Reading "sg13cmos5l_tiehi".
+Reading "sg13cmos5l_dfrbpq_1".
+Reading "sg13cmos5l_and4_1".
+Reading "sg13cmos5l_or3_1".
+Reading "sg13cmos5l_nand3b_1".
+Reading "sg13cmos5l_mux4_1".
+Reading "sg13cmos5l_mux2_1".
+Reading "sg13cmos5l_xor2_1".
+Reading "sg13cmos5l_a221oi_1".
+Reading "sg13cmos5l_or4_1".
+Reading "sg13cmos5l_nand4_1".
+Reading "sg13cmos5l_a21o_1".
+Reading "sg13cmos5l_and3_1".
+Reading "sg13cmos5l_a22oi_1".
+Reading "sg13cmos5l_nor4_1".
+Reading "sg13cmos5l_nand3_1".
+Reading "sg13cmos5l_a21oi_1".
+Reading "sg13cmos5l_o21ai_1".
+Reading "sg13cmos5l_nor3_1".
+Reading "sg13cmos5l_or2_1".
+Reading "sg13cmos5l_and2_1".
+Reading "sg13cmos5l_xnor2_1".
+Reading "sg13cmos5l_nand2_1".
+Reading "sg13cmos5l_nor2_1".
+Reading "sg13cmos5l_nand2b_1".
+Reading "sg13cmos5l_nor2b_1".
+Reading "sg13cmos5l_inv_1".
+Reading "sg13cmos5l_fill_2".
+Reading "sg13cmos5l_decap_4".
+Reading "sg13cmos5l_fill_1".
+Reading "sg13cmos5l_decap_8".
+Reading "sg13cmos5l_antennanp".
+Reading "tt_um_protocol_emulator".
+    5000 uses
+    10000 uses
+    15000 uses
+    20000 uses
+    25000 uses
+    30000 uses
+    35000 uses
+    40000 uses
+    45000 uses
+    50000 uses
+    55000 uses
+    60000 uses
+    65000 uses
+    70000 uses
+    75000 uses
+    80000 uses
+    85000 uses
+    90000 uses
+    95000 uses
+    100000 uses
+    105000 uses
+    110000 uses
+    115000 uses
+    120000 uses
+    125000 uses
+    130000 uses
+    135000 uses
+    140000 uses
+    145000 uses
+    150000 uses
+    155000 uses
+    160000 uses
+    165000 uses
+    170000 uses
+    175000 uses
+    180000 uses
+    185000 uses
+    190000 uses
+    195000 uses
+    200000 uses
+    205000 uses
+    210000 uses
+    215000 uses
+    220000 uses
+    225000 uses
+    230000 uses
+    235000 uses
+    240000 uses
+    245000 uses
+    250000 uses
+    255000 uses
+    260000 uses
+    265000 uses
+    270000 uses
+    275000 uses
+    280000 uses
+    285000 uses
+    290000 uses
+    295000 uses
+    300000 uses
+    305000 uses
+    310000 uses
+    315000 uses
+    320000 uses
+    325000 uses
+    330000 uses
+    335000 uses
+    340000 uses
+    345000 uses
+    350000 uses
+    355000 uses
+    360000 uses
+    365000 uses
+    370000 uses
+    375000 uses
+    380000 uses
+    385000 uses
+    390000 uses
+    395000 uses
+    400000 uses
+    405000 uses
+    410000 uses
+    415000 uses
+    420000 uses
+    425000 uses
+    430000 uses
+    435000 uses
+    440000 uses
+    445000 uses
+    450000 uses
+    455000 uses
+    460000 uses
+[INFO] Loading tt_um_protocol_emulator
+
+DRC style is now "drc(full)"
+Loading DRC CIF style.
+[INFO] COUNT: 116195
+[INFO] Should be divided by 3 or 4
+[INFO] DRC Checking DONE (/scratch/wzhang20/eda/candidate4_3x6_native/magic_drc_full/reports/drc.magic.rpt)
+[INFO] Saving mag view with DRC errors (/scratch/wzhang20/eda/candidate4_3x6_native/magic_drc_full/views/tt_um_protocol_emulator.drc.mag)
+[INFO] Saved
+
+scontrol show job 3008919
+JobId=3008919 JobName=c4-3x6-magic-drc
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1628109 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:37:26 TimeLimit=02:00:00 TimeMin=N/A
+   SubmitTime=2026-12-03T07:00:01 EligibleTime=2026-12-03T07:00:01
+   AccrueTime=2026-12-03T07:00:01
+   StartTime=2026-12-03T07:00:23 EndTime=2026-12-03T07:37:49 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-03T07:00:23 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:2196429
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0187
+   BatchHost=tri0187
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/scratch/wzhang20/eda/candidate4_3x6_native/run_magic_drc_full.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env /scratch/wzhang20/eda/candidate4_3x6_native/run_magic_drc_full.sbatch --export=NONE --get-user-env /scratch/wzhang20/eda/candidate4_3x6_native/run_magic_drc_full.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env /scratch/wzhang20/eda/candidate4_3x6_native/run_magic_drc_full.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_native/magic_drc_full/slurm.log
+   TresPerTask=cpu=1
+
+sacct -j 3008919
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3008919      c4-3x6-ma+ def-yashp+   00:37:27                         00:00:00   00:00:00      0:0 
+3008919.bat+      batch def-yashp+   00:37:27                         00:00:00   00:00:00      0:0 
+3008919.ext+     extern def-yashp+   00:37:27                         00:00:00   00:00:00      0:0 
+

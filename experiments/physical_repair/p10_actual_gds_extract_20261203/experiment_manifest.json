@@ -1,0 +1,102 @@
+{
+  "experiment": "P10 Magic SpiceExtraction on actual GDS instead of SRAM LEF abstraction",
+  "parent_job_id": 3013299,
+  "dependency": "afterany:3013299",
+  "run": "LibreLane Magic.SpiceExtraction -> Checker.IllegalOverlap only; no PNR rerun",
+  "change": "MAGIC_EXT_USE_GDS=true; MAGIC_EXT_ABSTRACT_CELLS=[]; ERROR_ON_ILLEGAL_OVERLAPS=true; no overlap gate suppression",
+  "input_state": "latest numbered step state_out.json from P10 run, validated to contain existing final GDS and DEF",
+  "hypothesis": "Replacing SRAM LEF abstraction with exact GDS geometry removes the 22 known LEF/GDS-bar-induced extraction overlap findings; actual-GDS extraction may reveal genuine overlaps.",
+  "acceptance": "Record Checker.IllegalOverlap count, extraction success, and Netgen/LVS consequences; count must be zero for this check to pass.",
+  "status": "retry 3013938 completed GDS extraction and failed the enabled overlap checker with 27 findings; exact-GDS full-rule Magic DRC 3013847 remains running; downstream post-antenna repair 3013724 remains pending",
+  "slurm_job_id": 3013656,
+  "failure": {
+    "job_id": 3013656,
+    "state": "FAILED exit 1 before first flow step",
+    "cause": "scratch invocation omitted project root from PYTHONPATH, so custom Project.ExtendPowerStripes step was unavailable when Librelane instantiated src/config.json",
+    "log": "../p10_final_odb_replay_3013299/actual_gds_extract_missing_plugin.log"
+  },
+  "retry": {
+    "job_id": 3013804,
+    "dependency": "afterany:3013299 (baseline complete; running independently of Anneal0-LR)",
+    "script": "../p10_final_odb_replay_3013299/actual_gds_extract_retry.sbatch",
+    "fix": "exports project root as PYTHONPATH in the container"
+  },
+  "downstream_exact_gds_magic_drc_job": {
+    "job_id": 3013847,
+    "state": "RUNNING on exact KLayout-streamout GDS at 2026-12-03 19:15 EST check"
+  },
+  "downstream_generic_repair_job": {
+    "job_id": 3013724,
+    "state": "PENDING",
+    "dependencies": [
+      3013545,
+      3013847,
+      3013938
+    ]
+  },
+  "failure_retry_1": {
+    "job_id": 3013804,
+    "state": "FAILED exit 1 in Magic.SpiceExtraction",
+    "cause": "MAGIC_EXT_ABSTRACT_CELLS=[] serialized as an invalid Tcl regex (escaped empty character class); Magic produced no feedback.txt",
+    "log": "../p10_final_odb_replay_3013299/actual_gds_extract_empty_regex.log"
+  },
+  "retry_2": {
+    "job_id": 3013938,
+    "dependency": "afterany:3013299",
+    "run_tag": "p10_actual_gds_extract_v2",
+    "config": "../p10_final_odb_replay_3013299/config_actual_gds_extract.json",
+    "config_value": "MAGIC_EXT_ABSTRACT_CELLS=[\"^$\"]",
+    "state": "FAILED exit 2 after extraction; Checker.IllegalOverlap found 27 errors",
+    "findings": {
+      "illegal_overlap_count": 27,
+      "feedback_entry_count": 33,
+      "categories": {
+        "pwell/nwell illegal overlaps": 23,
+        "rmetal/metal illegal overlaps": 4,
+        "missing-terminal device findings connected to VDD/VSS": 6
+      },
+      "feedback": "actual_gds_feedback.txt",
+      "run_log": "/scratch/wzhang20/eda/p10_actual_gds_extract_20261203/retry_v2.log",
+      "coordinate_classification": {
+        "method": "Convert Magic feedback boxes by cif_scale.txt (0.005 um per coordinate unit); compare box centers against SRAM DEF placements using LEF macro size.",
+        "input_def": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203/src/runs/p10_final_odb/61-odb-cellfrequencytables/tt_um_protocol_emulator.def",
+        "input_def_sha256": "b0e41d297434bca5a711868c2e006b7fcc2ee420f4ae616348d795889ee21b0c",
+        "input_cif_scale_sha256": "c5dd55c5035e64f42cc16360e8b882ebbd846d7d56e816dcafd40f02093ee678",
+        "input_lef_sha256": "ec006287efd6f79adf6cbeb4b471367a211914ef6fab13d50065065722594f11",
+        "macro_size_um": [
+          146.88,
+          336.46
+        ],
+        "placements_um": {
+          "fabric.memory.bank0.ram.sram": [
+            2.88,
+            81.0,
+            149.76,
+            417.46
+          ],
+          "fabric.memory.bank1.ram.sram": [
+            1574.4,
+            81.0,
+            1721.28,
+            417.46
+          ]
+        },
+        "overlap_marker_centers_inside_bank1": 27,
+        "overlap_marker_centers_inside_bank0": 0,
+        "missing_terminal_marker_centers_outside_both_macros": 6,
+        "missing_terminal_box_center_bounds_um": [
+          1704.035,
+          8.655,
+          1719.84,
+          18.045
+        ],
+        "interpretation": "Geometric marker-to-DEF/LEF bounding-box classification. All 27 overlap marker centers fall inside SRAM bank 1. All six missing-terminal reports fall inside the two named decap filler instances. This does not determine whether these Magic extraction findings are foundry DRC violations or an accepted cell extraction/IP-view issue; qualify the exact cell views and applicable signoff deck.",
+        "input_stdcell_lef_sha256": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+        "missing_terminal_markers_by_def_instance": {
+          "FILLER_1_3542 (sg13cmos5l_decap_8 at 1703.04, 7.56 um)": 4,
+          "FILLER_3_3575 (sg13cmos5l_decap_4 at 1718.88, 15.12 um)": 2
+        }
+      }
+    }
+  }
+}

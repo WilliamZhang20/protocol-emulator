@@ -1,0 +1,1374 @@
+{
+  "scope": "Source hierarchy grouped by PE index; area-weighted standard-cell centroids from matched detailed-placement DEF. Measures physical placement, not routed communication locality or signoff.",
+  "lef_path": "/scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef",
+  "lef_sha256": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+  "runner_sha256": "75b9f08f0308d87d9d6cd07dd8d9c2b63da9d793e40da44043780a7aab50d7fd",
+  "candidates": {
+    "16active": {
+      "41-openroad-detailedplacement": {
+        "variant": "16active",
+        "job_id": 3015171,
+        "stage": "41-openroad-detailedplacement",
+        "def_path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/41-openroad-detailedplacement/tt_um_protocol_emulator.def",
+        "def_sha256": "dfce863e39313decf3d3e2822d6f1a97ad8e2832fbe811151e0e299d5563b4f7",
+        "def_bytes": 8543661,
+        "all_source_grouped_stdcell_instances": 1925,
+        "cells": [
+          {
+            "cell": 0,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              740.3162326869765,
+              608.1768698060907
+            ]
+          },
+          {
+            "cell": 1,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1370.6150649350675,
+              146.07000000000028
+            ]
+          },
+          {
+            "cell": 2,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1374.4301298701325,
+              285.9300000000004
+            ]
+          },
+          {
+            "cell": 3,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1227.2820779220801,
+              190.7918181818185
+            ]
+          },
+          {
+            "cell": 4,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1194.4737662337686,
+              435.3136363636373
+            ]
+          },
+          {
+            "cell": 5,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 6,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1409.3080519480552,
+              565.0609090909101
+            ]
+          },
+          {
+            "cell": 7,
+            "instance_count": 39,
+            "area_um2": 1061.424,
+            "centroid_um": [
+              937.6307692307691,
+              272.4992307692307
+            ]
+          },
+          {
+            "cell": 8,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              931.7066666666663,
+              376.4249999999998
+            ]
+          },
+          {
+            "cell": 9,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1462.1392207792242,
+              468.4009090909099
+            ]
+          },
+          {
+            "cell": 10,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              669.3599999999999,
+              459.47999999999985
+            ]
+          },
+          {
+            "cell": 11,
+            "instance_count": 76,
+            "area_um2": 2068.415999999996,
+            "centroid_um": [
+              276.2842105263164,
+              583.3136842105271
+            ]
+          },
+          {
+            "cell": 12,
+            "instance_count": 72,
+            "area_um2": 1959.5519999999965,
+            "centroid_um": [
+              262.87333333333385,
+              514.867500000001
+            ]
+          },
+          {
+            "cell": 13,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              620.3999999999999,
+              308.07
+            ]
+          },
+          {
+            "cell": 14,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 15,
+            "instance_count": 369,
+            "area_um2": 10042.704000000063,
+            "centroid_um": [
+              1048.6055284552783,
+              619.5051219512164
+            ]
+          },
+          {
+            "cell": 16,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1190.2846753246772,
+              600.9954545454558
+            ]
+          },
+          {
+            "cell": 17,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              377.1118005540143,
+              618.1242382271427
+            ]
+          }
+        ],
+        "logical_horizontal_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              1
+            ],
+            "distance_um": 781.549343967027
+          },
+          {
+            "cells": [
+              1,
+              2
+            ],
+            "distance_um": 139.91202350212365
+          },
+          {
+            "cells": [
+              2,
+              3
+            ],
+            "distance_um": 175.22506336644926
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "distance_um": 246.71300104125
+          },
+          {
+            "cells": [
+              6,
+              7
+            ],
+            "distance_um": 555.0421557449131
+          },
+          {
+            "cells": [
+              7,
+              8
+            ],
+            "distance_um": 104.09447872676574
+          },
+          {
+            "cells": [
+              8,
+              9
+            ],
+            "distance_um": 538.3477150647814
+          },
+          {
+            "cells": [
+              9,
+              10
+            ],
+            "distance_um": 792.8294113605539
+          },
+          {
+            "cells": [
+              10,
+              11
+            ],
+            "distance_um": 412.12056199067786
+          },
+          {
+            "cells": [
+              12,
+              13
+            ],
+            "distance_um": 413.0260565436855
+          },
+          {
+            "cells": [
+              15,
+              16
+            ],
+            "distance_um": 142.88312862305534
+          },
+          {
+            "cells": [
+              16,
+              17
+            ],
+            "distance_um": 813.3532562750322
+          }
+        ],
+        "logical_vertical_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              6
+            ],
+            "distance_um": 670.3797731932556
+          },
+          {
+            "cells": [
+              1,
+              7
+            ],
+            "distance_um": 451.0651291326415
+          },
+          {
+            "cells": [
+              2,
+              8
+            ],
+            "distance_um": 451.87764925460834
+          },
+          {
+            "cells": [
+              3,
+              9
+            ],
+            "distance_um": 363.62712344707336
+          },
+          {
+            "cells": [
+              4,
+              10
+            ],
+            "distance_um": 525.6695545869268
+          },
+          {
+            "cells": [
+              6,
+              12
+            ],
+            "distance_um": 1147.5329809471198
+          },
+          {
+            "cells": [
+              7,
+              13
+            ],
+            "distance_um": 319.21879733251023
+          },
+          {
+            "cells": [
+              9,
+              15
+            ],
+            "distance_um": 440.27559304509344
+          },
+          {
+            "cells": [
+              10,
+              16
+            ],
+            "distance_um": 539.8047250972592
+          },
+          {
+            "cells": [
+              11,
+              17
+            ],
+            "distance_um": 106.66760324361488
+          }
+        ],
+        "logical_neighbor_distance_summary_um": {
+          "count": 22,
+          "mean": 460.50977843120086,
+          "min": 104.09447872676574,
+          "max": 1147.5329809471198,
+          "population_sd": 260.8636960673982
+        }
+      },
+      "48-openroad-repairdesignpostgrt": {
+        "variant": "16active",
+        "job_id": 3015171,
+        "stage": "48-openroad-repairdesignpostgrt",
+        "def_path": "/scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/48-openroad-repairdesignpostgrt/tt_um_protocol_emulator.def",
+        "def_sha256": "b8776560d9d34dc5591afb649211be4c7ef54ffbd457b0ac6f92b1c542a97cad",
+        "def_bytes": 9233758,
+        "all_source_grouped_stdcell_instances": 1925,
+        "cells": [
+          {
+            "cell": 0,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              740.3162326869765,
+              608.1768698060907
+            ]
+          },
+          {
+            "cell": 1,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1370.6150649350675,
+              146.07000000000028
+            ]
+          },
+          {
+            "cell": 2,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1374.4301298701325,
+              285.9300000000004
+            ]
+          },
+          {
+            "cell": 3,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1227.2820779220801,
+              190.7918181818185
+            ]
+          },
+          {
+            "cell": 4,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1194.4737662337686,
+              435.3136363636373
+            ]
+          },
+          {
+            "cell": 5,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 6,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1409.3080519480552,
+              565.0609090909101
+            ]
+          },
+          {
+            "cell": 7,
+            "instance_count": 39,
+            "area_um2": 1061.424,
+            "centroid_um": [
+              937.6307692307691,
+              272.4992307692307
+            ]
+          },
+          {
+            "cell": 8,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              931.7066666666663,
+              376.4249999999998
+            ]
+          },
+          {
+            "cell": 9,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1462.1392207792242,
+              468.4009090909099
+            ]
+          },
+          {
+            "cell": 10,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              669.3599999999999,
+              459.47999999999985
+            ]
+          },
+          {
+            "cell": 11,
+            "instance_count": 76,
+            "area_um2": 2068.415999999996,
+            "centroid_um": [
+              276.2842105263164,
+              583.3136842105271
+            ]
+          },
+          {
+            "cell": 12,
+            "instance_count": 72,
+            "area_um2": 1959.5519999999965,
+            "centroid_um": [
+              262.87333333333385,
+              514.867500000001
+            ]
+          },
+          {
+            "cell": 13,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              620.3999999999999,
+              308.07
+            ]
+          },
+          {
+            "cell": 14,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 15,
+            "instance_count": 369,
+            "area_um2": 10042.704000000063,
+            "centroid_um": [
+              1048.6055284552783,
+              619.5051219512164
+            ]
+          },
+          {
+            "cell": 16,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1190.2846753246772,
+              600.9954545454558
+            ]
+          },
+          {
+            "cell": 17,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              377.1118005540143,
+              618.1242382271427
+            ]
+          }
+        ],
+        "logical_horizontal_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              1
+            ],
+            "distance_um": 781.549343967027
+          },
+          {
+            "cells": [
+              1,
+              2
+            ],
+            "distance_um": 139.91202350212365
+          },
+          {
+            "cells": [
+              2,
+              3
+            ],
+            "distance_um": 175.22506336644926
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "distance_um": 246.71300104125
+          },
+          {
+            "cells": [
+              6,
+              7
+            ],
+            "distance_um": 555.0421557449131
+          },
+          {
+            "cells": [
+              7,
+              8
+            ],
+            "distance_um": 104.09447872676574
+          },
+          {
+            "cells": [
+              8,
+              9
+            ],
+            "distance_um": 538.3477150647814
+          },
+          {
+            "cells": [
+              9,
+              10
+            ],
+            "distance_um": 792.8294113605539
+          },
+          {
+            "cells": [
+              10,
+              11
+            ],
+            "distance_um": 412.12056199067786
+          },
+          {
+            "cells": [
+              12,
+              13
+            ],
+            "distance_um": 413.0260565436855
+          },
+          {
+            "cells": [
+              15,
+              16
+            ],
+            "distance_um": 142.88312862305534
+          },
+          {
+            "cells": [
+              16,
+              17
+            ],
+            "distance_um": 813.3532562750322
+          }
+        ],
+        "logical_vertical_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              6
+            ],
+            "distance_um": 670.3797731932556
+          },
+          {
+            "cells": [
+              1,
+              7
+            ],
+            "distance_um": 451.0651291326415
+          },
+          {
+            "cells": [
+              2,
+              8
+            ],
+            "distance_um": 451.87764925460834
+          },
+          {
+            "cells": [
+              3,
+              9
+            ],
+            "distance_um": 363.62712344707336
+          },
+          {
+            "cells": [
+              4,
+              10
+            ],
+            "distance_um": 525.6695545869268
+          },
+          {
+            "cells": [
+              6,
+              12
+            ],
+            "distance_um": 1147.5329809471198
+          },
+          {
+            "cells": [
+              7,
+              13
+            ],
+            "distance_um": 319.21879733251023
+          },
+          {
+            "cells": [
+              9,
+              15
+            ],
+            "distance_um": 440.27559304509344
+          },
+          {
+            "cells": [
+              10,
+              16
+            ],
+            "distance_um": 539.8047250972592
+          },
+          {
+            "cells": [
+              11,
+              17
+            ],
+            "distance_um": 106.66760324361488
+          }
+        ],
+        "logical_neighbor_distance_summary_um": {
+          "count": 22,
+          "mean": 460.50977843120086,
+          "min": 104.09447872676574,
+          "max": 1147.5329809471198,
+          "population_sd": 260.8636960673982
+        }
+      }
+    },
+    "17active": {
+      "41-openroad-detailedplacement": {
+        "variant": "17active",
+        "job_id": 3014922,
+        "stage": "41-openroad-detailedplacement",
+        "def_path": "/scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/41-openroad-detailedplacement/tt_um_protocol_emulator.def",
+        "def_sha256": "18a05391e8e16eda466343f8d7fbeffa0fa00c09db8cff5f4a29d81e8336fa70",
+        "def_bytes": 8937647,
+        "all_source_grouped_stdcell_instances": 1955,
+        "cells": [
+          {
+            "cell": 0,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              668.3375069252038,
+              635.181357340717
+            ]
+          },
+          {
+            "cell": 1,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1337.345454545457,
+              340.61727272727336
+            ]
+          },
+          {
+            "cell": 2,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1355.161558441561,
+              258.3900000000004
+            ]
+          },
+          {
+            "cell": 3,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1458.1309090909112,
+              486.859090909092
+            ]
+          },
+          {
+            "cell": 4,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1194.573506493509,
+              593.3863636363645
+            ]
+          },
+          {
+            "cell": 5,
+            "instance_count": 30,
+            "area_um2": 816.4800000000001,
+            "centroid_um": [
+              530.4799999999998,
+              376.3619999999999
+            ]
+          },
+          {
+            "cell": 6,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1161.116883116885,
+              423.2372727272736
+            ]
+          },
+          {
+            "cell": 7,
+            "instance_count": 39,
+            "area_um2": 1061.424,
+            "centroid_um": [
+              861.6307692307694,
+              282.9669230769232
+            ]
+          },
+          {
+            "cell": 8,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              925.8133333333328,
+              379.99499999999995
+            ]
+          },
+          {
+            "cell": 9,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1147.3963636363655,
+              308.90454545454605
+            ]
+          },
+          {
+            "cell": 10,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              620.9999999999998,
+              431.86499999999984
+            ]
+          },
+          {
+            "cell": 11,
+            "instance_count": 76,
+            "area_um2": 2068.415999999996,
+            "centroid_um": [
+              208.4400000000003,
+              604.3523684210536
+            ]
+          },
+          {
+            "cell": 12,
+            "instance_count": 72,
+            "area_um2": 1959.5519999999965,
+            "centroid_um": [
+              221.5400000000005,
+              502.1625000000008
+            ]
+          },
+          {
+            "cell": 13,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              697.2533333333332,
+              291.26999999999987
+            ]
+          },
+          {
+            "cell": 14,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 15,
+            "instance_count": 369,
+            "area_um2": 10042.704000000063,
+            "centroid_um": [
+              1048.84097560975,
+              625.8768292682888
+            ]
+          },
+          {
+            "cell": 16,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1351.9948051948074,
+              614.2500000000009
+            ]
+          },
+          {
+            "cell": 17,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              288.9885872576158,
+              623.6738227146782
+            ]
+          }
+        ],
+        "logical_horizontal_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              1
+            ],
+            "distance_um": 730.9853855743078
+          },
+          {
+            "cells": [
+              1,
+              2
+            ],
+            "distance_um": 84.13523600847688
+          },
+          {
+            "cells": [
+              2,
+              3
+            ],
+            "distance_um": 250.60090317869088
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "distance_um": 284.2719900000699
+          },
+          {
+            "cells": [
+              4,
+              5
+            ],
+            "distance_um": 698.6556804167656
+          },
+          {
+            "cells": [
+              6,
+              7
+            ],
+            "distance_um": 330.7078822792692
+          },
+          {
+            "cells": [
+              7,
+              8
+            ],
+            "distance_um": 116.33507315582075
+          },
+          {
+            "cells": [
+              8,
+              9
+            ],
+            "distance_um": 232.70773954846015
+          },
+          {
+            "cells": [
+              9,
+              10
+            ],
+            "distance_um": 540.5667442893741
+          },
+          {
+            "cells": [
+              10,
+              11
+            ],
+            "distance_um": 447.1662396299836
+          },
+          {
+            "cells": [
+              12,
+              13
+            ],
+            "distance_um": 520.3641245006817
+          },
+          {
+            "cells": [
+              15,
+              16
+            ],
+            "distance_um": 303.3767089789852
+          },
+          {
+            "cells": [
+              16,
+              17
+            ],
+            "distance_um": 1063.0479894189584
+          }
+        ],
+        "logical_vertical_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              6
+            ],
+            "distance_um": 536.4250260777296
+          },
+          {
+            "cells": [
+              1,
+              7
+            ],
+            "distance_um": 479.1951842817912
+          },
+          {
+            "cells": [
+              2,
+              8
+            ],
+            "distance_um": 446.23724007369185
+          },
+          {
+            "cells": [
+              3,
+              9
+            ],
+            "distance_um": 358.0834790754485
+          },
+          {
+            "cells": [
+              4,
+              10
+            ],
+            "distance_um": 595.8823023569424
+          },
+          {
+            "cells": [
+              5,
+              11
+            ],
+            "distance_um": 394.5749227875075
+          },
+          {
+            "cells": [
+              6,
+              12
+            ],
+            "distance_um": 942.8859479214287
+          },
+          {
+            "cells": [
+              7,
+              13
+            ],
+            "distance_um": 164.5870059227224
+          },
+          {
+            "cells": [
+              9,
+              15
+            ],
+            "distance_um": 331.94064712712816
+          },
+          {
+            "cells": [
+              10,
+              16
+            ],
+            "distance_um": 753.4040705005483
+          },
+          {
+            "cells": [
+              11,
+              17
+            ],
+            "distance_um": 82.83352887097301
+          }
+        ],
+        "logical_neighbor_distance_summary_um": {
+          "count": 24,
+          "mean": 445.37379383232314,
+          "min": 82.83352887097301,
+          "max": 1063.0479894189584,
+          "population_sd": 252.56653736618247
+        }
+      },
+      "48-openroad-repairdesignpostgrt": {
+        "variant": "17active",
+        "job_id": 3014922,
+        "stage": "48-openroad-repairdesignpostgrt",
+        "def_path": "/scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/48-openroad-repairdesignpostgrt/tt_um_protocol_emulator.def",
+        "def_sha256": "7022c6fe0d429167eb1ca965f4c172d0c425fe3318be3611306bac7eda322ecd",
+        "def_bytes": 9711547,
+        "all_source_grouped_stdcell_instances": 1955,
+        "cells": [
+          {
+            "cell": 0,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              668.3375069252038,
+              635.181357340717
+            ]
+          },
+          {
+            "cell": 1,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1337.345454545457,
+              340.61727272727336
+            ]
+          },
+          {
+            "cell": 2,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1355.161558441561,
+              258.3900000000004
+            ]
+          },
+          {
+            "cell": 3,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1458.1309090909112,
+              486.859090909092
+            ]
+          },
+          {
+            "cell": 4,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1194.573506493509,
+              593.3863636363645
+            ]
+          },
+          {
+            "cell": 5,
+            "instance_count": 30,
+            "area_um2": 816.4800000000001,
+            "centroid_um": [
+              530.4799999999998,
+              376.3619999999999
+            ]
+          },
+          {
+            "cell": 6,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1161.116883116885,
+              423.2372727272736
+            ]
+          },
+          {
+            "cell": 7,
+            "instance_count": 39,
+            "area_um2": 1061.424,
+            "centroid_um": [
+              861.6307692307694,
+              282.9669230769232
+            ]
+          },
+          {
+            "cell": 8,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              925.8133333333328,
+              379.99499999999995
+            ]
+          },
+          {
+            "cell": 9,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1147.3963636363655,
+              308.90454545454605
+            ]
+          },
+          {
+            "cell": 10,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              620.9999999999998,
+              431.86499999999984
+            ]
+          },
+          {
+            "cell": 11,
+            "instance_count": 76,
+            "area_um2": 2068.415999999996,
+            "centroid_um": [
+              208.4400000000003,
+              604.3523684210536
+            ]
+          },
+          {
+            "cell": 12,
+            "instance_count": 72,
+            "area_um2": 1959.5519999999965,
+            "centroid_um": [
+              221.5400000000005,
+              502.1625000000008
+            ]
+          },
+          {
+            "cell": 13,
+            "instance_count": 36,
+            "area_um2": 979.7760000000002,
+            "centroid_um": [
+              697.2533333333332,
+              291.26999999999987
+            ]
+          },
+          {
+            "cell": 14,
+            "instance_count": 0,
+            "area_um2": 0,
+            "centroid_um": null
+          },
+          {
+            "cell": 15,
+            "instance_count": 369,
+            "area_um2": 10042.704000000063,
+            "centroid_um": [
+              1048.84097560975,
+              625.8768292682888
+            ]
+          },
+          {
+            "cell": 16,
+            "instance_count": 77,
+            "area_um2": 2095.631999999996,
+            "centroid_um": [
+              1351.9948051948074,
+              614.2500000000009
+            ]
+          },
+          {
+            "cell": 17,
+            "instance_count": 361,
+            "area_um2": 9824.97600000006,
+            "centroid_um": [
+              288.9885872576158,
+              623.6738227146782
+            ]
+          }
+        ],
+        "logical_horizontal_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              1
+            ],
+            "distance_um": 730.9853855743078
+          },
+          {
+            "cells": [
+              1,
+              2
+            ],
+            "distance_um": 84.13523600847688
+          },
+          {
+            "cells": [
+              2,
+              3
+            ],
+            "distance_um": 250.60090317869088
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "distance_um": 284.2719900000699
+          },
+          {
+            "cells": [
+              4,
+              5
+            ],
+            "distance_um": 698.6556804167656
+          },
+          {
+            "cells": [
+              6,
+              7
+            ],
+            "distance_um": 330.7078822792692
+          },
+          {
+            "cells": [
+              7,
+              8
+            ],
+            "distance_um": 116.33507315582075
+          },
+          {
+            "cells": [
+              8,
+              9
+            ],
+            "distance_um": 232.70773954846015
+          },
+          {
+            "cells": [
+              9,
+              10
+            ],
+            "distance_um": 540.5667442893741
+          },
+          {
+            "cells": [
+              10,
+              11
+            ],
+            "distance_um": 447.1662396299836
+          },
+          {
+            "cells": [
+              12,
+              13
+            ],
+            "distance_um": 520.3641245006817
+          },
+          {
+            "cells": [
+              15,
+              16
+            ],
+            "distance_um": 303.3767089789852
+          },
+          {
+            "cells": [
+              16,
+              17
+            ],
+            "distance_um": 1063.0479894189584
+          }
+        ],
+        "logical_vertical_neighbor_distances": [
+          {
+            "cells": [
+              0,
+              6
+            ],
+            "distance_um": 536.4250260777296
+          },
+          {
+            "cells": [
+              1,
+              7
+            ],
+            "distance_um": 479.1951842817912
+          },
+          {
+            "cells": [
+              2,
+              8
+            ],
+            "distance_um": 446.23724007369185
+          },
+          {
+            "cells": [
+              3,
+              9
+            ],
+            "distance_um": 358.0834790754485
+          },
+          {
+            "cells": [
+              4,
+              10
+            ],
+            "distance_um": 595.8823023569424
+          },
+          {
+            "cells": [
+              5,
+              11
+            ],
+            "distance_um": 394.5749227875075
+          },
+          {
+            "cells": [
+              6,
+              12
+            ],
+            "distance_um": 942.8859479214287
+          },
+          {
+            "cells": [
+              7,
+              13
+            ],
+            "distance_um": 164.5870059227224
+          },
+          {
+            "cells": [
+              9,
+              15
+            ],
+            "distance_um": 331.94064712712816
+          },
+          {
+            "cells": [
+              10,
+              16
+            ],
+            "distance_um": 753.4040705005483
+          },
+          {
+            "cells": [
+              11,
+              17
+            ],
+            "distance_um": 82.83352887097301
+          }
+        ],
+        "logical_neighbor_distance_summary_um": {
+          "count": 24,
+          "mean": 445.37379383232314,
+          "min": 82.83352887097301,
+          "max": 1063.0479894189584,
+          "population_sd": 252.56653736618247
+        }
+      }
+    }
+  }
+}

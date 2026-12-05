@@ -1,0 +1,72 @@
+box 340983 2054 341183 2138
+feedback add "device missing 1 terminal;
+ connecting remainder to node VSS" pale
+box 340707 2054 340907 2138
+feedback add "device missing 1 terminal;
+ connecting remainder to node VSS" pale
+box 340985 1631 341185 1831
+feedback add "device missing 1 terminal;
+ connecting remainder to node VDD" pale
+box 340709 1631 340909 1831
+feedback add "device missing 1 terminal;
+ connecting remainder to node VDD" pale
+box 343868 3567 344068 3651
+feedback add "device missing 1 terminal;
+ connecting remainder to node VSS" pale
+box 343868 3144 344068 3344
+feedback add "device missing 1 terminal;
+ connecting remainder to node VDD" pale
+box 323856 19962 323958 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 322224 19962 322326 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 328239 19724 328359 19776
+feedback add "Illegal overlap between rmetal1 and metal1 (types do not connect)" medium
+box 323291 25769 323411 25809
+feedback add "Illegal overlap between rmetal3 and metal3 (types do not connect)" medium
+box 323431 25729 323471 25849
+feedback add "Illegal overlap between metal2 and rmetal2 (types do not connect)" medium
+box 323231 25729 323271 25849
+feedback add "Illegal overlap between metal2 and rmetal2 (types do not connect)" medium
+box 327936 19725 328881 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 328879 19725 330281 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 330279 19725 331681 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 331679 19725 333081 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 333079 19725 333546 20103
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 325590 20817 325692 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 325590 20817 326081 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 326079 20817 327481 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 328038 20817 328881 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 327479 21195 328881 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 327479 20817 328140 21195
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 328879 20817 330281 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 328879 21195 330281 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 330279 20817 331681 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 330279 21195 331681 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 331679 20817 333081 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 331679 21195 333081 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 333079 20817 333546 21360
+feedback add "Illegal overlap between pwell and nwell (types do not connect)" medium
+box 333079 21195 333546 21360
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 324162 23463 324322 24003
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium
+box 334814 23463 334974 24003
+feedback add "Illegal overlap between nwell and pwell (types do not connect)" medium

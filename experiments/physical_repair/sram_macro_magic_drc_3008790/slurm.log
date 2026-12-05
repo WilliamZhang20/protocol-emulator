@@ -1,0 +1,217 @@
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+
+Magic 8.3 revision 674 - Compiled on Sat Jul 11 12:11:55 UTC 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+WARNING: RLIMIT_NOFILE is above 1024 and Tcl_Version<9 this may cause runtime issues [rlim_cur=524288]
+Using NULL graphics device.
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Sourcing design .magicrc for technology ihp-sg13cmos5l ...
+2 Magic internal units = 1 Lambda
+Input style sg13cmos5l(): scaleFactor=2, multiplier=2
+The following types are not handled by extraction and will be treated as non-electrical types:
+    pblock pbase sealcont difffill sealvia1 sealvia2 sealvia3 sealvia4 seal glass thruvia inductor 
+Scaled tech values by 2 / 1 to match internal grid scaling
+Loading ihp-sg13cmos5l Device Generator Menu ...
+Loading "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/scripts/magic/wrapper.tcl" from command line.
+Warning: Calma reading is not undoable!  I hope that's OK.
+Library written using GDS-II Release 6.0
+Library name: LIB
+Reading "VIA_M1_GatPoly_db_0x0283451d".
+Reading "VIA_M1_Activ_db_0x02835b9b".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_SUB".
+Reading "lvsres_db_0x02834b9a".
+Reading "lvsres_db_0x0283509a".
+Reading "RM_IHPSG13_1P_BITKIT_CELL".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_2x1".
+Reading "RM_IHPSG13_1P_BITKIT_TAP".
+Reading "VIA_M3_M2_db_0x0400ab9c".
+Reading "lvsres_db_0x0400b71a".
+Reading "RSC_IHPSG13_NAND2X2".
+Reading "RSC_IHPSG13_NOR3X2".
+Reading "RSC_IHPSG13_LHPQX2".
+Reading "VIA_M3_M2_db_0x0400d921".
+Reading "RSC_IHPSG13_NAND3X2".
+Reading "RSC_IHPSG13_FILL2".
+Reading "VIA_M4_M3_db_0x0283a69b".
+Reading "VIA_M3_M2_db_0x0400d39e".
+Reading "RSC_IHPSG13_FILL1".
+Reading "RSC_IHPSG13_FILLCAP8".
+Reading "RSC_IHPSG13_INVX2".
+Reading "RSC_IHPSG13_CINVX2".
+Reading "VIA_M2_M1_db_0x0283059f".
+Reading "VIA_M3_M2_db_0x0283059e".
+Reading "RSC_IHPSG13_FILLCAP4".
+Reading "RSC_IHPSG13_INVX4".
+Reading "VIA_M2_M1_db_0x0283beab".
+Reading "VIA_M2_M1_db_0x0283be9b".
+Reading "lvsres_db_0x04007e9a".
+Reading "VIA_M3_M2_db_0x0400ab9b".
+Reading "VIA_M3_M2_db_0x0400d91e".
+Reading "VIA_M3_M2_db_0x0283a69f".
+Reading "VIA_M4_M3_db_0x0283a69e".
+Reading "VIA_M3_M2_db_0x0283a69d".
+Reading "VIA_M2_M1_db_0x028305a5".
+Reading "VIA_M3_M2_db_0x028305a4".
+Reading "VIA_M2_M1_db_0x028305a3".
+Reading "VIA_M2_M1_db_0x028305a2".
+Reading "VIA_M3_M2_db_0x028305a1".
+Reading "VIA_M3_M2_db_0x028305a0".
+Reading "VIA_M2_M1_db_0x0283059c".
+Reading "VIA_M2_M1_db_0x0283059b".
+Reading "RSC_IHPSG13_DFPQD_MSAFFX2N_half".
+Reading "VIA_M4_M3_db_0x0283361c".
+Reading "RM_IHPSG13_1P_BITKIT_CELL_CORNER".
+Reading "RM_IHPSG13_1P_BITKIT_EDGE_LR".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_EDGE_TB".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_TAP".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_SRAM".
+Reading "VIA_M3_M2_db_0x043aeda0".
+Reading "VIA_M3_M2_db_0x0283bea2".
+Reading "VIA_M2_M1_db_0x0283bea0".
+Reading "RSC_IHPSG13_CNAND2X2".
+Reading "RSC_IHPSG13_CBUFX8".
+CIF file read warning: CIF style sg13cmos5l(): units rescaled by factor of 5 / 1
+Reading "RSC_IHPSG13_OA12X1".
+Reading "RSC_IHPSG13_TIEL".
+Reading "RSC_IHPSG13_DFNQX2".
+Reading "RSC_IHPSG13_XOR2X2".
+Reading "RSC_IHPSG13_CINVX4".
+Reading "RSC_IHPSG13_CGATEPX4".
+Reading "RSC_IHPSG13_MX2X2".
+Reading "RSC_IHPSG13_CDLYX2".
+Reading "VIA_M2_M1_db_0x02838425".
+Reading "VIA_M2_M1_db_0x02838424".
+Reading "RSC_IHPSG13_CINVX8".
+Reading "VIA_M3_M2_db_0x0283959d".
+Reading "VIA_M3_M2_db_0x02839d23".
+Reading "RSC_IHPSG13_CBUFX2".
+Reading "RSC_IHPSG13_AND2X2".
+Reading "RSC_IHPSG13_DFNQMX2IX1".
+Reading "VIA_M2_M1_db_0x0283bea5".
+Reading "RSC_IHPSG13_WLDRVX4".
+Reading "VIA_M2_M1_db_0x043aeda3".
+Reading "VIA_M2_M1_db_0x043aed9b".
+Reading "RSC_IHPSG13_CBUFX4".
+Reading "RSC_IHPSG13_CDLYX1_DUMMY".
+Reading "RSC_IHPSG13_CDLYX1".
+Reading "RSC_IHPSG13_MX2IX1".
+Reading "VIA_M3_M2_db_0x0283701f".
+Reading "VIA_M4_M3_db_0x02837622".
+Reading "VIA_M3_M2_db_0x02838420".
+Reading "RM_IHPSG13_1P_ROWREG0".
+Reading "RM_IHPSG13_1P_DEC00".
+Reading "RM_IHPSG13_1P_DEC04".
+Reading "RM_IHPSG13_1P_DEC_LE_l1empty".
+Reading "RM_IHPSG13_1P_DEC01".
+Reading "RM_IHPSG13_1P_DEC_LE_l2wire".
+Reading "RM_IHPSG13_1P_DEC_LE_l0wire".
+Reading "RM_IHPSG13_1P_DEC03".
+Reading "RM_IHPSG13_1P_DEC_LE_l2empty".
+Reading "RM_IHPSG13_1P_DEC02".
+Reading "RM_IHPSG13_1P_DEC_LE_tap".
+Reading "RM_IHPSG13_1P_DEC_LE_l1wire".
+Reading "RM_IHPSG13_1P_ROWDEC0".
+Reading "VIA_M3_M2_db_0x02839d1d".
+Reading "VIA_M3_M2_db_0x02839d1b".
+Reading "RSC_IHPSG13_TIEH".
+Reading "RM_IHPSG13_1P_BLDRV".
+Reading "RSC_IHPSG13_CINVX4_WN".
+Reading "RSC_IHPSG13_NOR2X2".
+Reading "lvsres_db_0x0283151a".
+Reading "RSC_IHPSG13_DFPQD_MSAFFX2N".
+Reading "VIA_M3_M2_db_0x0283beb1".
+Reading "VIA_M3_M2_db_0x0283beb0".
+Reading "VIA_M3_M2_db_0x0283beaf".
+Reading "VIA_M3_M2_db_0x0283beae".
+Reading "VIA_M3_M2_db_0x0283beac".
+Reading "VIA_M2_M1_db_0x0283beaa".
+Reading "VIA_M4_M3_db_0x0283bea9".
+Reading "VIA_M3_M2_db_0x0283bea8".
+Reading "VIA_M2_M1_db_0x0283bea7".
+Reading "VIA_M2_M1_db_0x0283bea4".
+Reading "VIA_M2_M1_db_0x0283bea3".
+Reading "VIA_M3_M2_db_0x0283bea1".
+Reading "VIA_M3_M2_db_0x0283be9f".
+Reading "VIA_M3_M2_db_0x0283be9e".
+Reading "VIA_M2_M1_db_0x0283be9d".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_CORNER".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_corner".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_POWER_ramtap".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_TAP_LR".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_tap_lr".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_POWER_ramblk".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_EDGE_LR".
+Reading "RM_IHPSG13_1P_COLUMN_256".
+Reading "RM_IHPSG13_1P_BITKIT_16x2_LE_con_edge_lr".
+Reading "RM_IHPSG13_1P_MATRIX_256x16".
+Reading "RM_IHPSG13_1P_DLY_4".
+Reading "RM_IHPSG13_1P_WLDRV16X4_tap".
+Reading "RM_IHPSG13_1P_WLDRV16X4".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL1".
+Reading "RM_IHPSG13_1P_COLDRV13X4".
+Reading "RM_IHPSG13_1P_DLY_2".
+Reading "RM_IHPSG13_1P_DLY_MUX".
+Reading "RM_IHPSG13_1P_COLDEC2".
+Reading "RM_IHPSG13_1P_CTRL".
+Reading "RM_IHPSG13_1P_ROWREG8".
+Reading "RM_IHPSG13_1P_ROWDEC8".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL4C2".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL1C2".
+Reading "RM_IHPSG13_1P_COLDRV13_FILL4".
+Reading "RM_IHPSG13_1P_COLCTRL2".
+Reading "RM_IHPSG13_1P_COLCTRL2_end".
+Reading "RM_IHPSG13_1P_1024x8_c2_bm_bist".
+[INFO] Loading RM_IHPSG13_1P_1024x8_c2_bm_bist
+
+DRC style is now "drc(full)"
+Loading DRC CIF style.
+[INFO] COUNT: 58088
+[INFO] Should be divided by 3 or 4
+[INFO] DRC Checking DONE (/scratch/wzhang20/eda/sram_macro_magic_drc/reports/drc.magic.rpt)
+[INFO] Saving mag view with DRC errors (/scratch/wzhang20/eda/sram_macro_magic_drc/views/RM_IHPSG13_1P_1024x8_c2_bm_bist.drc.mag)
+[INFO] Saved
+
+scontrol show job 3008790
+JobId=3008790 JobName=sram-magic-drc
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1645299 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:01:02 TimeLimit=01:00:00 TimeMin=N/A
+   SubmitTime=2026-12-03T06:00:58 EligibleTime=2026-12-03T06:00:58
+   AccrueTime=2026-12-03T06:00:58
+   StartTime=2026-12-03T06:02:23 EndTime=2026-12-03T06:03:25 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-03T06:02:23 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:1852658
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0487
+   BatchHost=tri0487
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/scratch/wzhang20/eda/sram_macro_magic_drc/run.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env --export=NONE --get-user-env /scratch/wzhang20/eda/sram_macro_magic_drc/run.sbatch --export=NONE --get-user-env --export=NONE --get-user-env /scratch/wzhang20/eda/sram_macro_magic_drc/run.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env --export=NONE --get-user-env /scratch/wzhang20/eda/sram_macro_magic_drc/run.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/sram_macro_magic_drc/slurm.log
+   TresPerTask=cpu=1
+
+sacct -j 3008790
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3008790      sram-magi+ def-yashp+   00:01:02                         00:00:00   00:00:00      0:0 
+3008790.bat+      batch def-yashp+   00:01:02                         00:00:00   00:00:00      0:0 
+3008790.ext+     extern def-yashp+   00:01:02                         00:00:00   00:00:00      0:0 
+

@@ -1,0 +1,96 @@
+{
+  "description": "candidate-4 3x5 FIFO; streams_rx2_32_fast12; fast host polling; initial host poll delayed after fabric run",
+  "program": "streams_rx2_32_fast12",
+  "phases_cycles": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140
+  ],
+  "results": [
+    {
+      "phase_cycles": 0,
+      "return_code": 2,
+      "passed": false,
+      "test_summary": "TESTS=2 PASS=1 FAIL=1 SKIP=0",
+      "poll_lines": 8,
+      "last_poll": "host-service poll=8 start=1796 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200",
+      "sram_trace": "RTL SRAM trace cycles=1075; bank0: req=[20, 0, 0], grants=[20, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 8], grants=[0, 0, 8], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1015, 512)",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_000.log"
+    },
+    {
+      "phase_cycles": 20,
+      "return_code": 2,
+      "passed": false,
+      "test_summary": "TESTS=2 PASS=1 FAIL=1 SKIP=0",
+      "poll_lines": 9,
+      "last_poll": "host-service poll=9 start=2038 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200",
+      "sram_trace": "RTL SRAM trace cycles=1317; bank0: req=[26, 0, 0], grants=[26, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 10], grants=[0, 0, 10], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1255, 512)",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_020.log"
+    },
+    {
+      "phase_cycles": 40,
+      "return_code": 2,
+      "passed": false,
+      "test_summary": "TESTS=2 PASS=1 FAIL=1 SKIP=0",
+      "poll_lines": 9,
+      "last_poll": "host-service poll=9 start=2045 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200",
+      "sram_trace": "RTL SRAM trace cycles=1324; bank0: req=[27, 0, 0], grants=[27, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 10], grants=[0, 0, 10], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1255, 512)",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_040.log"
+    },
+    {
+      "phase_cycles": 60,
+      "return_code": 2,
+      "passed": false,
+      "test_summary": "TESTS=2 PASS=1 FAIL=1 SKIP=0",
+      "poll_lines": 8,
+      "last_poll": "host-service poll=8 start=1922 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200",
+      "sram_trace": "RTL SRAM trace cycles=1201; bank0: req=[27, 0, 0], grants=[27, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 9], grants=[0, 0, 9], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1135, 512)",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_060.log"
+    },
+    {
+      "phase_cycles": 80,
+      "return_code": 2,
+      "passed": false,
+      "test_summary": "TESTS=2 PASS=1 FAIL=1 SKIP=0",
+      "poll_lines": 7,
+      "last_poll": "host-service poll=7 start=1799 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200",
+      "sram_trace": "RTL SRAM trace cycles=1078; bank0: req=[27, 0, 0], grants=[27, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 8], grants=[0, 0, 8], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1015, 512)",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_080.log"
+    },
+    {
+      "phase_cycles": 100,
+      "return_code": 0,
+      "passed": true,
+      "test_summary": "TESTS=2 PASS=2 FAIL=0 SKIP=0",
+      "poll_lines": 46,
+      "last_poll": "host-service poll=46 start=6436 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000",
+      "sram_trace": "host polls=46; RTL SRAM trace cycles=5728; bank0: req=[32, 32, 0], grants=[32, 32, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[32, 0, 32], grants=[32, 0, 32], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=2; reader_outstanding_highwater=2; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=None",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_100.log"
+    },
+    {
+      "phase_cycles": 120,
+      "return_code": 0,
+      "passed": true,
+      "test_summary": "TESTS=2 PASS=2 FAIL=0 SKIP=0",
+      "poll_lines": 46,
+      "last_poll": "host-service poll=46 start=6433 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000",
+      "sram_trace": "host polls=46; RTL SRAM trace cycles=5725; bank0: req=[32, 32, 0], grants=[32, 32, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[32, 0, 32], grants=[32, 0, 32], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=2; reader_outstanding_highwater=2; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=None",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_120.log"
+    },
+    {
+      "phase_cycles": 140,
+      "return_code": 0,
+      "passed": true,
+      "test_summary": "TESTS=2 PASS=2 FAIL=0 SKIP=0",
+      "poll_lines": 46,
+      "last_poll": "host-service poll=46 start=6417 duration=108 cycles full=0x0000 delivered=0 overrun=0x0000",
+      "sram_trace": "host polls=46; RTL SRAM trace cycles=5763; bank0: req=[32, 32, 0], grants=[32, 32, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[32, 0, 32], grants=[32, 0, 32], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=2; reader_outstanding_highwater=2; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=None",
+      "log": "experiments/stream_service/phase_sweep/streams_rx2_32_fast12/phase_140.log"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "design__instance__area__stdcell": 529921,
+  "timing__setup__ws__corner:nom_slow_1p08V_125C": -0.9945875515795755,
+  "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 19,
+  "timing__hold__ws__corner:nom_fast_1p32V_m40C": 0.25881408859735416,
+  "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0,
+  "design__max_fanout_violation__count": 153,
+  "design__max_slew_violation__count": 0,
+  "design__max_cap_violation__count": 0,
+  "antenna__violating__nets": 1,
+  "antenna__violating__pins": 1,
+  "antenna_diodes_count": 39,
+  "route__drc_errors": 0,
+  "route__wirelength": 2026554,
+  "route__vias": 277550,
+  "klayout__drc_error__count": 0,
+  "design__lvs_error__count": 0,
+  "magic__illegal_overlap__count": 22,
+  "power__total": 0.007995834574103355,
+  "flow__warnings__count:PSM-0038": 6,
+  "flow__warnings__count:PSM-0039": 6,
+  "job_id": 3009952,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "gds_sha256": "469cce94481ed70954588b5c3b36124808a587ff60d93e88b069a5cb312a158f",
+  "global_route__wirelength": 2705083,
+  "global_route__vias": 273405,
+  "magic_drc_job": 3010779,
+  "magic_drc_state": "COMPLETED exit 0",
+  "magic_drc_report_sha256": "a46abf48754f11f4eee69dc89ca0ea6594948bdc259f19c5e7b09baddd033295",
+  "magic_raw_markers": 116198,
+  "magic_centers_per_macro": {
+    "fabric.memory.bank0.ram.sram": 58100,
+    "fabric.memory.bank1.ram.sram": 58098
+  },
+  "magic_centers_outside_macros": 0,
+  "magic_rule_deltas": {
+    "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": 7,
+    "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": 15
+  },
+  "magic_interpretation": "All marker centers lie inside SRAM macro boxes; localized to SRAM integration but not a clean Magic report or independent macro qualification."
+}

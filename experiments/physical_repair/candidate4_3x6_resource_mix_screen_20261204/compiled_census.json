@@ -1,0 +1,6237 @@
+{
+  "target": "mesh_3x6_sh4tc7_io2_logic3_crc_none_T2",
+  "kind_map_row_major": [
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "timer",
+    "shifter",
+    "timer",
+    "crc",
+    "shifter",
+    "timer",
+    "shifter",
+    "io",
+    "io",
+    "shifter",
+    "none",
+    "logic",
+    "timer",
+    "logic"
+  ],
+  "profile": {
+    "sh": 4,
+    "tc": 7,
+    "io": 2,
+    "logic": 3,
+    "crc": 1,
+    "none": 1
+  },
+  "workloads": {
+    "singles": 30,
+    "generated": 1000,
+    "total": 1030,
+    "combo_seed": 13,
+    "fit_resources_filter": false
+  },
+  "results": {
+    "crc_link_trace": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "ethernet_rx": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "ethernet_tx_coded": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "i2c_target": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "i2c_target_rw": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 4
+    },
+    "i2c_uart_tx": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "i3c_sdr_target": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 23
+    },
+    "jtag": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "loopback": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "memory_bandwidth": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "memory_bandwidth_bit2": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "memory_bandwidth_fast": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "protocol_control": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "protocol_control_controller": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "protocol_control_extended_actor": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "protocol_control_extended_actor_fast": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "ps2": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "ps2_host": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "spi": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "spi_target": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "stored_bytes": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "swd": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "uart": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "uart_pair_rx": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "uart_pair_tx": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "uart_trio": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "usb": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 10
+    },
+    "usb_device": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "usb_device_in": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "usb_device_rx": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull16_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h8_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull23_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_srx37_spi1h8_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h8_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h8_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h5_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_srx37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_sfull64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h5_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_sfull23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull64_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull23_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi0h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi1h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h8_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_sfull64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h5_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h5_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h8_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h8_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_stx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull23_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_stx16_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h5_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi0h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull16_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_spi0h5_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_sfull23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx23_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull16_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_stx37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx16_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_srx37_sfull64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull23_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_stx64_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_sfull23_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx64_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_stx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi1h8_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx64_stx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx37_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_sfull23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16_srx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_stx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull37_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx16_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_sfull64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull23_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h8_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_sfull23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx64_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_stx64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi0h5_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h8_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_spi1h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull64_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi0h8_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull37_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx16_sfull23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h5_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_sfull23_spi0h5_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx64_sfull23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx16_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi0h8_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx37_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull64_srx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_spi0h8_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx23_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_stx37_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull37_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_sfull37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi1h5_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_stx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_sfull37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h5_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_stx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h5_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx37_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull64_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_srx37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h8_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_srx37_stx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_srx23_spi1h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull16_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_stx16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi1h8_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull64_srx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_stx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx16_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull23_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull16_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_spi0h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_sfull23_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull37_sfull23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_stx37_sfull23_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx37_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h8_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull23_srx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi0h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx64_spi0h5_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h8_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_spi1h5_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_stx64_stx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull23_srx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_sfull23_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx23_sfull64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi1h5_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h8_srx37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx37_stx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h8_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx64_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_stx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h5_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull16_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi0h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi1h5_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_sfull23_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_srx16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_sfull16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi0h5_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_stx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_stx64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi1h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_stx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx37_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi0h5_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_srx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h8_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull37_sfull23_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_srx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx37_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx16_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull37_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_sfull64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull23_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_stx16_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h5_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_sfull23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx37_sfull64_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi1h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_srx37_spi1h5_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi1h8_sfull23_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_srx23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h5_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx64_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_srx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx23_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_srx37_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_srx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h8_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx37_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx23_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h8_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h8_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_sfull37_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi1h8_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull64_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull16_sfull37_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx16_spi1h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx23_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h5_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi1h5_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h5_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx23_spi1h5_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_stx64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_spi0h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi0h5_sfull64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_srx64_sfull23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx64_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_sfull37_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull23_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_srx23_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi0h5_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull16_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h5_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_spi1h5_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_srx23_stx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx23_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_srx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull23_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull23_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h5_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx37_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_srx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx23_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_sfull16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx64_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull37_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_stx16_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_srx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx37_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_srx16_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h5_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull37_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_srx64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx16_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_srx16_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi0h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_stx23_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_spi0h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx23_spi0h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_stx64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_stx23_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx23_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_stx64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_stx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx37_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi0h5_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_spi1h5_sfull37_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_spi1h5_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull37_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_srx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h5_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_spi1h5_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_spi0h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h5_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull64_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull37_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_sfull16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_stx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi0h8_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h8_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull64_srx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_sfull37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull64_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_sfull64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_sfull64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx16_srx23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h8_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_sfull16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx23_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_stx16_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx16_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_stx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi1h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_stx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_srx37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi1h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_srx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx23_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_sfull37_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx23_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx16_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h8_stx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx23_spi0h8_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_spi0h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi0h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi0h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx16_srx37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_stx64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_spi0h8_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_sfull16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull64_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx16_spi0h5_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull37_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_stx64_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx37_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_spi1h8_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_spi0h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16_srx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull16_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull23_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_srx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull16_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_srx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_sfull23_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_stx37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_srx64_stx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_stx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull23_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_srx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_srx64_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h5_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_sfull64_srx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h5_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull37_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_stx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull16_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull37_srx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_spi1h5_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_stx37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_spi0h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_srx23_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_spi1h8_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_sfull37_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx64_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx64_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h5_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx16_stx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_srx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull64_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull64_srx37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_sfull23_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_stx23_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx64_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx64_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_stx64_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_sfull16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h5_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx16_spi0h8_stx23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_srx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_sfull16_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_sfull16_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_sfull64_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull37_stx16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_srx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_sfull37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_stx64_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx37_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi0h8_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull37_spi1h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_srx23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_sfull37_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx64_sfull16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_sfull16_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 6 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx23_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull64_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_srx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi0h8_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx16_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull16_srx37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_sfull37_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull16_sfull16_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_stx23_spi0h8_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_stx23_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_stx37_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull64_spi1h8_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h5_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx23_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx23_sfull37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx37_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_stx23_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx64_sfull16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_stx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx23_srx64_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_srx16_sfull64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_stx23_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_spi1h5_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h8_sfull64_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_sfull23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx23_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx37_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi1h5_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_sfull23_spi0h8_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull23_spi0h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull37_srx37_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_srx37_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_sfull16_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_stx23_spi1h8_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx64_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_sfull64_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi0h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_stx37_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_stx16_sfull16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_stx16_sfull37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h8_srx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_sfull23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi1h5_srx37_stx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx23_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_spi1h5_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_spi0h5_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx64_spi1h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_sfull64_spi0h5": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_sfull23_srx16_stx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h8_sfull64_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi0h8_srx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_stx16_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_srx64_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx23_stx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi0h5_srx64": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx64_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_srx16_spi1h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx64_spi0h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_sfull23_sfull16_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h8_sfull37_stx64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi0h5_srx37_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_spi1h8_stx16": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_sfull37_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_sfull37_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx37_stx64_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx64_stx16_stx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_spi1h5_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_sfull23_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_spi0h5_srx37_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull64_srx23_sfull23": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough shifter 5 > 4",
+      "tried": 0
+    },
+    "combo_srx37_srx16_srx23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx64_spi1h8_sfull37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 2
+    },
+    "combo_stx37_sfull64_spi1h8": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_spi1h5_stx64_stx37": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4",
+      "tried": 0
+    },
+    "combo_stx37_stx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_stx16_srx37": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_stx16_stx16_sfull23": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx16_stx23_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx23_sfull23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_srx37_srx23_spi0h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx16_spi0h5": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull37_spi1h8_sfull64": {
+      "ok": false,
+      "class": "resources",
+      "reason": "resources: not enough io_drv 5 > 4, shifter 5 > 4, logic 4 > 3",
+      "tried": 0
+    },
+    "combo_spi1h8_stx23_srx16": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    },
+    "combo_sfull23_srx64_spi1h8": {
+      "ok": true,
+      "class": null,
+      "reason": null,
+      "tried": 1
+    }
+  },
+  "result": {
+    "mapped": 753,
+    "failed": 277
+  },
+  "elapsed_seconds": 78.8,
+  "compiler_git_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+  "compiler_worktree_dirty": true,
+  "runner_sha256": "6354256867dd791833b4fd5e4b96466d26a18aa06a2246e6ed554aa0fe7ed959",
+  "slurm_job_id": null,
+  "compiler_source_sha256": {
+    "sweep.py": "9b7d886717bc43d6c16cbd2319f0aad69f2fef22132dde378ee25186df460361",
+    "groups_rrg.py": "883db9ce49224c07710671f61565472ad66c05327b9f85f55bb645554f3d8d3e",
+    "hardware/architecture.py": "e70ed8d699495f1c991671072b36db882abe9b2e1a0b0915c74ed449ab4be1b9",
+    "mapping/router.py": "fcbe437fc1bc578bd853ad1078508a2cbcb16f0cefd2d7d67e9877fe138a41ba"
+  },
+  "mapping_contract": "3x6, T=2 overlapping 2x2 switch windows, actor registered, pad_to_sample, held host status; 400 placement trials per workload",
+  "limitation": "compiler placement/routing only; no RTL equivalence, pin tests, synthesis, or physical results"
+}

@@ -1,0 +1,36 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796292135
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 99540.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 3189 clocks, host delay 0
+ 99960.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io3_abi_win_T2: test "sends a data packet" passed
+279480.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0x01, 0xFF, 0xFF, 0x80, 0x7E, 0x3F]): 7187 clocks, host delay 997
+279900.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io3_abi_win_T2: test "sends a data packet" passed (host delay 997)
+395700.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 4001 clocks, host delay 0
+424620.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 1446 clocks, host delay 0
+425040.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io3_abi_win_T2: test "sends packets back to back" passed
+620800.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]): 7999 clocks, host delay 997
+729260.00ns INFO     cocotb.tb                          call transmit([0x80, 0xC3]): 5423 clocks, host delay 997
+729680.00ns INFO     cocotb.tb                          usb.mesh_3x6_sh4tc7_io3_abi_win_T2: test "sends packets back to back" passed (host delay 997)
+729680.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+729680.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   PASS      729680.00           3.75     194728.57  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                              729680.00           3.75     194690.16  **
+                                                        *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6-nofifo-rate/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'

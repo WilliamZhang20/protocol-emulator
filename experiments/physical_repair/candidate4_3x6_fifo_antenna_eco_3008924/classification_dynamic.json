@@ -1,0 +1,94 @@
+{
+  "full_report": "experiments/physical_repair/candidate4_3x6_fifo_antenna_eco_3008924/drc.magic.rpt",
+  "full_report_sha256": "1515b78370e749ed2130904d047db4b987930c4add90ee2c5ca0b176e54af3de",
+  "macro_report": "experiments/physical_repair/sram_macro_magic_drc_3008790/drc.magic.rpt",
+  "macro_report_sha256": "fb86e1918ba5ff453e35f4ce8abb31089269b0c0868d2404f6eaf28ff6b588f8",
+  "placement_source": "experiments/physical_repair/candidate4_3x6_fifo_antenna_eco_3008924/final.def",
+  "placement_source_sha256": "1c79b0e49523c800c49459951197bb65d80da95bbd385530cf813ba042b74bde",
+  "lef": "/home/wzhang20/Documents/protocol-emulator/macro/RM_IHPSG13_1P_1024x8_c2_bm_bist/RM_IHPSG13_1P_1024x8_c2_bm_bist.lef",
+  "lef_sha256": "ec006287efd6f79adf6cbeb4b471367a211914ef6fab13d50065065722594f11",
+  "center_tolerance_um": 0.02,
+  "macro_size_um": [
+    146.88,
+    336.46
+  ],
+  "placements": [
+    {
+      "instance": "fabric.memory.bank0.ram.sram",
+      "orientation": "N",
+      "box_um": [
+        2.88,
+        81.0,
+        149.76,
+        417.46
+      ]
+    },
+    {
+      "instance": "fabric.memory.bank1.ram.sram",
+      "orientation": "N",
+      "box_um": [
+        1574.4,
+        81.0,
+        1721.2800000000002,
+        417.46
+      ]
+    }
+  ],
+  "classification": {
+    "full_chip_raw_markers": 116195,
+    "macro_report_raw_markers": 58088,
+    "marker_centers_per_macro": {
+      "fabric.memory.bank0.ram.sram": 58100,
+      "fabric.memory.bank1.ram.sram": 58095
+    },
+    "marker_centers_outside_all_sram_boxes": 0,
+    "overlapping_or_ambiguous_centers": 0,
+    "outside_examples": [],
+    "per_rule": {
+      "Can't overlap those layers": {
+        "full_chip_markers": 51916,
+        "one_macro_markers": 25958,
+        "two_macro_markers": 51916,
+        "delta_from_two_macros": 0
+      },
+      "Extension of tie diffusion beyond tie contact < 6.0um (LU.d, LU.d1)": {
+        "full_chip_markers": 1156,
+        "one_macro_markers": 578,
+        "two_macro_markers": 1156,
+        "delta_from_two_macros": 0
+      },
+      "Metal2 minimum area < 5760 (M2.d)": {
+        "full_chip_markers": 61440,
+        "one_macro_markers": 30720,
+        "two_macro_markers": 61440,
+        "delta_from_two_macros": 0
+      },
+      "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": {
+        "full_chip_markers": 906,
+        "one_macro_markers": 449,
+        "two_macro_markers": 898,
+        "delta_from_two_macros": 8
+      },
+      "N-diffusion overlap of N-diffusion contact < 14 (Cnt.c)": {
+        "full_chip_markers": 54,
+        "one_macro_markers": 27,
+        "two_macro_markers": 54,
+        "delta_from_two_macros": 0
+      },
+      "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": {
+        "full_chip_markers": 147,
+        "one_macro_markers": 68,
+        "two_macro_markers": 136,
+        "delta_from_two_macros": 11
+      },
+      "This layer can't abut or partially overlap between subcells": {
+        "full_chip_markers": 576,
+        "one_macro_markers": 288,
+        "two_macro_markers": 576,
+        "delta_from_two_macros": 0
+      }
+    }
+  },
+  "gds_file": "experiments/physical_repair/candidate4_3x6_fifo_antenna_eco_3008924/antenna_eco.gds",
+  "gds_sha256": "20327194c1e2706e037fd7fdfdc22d3c2527bb90c395aff1f3e8be8605858038"
+}

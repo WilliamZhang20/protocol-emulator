@@ -1,0 +1,40 @@
+{
+  "base_tree": "/scratch/wzhang20/eda/candidate4_3x6_native",
+  "candidate_tree": "/scratch/wzhang20/eda/candidate4_3x6_17active_none",
+  "base_sha256": {
+    "project.v": "bf0704b4d05370156f728be2d6d87ae8604dc8da6ef8dd75f4de3467973796cd",
+    "mesh_soc.v": "3dd1e06b1ead644e9b1ed816196587042d2dbce7cd2296f307a3355d8f48c02a",
+    "mesh.v": "93472c07cd66ac3a1f5b716eddb03d3e03c90726f05c45eea51b806b525315d9"
+  },
+  "resource_map": [
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "timer",
+    "shifter",
+    "timer",
+    "crc",
+    "shifter",
+    "timer",
+    "shifter",
+    "io",
+    "io",
+    "shifter",
+    "none",
+    "logic",
+    "timer",
+    "logic"
+  ],
+  "parameters": {
+    "KINDS": 4968601940,
+    "LOGIC_MASK": 163841,
+    "NONE_MASK": 16384
+  },
+  "changed_files": {
+    "project.v": "b4138a02b5e8ea05d1e84aca8a875e67b4cf5877d7a231e2793a0555d1ddbb0f",
+    "mesh_soc.v": "818b7a60b48a74c326911a2fb21f9fb56d37bb500f0e0a863110d7b8efddc036",
+    "mesh.v": "1a9d25c820195fe3659bc93a025f5a8405fee1664059da44cc65eed3d3e5d635"
+  },
+  "scope": "generic resource-kind parameters and switch-only cell support; no protocol-specific logic"
+}

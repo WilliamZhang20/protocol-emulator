@@ -1,0 +1,115 @@
+{
+  "experiment": "Anneal0-LR cell2 timer-to-shifter placement; matched P10 FIFO + CTS cluster 6 physical trial",
+  "baseline_job_id": 3013299,
+  "baseline_source": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203",
+  "only_logical_delta": "src/mesh.v kind() map and cell map comments; resource multiset preserved",
+  "baseline_mesh_sha256": "9cb5c595d0dd7490cdf4a1f8b071ca01b3f32c43851de7c80c2e534180f36f32",
+  "candidate_mesh_sha256": "1b55bddc7fc9e677c26925bf69211d197ddbbc782ded40bf50a7816ed82d6e02",
+  "baseline_config_sha256": "4b5362492f913516779a92fbe842286703646263c3b6a6d0039fa0ba35a0aa50",
+  "candidate_config_sha256": "4b5362492f913516779a92fbe842286703646263c3b6a6d0039fa0ba35a0aa50",
+  "flow": "LibreLane 3.1.0.dev3; IHP SG13CMOS5L; same config/floorplan/PDK; run tag anneal0_lr_pnr",
+  "dependency": "afterany:3013299",
+  "status": "COMPLETED exit 0; final detailed route converged to 0 violations at 2,059,449 um / 288,598 vias; KLayout DRC and LVS checkers passed; final antenna has 3 net / 3 pin violations, slow-corner setup violations remain, Magic illegal-overlap checker reports 20, PDN PSM-0069/unconnected-shape warnings remain, GRT overflow is 22, and IR-drop lacks VSRC_LOC_FILES; not tapeout ready",
+  "slurm_job_id": 3013545,
+  "last_verified_stage": "87/87 flow complete; final manufacture report",
+  "result_available": true,
+  "physical_log": "/scratch/wzhang20/eda/anneal0_lr_pnr_20261203/physical.log",
+  "physical_log_sha256": "05ec0452942bdb6334679fca97440df1765ca63106d6f0dec2d5cfcfee056498",
+  "final_metrics_json": "/scratch/wzhang20/eda/anneal0_lr_pnr_20261203/src/runs/anneal0_lr_pnr/final/metrics.json",
+  "final_metrics_sha256": "649473ccbca2ce52ebfb7e0e68e8ae34b6bb94e070dfab0c28b5d0171bd0f999",
+  "final_klayout_gds": "/scratch/wzhang20/eda/anneal0_lr_pnr_20261203/src/runs/anneal0_lr_pnr/final/klayout_gds/tt_um_protocol_emulator.klayout.gds",
+  "final_klayout_gds_sha256": "f78e9d89e6ed81f661f44e5aea19a3d1be3b2ed8dc4942e5b16e318d80155330",
+  "final_physical_result": {
+    "job_state": "COMPLETED",
+    "exit_code": "0:0",
+    "detailed_route_violations": 0,
+    "routed_wire_um": 2059449,
+    "routed_vias": 288598,
+    "stdcell_area_um2": 549847,
+    "macro_area_um2": 98838.5,
+    "antenna_net_violations": 3,
+    "antenna_pin_violations": 3,
+    "magic_illegal_overlap_findings": 20,
+    "setup_violations": 65,
+    "worst_setup_slack_slow_ns": -3.136621717805946,
+    "setup_tns_slow_ns": -98.53058736683846,
+    "max_fanout_violations": 1,
+    "hold_violations": 0,
+    "max_slew_violations": 0,
+    "max_capacitance_violations": 0,
+    "klayout_drc_checker": "pass",
+    "lvs_checker": "pass",
+    "pdn": "PSM-0069 and unconnected-shape warnings remain",
+    "global_route_overflow_units": 22,
+    "ir_drop": "not signoff-valid; VSRC_LOC_FILES missing",
+    "sram_parasitics": "not extracted at timing corners"
+  },
+  "global_route_checkpoint": {
+    "status": "complete for both candidates; matched comparison is provisional until Anneal0 detailed route completes",
+    "comparison_file": "reports/global_route_comparison.json",
+    "comparison_sha256": "df5287e55523988c49337ffc778213280c3550d433ae56ce47877f6845ba630a",
+    "p10": {
+      "overflow_total": 28,
+      "overflow_by_layer": {
+        "Metal2": 5,
+        "Metal3": 18,
+        "Metal4": 5
+      },
+      "estimated_wire_um": 2767629,
+      "estimated_vias": 284065,
+      "stdcell_area_um2": 545900,
+      "state_sha256": "6104b91c1089f3580fa96781488c85a74458c736f1cfd1b7aff2946c409df707",
+      "log_sha256": "0d9bd6db60424f1d2382dec0736b797e1629301d562682aa1c9b5277d5a38c9c"
+    },
+    "anneal0_lr": {
+      "overflow_total": 22,
+      "overflow_by_layer": {
+        "Metal2": 3,
+        "Metal3": 17,
+        "Metal4": 2
+      },
+      "estimated_wire_um": 2760991,
+      "estimated_vias": 284660,
+      "stdcell_area_um2": 544708,
+      "state_sha256": "bf95edb4f7100150c70ce73c06feab6aa555bd113eb1d5d76ce1fe5c07173d76",
+      "log_sha256": "02cbfae091e630968b7b8d5236648427445b9f2127de7f977aeadd5e66a2eff3"
+    },
+    "delta_anneal_minus_p10": {
+      "overflow_units": -6,
+      "wire_um": -6638,
+      "wire_percent": -0.2399,
+      "vias": 595,
+      "vias_percent": 0.2095,
+      "stdcell_area_um2": -1192,
+      "stdcell_area_percent": -0.2184
+    },
+    "scope": "GRT metrics only; not final route/signoff or physical locality evidence"
+  },
+  "intermediate_detailed_route_snapshot": {
+    "stage": "end of DRT optimization iteration 1, immediately before iteration 2",
+    "wire_um": 2066342,
+    "vias": 281573,
+    "scope": "intermediate only; route optimization continues; not final signoff",
+    "p10_final_control_wire_um": 2079744,
+    "p10_final_control_vias": 290571
+  },
+  "first_detailed_route_pass": {
+    "status": "DRT optimization converged to 0 reported route violations before post-route antenna repair; not final flow result because 40 diode insertions triggered reroute",
+    "wire_um": 2059596,
+    "vias": 288505,
+    "p10_final_control_wire_um": 2079744,
+    "p10_final_control_vias": 290571,
+    "antenna_net_violations": 35,
+    "antenna_pin_violations": 36,
+    "diodes_inserted": 40
+  },
+  "post_antenna_reroute": {
+    "status": "COMPLETED",
+    "detailed_route_violations": 0,
+    "wire_um": 2059449,
+    "vias": 288598,
+    "post_route_antenna_net_violations": 3,
+    "post_route_antenna_pin_violations": 3,
+    "scope": "final routed metrics; other hard physical checks still fail"
+  }
+}

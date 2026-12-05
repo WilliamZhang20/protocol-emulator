@@ -1,0 +1,49 @@
+{
+  "slurm_job_id": "3016831",
+  "status": "FAILED at deferred Magic DRC checker after streamout/signoff checks",
+  "terminal_state": "FAILED",
+  "terminal_exit_code": "2:0",
+  "terminal_elapsed": "01:43:18",
+  "gds_sha256": "b60ef6e735bd3dd53ac83847969c54c4eecb58dc89caf9fe5b69f3f2f30d8a22",
+  "signoff_summary": "signoff_summary.json",
+  "grt_comparison_artifact": "grt_comparison.json",
+  "start_observed": "2026-12-04T03:26:32-05:00",
+  "parent_terminal_disposition": "3016463 cancelled after GRT reported 74,431 overflow units; no DRT/signoff result",
+  "superseded_pending_jobs": [
+    "3016793",
+    "3016829"
+  ],
+  "purpose": "matched isolation of GPL PE-region guidance",
+  "parent_run": "3016463",
+  "parent_config_sha256": "95967dbce435708036f16e1bae23e1b06a1d89d640e5021e50db7d81a99851b7",
+  "control_config_sha256": "18d3f1ab41f227da2e012434915384d04bdaf9e7dc81e9c72ecbf8ed45885d61",
+  "effective_config_change": {
+    "MESH_REGION_GUIDANCE": {
+      "parent_effective_default": true,
+      "control": false
+    }
+  },
+  "MESH_REGIONS": true,
+  "obstruction_lifecycle": "same as parent: remove FP placement blockages before GPL, restore them after GPL, then remove GPL-only blockages",
+  "run_script_sha256": "dbc632beeba1c624e33df1b0ef3f4948512b25981654419f593f93d40f46f552",
+  "source_hashes_at_parent_submission": {
+    "src/config.json": "95967dbce435708036f16e1bae23e1b06a1d89d640e5021e50db7d81a99851b7",
+    "src/mesh.v": "9e30c5239b2c29bf135665e6c677def539df1a9b790524fac93ed4beadd90063",
+    "src/mesh_soc.v": "ef469229d9a8111cbe22cadbeb1b2133d1c89fa30ebf7536755e26bff76e0b7f",
+    "src/word_network.v": "2a203562a8289c34d7cbda55c813df738f494a85420ceadd5f00ffaec294f685",
+    "src/tile_shifter.v": "66d023a9bca0e6e2a0137309e3f4ab4ef21c6d2f3022944fd94581c408a5a02e",
+    "librelane_plugin_mesh_regions.py": "13f5e14d6a9b24b55b57ab05c97da700f7e6b3f63f24312e4f3c4fffad2ef8b7",
+    "odb_mesh_regions.py": "98db2b6af74004de28805e613d9242730595c3da605739ef1e4677737ca66785",
+    "odb_restore_obstructions.py": "9d03f16bb3f75004dcdb541fe9f66dfa20478f028dafa2950c65345e624fde5e"
+  },
+  "control_plugin_hashes": {
+    "librelane_plugin_mesh_regions.py": "36ace267fe90b9759c99f41bb3d88700c61e7bcdf156dfaa581c788cd13d086f",
+    "odb_mesh_regions.py": "4e4417d871ffbbd706d06b4da81571bdc922a8bd83603417c5a14bff2875ffe5",
+    "odb_restore_obstructions.py": "9d03f16bb3f75004dcdb541fe9f66dfa20478f028dafa2950c65345e624fde5e"
+  },
+  "dependency": "afterany:3016463",
+  "limitations": [
+    "diagnostic control only",
+    "inherits ERROR_ON_ILLEGAL_OVERLAPS=0; cannot establish zero-exception signoff"
+  ]
+}

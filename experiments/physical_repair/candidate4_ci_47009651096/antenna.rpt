@@ -1,0 +1,54 @@
+Net: net358
+  Pin:   fabric.memory.bank1.ram.pin.in\[15\].ff.sram_pin_cell/D (sg13cmos5l_dfrbpq_1)
+    Layer: Via1
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.33
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal2
+      Partial area ratio:    2.87
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:    2.87
+      Required ratio:  200.00 (Cumulative area) 
+      Partial area ratio:   14.51
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:   14.51
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via2
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.66
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal3
+      Partial area ratio:  232.54
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  235.40
+      Required ratio:  200.00 (Cumulative area) (VIOLATED)
+      Partial area ratio: 1048.02
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1062.53
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via3
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.99
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal4
+      Partial area ratio:  191.83
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  427.23
+      Required ratio: 28272.00 (Cumulative area) 
+      Partial area ratio:  866.54
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1929.07
+      Required ratio:    0.00 (Cumulative side area) 
+
+
+
+[INFO ANT-0002] Found 1 net violations.
+[INFO ANT-0001] Found 1 pin violations.

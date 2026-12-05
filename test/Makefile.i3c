@@ -1,0 +1,12 @@
+SIM ?= verilator
+unexport VERILATOR_ROOT
+TOPLEVEL_LANG = verilog
+VERILOG_SOURCES = $(CURDIR)/i3c_peer_tb.v
+TOPLEVEL = i3c_peer_tb
+COMPILE_ARGS += --timing
+COCOTB_TEST_MODULES = cocotb_tests.test_i3c_peers
+COCOTB_CONFIG = $(CURDIR)/../.venv/bin/cocotb-config
+export PATH := $(CURDIR)/../.venv/bin:$(CURDIR)/../.tools/oss-cad-suite/bin:$(PATH)
+PYTHONPATH := $(CURDIR):$(PYTHONPATH)
+export PYTHONPATH
+include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim

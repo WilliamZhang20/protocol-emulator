@@ -1,0 +1,189 @@
+{
+  "observed_at_utc": "2026-12-03 15:50",
+  "job_id": 3009363,
+  "state": "COMPLETED",
+  "latest_observed_stage": "stage 80 misc manufacturability report completed; PNR exit 0",
+  "global_route_checkpoint": {
+    "stage": "46-openroad-globalrouting completed; post-GRT route/repair and signoff pending",
+    "stdcell_area_um2": 545900,
+    "macro_area_um2": 98838.5,
+    "wirelength_um": 2767629,
+    "vias": 284065,
+    "overflow_by_layer": {
+      "Metal2": 5,
+      "Metal3": 18,
+      "Metal4": 5,
+      "total": 28
+    },
+    "report_sha256": "191a1a5370ba2f38ae526fc675f35898514043798ce50afe94702c28636a50f7",
+    "metrics_sha256": "2951aae845370498c33de8dce1c808f799eab1da59d7fcb18f882b80edca0c00"
+  },
+  "matched_fifo_default_cts_control_3007372": {
+    "stdcell_area_um2": 539388,
+    "wirelength_um": 2756253,
+    "vias": 282174,
+    "overflow_by_layer": {
+      "Metal2": 5,
+      "Metal3": 18,
+      "Metal4": 5,
+      "total": 28
+    }
+  },
+  "delta_vs_fifo_default_cts_3007372": {
+    "stdcell_area_um2": 6512,
+    "stdcell_area_percent": 1.2073,
+    "wirelength_um": 11376,
+    "wirelength_percent": 0.4127,
+    "vias": 1891,
+    "vias_percent": 0.6702,
+    "overflow": 0
+  },
+  "matched_nofifo_cts6_reference_3007462": {
+    "wirelength_um": 2748765,
+    "vias_in_ggrt_report": 282209,
+    "overflow_by_layer": {
+      "Metal2": 2,
+      "Metal3": 10,
+      "Metal4": 3,
+      "total": 15
+    }
+  },
+  "limitations": [
+    "GRT and DRT optimization are in-progress/final-stage-specific; no final detailed-route, STA, antenna, KLayout DRC, LVS, PDN, overlap or Magic result yet",
+    "PDN/overlap gates remain disabled per inherited config",
+    "do not interpret GRT overflow count as final DRC"
+  ],
+  "detailed_route_iteration_0": {
+    "is_final": false,
+    "violation_count": 25241,
+    "violation_breakdown": {
+      "cut_spacing": {
+        "Via2": 1
+      },
+      "metal_spacing": {
+        "Metal2": 6229,
+        "Metal3": 145
+      },
+      "off_grid": {
+        "Metal2": 5
+      },
+      "recheck": {
+        "Metal1": 61,
+        "Metal2": 3036,
+        "Metal3": 1644,
+        "Metal4": 231
+      },
+      "short": {
+        "Via1": 57,
+        "Metal2": 12084,
+        "Via2": 57,
+        "Metal3": 1687,
+        "Via3": 3,
+        "Metal4": 1
+      }
+    },
+    "wirelength_um": 2097382,
+    "vias": 284618,
+    "snapshot_file": "reports/physical_log_snapshot_after_drt_iter0.log",
+    "snapshot_sha256": "7fa0fc930f74456918585081c7ab389468c4a8be995dc66194d0366c8e4b82e4",
+    "warning": "DRT optimization-stage violation categories; not final route DRC."
+  },
+  "postgrt_sta_checkpoint": {
+    "scope": "OpenROAD STAMidPNR-3 post-GRT nominal corner only; before detailed route; not final all-corner signoff",
+    "combined_3009363": {
+      "max_fanout_violations": 1,
+      "max_slew_violations": 0,
+      "hold_wns_ns": 0,
+      "setup_wns_ns": 0,
+      "metrics_sha256": "bdc03585969c166d95ef04572288070ba67189f2dc3d48a504617c74d0a867f9"
+    },
+    "fifo_default_cts_control_3007372": {
+      "max_fanout_violations": 147,
+      "max_slew_violations": 0,
+      "hold_wns_ns": 0,
+      "setup_wns_ns": 0,
+      "metrics_sha256": "8d394c98f86515e6e0e0bf6edc2af7026830744146082b8346438ce70da26df5"
+    },
+    "alternate_arrangement_3009745": {
+      "max_fanout_violations": 143,
+      "max_slew_violations": 0,
+      "hold_wns_ns": 0,
+      "setup_wns_ns": 0,
+      "metrics_sha256": "c85a5058116327edaca58cc23b888b39300e079679ec59d8a85a12cc14bf913f"
+    },
+    "delta_combined_vs_fifo_default_cts": {
+      "max_fanout_violations": -146,
+      "max_slew_violations": 0,
+      "reported_setup_wns_ns": 0,
+      "reported_hold_wns_ns": 0
+    },
+    "interpretation": "CTS-6 plus FIFO removes 146 nominal post-GRT fanout violations relative to FIFO/default-CTS. One violation remains at this stage. GRT overflow stayed 28, the same as FIFO/default-CTS and 13 above the no-FIFO/CTS-6 GRT reference. These results do not close detailed-route or final signoff."
+  },
+  "detailed_route_iteration_1_checkpoint": {
+    "iteration": 1,
+    "progress_percent": 30,
+    "intermediate_violations": 22818,
+    "prior_checkpoint_percent": 10,
+    "prior_intermediate_violations": 25241,
+    "snapshot_file": "reports/physical_log_drt_iter1_30pct.log",
+    "snapshot_sha256": "82346678099e2c840dc5ccf4620b61a35cd470bb2391c28040f9f26cf75ec77f",
+    "is_final": false
+  },
+  "latest_drt_checkpoint": {
+    "iteration": 3,
+    "progress_percent": 0,
+    "intermediate_violations": 0,
+    "is_final": false,
+    "snapshot_file": "reports/physical_log_live_3009363_iter3_0pct.log",
+    "snapshot_sha256": "7e121baf98ee941e1b9d9161e83807a430bfe6e94166b0ae774ab85ede16a302",
+    "source_log": "/scratch/wzhang20/eda/candidate4_fifo_cts6/physical.log"
+  },
+  "final_pnr": {
+    "exit_code": 0,
+    "gds_sha256": "57547d03acf90b0d8671c69411275550ca820753630892be14293c0a0c883959",
+    "stdcell_area_um2": 549899,
+    "route_wirelength_um": 2079744,
+    "route_vias": 290571,
+    "slow_setup_slack_ns": 0.6062599483,
+    "slow_setup_violations": 0,
+    "fast_hold_slack_ns": 0.2388422305,
+    "fast_hold_violations": 0,
+    "max_fanout_violations": 1,
+    "max_slew_violations": 0,
+    "max_cap_violations": 0,
+    "antenna_nets": 1,
+    "antenna_pins": 1,
+    "route_drc_errors": 0,
+    "klayout_drc_errors": 0,
+    "lvs_errors": 0,
+    "pdn_findings": 834,
+    "illegal_overlaps": 22,
+    "power_w": 0.0091823554,
+    "limitations": [
+      "ERROR_ON_ILLEGAL_OVERLAPS=false; 22 overlaps remain",
+      "834 PDN findings remain",
+      "one antenna net/pin and one fanout violation remain",
+      "full-rule Magic reports 116190 raw markers, all centers inside SRAM macro boxes; report is not clean and does not qualify macro geometry independently"
+    ]
+  },
+  "magic_drc_followup": {
+    "first_attempt_job": 3009390,
+    "first_attempt_state": "FAILED: reports directory missing",
+    "retry_job": 3010414,
+    "retry_state": "COMPLETED exit 0",
+    "gds_sha256": "57547d03acf90b0d8671c69411275550ca820753630892be14293c0a0c883959",
+    "report": "reports/drc.magic.rpt",
+    "report_sha256": "9441bda7f36abc49f00f09c3ae3d8815f5e6861ba1b8f6d3f6e48f19e114d6eb",
+    "raw_markers": 116190,
+    "centers_per_macro": {
+      "fabric.memory.bank0.ram.sram": 58097,
+      "fabric.memory.bank1.ram.sram": 58093
+    },
+    "centers_outside_macros": 0,
+    "rule_delta_from_two_standalone_sram_reports": {
+      "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": 5,
+      "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": 9
+    },
+    "interpretation": "All marker centers lie inside SRAM macro boxes; localized to SRAM integration, not a clean Magic report or independent macro qualification."
+  }
+}

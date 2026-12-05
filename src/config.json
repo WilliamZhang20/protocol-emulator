@@ -5,8 +5,8 @@
       "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
       "+Odb.AddRoutingObstructions": "Project.MeshRegions",
       "+OpenROAD.GlobalPlacement": "Project.RestoreObstructions",
+      "Odb.ManualGlobalPlacement": "Project.FirmManualPlacements",
       "-OpenROAD.RepairDesignPostGPL": "Odb.ManualGlobalPlacement",
-      "-OpenROAD.DetailedPlacement": "Project.FirmManualPlacements",
       "-OpenROAD.GlobalPlacementSkipIO": "Project.AddGplBlockages",
       "+Project.RestoreObstructions": "Project.DropGplBlockages"
     }
@@ -2816,6 +2816,7 @@
 
   "// MESH_REGIONS": "Step 7: one placement region per mesh cell (odb_mesh_regions.py). false = the unconstrained comparison run. Off for the logic-cell chips' first runs: the constrained run 9f0f9c8 (run 46019229385) passed global placement and failed detailed placement (DPL-0017), and odb_mesh_regions.py is sized for a 3 x 5 of the old mix.",
   "MESH_REGIONS": false,
+  "MESH_WORD_PORT_CELL": 6,
   "// 92068bf": "Moving bank 1 next to bank 0 (x=235.44) at density 60 did not route: detailed routing still had 806 violations after 43 iterations and hit the 6 h CI limit (run 45526662215). Keep the 10f2416 placement, which signed off; the 5x3 grid raises effective utilization from 0.26 to about 0.33, still under 40.",
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
@@ -2935,7 +2936,7 @@
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "PDN_VERTICAL_LAYER": "Metal4",
   "//pdn_violations": "pdngen's connectivity check runs before ExtendPowerStripes bridges the SRAM columns; LVS is the verdict",
-  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "ERROR_ON_PDN_VIOLATIONS": 1,
   "//illegal_overlap": "Magic extracts the SRAM from its LEF abstract; Metal4 OBS includes a keep-out bar at the VDDARRAY! column break (LEF y 39.085-45.205) that the GDS does not have as conflicting metal. Full-height VPWR on that column trips Magic illegal-overlap; KLayout DRC + LVS are the signoff (same as ihp-um-janestreet-prism).",
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
   "RUN_MAGIC_DRC": 0,

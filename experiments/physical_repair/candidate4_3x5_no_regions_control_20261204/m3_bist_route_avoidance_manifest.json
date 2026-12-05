@@ -1,0 +1,145 @@
+{
+  "experiment": "Targeted Metal3 routing blockages over the four long SRAM BIST routes implicated in Magic M3.f.",
+  "control_job": "3016831",
+  "changed_config_keys": [
+    "ROUTING_OBSTRUCTIONS"
+  ],
+  "baseline_added_blockages": [
+    [
+      "Metal3",
+      134.88,
+      80.4,
+      150.28,
+      81.0
+    ],
+    [
+      "Metal3",
+      1706.4,
+      80.4,
+      1721.8,
+      81.0
+    ],
+    [
+      "Metal2",
+      2.88,
+      82.0,
+      149.76,
+      417.46
+    ],
+    [
+      "Metal3",
+      2.88,
+      82.0,
+      149.76,
+      417.46
+    ],
+    [
+      "Metal4",
+      2.88,
+      82.0,
+      149.76,
+      417.46
+    ],
+    [
+      "Metal2",
+      1574.4,
+      82.0,
+      1721.28,
+      417.46
+    ],
+    [
+      "Metal3",
+      1574.4,
+      82.0,
+      1721.28,
+      417.46
+    ],
+    [
+      "Metal4",
+      1574.4,
+      82.0,
+      1721.28,
+      417.46
+    ]
+  ],
+  "added_blockages": [
+    [
+      "Metal3",
+      51.0,
+      80.2,
+      73.5,
+      81.0
+    ],
+    [
+      "Metal3",
+      81.84,
+      80.2,
+      97.46,
+      81.0
+    ],
+    [
+      "Metal3",
+      1624.3,
+      80.2,
+      1647.22,
+      81.0
+    ],
+    [
+      "Metal3",
+      1653.36,
+      80.2,
+      1686.74,
+      81.0
+    ]
+  ],
+  "rationale": "The affected SRAM BIST macro pins are on Metal2. The post-route M3 segments cross long near-edge spans and are too close to unrelated M3 shapes. These local obstructions test whether detailed routing can keep the pin-to-tie trunk on M2/M4 while leaving macro pins accessible.",
+  "scope": "Matched 3x5 no-region PNR trial. SRAM pin-cell and tie placements, RTL, resource map, area, timing constraints and non-routing settings are unchanged. This is a diagnostic physical candidate, not signoff.",
+  "expected_observation": "M3.f count and routed layer for nets 5173, 5150, 5207, 5181; GRT overflow by layer; DRT completion/violations; timing, antenna, fanout, overlap, PDN, LVS, IR and all enabled signoff gates.",
+  "slurm_job_id": "3018290",
+  "config_sha256": "61f6c4fc2ad3aa84234e56ff2556295f24c8bad53b358d04614a59163de51770",
+  "script_sha256": "e51e6d7b8feb0a833dc98459a39ce13be672388c00cbd683ecc2d7de17c7ac42",
+  "status": "COMPLETED; matched full-flow job 3018290 completed exit 0. Magic DRC reduced 4 -> 0; KLayout DRC/LVS/DRT are zero. GRT overflow stays 28. Residual antenna=3, fanout=1 (net fanout4157/X 13 vs 8), illegal overlap=22 with gate disabled, IR unqualified.",
+  "latest_checkpoint": {
+    "observed_at": "2026-12-04 current check",
+    "stage": "46-openroad-globalrouting",
+    "scheduler_state": "RUNNING on tri0812",
+    "extra_overflow_iteration": "27/50",
+    "stage44_postcts_match": "exact area, estimated wirelength and violation count match control"
+  },
+  "stage_metrics": {
+    "stage43_trial_vs_control": {
+      "control_job": "3016831",
+      "trial_job": "3018290",
+      "setup_wns_ns": 0.0,
+      "setup_tns_ns": 0.0,
+      "setup_violations": 0,
+      "hold_wns_ns": -0.0811654,
+      "hold_tns_ns": -0.345246,
+      "hold_violations": 11,
+      "match": "All listed metrics exactly equal in 43-openroad-stamidpnr-1; stage timing is pre-postCTS repair."
+    },
+    "stage41_detailed_placement": "passed in trial 3018290",
+    "stage43_timing": "Exact match to control at pre-postCTS repair: setup WNS/TNS/violations 0/0/0; hold WNS/TNS/violations -0.0811654 ns/-0.345246 ns/11.",
+    "stage44_postcts": {
+      "area_stdcell_um2": 545900,
+      "estimated_wirelength_um": 1784160,
+      "design_violations": 0,
+      "comparison": "Exact match to control stage 44."
+    }
+  },
+  "terminal_state": "COMPLETED",
+  "terminal_elapsed": "01:44:29",
+  "result_artifact": "bist_m3_blockage_result.json",
+  "final_gds_sha256": "95d3f43026f998138db99b4bff66f2926884349fee6e26f1f54441db5e94aae9",
+  "final_gds_path": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_blockage_20261204/src/runs/current3x5_bist_m3_blockage/final/gds/tt_um_protocol_emulator.gds",
+  "terminal_metrics": {
+    "magic_drc_markers": 0,
+    "klayout_drc_total_markers": 0,
+    "lvs_errors": 0,
+    "detailed_route_drc_errors": 0,
+    "antenna_nets": 3,
+    "antenna_pins": 3,
+    "fanout_violations": 1,
+    "illegal_overlap_markers": 22
+  }
+}

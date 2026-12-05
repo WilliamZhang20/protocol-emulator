@@ -1,0 +1,14 @@
+{
+    "json_h": "/home/runner/work/protocol-emulator/protocol-emulator/src/runs/logic1tc_fifo/05-yosys-jsonheader/tt_um_protocol_emulator.h.json",
+    "nl": "/home/runner/work/protocol-emulator/protocol-emulator/src/runs/logic1tc_fifo/06-yosys-synthesis/tt_um_protocol_emulator.nl.v",
+    "metrics": {
+        "design__lint_error__count": 0,
+        "design__lint_timing_construct__count": 0,
+        "design__lint_warning__count": 46,
+        "design__inferred_latch__count": 0,
+        "design__instance__count": 30556,
+        "design__instance__area": 417168.4356,
+        "design__instance_unmapped__count": 0,
+        "synthesis__check_error__count": 0
+    }
+}

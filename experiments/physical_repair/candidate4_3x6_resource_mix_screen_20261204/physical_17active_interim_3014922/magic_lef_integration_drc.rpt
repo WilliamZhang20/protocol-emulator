@@ -1,0 +1,12 @@
+tt_um_protocol_emulator
+----------------------------------------
+Metal3 > 10.0um with runlength > 10.0um spacing to unrelated m3 < 120 (M3.f)
+----------------------------------------
+ 134.980um 417.800um 149.760um 418.000um
+ 82.440um 80.540um 96.860um 80.740um
+ 1624.900um 80.540um 1646.620um 80.740um
+ 1653.960um 80.540um 1686.140um 80.740um
+----------------------------------------
+[INFO] COUNT: 4
+[INFO] Should be divided by 3 or 4
+

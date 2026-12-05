@@ -1,0 +1,39 @@
+{
+  "job_id": 3015883,
+  "state": "COMPLETED",
+  "exit_code": "0:0",
+  "magic_drc_use_gds": false,
+  "reported_count": 4,
+  "rule": "Metal3 > 10.0um with runlength > 10.0um spacing to unrelated m3 < 120 (M3.f)",
+  "coordinates_um": [
+    [
+      134.98,
+      417.8,
+      149.76,
+      418.0
+    ],
+    [
+      82.44,
+      80.54,
+      96.86,
+      80.74
+    ],
+    [
+      1624.9,
+      80.54,
+      1646.62,
+      80.74
+    ],
+    [
+      1653.96,
+      80.54,
+      1686.14,
+      80.74
+    ]
+  ],
+  "report_sha256": "f457865d220806edfc1aeceb04c1bc3946b72320a155f2fa1e9133cc33bc7cc4",
+  "log_sha256": "c145b1ac42b9f4abcbed787f8cbfaafcce64d71837c31e67a1ac4f9c59ca35eb",
+  "input_def": "/scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/62-odb-cellfrequencytables/tt_um_protocol_emulator.def",
+  "input_def_sha256": "db3dd9e4b76243bbfddcd9ae409b721693b8a29c6693fa8f7aaa370a6507b82f",
+  "qualification": "Canonical project Magic LEF/DEF integration view; four real M3.f integration spacing findings remain."
+}

@@ -1,0 +1,44 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.051 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796298899
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/2)
+ 21580.00ns INFO     cocotb.tb                          host-service poll=1 start=1000 duration=79 cycles full=0x0000 delivered=0 overrun=0x0000
+ 24460.00ns INFO     cocotb.tb                          host-service poll=2 start=1079 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 27340.00ns INFO     cocotb.tb                          host-service poll=3 start=1223 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 30220.00ns INFO     cocotb.tb                          host-service poll=4 start=1367 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 33100.00ns INFO     cocotb.tb                          host-service poll=5 start=1511 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 35980.00ns INFO     cocotb.tb                          host-service poll=6 start=1655 duration=144 cycles full=0x0200 delivered=1 overrun=0x0000
+ 38860.00ns INFO     cocotb.tb                          host-service poll=7 start=1799 duration=144 cycles full=0x0200 delivered=1 overrun=0x0200
+ 38860.00ns WARNING  cocotb.Task 4.ChipPort._receive    a receive register overran: the host read too slowly for the line; RTL SRAM trace cycles=1078; bank0: req=[27, 0, 0], grants=[27, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 8], grants=[0, 0, 8], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1015, 512)
+                                                        Traceback (most recent call last):
+                                                          File "/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py", line 189, in _receive
+                                                            raise Failure('a receive register overran: the host read too slowly for the line' + trace)
+                                                        cocotb_tests.test_compiled.Failure: a receive register overran: the host read too slowly for the line; RTL SRAM trace cycles=1078; bank0: req=[27, 0, 0], grants=[27, 0, 0], waits=[0, 0, 0], conflict_cycles=0; bank1: req=[0, 0, 8], grants=[0, 0, 8], waits=[0, 0, 0], conflict_cycles=0; rx_full_highwater=1; reader_queued_highwater=0; reader_outstanding_highwater=0; writer_queued_highwater=1; rx_fifo_highwater={9: 2}; first_overrun=(1015, 512)
+ 38860.00ns WARNING  cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs failed
+ 38860.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_i3c_sdr_target (2/2)
+                                                            Run the I3C SDR target image through the chip's bonded pins and host link.
+ 38860.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_i3c_sdr_target passed
+ 38860.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   FAIL       38860.00           0.21     186527.86  **
+                                                        ** cocotb_tests.test_chip.chip_i3c_sdr_target      PASS           0.00           0.00          0.00  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=2 PASS=1 FAIL=1 SKIP=0                               38860.00           0.21     183677.94  **
+                                                        *******************************************************************************************************
+-Info: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 1
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'

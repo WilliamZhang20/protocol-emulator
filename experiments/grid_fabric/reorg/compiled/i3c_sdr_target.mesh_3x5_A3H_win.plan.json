@@ -1,0 +1,499 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "scl": 0,
+    "sda": 1
+  },
+  "tests": [
+    {
+      "line": 90,
+      "name": "ENTDAA assigns the private address before writes",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 34,
+            "half": 40,
+            "hold": 10,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 92,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 91,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 93,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            68,
+            17,
+            34
+          ],
+          "line": 94,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            0,
+            0,
+            0
+          ],
+          "line": 95,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 2,
+          "expect": [
+            17,
+            34
+          ],
+          "line": 96,
+          "op": "read",
+          "target": {
+            "stream": "data"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 99,
+      "name": "private reads send the armed bytes to the controller",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 34,
+            "half": 40,
+            "hold": 10,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 101,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 100,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 102,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            165,
+            60,
+            129
+          ],
+          "line": 103,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "bytes": [
+            69,
+            0,
+            0,
+            0
+          ],
+          "line": 104,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 4,
+          "expect": [
+            0,
+            165,
+            60,
+            129
+          ],
+          "line": 105,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 108,
+      "name": "a repeated START begins a private read",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 34,
+            "half": 40,
+            "hold": 10,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 110,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 109,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 111,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            90,
+            255
+          ],
+          "line": 112,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "bytes": [
+            68,
+            7
+          ],
+          "line": 113,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            69,
+            0,
+            0
+          ],
+          "line": 114,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 5,
+          "expect": [
+            0,
+            0,
+            0,
+            90,
+            255
+          ],
+          "line": 115,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            7
+          ],
+          "line": 116,
+          "op": "read",
+          "target": {
+            "stream": "data"
+          }
+        },
+        {
+          "bytes": [
+            68,
+            66
+          ],
+          "line": 117,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 2,
+          "expect": [
+            0,
+            0
+          ],
+          "line": 118,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            66
+          ],
+          "line": 119,
+          "op": "read",
+          "target": {
+            "stream": "data"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 122,
+      "name": "other addresses are not acknowledged",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 34,
+            "half": 40,
+            "hold": 10,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 124,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 123,
+          "op": "write",
+          "target": {
+            "stream": "reply"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            7,
+            68
+          ],
+          "line": 125,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            147,
+            0
+          ],
+          "line": 126,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 127,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            146,
+            51
+          ],
+          "line": 128,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 129,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            68,
+            68
+          ],
+          "line": 130,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 2,
+          "expect": [
+            0,
+            0
+          ],
+          "line": 131,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            68
+          ],
+          "line": 132,
+          "op": "read",
+          "target": {
+            "stream": "data"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

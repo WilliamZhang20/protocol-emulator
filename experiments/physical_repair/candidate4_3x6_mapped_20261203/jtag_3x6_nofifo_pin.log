@@ -1,0 +1,116 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796291933
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 24240.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+ 32880.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+ 41520.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+ 50160.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+ 58800.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+ 67440.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+ 76080.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+ 84720.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+ 93360.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+106200.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+119040.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+131880.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 642 clocks, host delay 0
+144720.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 642 clocks, host delay 0
+153360.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+162000.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+162400.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io3_abi_win_T2: test "reset and read a 32-bit IDCODE" passed
+385220.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+592420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+799620.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+1006820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+1214020.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+1421220.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+1628420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+1835620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+2042820.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+2250020.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+2457220.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+2664420.00ns INFO     cocotb.tb                          call scan8([0x00, 0x00]): 10360 clocks, host delay 997
+2871620.00ns INFO     cocotb.tb                          call scan8([0x00, 0x80]): 10360 clocks, host delay 997
+3078820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+3286020.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+3286420.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io3_abi_win_T2: test "reset and read a 32-bit IDCODE" passed (host delay 997)
+3310680.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 425 clocks, host delay 0
+3319320.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3327960.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3336600.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3345240.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3353880.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3362520.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3371160.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3379800.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3388440.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3397080.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3405720.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 432 clocks, host delay 0
+3414360.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3423000.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 432 clocks, host delay 0
+3431640.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3440280.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3448920.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3457560.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3466200.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3479040.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 642 clocks, host delay 0
+3487680.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3496320.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3504980.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3513620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3522260.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3535100.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 642 clocks, host delay 0
+3543740.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 432 clocks, host delay 0
+3552380.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 432 clocks, host delay 0
+3552800.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io3_abi_win_T2: test "select IR and write and read the user DR" passed
+3775620.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10353 clocks, host delay 997
+3982820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+4190020.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+4397220.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+4604420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+4811620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+5018820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+5226020.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+5433220.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+5640420.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+5847620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+6054820.00ns INFO     cocotb.tb                          call step([0x01, 0x00]): 10360 clocks, host delay 997
+6262020.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+6469220.00ns INFO     cocotb.tb                          call step([0x01, 0x01]): 10360 clocks, host delay 997
+6676420.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+6883620.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+7090820.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+7298020.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+7505220.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+7712420.00ns INFO     cocotb.tb                          call scan8([0x5A, 0x80]): 10360 clocks, host delay 997
+7919620.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+8126820.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+8334040.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+8541240.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+8748440.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+8955640.00ns INFO     cocotb.tb                          call scan8([0xC3, 0x80]): 10360 clocks, host delay 997
+9162840.00ns INFO     cocotb.tb                          call step([0x00, 0x01]): 10360 clocks, host delay 997
+9370040.00ns INFO     cocotb.tb                          call step([0x00, 0x00]): 10360 clocks, host delay 997
+9370460.00ns INFO     cocotb.tb                          jtag.mesh_3x6_sh4tc7_io3_abi_win_T2: test "select IR and write and read the user DR" passed (host delay 997)
+9370460.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+9370460.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                         ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *******************************************************************************************************
+                                                         ** cocotb_tests.test_chip.chip_compiled_programs   PASS     9370460.00          48.10     194824.46  **
+                                                         *******************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                             9370460.00          48.10     194821.15  **
+                                                         *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6-nofifo-rate/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'

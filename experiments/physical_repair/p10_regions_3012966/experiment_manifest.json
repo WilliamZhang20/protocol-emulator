@@ -1,0 +1,121 @@
+{
+  "experiment": "P10 same-source physical placement-region trial",
+  "slurm_job_id": "3012966",
+  "base_experiment": "candidate4_fifo_cts6_3009363",
+  "base_source_manifest": "../candidate4_fifo_cts6_3009363/experiment_manifest.json",
+  "change": "Only src/config.json MESH_REGIONS false -> true; same archived P10 source, FIFO, CTS_SINK_CLUSTERING_SIZE=6, PDK, SDC, die and signoff settings.",
+  "purpose": "Measure whether one physical region per logical mesh cell improves locality and still legalizes/routes; not a new resource architecture.",
+  "run_tag": "p10_regions",
+  "scratch_root": "/scratch/wzhang20/eda/p10_regions",
+  "sha256": {
+    "src/config.json": "9200bbf9622b1ca609e1ccc3ea01fce295f6f7720570992db51f4c2bf781e728",
+    "src/mesh.v": "9cb5c595d0dd7490cdf4a1f8b071ca01b3f32c43851de7c80c2e534180f36f32",
+    "src/tile_shifter.v": "66d023a9bca0e6e2a0137309e3f4ab4ef21c6d2f3022944fd94581c408a5a02e",
+    "src/pdn_cfg.tcl": "05fd0fdcdb84679d9b74331b9e64244997e971c96c07bd148d4f8f9cc733dd1d",
+    "librelane_plugin_mesh_regions.py": "859969bbf7308cd57820396cabaeefa0dd72caee66f1b6cc7e6f91828221dc52",
+    "odb_mesh_regions.py": "378a46ca922da7da6d9fcb5dc0fca60ea1ac6cfc0b4d66e4c1650bc1481d5da9",
+    "run_p10_regions.sbatch": "c1695fd178af6e798370808877e4980e4ba528f4066bb342f83aedfb17c46de9"
+  },
+  "status": "failed at global placement (Slurm exit 2; GPL-0301 on mesh_cell_6; PDN PSM-0069)",
+  "result": {
+    "log_path": "/scratch/wzhang20/eda/p10_regions/physical.log",
+    "log_sha256": "afb30e9c0bac2fe60c2a592632f8db65b75dfd11c69bacd0a494504955ccf23f",
+    "terminal_state": "FAILED",
+    "elapsed": "00:01:29",
+    "last_stage": "OpenROAD.GlobalPlacement",
+    "region_failure": "mesh_cell_6: region area 38395.591 um2, GPL fixed-area charge 22716.288 um2, movable area 29603.902 um2, GPL utilization 188.809%",
+    "other_finding": "GeneratePDN PSM-0069 connectivity failures on VPWR and VGND; unconnected SRAM VDD! instances reported; the 98,838.490 um2 SRAM macro area is a separate metric and is not the per-region GPL charge"
+  },
+  "region_preflight": {
+    "method": "Execute odb_mesh_regions.py against the saved pre-region ODB through OpenROAD Python; no physical-flow mutation or routed result",
+    "odb_path": "/scratch/wzhang20/eda/p10_regions/src/runs/p10_regions/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb",
+    "odb_sha256": "dc94a6478d28e93e578b124ff94a1d5b55936668300ba8c21acad20aac39708b",
+    "log_path": "/scratch/wzhang20/eda/p10_regions/p10_region_preflight_v2.log",
+    "log_sha256": "b768af2201bf7b4ee8bc5d3704878b43718b34c9d076555289a7c879c9d6b799",
+    "estimator_sha256": "1c91886cd88bd8b3e518c6238915eaacad7870b2c2a82c72c221e4bc56de93a4",
+    "plugin_sha256": "947c71451d7357a2f8433413eaa915aae98b95d25cae02411941cfdca508523e",
+    "gpl_blockage_charge_um2": 22398,
+    "cell_assignment": "15/15 regions reconstructed; 29,087 of 31,631 movable instances assigned to mesh cells",
+    "best_geometry_screen": {
+      "cell_utilization": 1.11,
+      "cell_limit": 0.85,
+      "outside_utilization": 0.95,
+      "outside_limit": 0.85
+    },
+    "result": "current hard rectangular region geometry rejected before PNR"
+  },
+  "post_extension_pdn_check": {
+    "tool": "OpenROAD from /scratch/wzhang20/eda/librelane-3.1.0.dev3 container",
+    "odb_path": "/scratch/wzhang20/eda/p10_regions/src/runs/p10_regions/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+    "odb_sha256": "c254f7da0698ecfb63a93bed97aac4f4480da2bf6d7b20027740c24c094437ae",
+    "script_path": "/scratch/wzhang20/eda/p10_regions/post_extend_pdn_check.tcl",
+    "script_sha256": "5aa97a5701cf297255c5e8359b1ef35173979aaa96873cc23854b53acf48f56e",
+    "log_path": "/scratch/wzhang20/eda/p10_regions/post_extend_pdn_check.log",
+    "log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b",
+    "command": "read_db <stage-22 ODB>; check_power_grid -net VPWR; check_power_grid -net VGND",
+    "result": "PSM-0040: all shapes connected on VPWR and VGND; no error reports emitted",
+    "scope_limit": "After SRAM stripe extension, before GPL/placement/routing; repeat on final routed ODB for signoff"
+  },
+  "plugin_gate_check": {
+    "implementation": "librelane_plugin_sram_pdn.py::verify_power_grid",
+    "plugin_sha256": "fa1fc9d629c80741c825b0ba657ae28cb12618bc961d8c2640bce0606b6f8a25",
+    "container": "/scratch/wzhang20/eda/librelane-3.1.0.dev3",
+    "nets": [
+      "VPWR",
+      "VGND"
+    ],
+    "pre_extension": {
+      "odb_sha256": "ebd119eadee2e4dda51402814025308d354958b14192884b55c0d9802758f2a8",
+      "log_path": "/scratch/wzhang20/eda/p10_regions/plugin_gate_check/pre/post-extend-pdn-check.log",
+      "log_sha256": "028f8c1c627b1c9fdf5d0e9f04a58fa58cd3c0f53e5e358ec0b64b60cd0fb0e6",
+      "result": "StepError on PSM-0069 for VPWR and VGND"
+    },
+    "post_extension": {
+      "odb_sha256": "c254f7da0698ecfb63a93bed97aac4f4480da2bf6d7b20027740c24c094437ae",
+      "log_path": "/scratch/wzhang20/eda/p10_regions/plugin_gate_check/post/post-extend-pdn-check.log",
+      "log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b",
+      "result": "pass; PSM-0040 for VPWR and VGND"
+    },
+    "scope_limit": "Helper behavior verified on saved OpenROAD databases; full LibreLane flow integration and final routed ODB remain to be run",
+    "post_extension_metric_gate": {
+      "config_path": "src/config.json",
+      "config_sha256": "fe1bcfda201b296d95c55632add22bfd0a07dc9d6c988091985a4e2e8ea01355",
+      "ERROR_ON_PDN_VIOLATIONS": true,
+      "metric_override": "design__power_grid_violation__count and per-net counts set to zero only after post-extension check succeeds",
+      "integration_status": "helper check passes on saved post-extension ODB and rejects pre-extension ODB; full LibreLane flow has not yet exercised the metric override"
+    }
+  },
+  "region_fanout_sweep": {
+    "script_path": "/scratch/wzhang20/eda/region_fanout_sweep.py",
+    "script_sha256": "ef55aa943f2739a48d9ba9ddeb54f3062e3e0cf51426a0f78c7155a2fb2b0133",
+    "log_path": "/scratch/wzhang20/eda/region_fanout_sweep.log",
+    "log_sha256": "6d33cd99322485540695b064c639c14fd1aa4b0037bc7767e579296717764e6a",
+    "odb_path": "/scratch/wzhang20/eda/p10_regions/src/runs/p10_regions/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb",
+    "odb_sha256": "dc94a6478d28e93e578b124ff94a1d5b55936668300ba8c21acad20aac39708b",
+    "region_script_path": "odb_mesh_regions.py",
+    "region_script_sha256": "1c91886cd88bd8b3e518c6238915eaacad7870b2c2a82c72c221e4bc56de93a4",
+    "max_fanout_values": [
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128,
+      192,
+      256
+    ],
+    "result": "all infeasible; best worst-cell utilization 1.11/0.85; outside utilization 0.91-0.96/0.85",
+    "disposition": "reject current hard-fence classifier/geometry for P10; require compiler-derived assignment or different grouping method and a passing preflight"
+  },
+  "region_type_api_probe": {
+    "script_path": "/scratch/wzhang20/eda/region_type_probe.py",
+    "script_sha256": "0114c58ddfefbb9c330ecb46c881fe8b7e9a37e28161f0ea0aa2798eb0cdc157",
+    "log_path": "/scratch/wzhang20/eda/region_type_probe.log",
+    "log_sha256": "63039d981ff5f86f1c8af30ae80917ecb9ec177c01404c905bfc983e94265047",
+    "odb_path": "/scratch/wzhang20/eda/p10_regions/src/runs/p10_regions/26-project-addgplblockages/tt_um_protocol_emulator.odb",
+    "result": "SOFT, GUIDE, FENCE rejected as unknown; EXCLUSIVE and INCLUSIVE accepted"
+  }
+}

@@ -1,0 +1,79 @@
+Using src/runs/p10_final_odb/80-misc-reportmanufacturability/state_out.json with GDS=/home/runner/work/protocol-emulator/protocol-emulator/src/runs/p10_final_odb/66-klayout-streamout/tt_um_protocol_emulator.gds and DEF=/home/runner/work/protocol-emulator/protocol-emulator/src/runs/p10_final_odb/61-odb-cellfrequencytables/tt_um_protocol_emulator.def
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+Traceback (most recent call last):
+  File "/nix/store/qlrcl7hsjf68vyfakrm8qwn4w4n19jkx-python3.13-librelane-3.1.0.dev3/bin/.librelane-wrapped", line 9, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/click/core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/click/core.py", line 1406, in main
+    rv = self.invoke(ctx)
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/click/core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/click/core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/flows/cli.py", line 560, in pdk_resolve_wrapper
+    return f(*args, pdk_root=pdk_root, pdk=pdk, scl=scl, pad=pad, **kwargs)
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/__main__.py", line 479, in cli
+    run(ctx, **run_kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/__main__.py", line 106, in run
+    TargetFlow = TargetFlow.Substitute(meta.substituting_steps)  # type: ignore  # Type checker is being rowdy with this one
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/flows/sequential.py", line 182, in Substitute
+    return type(Self.__name__ + "'", (Self,), {"Substitutions": Substitutions})
+  File "<frozen abc>", line 106, in __new__
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/flows/sequential.py", line 122, in __init_subclass__
+    Self.__substitute_in_place(Self, Self.Substitutions)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/flows/sequential.py", line 193, in __substitute_in_place
+    target.__substitute_step(target, key, item)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/6a08ghhhzl5a07nr0ly762yh1ah6m5bj-python3-3.13.13-env/lib/python3.13/site-packages/librelane/flows/sequential.py", line 240, in __substitute_step
+    raise FlowException(
+        f"Could not {mode} '{id}' with '{with_step}': no replacement step with ID '{with_step}' found."
+    )
+librelane.flows.flow.FlowException: Could not append 'OpenROAD.GeneratePDN' with 'Project.ExtendPowerStripes': no replacement step with ID 'Project.ExtendPowerStripes' found.
+
+scontrol show job 3013656
+JobId=3013656 JobName=p10-gds-ext
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1561523 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=1:0
+   RunTime=00:00:20 TimeLimit=02:00:00 TimeMin=N/A
+   SubmitTime=2026-12-03T18:00:07 EligibleTime=2026-12-03T18:40:15
+   AccrueTime=Unknown
+   StartTime=2026-12-03T18:40:15 EndTime=2026-12-03T18:40:35 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-03T18:40:15 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:3567039
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0694
+   BatchHost=tri0694
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=8 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=8,mem=767000M,node=1,billing=8
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=8 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/scratch/wzhang20/eda/p10_actual_gds_extract_20261203/run.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env --dependency=afterany:3013299 /scratch/wzhang20/eda/p10_actual_gds_extract_20261203/run.sbatch --export=NONE --get-user-env --dependency=afterany:3013299 /scratch/wzhang20/eda/p10_actual_gds_extract_20261203/run.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env --dependency=afterany:3013299 /scratch/wzhang20/eda/p10_actual_gds_extract_20261203/run.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/p10_actual_gds_extract_20261203/run.log
+   TresPerTask=cpu=8
+
+sacct -j 3013656
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3013656      p10-gds-e+ def-yashp+   00:00:21                         00:00:00   00:00:00      0:0 
+3013656.bat+      batch def-yashp+   00:00:21                         00:00:00   00:00:00      0:0 
+3013656.ext+     extern def-yashp+   00:00:21                         00:00:00   00:00:00      0:0 
+

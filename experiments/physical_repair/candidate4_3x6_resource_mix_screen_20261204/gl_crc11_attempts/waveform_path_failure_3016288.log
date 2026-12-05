@@ -1,0 +1,70 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/results.xml
+"make" -f Makefile /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+mkdir -p /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/build
+/home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/bin/iverilog -o /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/build/sim.vvp -s tb -g2012 -DGL_TEST -DFUNCTIONAL -DSIM -I/scratch/wzhang20/eda/candidate4_3x6_16active_crc11/src -f /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/build/cmds.f  /scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/gate_level_netlist.v models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPSG13_1P_1024x8_c2_bm_bist.v /home/wzhang20/Documents/protocol-emulator/test/tb.v
+rm -f /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE=chip_compiled_programs COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/bin/vvp -M /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs -m libcocotbvpi_icarus   /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/build/sim.vvp -fst  
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:216  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/libs/libcocotb.so'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:96   in initialize                      Using Python 3.11.6 interpreter at /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/bin/tabbypy3
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 14.0 (devel)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796365283
+     0.00ns INFO     cocotb                             Initialized cocotb v2.1.0.dev0+41564633 from /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb
+     0.00ns WARNING  py.warnings                        /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb/_init.py:103: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+     0.00ns WARNING  cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs failed
+     0.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   FAIL           0.00           0.01          0.00  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                                   0.00           0.01          0.00  **
+                                                        *******************************************************************************************************
+FST Error: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: Unable to open tb.fst for output.
+make[1]: *** [/home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/simulators/Makefile.icarus:66: /scratch/wzhang20/eda/candidate4_3x6_16active_crc11_pnr/gl/results.xml] Error 1
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: *** [/home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/python3.11/site-packages/cocotb-2.1.0.dev0+41564633-py3.11-linux-x64.egg/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+
+scontrol show job 3016288
+JobId=3016288 JobName=gl3x6-crc11
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=1469423 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=2:0
+   RunTime=00:00:10 TimeLimit=04:00:00 TimeMin=N/A
+   SubmitTime=2026-12-04T01:21:06 EligibleTime=2026-12-04T01:21:06
+   AccrueTime=2026-12-04T01:21:06
+   StartTime=2026-12-04T01:21:14 EndTime=2026-12-04T01:21:24 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-04T01:21:14 Scheduler=Main
+   Partition=compute AllocNode:Sid=tri-login01:2755666
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0023
+   BatchHost=tri0023
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_16active_crc11_gl.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_16active_crc11_gl-3016288.log
+   TresPerTask=cpu=1
+
+sacct -j 3016288
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3016288      gl3x6-crc+ def-yashp+   00:00:10                         00:00:00   00:00:00      0:0 
+3016288.bat+      batch def-yashp+   00:00:10                         00:00:00   00:00:00      0:0 
+3016288.ext+     extern def-yashp+   00:00:10                         00:00:00   00:00:00      0:0 
+

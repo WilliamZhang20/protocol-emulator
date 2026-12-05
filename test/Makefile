@@ -5,7 +5,7 @@
 SIM ?= icarus
 FST ?= -fst
 TOPLEVEL_LANG ?= verilog
-SRC_DIR = $(CURDIR)/../src
+SRC_DIR ?= $(CURDIR)/../src
 COCOTB_CONFIG := $(if $(wildcard $(CURDIR)/../.venv/bin/cocotb-config),$(CURDIR)/../.venv/bin/cocotb-config,cocotb-config)
 export PYTHONPATH := $(CURDIR):$(PYTHONPATH)
 

@@ -1,0 +1,31 @@
+{
+  "scope": "OpenROAD antenna check before and after antenna repair; before detailed routing and final signoff",
+  "job_id": 3009952,
+  "before": {
+    "violating_nets": 66,
+    "violating_pins": 67,
+    "stdcell_area_um2": 524576
+  },
+  "repair": {
+    "diodes_inserted": 42,
+    "diode_area_um2": 228.614,
+    "log": "reports/antenna_repair_log.log"
+  },
+  "after": {
+    "violating_nets": 0,
+    "violating_pins": 0,
+    "stdcell_area_um2": 529709
+  },
+  "report_sha256": {
+    "antenna_pre_state.json": "122c9d2dc03c534de198f3205372d634ed053479fa1e8c3c6502ebfefa0535ba",
+    "antenna_pre_report.rpt": "114215caa477209af1cb0b6642f87746c3010249d886716db92b896f9c768730",
+    "antenna_repaired_state.json": "0d4b2d408e80cade313e26dc88694e2047835d8c775451a751034cc47499e214",
+    "antenna_repaired_report.rpt": "88ceef0b63031420e468a911f7c57fd68d4c409b45a681c14667323216ceb4fb",
+    "antenna_repair_log.log": "631e68874ad83c4d27b51c6648f52584a2a197da1f5a6d4c762fe7db3ba1b29b",
+    "antenna_recheck_log.log": "2b2b5121c60111b66874f6d169d8e838929b871c512ba86b1fa9ccded6413da2"
+  },
+  "limitations": [
+    "DRT not yet started",
+    "Does not imply final antenna signoff or DRC/LVS/PDN/Magic closure"
+  ]
+}

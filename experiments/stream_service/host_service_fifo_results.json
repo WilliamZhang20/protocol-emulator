@@ -1,0 +1,177 @@
+{
+  "program": "streams_rx2",
+  "fabric_contract": "mesh_3x5_sh4tc5_win",
+  "clock_hz": 50000000,
+  "uart_baud": 3125000,
+  "cycles_per_8n1_byte": 160,
+  "baseline_one_byte_rx": {
+    "result": "FAIL_HOST_RX_OVERRUN",
+    "trace_cycles": 917,
+    "bank0": {
+      "requests_host_reader_writer": [8, 3, 0],
+      "grants_host_reader_writer": [8, 3, 0],
+      "waits_host_reader_writer": [0, 0, 0],
+      "conflict_cycles": 0
+    },
+    "bank1": {
+      "requests_host_reader_writer": [0, 0, 4],
+      "grants_host_reader_writer": [0, 0, 4],
+      "waits_host_reader_writer": [0, 0, 0],
+      "conflict_cycles": 0
+    },
+    "rx_full_highwater_cells": 1,
+    "reader_queued_highwater": 2,
+    "reader_outstanding_highwater": 2,
+    "writer_queued_highwater": 1,
+    "first_overrun_trace_cycle": 821,
+    "overrun_mask": "0x0200"
+  },
+  "two_byte_rx_fifo": {
+    "result": "PASS",
+    "expected_rx0_bytes": 8,
+    "expected_rx1_bytes": 8,
+    "expected_tx_bytes": 8,
+    "host_polls": 10,
+    "poll_durations_cycles": [136, 156, 240, 198, 188, 200, 200, 200, 228, 270],
+    "rx_fifo_highwater_by_cell": {
+      "9": 2
+    },
+    "overrun": false,
+    "bank0": {
+      "requests_host_reader_writer": [8, 8, 0],
+      "grants_host_reader_writer": [8, 8, 0],
+      "waits_host_reader_writer": [0, 0, 0],
+      "conflict_cycles": 0
+    },
+    "bank1": {
+      "requests_host_reader_writer": [8, 0, 8],
+      "grants_host_reader_writer": [8, 0, 8],
+      "waits_host_reader_writer": [0, 0, 0],
+      "conflict_cycles": 0
+    }
+  },
+  "sustained_32_byte_comparison": {
+    "line_rate_baud": 3125000,
+    "cycles_per_byte": 160,
+    "fifo_slow_poll_result": "FAIL_HOST_RX_OVERRUN_AT_POLL_6",
+    "fifo_slow_poll_sram_waits": 0,
+    "fifo_slow_poll_sram_conflict_cycles": 0,
+    "one_byte_fast_poll_result": "PASS",
+    "one_byte_fast_poll_count": 65,
+    "one_byte_fast_poll_busy_duration_cycles": [120, 144],
+    "one_byte_fast_poll_steady_duration_cycles": 108,
+    "one_byte_fast_poll_rx_full_highwater": 1,
+    "one_byte_fast_poll_fifo_highwater": {},
+    "one_byte_fast_poll_first_overrun": null,
+    "one_byte_fast_poll_sram_waits": 0,
+    "one_byte_fast_poll_sram_conflict_cycles": 0,
+    "conclusion": "Faster host service sustains this measured workload without extra FIFO depth; SRAM bandwidth is not the bottleneck."
+  },
+  "one_byte_baseline_fast_poll_rate_checks": [
+    {
+      "cycles_per_bit": 16,
+      "baud": 3125000,
+      "result": "PASS",
+      "source": "baseline one-byte RTL, 32-byte streams"
+    },
+    {
+      "cycles_per_bit": 14,
+      "baud": 3571429,
+      "result": "PASS",
+      "host_polls": 57,
+      "rx_full_highwater": 1,
+      "rx_fifo": "not present",
+      "sram_waits": 0,
+      "sram_conflict_cycles": 0,
+      "source": "baseline one-byte RTL, 32-byte streams"
+    }
+  ],
+  "two_byte_fifo_rate_sweep_fast_host_poll": {
+    "clock_hz": 50000000,
+    "stream_bytes_per_rx_and_tx": 32,
+    "points": [
+      {
+        "cycles_per_bit": 20,
+        "baud": 2500000,
+        "cycles_per_byte": 200,
+        "result": "PASS",
+        "host_polls": 81,
+        "rx_fifo_highwater_cell9": 1,
+        "sram_waits": 0,
+        "sram_conflict_cycles": 0
+      },
+      {
+        "cycles_per_bit": 16,
+        "baud": 3125000,
+        "cycles_per_byte": 160,
+        "result": "PASS",
+        "host_polls": 65,
+        "rx_fifo_highwater_cell9": 1,
+        "sram_waits": 0,
+        "sram_conflict_cycles": 0
+      },
+      {
+        "cycles_per_bit": 14,
+        "baud": 3571429,
+        "cycles_per_byte": 140,
+        "result": "PASS",
+        "host_polls": 57,
+        "rx_fifo_highwater_cell9": 1,
+        "sram_waits": 0,
+        "sram_conflict_cycles": 0
+      },
+      {
+        "cycles_per_bit": 12,
+        "baud": 4166667,
+        "cycles_per_byte": 120,
+        "result": "FAIL_HOST_RX_OVERRUN_AT_POLL_12",
+        "first_overrun_trace_cycle": 1383,
+        "rx_fifo_highwater_cell9": 2,
+        "sram_waits": 0,
+        "sram_conflict_cycles": 0
+      }
+    ],
+    "scope": "One 32-byte 2-RX/1-TX pin-level workload and deterministic host/testbench schedule; not a silicon throughput guarantee or phase-corner sweep."
+  },
+  "area_proxy": {
+    "library": "IHP SG13CMOS5L typical 1.20V 25C",
+    "one_byte_tile_um2": 31862.9052,
+    "two_byte_tile_um2": 32874.7734,
+    "delta_per_tile_um2": 1011.8682,
+    "delta_percent_per_tile": 3.18,
+    "candidate4_shifter_count": 4,
+    "projected_chip_delta_um2": 4047.4728,
+    "projected_percent_of_12bfff8_stdcell_area": 0.78,
+    "physical_area_and_routing_measured": false
+  },
+  "verification": {
+    "lint": "PASS",
+    "synth_check": "PASS",
+    "chip_synth_check": "PASS",
+    "compiled_program_regression": "PASS",
+    "i3c_pin_test": "FAIL_ENTDAA_ONLY_5_OF_8_BYTES"
+  },
+  "full_chip_physical": {
+    "fifo_variant_initial_slurm_job": "3007266",
+    "initial_attempt": "FAILED_CONFIG_LOAD_MISSING_DESIGN_NAME_AND_VERILOG_FILES",
+    "initial_attempt_physical_evidence_produced": false,
+    "fifo_variant_retry_slurm_job": "3007305",
+    "retry_attempt": "FAILED_CONFIG_LOAD_SOURCE_PATH_RESOLVED_AS_SRC_SRC",
+    "retry_attempt_physical_evidence_produced": false,
+    "fifo_variant_retry2_slurm_job": "3007313",
+    "retry2_attempt": "SYNTHESIS_PASS_FLOORPLAN_STOP_MISSING_DIE_AREA_AND_TT_DEF_SETTINGS",
+    "retry2_placement_or_signoff_evidence_produced": false,
+    "retry2_synthesis_metrics": "full_chip_synth_metrics.json",
+    "retry2_stdcell_area_um2": 428167.8576,
+    "retry2_sequential_area_um2": 101014.9056,
+    "retry2_sram_macros_retained": 2,
+    "retry2_area_comparison_note": "Combined candidate4 plus generic compare/capture plus FIFO vs older bdd424d synthesis; not isolated FIFO delta.",
+    "fifo_variant_retry3_slurm_job": "3007338",
+    "retry3_attempt": "FAILED_CONFIG_LOAD_MISSING_TT_DEF_TEMPLATE_TREE",
+    "retry3_physical_evidence_produced": false,
+    "fifo_variant_corrected_retry_slurm_job": "3007372",
+    "corrected_retry_status_at_capture": "RUNNING_DETAILED_ROUTING",
+    "candidate4_no_fifo_ci_run": "47009651096",
+    "candidate4_no_fifo_ci_status_at_capture": "IN_PROGRESS"
+  }
+}

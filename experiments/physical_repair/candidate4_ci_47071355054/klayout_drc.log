@@ -1,0 +1,782 @@
+2026-12-03 11:25:03 +0000: Memory Usage (421176K) : Starting running IHP-SG13CMOS5L KLayout DRC runset on /home/runner/work/protocol-emulator/protocol-emulator/runs/wokwi/66-klayout-streamout/tt_um_protocol_emulator.gds
+2026-12-03 11:25:03 +0000: Memory Usage (421324K) : Ruby Version for klayout: 3.4.9
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : Loading database to memory is complete.
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : IHP-SG13CMOS5L KLayout DRC runset output at: /home/runner/work/protocol-emulator/protocol-emulator/runs/wokwi/70-klayout-drc/reports/drc.klayout.lyrdb
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : Evaluate switches.
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : tables selected: main
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : KLayout will use 4 thread(s) in tiled mode.
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : deep mode is enabled.
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : FEOL enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : BEOL enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : OFFGRID enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : ANGLE enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : PIN enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : FORBIDDEN enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : RECOMMENDED enabled: true
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : PreCheck DRC enabled: false
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : CONNECTIVITY_RULES enabled: true.
+2026-12-03 11:25:03 +0000: Memory Usage (454440K) : Read in polygons from layers.
+2026-12-03 11:25:04 +0000: Memory Usage (478120K) : activ_drw has 716606 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478120K) : activ_pin has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478120K) : activ_mask has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478120K) : activ_filler has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : activ_nofill has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : activ_opc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : activ_iopc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : activ_noqrc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : biwind_drw has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : biwind_opc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : pemwind_drw has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_drw has 611470 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_pin has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_filler has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_nofill has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_opc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_iopc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : gatpoly_noqrc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : cont_drw has 3413682 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : cont_opc has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : nsd_drw has 0 polygons
+2026-12-03 11:25:04 +0000: Memory Usage (478248K) : nsd_block has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_drw has 1228196 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_pin has 368121 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_mask has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_filler has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_nofill has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478376K) : metal1_slit has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_text has 346173 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_opc has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_noqrc has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_res has 20 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_iprobe has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : metal1_diffprb has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : passiv_drw has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : passiv_pin has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : passiv_sbump has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : passiv_pillar has 0 polygons
+2026-12-03 11:25:05 +0000: Memory Usage (478504K) : passiv_pdl has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_drw has 738836 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_pin has 185456 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_mask has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_filler has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_nofill has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_slit has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_text has 119664 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_opc has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_noqrc has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_res has 32832 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_iprobe has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : metal2_diffprb has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : baspoly_drw has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : baspoly_pin has 0 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : psd_drw has 262396 polygons
+2026-12-03 11:25:06 +0000: Memory Usage (478504K) : nldb_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : digibnd_drw has 25942 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : via1_drw has 356780 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_pin has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_mask has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_filler has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_nofill has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_slit has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_text has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_opc has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_noqrc has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_res has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_iprobe has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backmetal1_diffprb has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : backpassiv_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : res_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : sram_drw has 20736 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : trans_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : ind_drw has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : ind_pin has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : ind_text has 0 polygons
+2026-12-03 11:25:07 +0000: Memory Usage (478504K) : salblock_drw has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : via2_drw has 265759 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_drw has 371780 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_pin has 95212 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_mask has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_filler has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_nofill has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_slit has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_text has 53676 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_opc has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_noqrc has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_res has 16480 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_iprobe has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : metal3_diffprb has 0 polygons
+2026-12-03 11:25:08 +0000: Memory Usage (478504K) : nwell_drw has 149394 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : nwell_pin has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : nbulay_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : nbulay_pin has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : nbulay_block has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : emwind_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : emwind_opc has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : deepco_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : deepco_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : mim_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : edgeseal_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : edgeseal_bound has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : substrate_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : substrate_text has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : dfpad_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : dfpad_pillar has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : dfpad_sbump has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : thickgateox_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : pldb_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : pwell_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : pwell_pin has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : pwell_block has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : ic_drw has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : via3_drw has 102870 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : metal4_drw has 46086 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : metal4_pin has 215 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : metal4_mask has 0 polygons
+2026-12-03 11:25:09 +0000: Memory Usage (478504K) : metal4_filler has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_nofill has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_slit has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_text has 109 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_opc has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_noqrc has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_res has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_iprobe has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal4_diffprb has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : heattrans_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : heatres_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : pempoly_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : fbe_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : empoly_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : ldmos_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : pbiwind_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : digisub_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : nodrc_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : text_drw has 204680 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : via4_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_drw has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_pin has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_mask has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_filler has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_nofill has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_slit has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_text has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_opc has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_noqrc has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_res has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_iprobe has 0 polygons
+2026-12-03 11:25:10 +0000: Memory Usage (478504K) : metal5_diffprb has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : radhard_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : memcap_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : varicap_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : flash_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : intbondvia_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : intbondmet_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : devbondvia_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : devbondmet_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : devtrench_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : redist_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : graphbot_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : graphtop_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : antvia1_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : antmetal2_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : graphcont_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : siwg_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : siwg_filler has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : siwg_nofill has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : sigrating_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : singrating_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : graphpas_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : emwind3_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : emwihv3_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : redbulay_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : smos_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : graphpad_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : polimide_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : polimide_pin has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_drw has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_pin has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_esd has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_diode has 176 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_tsv has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_iprobe has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_diffprb has 0 polygons
+2026-12-03 11:25:11 +0000: Memory Usage (478504K) : recog_pillar has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_sbump has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_otp has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_pdiode has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_mom has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_momf has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : recog_pcm has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : colopen_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmetal1_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmetal1_filler has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmetal1_nofill has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmetal1_slit has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmetal1_opc has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmet1l_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmet1l_filler has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmet1l_nofill has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmet1l_slit has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphmet1l_opc has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : extblock_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : nldd_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : pldd_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : next_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : pext_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : nexthv_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : pexthv_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : graphgate_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : sinwg_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : sinwg_filler has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : sinwg_nofill has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : mempad_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topvia1_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_drw has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_pin has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_mask has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_filler has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_nofill has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_slit has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_text has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_noqrc has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_res has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_iprobe has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : topmetal1_diffprb has 0 polygons
+2026-12-03 11:25:12 +0000: Memory Usage (478504K) : inldpwl_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : polyres_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : polyres_pin has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : vmim_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : nbulaycut_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : antmetal1_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topvia2_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_pin has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_mask has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_filler has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_nofill has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_slit has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_text has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_noqrc has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_res has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_iprobe has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : topmetal2_diffprb has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : snsring_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : sensor_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : snsarms_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : snscmosvia_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : colwind_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : flm_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : hafniumox_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : memvia_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : thinfilmres_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : rfmem_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_drw has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m2m3 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m2m4 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m2m5 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m2tm1 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m2tm2 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m3m4 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m3m5 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m3tm1 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m3tm2 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m4m5 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m4tm1 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m4tm2 has 0 polygons
+2026-12-03 11:25:13 +0000: Memory Usage (478504K) : norcx_m5tm1 has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m5tm2 has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_tm1tm2 has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m1sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m2sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m3sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m4sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_m5sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_tm1sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : norcx_tm2sub has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : snsbotvia_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : snstopvia_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : deepvia_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : fgetch_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : ctrgat_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : fgimp_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : emwihv_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : lbe_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : alcustop_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : nometfiller_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : prboundary_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange0_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange0_pin has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange0_text has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange1_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange1_pin has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange1_text has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange2_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange2_pin has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange2_text has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange3_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange3_pin has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange3_text has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange4_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange4_pin has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : exchange4_text has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : isonwell_drw has 0 polygons
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : Total no. of polygons in the design is 9733347
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : Loaded TECH DRC rules values from /home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/../../python/sg13cmos5l_pycell_lib/sg13cmos5l_tech_mod.json
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : Loaded default DRC rules values from /home/runner/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/../../../../../ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_tech_default.json
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) : The following rules values were missing in tech json and default values were used:
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - npn_ring
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - npn13G2_bR
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - npn13G2L_cR
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - npn13G2V_cR
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Sdiod_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Sdiod_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Sdiod_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Sdiod_e
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TV2_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TV2_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TV2_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TV2_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_bR
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_bR_w
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_bR_cr
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BPas_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BPas_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BPas_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_a1
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_e
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_f
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_g
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_size_x
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_size_y
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_space
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - TM2Fil_offset
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_a1
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_e
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_f
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_g
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_size_x
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_size_y
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_space
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - BM1Fil_offset
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_a
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_b
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_c
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_d
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_e
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_f
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_g
+2026-12-03 11:25:14 +0000: Memory Usage (478504K) :   - Mim_gR
+2026-12-03 11:25:15 +0000: Memory Usage (472704K) : Total area of the design is 1225257.0624 um^2.
+2026-12-03 11:25:15 +0000: Memory Usage (472704K) : The design dimensions are 1724.16 um * 710.64 um.
+2026-12-03 11:25:15 +0000: Memory Usage (472704K) : Starting general IHP-SG13CMOS5L derivations.
+2026-12-03 11:25:15 +0000: Memory Usage (472704K) : Starting Pwell derivations
+2026-12-03 11:25:16 +0000: Memory Usage (531688K) : Starting n-Activ derivations
+2026-12-03 11:25:18 +0000: Memory Usage (631400K) : Starting p-Activ derivations
+2026-12-03 11:25:21 +0000: Memory Usage (709112K) : Starting ptap derivations
+2026-12-03 11:25:22 +0000: Memory Usage (699760K) : Starting ntap derivations
+2026-12-03 11:25:24 +0000: Memory Usage (711948K) : Starting pact FET derivations
+2026-12-03 11:25:25 +0000: Memory Usage (700956K) : Starting nact FET derivations
+2026-12-03 11:25:27 +0000: Memory Usage (767672K) : Starting Gate derivations
+2026-12-03 11:25:28 +0000: Memory Usage (767672K) : Starting SVaricap general derivations
+2026-12-03 11:25:30 +0000: Memory Usage (786872K) : Starting cont/contbar general derivations
+2026-12-03 11:25:38 +0000: Memory Usage (1297728K) : Starting pad general derivations (TM1 top)
+2026-12-03 11:25:38 +0000: Memory Usage (1297728K) : Starting IHP-SG13CMOS5L DRC connectivity related derivations.
+2026-12-03 11:25:41 +0000: Memory Usage (1331568K) : Starting IHP-SG13CMOS5L DRC connectivity setup
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Starting IHP-SG13CMOS5L DRC rules.
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Running all FEOL rules
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Running all BEOL rules
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Running all PIN rules
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Running all FORBIDDEN rules
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Starting 5.1 NWell table
+2026-12-03 11:25:55 +0000: Memory Usage (1332080K) : Executing rule NW.b
+2026-12-03 11:25:58 +0000: Memory Usage (1379840K) : Executing rule NW.b1
+2026-12-03 11:25:59 +0000: Memory Usage (1379968K) : Executing rule NW.f1
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule NW.f1.digibnd
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Starting 5.2 PWell:block
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule PWB.e
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule PWB.e1
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule PWB.f
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule PWB.f1
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Starting 5.3 nBuLay table
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : nBuLay (32/0) is a FORBIDDEN layer in CMOS5L - skipping NBL rules
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Starting 5.5. Activ table
+2026-12-03 11:26:00 +0000: Memory Usage (1379968K) : Executing rule Act.a
+2026-12-03 11:26:02 +0000: Memory Usage (1385984K) : Executing rule Act.b
+2026-12-03 11:26:07 +0000: Memory Usage (1365280K) : Starting 5.6 Activ:filler table
+2026-12-03 11:26:07 +0000: Memory Usage (1365280K) : Tiling mode is enabled for Activ:filler table.
+2026-12-03 11:26:07 +0000: Memory Usage (1365280K) : Executing rule AFil.c1
+2026-12-03 11:26:09 +0000: Memory Usage (1417772K) : Executing rule AFil.c
+2026-12-03 11:26:16 +0000: Memory Usage (1421764K) : Executing rule AFil.d
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Skipping rule AFil.e (TRANS is forbidden in CMOS5L)
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Executing rule AFil.j
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : deep mode is enabled after Activ:filler table.
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Starting 5.7. ThickGateOx table
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Executing rule TGO.f
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Starting 5.8. GatPoly table
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Executing rule Gat.a
+2026-12-03 11:26:17 +0000: Memory Usage (1437764K) : Executing rule Gat.b
+2026-12-03 11:26:18 +0000: Memory Usage (1437764K) : Executing rule Gat.d
+2026-12-03 11:26:19 +0000: Memory Usage (1437764K) : Executing rule Gat.a1
+2026-12-03 11:26:21 +0000: Memory Usage (1442068K) : Executing rule Gat.a2
+2026-12-03 11:26:23 +0000: Memory Usage (1442324K) : Executing rule Gat.g
+2026-12-03 11:26:24 +0000: Memory Usage (1442324K) : Starting 5.9 GatPoly:filler
+2026-12-03 11:26:25 +0000: Memory Usage (1442324K) : Tiling mode is enabled for GatPoly:filler table.
+2026-12-03 11:26:25 +0000: Memory Usage (1442324K) : Executing rule GFil.d
+2026-12-03 11:26:36 +0000: Memory Usage (1467456K) : Executing rule GFil.e
+2026-12-03 11:26:36 +0000: Memory Usage (1467456K) : Executing rule GFil.i
+2026-12-03 11:26:36 +0000: Memory Usage (1467456K) : deep mode is enabled after GatPoly:filler table.
+2026-12-03 11:26:36 +0000: Memory Usage (1467456K) : Starting 5.10 pSD table
+2026-12-03 11:26:36 +0000: Memory Usage (1467456K) : Executing rule pSD.c1
+2026-12-03 11:26:41 +0000: Memory Usage (1513036K) : Starting 5.14. Cont table
+2026-12-03 11:26:42 +0000: Memory Usage (1513036K) : Executing rule Cnt.a
+2026-12-03 11:26:50 +0000: Memory Usage (1888204K) : Executing rule Cnt.b
+2026-12-03 11:26:56 +0000: Memory Usage (1832048K) : Executing rule Cnt.c
+2026-12-03 11:27:09 +0000: Memory Usage (1947120K) : Executing rule Cnt.c.digibnd
+2026-12-03 11:27:10 +0000: Memory Usage (1947248K) : Executing rule Cnt.c.SRAM
+2026-12-03 11:27:11 +0000: Memory Usage (1947376K) : Executing rule Cnt.d
+2026-12-03 11:27:12 +0000: Memory Usage (1947376K) : Executing rule Cnt.e
+2026-12-03 11:27:14 +0000: Memory Usage (1974768K) : Executing rule Cnt.g1
+2026-12-03 11:27:20 +0000: Memory Usage (1995632K) : Executing rule Cnt.g2
+2026-12-03 11:27:29 +0000: Memory Usage (2011248K) : Starting 5.15. ContBar table
+2026-12-03 11:27:29 +0000: Memory Usage (2011248K) : Executing rule CntB.b1
+2026-12-03 11:27:29 +0000: Memory Usage (2011248K) : Executing rule CntB.h1
+2026-12-03 11:27:30 +0000: Memory Usage (2011248K) : Starting 7.2 Latch-up table
+2026-12-03 11:27:30 +0000: Memory Usage (2011248K) : Executing rule LU.b
+2026-12-03 11:27:40 +0000: Memory Usage (2011172K) : Starting 5.16. Metal1 table
+2026-12-03 11:27:40 +0000: Memory Usage (2011172K) : Executing rule M1.a
+2026-12-03 11:27:47 +0000: Memory Usage (2011172K) : Executing rule M1.b
+2026-12-03 11:28:15 +0000: Memory Usage (2142136K) : Executing rule M1.e
+2026-12-03 11:28:26 +0000: Memory Usage (2142136K) : Executing rule M1.f
+2026-12-03 11:28:36 +0000: Memory Usage (2142136K) : Executing rule M1.g
+2026-12-03 11:28:37 +0000: Memory Usage (2142196K) : Executing rule M1.i
+2026-12-03 11:28:38 +0000: Memory Usage (2142236K) : Starting 5.17 Metaln table
+2026-12-03 11:28:38 +0000: Memory Usage (2142236K) : Executing rule M2.a
+2026-12-03 11:28:42 +0000: Memory Usage (2142236K) : Executing rule M2.b
+2026-12-03 11:28:50 +0000: Memory Usage (2111324K) : Executing rule M2.e
+2026-12-03 11:28:52 +0000: Memory Usage (2111324K) : Executing rule M2.f
+2026-12-03 11:28:53 +0000: Memory Usage (2111324K) : Executing rule M2.g
+2026-12-03 11:28:54 +0000: Memory Usage (2111284K) : Executing rule M2.i
+2026-12-03 11:28:55 +0000: Memory Usage (2111292K) : Executing rule M3.a
+2026-12-03 11:28:58 +0000: Memory Usage (2111292K) : Executing rule M3.b
+2026-12-03 11:29:01 +0000: Memory Usage (2122556K) : Executing rule M3.e
+2026-12-03 11:29:02 +0000: Memory Usage (2122556K) : Executing rule M3.f
+2026-12-03 11:29:03 +0000: Memory Usage (2122556K) : Executing rule M3.g
+2026-12-03 11:29:03 +0000: Memory Usage (2122556K) : Executing rule M3.i
+2026-12-03 11:29:04 +0000: Memory Usage (2122556K) : Executing rule M4.a
+2026-12-03 11:29:04 +0000: Memory Usage (2122556K) : Executing rule M4.b
+2026-12-03 11:29:05 +0000: Memory Usage (2122556K) : Executing rule M4.e
+2026-12-03 11:29:05 +0000: Memory Usage (2122556K) : Executing rule M4.f
+2026-12-03 11:29:05 +0000: Memory Usage (2122556K) : Executing rule M4.g
+2026-12-03 11:29:05 +0000: Memory Usage (2122556K) : Executing rule M4.i
+2026-12-03 11:29:06 +0000: Memory Usage (2122556K) : Starting 5.18 Metaln:filler table
+2026-12-03 11:29:06 +0000: Memory Usage (2122556K) : Tiling mode is enabled for Metaln:filler table.
+2026-12-03 11:29:06 +0000: Memory Usage (2122556K) : Executing rule M1Fil.c
+2026-12-03 11:29:09 +0000: Memory Usage (2164380K) : Executing rule M1Fil.a2
+2026-12-03 11:29:09 +0000: Memory Usage (2164380K) : Executing rule M2Fil.c
+2026-12-03 11:29:11 +0000: Memory Usage (2187368K) : Executing rule M2Fil.a2
+2026-12-03 11:29:11 +0000: Memory Usage (2187368K) : Executing rule M3Fil.c
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Executing rule M3Fil.a2
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Executing rule M4Fil.c
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Executing rule M4Fil.a2
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : deep mode is enabled after Metaln:filler table.
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Starting 5.19. Via1 table
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Starting 5.19. Via1 table derivations
+2026-12-03 11:29:12 +0000: Memory Usage (2187368K) : Executing rule V1.a
+2026-12-03 11:29:13 +0000: Memory Usage (2187368K) : Executing rule V1.b
+2026-12-03 11:29:13 +0000: Memory Usage (2187368K) : Executing rule V1.c
+2026-12-03 11:29:15 +0000: Memory Usage (2189288K) : Starting 5.20. Vian table
+2026-12-03 11:29:15 +0000: Memory Usage (2189288K) : Executing rule V2.a
+2026-12-03 11:29:16 +0000: Memory Usage (2189288K) : Executing rule V2.b
+2026-12-03 11:29:16 +0000: Memory Usage (2189416K) : Executing rule V2.c
+2026-12-03 11:29:18 +0000: Memory Usage (2136864K) : Executing rule V3.a
+2026-12-03 11:29:19 +0000: Memory Usage (2136864K) : Executing rule V3.b
+2026-12-03 11:29:19 +0000: Memory Usage (2136864K) : Executing rule V3.c
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Starting 5.21. TopVia1 table
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TV1.a
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TV1.b
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TV1.c
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TV1.d
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Starting 5.22. TopMetal1 table
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TM1.a
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TM1.b
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Starting 5.23 TopMetal1:filler table
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Tiling mode is enabled for TopMetal1:filler table.
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TM1Fil.c
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule TM1Fil.a1
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : deep mode is enabled after TopMetal1:filler table.
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Starting 5.27. Passiv table
+2026-12-03 11:29:20 +0000: Memory Usage (2148128K) : Executing rule Pas.a
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pas.b
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pas.c
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Starting 6.9 Pad table
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pad.m
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pad.fR_M1
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pad.fR_M2
+2026-12-03 11:29:21 +0000: Memory Usage (2148128K) : Executing rule Pad.fR_M3
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule Pad.fR_M4
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule Pad.fR_TM1
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule Pad.i
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Starting 6.10 Sealring table
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Tiling mode is enabled for Seal.l rule.
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule Seal.l
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : deep mode is enabled after Seal.l rule.
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule Seal.n
+2026-12-03 11:29:22 +0000: Memory Usage (2148128K) : Executing rule seal.b_metal1
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_metal2
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_metal3
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_metal4
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_topmetal1
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_activ
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule seal.b_psd
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Seal.k
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Seal.m
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Starting 7.3 Metal Slits table
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Slt.e1_M1
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Slt.e1_M2
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Slt.e1_M3
+2026-12-03 11:29:23 +0000: Memory Usage (2148128K) : Executing rule Slt.e1_M4
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule Slt.e1_TM1
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Starting 9.1. LBE table
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.a
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.b
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.b1
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.c
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.d
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule LBE.h
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Starting 7.4. PIN table
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule Pin.a
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule Pin.b
+2026-12-03 11:29:24 +0000: Memory Usage (2148128K) : Executing rule Pin.e
+2026-12-03 11:29:29 +0000: Memory Usage (2175648K) : Executing rule Pin.f_M2
+2026-12-03 11:29:29 +0000: Memory Usage (2175648K) : Executing rule Pin.f_M3
+2026-12-03 11:29:30 +0000: Memory Usage (2175648K) : Executing rule Pin.f_M4
+2026-12-03 11:29:30 +0000: Memory Usage (2175648K) : Executing rule Pin.g
+2026-12-03 11:29:30 +0000: Memory Usage (2175648K) : Starting 3.1. offgrid table
+2026-12-03 11:29:30 +0000: Memory Usage (2175648K) : Executing rule activ_drw_Offgrid
+2026-12-03 11:29:33 +0000: Memory Usage (2175648K) : Executing rule activ_mask_Offgrid
+2026-12-03 11:29:33 +0000: Memory Usage (2175648K) : Executing rule activ_filler_Offgrid
+2026-12-03 11:29:33 +0000: Memory Usage (2175648K) : Executing rule activ_opc_Offgrid
+2026-12-03 11:29:33 +0000: Memory Usage (2175648K) : Executing rule activ_iopc_Offgrid
+2026-12-03 11:29:33 +0000: Memory Usage (2175648K) : Executing rule gatpoly_drw_Offgrid
+2026-12-03 11:29:34 +0000: Memory Usage (2175648K) : Executing rule gatpoly_filler_Offgrid
+2026-12-03 11:29:34 +0000: Memory Usage (2175648K) : Executing rule gatpoly_opc_Offgrid
+2026-12-03 11:29:34 +0000: Memory Usage (2175648K) : Executing rule gatpoly_iopc_Offgrid
+2026-12-03 11:29:34 +0000: Memory Usage (2175648K) : Executing rule gatpoly_noqrc_Offgrid
+2026-12-03 11:29:35 +0000: Memory Usage (2175648K) : Executing rule cont_drw_Offgrid
+2026-12-03 11:29:58 +0000: Memory Usage (2255776K) : Executing rule cont_opc_Offgrid
+2026-12-03 11:29:58 +0000: Memory Usage (2255776K) : Executing rule nsd_drw_Offgrid
+2026-12-03 11:29:58 +0000: Memory Usage (2255776K) : Executing rule nsd_block_Offgrid
+2026-12-03 11:29:58 +0000: Memory Usage (2255776K) : Executing rule metal1_drw_Offgrid
+2026-12-03 11:30:05 +0000: Memory Usage (2255776K) : Executing rule metal1_mask_Offgrid
+2026-12-03 11:30:05 +0000: Memory Usage (2255776K) : Executing rule metal1_filler_Offgrid
+2026-12-03 11:30:05 +0000: Memory Usage (2255776K) : Executing rule metal1_slit_Offgrid
+2026-12-03 11:30:06 +0000: Memory Usage (2255776K) : Executing rule metal1_opc_Offgrid
+2026-12-03 11:30:06 +0000: Memory Usage (2255776K) : Executing rule metal1_noqrc_Offgrid
+2026-12-03 11:30:06 +0000: Memory Usage (2255776K) : Executing rule metal1_res_Offgrid
+2026-12-03 11:30:06 +0000: Memory Usage (2255776K) : Executing rule metal1_iprobe_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule metal1_diffprb_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule passiv_drw_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule passiv_pillar_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule passiv_sbump_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule passiv_pdl_Offgrid
+2026-12-03 11:30:07 +0000: Memory Usage (2255776K) : Executing rule metal2_drw_Offgrid
+2026-12-03 11:30:12 +0000: Memory Usage (2255776K) : Executing rule metal2_mask_Offgrid
+2026-12-03 11:30:12 +0000: Memory Usage (2255776K) : Executing rule metal2_filler_Offgrid
+2026-12-03 11:30:12 +0000: Memory Usage (2255776K) : Executing rule metal2_slit_Offgrid
+2026-12-03 11:30:13 +0000: Memory Usage (2255776K) : Executing rule metal2_opc_Offgrid
+2026-12-03 11:30:13 +0000: Memory Usage (2255776K) : Executing rule metal2_noqrc_Offgrid
+2026-12-03 11:30:13 +0000: Memory Usage (2255776K) : Executing rule metal2_res_Offgrid
+2026-12-03 11:30:14 +0000: Memory Usage (2255776K) : Executing rule metal2_iprobe_Offgrid
+2026-12-03 11:30:14 +0000: Memory Usage (2255776K) : Executing rule metal2_diffprb_Offgrid
+2026-12-03 11:30:14 +0000: Memory Usage (2255776K) : Executing rule psd_drw_Offgrid
+2026-12-03 11:30:18 +0000: Memory Usage (2255776K) : Executing rule via1_drw_Offgrid
+2026-12-03 11:30:20 +0000: Memory Usage (2263328K) : Executing rule salblock_drw_Offgrid
+2026-12-03 11:30:20 +0000: Memory Usage (2263328K) : Executing rule via2_drw_Offgrid
+2026-12-03 11:30:22 +0000: Memory Usage (2265844K) : Executing rule metal3_drw_Offgrid
+2026-12-03 11:30:24 +0000: Memory Usage (2264948K) : Executing rule metal3_mask_Offgrid
+2026-12-03 11:30:25 +0000: Memory Usage (2264948K) : Executing rule metal3_filler_Offgrid
+2026-12-03 11:30:25 +0000: Memory Usage (2264948K) : Executing rule metal3_slit_Offgrid
+2026-12-03 11:30:25 +0000: Memory Usage (2264308K) : Executing rule metal3_opc_Offgrid
+2026-12-03 11:30:25 +0000: Memory Usage (2264308K) : Executing rule metal3_noqrc_Offgrid
+2026-12-03 11:30:25 +0000: Memory Usage (2264308K) : Executing rule metal3_res_Offgrid
+2026-12-03 11:30:26 +0000: Memory Usage (2263924K) : Executing rule metal3_iprobe_Offgrid
+2026-12-03 11:30:26 +0000: Memory Usage (2263796K) : Executing rule metal3_diffprb_Offgrid
+2026-12-03 11:30:26 +0000: Memory Usage (2263796K) : Executing rule nwell_drw_Offgrid
+2026-12-03 11:30:28 +0000: Memory Usage (2263668K) : Executing rule pwell_drw_Offgrid
+2026-12-03 11:30:28 +0000: Memory Usage (2263668K) : Executing rule pwell_block_Offgrid
+2026-12-03 11:30:28 +0000: Memory Usage (2263668K) : Executing rule substrate_drw_Offgrid
+2026-12-03 11:30:28 +0000: Memory Usage (2263540K) : Executing rule via3_drw_Offgrid
+2026-12-03 11:30:29 +0000: Memory Usage (2263412K) : Executing rule metal4_drw_Offgrid
+2026-12-03 11:30:30 +0000: Memory Usage (2263412K) : Executing rule metal4_mask_Offgrid
+2026-12-03 11:30:30 +0000: Memory Usage (2263412K) : Executing rule metal4_filler_Offgrid
+2026-12-03 11:30:30 +0000: Memory Usage (2263412K) : Executing rule metal4_slit_Offgrid
+2026-12-03 11:30:31 +0000: Memory Usage (2263412K) : Executing rule metal4_opc_Offgrid
+2026-12-03 11:30:31 +0000: Memory Usage (2263412K) : Executing rule metal4_noqrc_Offgrid
+2026-12-03 11:30:31 +0000: Memory Usage (2263412K) : Executing rule metal4_res_Offgrid
+2026-12-03 11:30:31 +0000: Memory Usage (2263412K) : Executing rule metal4_iprobe_Offgrid
+2026-12-03 11:30:31 +0000: Memory Usage (2263412K) : Executing rule metal4_diffprb_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topvia1_drw_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topmetal1_drw_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topmetal1_mask_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topmetal1_filler_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topmetal1_slit_Offgrid
+2026-12-03 11:30:32 +0000: Memory Usage (2263412K) : Executing rule topmetal1_noqrc_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule topmetal1_res_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule topmetal1_iprobe_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule topmetal1_diffprb_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule thickgateox_drw_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule polyres_drw_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule antmetal1_drw_Offgrid
+2026-12-03 11:30:33 +0000: Memory Usage (2263412K) : Executing rule thinfilmres_drw_Offgrid
+2026-12-03 11:30:34 +0000: Memory Usage (2263412K) : Executing rule lbe_drw_Offgrid
+2026-12-03 11:30:34 +0000: Memory Usage (2263412K) : Executing rule prboundary_drw_Offgrid
+2026-12-03 11:30:34 +0000: Memory Usage (2263412K) : Starting 3.2. angle table
+2026-12-03 11:30:34 +0000: Memory Usage (2263412K) : Executing rule activ_drw_Acute
+2026-12-03 11:30:36 +0000: Memory Usage (2263412K) : Executing rule activ_pin_Acute
+2026-12-03 11:30:37 +0000: Memory Usage (2263412K) : Executing rule activ_mask_Acute
+2026-12-03 11:30:37 +0000: Memory Usage (2263412K) : Executing rule activ_filler_Acute
+2026-12-03 11:30:37 +0000: Memory Usage (2263412K) : Executing rule activ_nofill_Acute
+2026-12-03 11:30:37 +0000: Memory Usage (2263412K) : Executing rule activ_opc_Acute
+2026-12-03 11:30:38 +0000: Memory Usage (2263412K) : Executing rule activ_iopc_Acute
+2026-12-03 11:30:38 +0000: Memory Usage (2263412K) : Executing rule activ_noqrc_Acute
+2026-12-03 11:30:38 +0000: Memory Usage (2263412K) : Executing rule gatpoly_drw_Acute
+2026-12-03 11:30:38 +0000: Memory Usage (2263412K) : Executing rule gatpoly_pin_Acute
+2026-12-03 11:30:39 +0000: Memory Usage (2263412K) : Executing rule gatpoly_filler_Acute
+2026-12-03 11:30:39 +0000: Memory Usage (2263412K) : Executing rule gatpoly_nofill_Acute
+2026-12-03 11:30:39 +0000: Memory Usage (2263412K) : Executing rule gatpoly_opc_Acute
+2026-12-03 11:30:39 +0000: Memory Usage (2263412K) : Executing rule gatpoly_iopc_Acute
+2026-12-03 11:30:40 +0000: Memory Usage (2263412K) : Executing rule gatpoly_noqrc_Acute
+2026-12-03 11:30:40 +0000: Memory Usage (2263412K) : Executing rule cont_drw_Acute
+2026-12-03 11:30:55 +0000: Memory Usage (2263284K) : Executing rule cont_opc_Acute
+2026-12-03 11:30:55 +0000: Memory Usage (2263284K) : Executing rule nsd_drw_Acute
+2026-12-03 11:30:56 +0000: Memory Usage (2263284K) : Executing rule nsd_block_Acute
+2026-12-03 11:30:56 +0000: Memory Usage (2263284K) : Executing rule metal1_drw_Acute
+2026-12-03 11:31:02 +0000: Memory Usage (2263284K) : Executing rule metal1_pin_Acute
+2026-12-03 11:31:07 +0000: Memory Usage (2263284K) : Executing rule metal1_mask_Acute
+2026-12-03 11:31:07 +0000: Memory Usage (2263284K) : Executing rule metal1_filler_Acute
+2026-12-03 11:31:07 +0000: Memory Usage (2263284K) : Executing rule metal1_nofill_Acute
+2026-12-03 11:31:07 +0000: Memory Usage (2263284K) : Executing rule metal1_slit_Acute
+2026-12-03 11:31:08 +0000: Memory Usage (2263284K) : Executing rule metal1_opc_Acute
+2026-12-03 11:31:08 +0000: Memory Usage (2263284K) : Executing rule metal1_noqrc_Acute
+2026-12-03 11:31:08 +0000: Memory Usage (2263284K) : Executing rule metal1_res_Acute
+2026-12-03 11:31:08 +0000: Memory Usage (2263284K) : Executing rule metal1_iprobe_Acute
+2026-12-03 11:31:09 +0000: Memory Usage (2263284K) : Executing rule metal1_diffprb_Acute
+2026-12-03 11:31:09 +0000: Memory Usage (2263284K) : Executing rule passiv_drw_Acute
+2026-12-03 11:31:09 +0000: Memory Usage (2263284K) : Executing rule passiv_pin_Acute
+2026-12-03 11:31:09 +0000: Memory Usage (2263284K) : Executing rule passiv_pillar_Acute
+2026-12-03 11:31:09 +0000: Memory Usage (2263284K) : Executing rule passiv_sbump_Acute
+2026-12-03 11:31:10 +0000: Memory Usage (2263284K) : Executing rule passiv_pdl_Acute
+2026-12-03 11:31:10 +0000: Memory Usage (2263284K) : Executing rule metal2_drw_Acute
+2026-12-03 11:31:14 +0000: Memory Usage (2263284K) : Executing rule metal2_pin_Acute
+2026-12-03 11:31:15 +0000: Memory Usage (2263284K) : Executing rule metal2_mask_Acute
+2026-12-03 11:31:15 +0000: Memory Usage (2263284K) : Executing rule metal2_filler_Acute
+2026-12-03 11:31:16 +0000: Memory Usage (2263284K) : Executing rule metal2_nofill_Acute
+2026-12-03 11:31:16 +0000: Memory Usage (2263284K) : Executing rule metal2_slit_Acute
+2026-12-03 11:31:16 +0000: Memory Usage (2263284K) : Executing rule metal2_opc_Acute
+2026-12-03 11:31:16 +0000: Memory Usage (2263284K) : Executing rule metal2_noqrc_Acute
+2026-12-03 11:31:16 +0000: Memory Usage (2263284K) : Executing rule metal2_res_Acute
+2026-12-03 11:31:17 +0000: Memory Usage (2263284K) : Executing rule metal2_iprobe_Acute
+2026-12-03 11:31:17 +0000: Memory Usage (2263284K) : Executing rule metal2_diffprb_Acute
+2026-12-03 11:31:17 +0000: Memory Usage (2263284K) : Executing rule psd_drw_Acute
+2026-12-03 11:31:19 +0000: Memory Usage (2263284K) : Executing rule via1_drw_Acute
+2026-12-03 11:31:21 +0000: Memory Usage (2268868K) : Executing rule salblock_drw_Acute
+2026-12-03 11:31:21 +0000: Memory Usage (2266948K) : Executing rule via2_drw_Acute
+2026-12-03 11:31:23 +0000: Memory Usage (2267204K) : Executing rule metal3_drw_Acute
+2026-12-03 11:31:26 +0000: Memory Usage (2264900K) : Executing rule metal3_pin_Acute
+2026-12-03 11:31:27 +0000: Memory Usage (2264388K) : Executing rule metal3_mask_Acute
+2026-12-03 11:31:27 +0000: Memory Usage (2264004K) : Executing rule metal3_filler_Acute
+2026-12-03 11:31:27 +0000: Memory Usage (2264004K) : Executing rule metal3_nofill_Acute
+2026-12-03 11:31:27 +0000: Memory Usage (2263748K) : Executing rule metal3_slit_Acute
+2026-12-03 11:31:27 +0000: Memory Usage (2263748K) : Executing rule metal3_opc_Acute
+2026-12-03 11:31:28 +0000: Memory Usage (2263748K) : Executing rule metal3_noqrc_Acute
+2026-12-03 11:31:28 +0000: Memory Usage (2263620K) : Executing rule metal3_res_Acute
+2026-12-03 11:31:28 +0000: Memory Usage (2263620K) : Executing rule metal3_iprobe_Acute
+2026-12-03 11:31:29 +0000: Memory Usage (2263620K) : Executing rule metal3_diffprb_Acute
+2026-12-03 11:31:29 +0000: Memory Usage (2263620K) : Executing rule nwell_drw_Acute
+2026-12-03 11:31:30 +0000: Memory Usage (2263492K) : Executing rule nwell_pin_Acute
+2026-12-03 11:31:30 +0000: Memory Usage (2263492K) : Executing rule pwell_drw_Acute
+2026-12-03 11:31:31 +0000: Memory Usage (2263492K) : Executing rule pwell_pin_Acute
+2026-12-03 11:31:31 +0000: Memory Usage (2263492K) : Executing rule pwell_block_Acute
+2026-12-03 11:31:31 +0000: Memory Usage (2263492K) : Executing rule substrate_drw_Acute
+2026-12-03 11:31:31 +0000: Memory Usage (2263492K) : Executing rule via3_drw_Acute
+2026-12-03 11:31:32 +0000: Memory Usage (2263492K) : Executing rule metal4_drw_Acute
+2026-12-03 11:31:33 +0000: Memory Usage (2263492K) : Executing rule metal4_pin_Acute
+2026-12-03 11:31:33 +0000: Memory Usage (2263492K) : Executing rule metal4_mask_Acute
+2026-12-03 11:31:34 +0000: Memory Usage (2263492K) : Executing rule metal4_filler_Acute
+2026-12-03 11:31:34 +0000: Memory Usage (2263492K) : Executing rule metal4_nofill_Acute
+2026-12-03 11:31:34 +0000: Memory Usage (2263492K) : Executing rule metal4_slit_Acute
+2026-12-03 11:31:34 +0000: Memory Usage (2263492K) : Executing rule metal4_opc_Acute
+2026-12-03 11:31:34 +0000: Memory Usage (2263492K) : Executing rule metal4_noqrc_Acute
+2026-12-03 11:31:35 +0000: Memory Usage (2263492K) : Executing rule metal4_res_Acute
+2026-12-03 11:31:35 +0000: Memory Usage (2263492K) : Executing rule metal4_iprobe_Acute
+2026-12-03 11:31:35 +0000: Memory Usage (2263492K) : Executing rule metal4_diffprb_Acute
+2026-12-03 11:31:35 +0000: Memory Usage (2263492K) : Executing rule topvia1_drw_Acute
+2026-12-03 11:31:35 +0000: Memory Usage (2263492K) : Executing rule topmetal1_drw_Acute
+2026-12-03 11:31:36 +0000: Memory Usage (2263492K) : Executing rule topmetal1_pin_Acute
+2026-12-03 11:31:36 +0000: Memory Usage (2263492K) : Executing rule topmetal1_mask_Acute
+2026-12-03 11:31:36 +0000: Memory Usage (2263492K) : Executing rule topmetal1_filler_Acute
+2026-12-03 11:31:36 +0000: Memory Usage (2263492K) : Executing rule topmetal1_nofill_Acute
+2026-12-03 11:31:36 +0000: Memory Usage (2263492K) : Executing rule topmetal1_slit_Acute
+2026-12-03 11:31:37 +0000: Memory Usage (2263492K) : Executing rule topmetal1_noqrc_Acute
+2026-12-03 11:31:37 +0000: Memory Usage (2263492K) : Executing rule topmetal1_res_Acute
+2026-12-03 11:31:37 +0000: Memory Usage (2263492K) : Executing rule topmetal1_iprobe_Acute
+2026-12-03 11:31:37 +0000: Memory Usage (2263492K) : Executing rule topmetal1_diffprb_Acute
+2026-12-03 11:31:37 +0000: Memory Usage (2263492K) : Executing rule thickgateox_drw_Acute
+2026-12-03 11:31:38 +0000: Memory Usage (2263492K) : Executing rule polyres_drw_Acute
+2026-12-03 11:31:38 +0000: Memory Usage (2263492K) : Executing rule polyres_pin_Acute
+2026-12-03 11:31:38 +0000: Memory Usage (2263492K) : Executing rule antmetal1_drw_Acute
+2026-12-03 11:31:38 +0000: Memory Usage (2263492K) : Executing rule thinfilmres_drw_Acute
+2026-12-03 11:31:38 +0000: Memory Usage (2263492K) : Executing rule lbe_drw_Acute
+2026-12-03 11:31:39 +0000: Memory Usage (2263492K) : Executing rule prboundary_drw_Acute
+2026-12-03 11:31:39 +0000: Memory Usage (2263492K) : Executing rule cont_drw_Angle90
+2026-12-03 11:32:16 +0000: Memory Usage (3646088K) : Executing rule via1_drw_Angle90
+2026-12-03 11:32:18 +0000: Memory Usage (3192200K) : Executing rule via2_drw_Angle90
+2026-12-03 11:32:19 +0000: Memory Usage (3192200K) : Executing rule via3_drw_Angle90
+2026-12-03 11:32:20 +0000: Memory Usage (3192200K) : Executing rule topvia1_drw_Angle90
+2026-12-03 11:32:21 +0000: Memory Usage (3192200K) : Executing rule gatpoly_drw_Angle45
+2026-12-03 11:32:23 +0000: Memory Usage (3192200K) : Executing rule activ_drw_Angle45
+2026-12-03 11:32:33 +0000: Memory Usage (3153292K) : Executing rule metal1_drw_Angle45
+2026-12-03 11:33:06 +0000: Memory Usage (3153144K) : Executing rule metal2_drw_Angle45
+2026-12-03 11:33:21 +0000: Memory Usage (3097028K) : Executing rule metal3_drw_Angle45
+2026-12-03 11:33:29 +0000: Memory Usage (3097088K) : Executing rule metal4_drw_Angle45
+2026-12-03 11:33:30 +0000: Memory Usage (3097088K) : Executing rule topmetal1_drw_Angle45
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Starting 3.2. FORBIDDEN table
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.biwind
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.pemwind
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.baspoly
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.deepco
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.pempoly
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.empoly
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.ldmos
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.pbiwind
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.nodrc
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.flash
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule forbidden.colwind
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Starting 3.2. CMOS5L FORBIDDEN layers check
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.Metal5
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.Metal5.filler
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.Via4
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.TopMetal2
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.TopMetal2.filler
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.TopVia2
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.TRANS
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.nBuLay
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.MIM
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : Executing rule CMOS5L.FORB.Vmim
+2026-12-03 11:33:31 +0000: Memory Usage (3097088K) : KLayout DRC run for tables 'main' completed in 508.21 seconds

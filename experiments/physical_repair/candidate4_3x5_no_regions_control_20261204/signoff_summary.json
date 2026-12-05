@@ -1,0 +1,415 @@
+{
+  "job_id": "3016831",
+  "terminal_state": "FAILED",
+  "exit_code": "2:0",
+  "flow": "LibreLane 3.1.0.dev3 classic; IHP SG13CMOS5L; exact no-region control config",
+  "run_directory": "/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204/src/runs/current3x5_no_regions_control",
+  "config_sha256": "18d3f1ab41f227da2e012434915384d04bdaf9e7dc81e9c72ecbf8ed45885d61",
+  "gds": {
+    "path": "/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204/src/runs/current3x5_no_regions_control/final/gds/tt_um_protocol_emulator.gds",
+    "sha256": "b60ef6e735bd3dd53ac83847969c54c4eecb58dc89caf9fe5b69f3f2f30d8a22",
+    "bytes": 37270704
+  },
+  "key_metrics": {
+    "stdcell_area_um2": 552247,
+    "sram_macro_area_um2": 98838.5,
+    "final_routed_wirelength_um": 2059674,
+    "final_routed_vias": 284749,
+    "grt_total_overflow_units": 28,
+    "detailed_route_drc_errors": 0,
+    "klayout_drc_errors": 0,
+    "magic_drc_errors": 4,
+    "lvs_errors": 0,
+    "illegal_overlap_findings": 22,
+    "antenna_violating_nets": 3,
+    "antenna_violating_pins": 3,
+    "max_fanout_violations_all_corners": 1,
+    "max_slew_violations": 0,
+    "max_cap_violations": 0,
+    "setup_slack_slow_ns": 0.7806431277914477,
+    "hold_slack_fast_ns": 0.25471081520459354,
+    "setup_violations_all_corners": 0,
+    "hold_violations_all_corners": 0
+  },
+  "blockers": {
+    "magic_drc": "4 M3.f spacings: Metal3 >10 um, runlength >10 um, spacing <120 um; coordinates are in reports/drc.magic.rpt",
+    "antenna": "3 violating nets and 3 pins after antenna diode repair",
+    "fanout": "fanout4157/X has fanout 13 against limit 8 (slack -5)",
+    "global_route": "28 overflow units remain (M2 5, M3 18, M4 5)",
+    "overlap": "22 Magic illegal-overlap findings; ERROR_ON_ILLEGAL_OVERLAPS=0, so the gate was disabled",
+    "ir": "VSRC_LOC_FILES unset; IR-drop evidence is unqualified",
+    "antenna_nets": [
+      "fabric.memory.bank1.ram.pin.in[18].ff.d",
+      "net401",
+      "net11299"
+    ],
+    "antenna_classification": "One reported net is the bank1 SRAM pin input bit 18; the other two remain generic synthesized nets pending endpoint/root-cause tracing.",
+    "fanout_classification": "Final DEF net net4157 is driven by fanout4157/X in the shared config data path and has fanout 13 against limit 8: five config-latch D sinks across cells 2 and 14, six ANTENNA diode inputs, and two buffer inputs. Thus the final antenna ECO loading materially contributes to this fanout finding; assess antenna-diode topology and buffer-tree repair together before RTL changes.",
+    "magic_drc_location_classification": "All four M3.f markers exactly overlap four routed, constant-low SRAM BIST nets from a macro input to a tie-low cell: bank0 A_BIST_EN/net5173 (21.80 um Metal3), bank0 A_BIST_ADDR[4]/net5150 (14.62 um), bank1 A_BIST_WEN/net5207 (21.92 um), and bank1 A_BIST_ADDR[4]/net5181 (32.38 um). These are top-level routed M3 paths under the SRAM bottom edge, not SRAM-internal polygons. A matched no-region trial relocates only their four tie cells near the associated pins.",
+    "fanout_evidence": "Exact endpoints are preserved in final/def/tt_um_protocol_emulator.def, net net4157. The load breakdown is a DEF endpoint count, not an independent electrical simulation."
+  },
+  "passes": {
+    "detailed_route_drc": 0,
+    "klayout_drc": 0,
+    "lvs": 0,
+    "setup_violations": 0,
+    "hold_violations": 0,
+    "max_slew": 0,
+    "max_capacitance": 0
+  },
+  "fatal_failure": "LibreLane terminated at deferred Checker.MagicDRC because 4 Magic DRC errors were found.",
+  "report_hashes": {
+    "71-magic-drc/reports/drc.magic.rpt": "19e58154a174fb6f06282cd6d4e0159c9ad1b38ed9c1ba1f60b523376f9c33fa",
+    "53-openroad-detailedrouting/tt_um_protocol_emulator.drc.xml": "acd5e12a14769b63414aee164ee605abd38e7d0e02944f109837f7e148605b51",
+    "55-openroad-checkantennas-1/reports/antenna.rpt": "c07ff8ebde27233c68c31a659f1a7bd428a9e12a894dba8babe75fcb8a7594c7",
+    "final/metrics.json": "2376682708b46913a5a49308c42a6430e7c3b824d486ff8f44077bb9fb222fcd"
+  },
+  "interpretation": "No-region guidance restores P10-identical DPL and near-P10 GRT, but the resulting candidate still has explicit antenna, fanout, GRT-overflow, Magic DRC, PDN and overlap findings. It is not tapeout-ready.",
+  "resolved_intermediate_findings": {
+    "pdn_pre_extension": {
+      "initial_warning": "GeneratePDN reports PSM-0069 connectivity failures on VPWR and VGND; SRAM VDD/VDDARRAY/VSS pins and M4 shapes are unconnected",
+      "resolution": "Project.ExtendPowerStripes rewrites SRAM-crossing rails and runs a post-extension OpenROAD check_power_grid connectivity check on the saved ODB. That check reports all shapes on VPWR and VGND connected; the step state records zero power-grid violations on both nets and overall.",
+      "gate_enabled": true,
+      "evidence": {
+        "check_log": "/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204/src/runs/current3x5_no_regions_control/22-project-extendpowerstripes/post-extend-pdn-check.log",
+        "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b",
+        "state_out": "/scratch/wzhang20/eda/candidate4_3x5_no_regions_control_20261204/src/runs/current3x5_no_regions_control/22-project-extendpowerstripes/state_out.json",
+        "odb_sha256": "c254f7da0698ecfb63a93bed97aac4f4480da2bf6d7b20027740c24c094437ae"
+      }
+    }
+  },
+  "magic_drc_net_evidence": {
+    "method": "Matched each Magic DRC coordinate box to final GDS Metal3 layer 30/0 and final DEF routed segments; connected SRAM macro port and tie-cell endpoints read from DEF.",
+    "final_gds_sha256": "b60ef6e735bd3dd53ac83847969c54c4eecb58dc89caf9fe5b69f3f2f30d8a22",
+    "nets": [
+      {
+        "bank": 0,
+        "sram_pin": "A_BIST_EN",
+        "net": "net5173",
+        "magic_marker_um": [
+          51.46,
+          80.54,
+          73.06,
+          80.74
+        ],
+        "m3_route_bbox_um": [
+          51.36,
+          80.54,
+          73.16,
+          80.74
+        ],
+        "route_length_um": 21.8,
+        "tie_cell": "fabric.memory.bank0.ram.sram_5174",
+        "tie_origin_um": [
+          49.92,
+          75.6
+        ],
+        "trial_tie_origin_um": [
+          72.0,
+          71.82
+        ],
+        "orientation": "FS",
+        "odb_tie_instance_id": "_55894_"
+      },
+      {
+        "bank": 0,
+        "sram_pin": "A_BIST_ADDR[4]",
+        "net": "net5150",
+        "magic_marker_um": [
+          82.44,
+          80.54,
+          96.86,
+          80.74
+        ],
+        "m3_route_bbox_um": [
+          82.34,
+          80.54,
+          96.96,
+          80.74
+        ],
+        "route_length_um": 14.62,
+        "tie_cell": "fabric.memory.bank0.ram.sram_5151",
+        "tie_origin_um": [
+          96.48,
+          75.6
+        ],
+        "trial_tie_origin_um": [
+          81.6,
+          71.82
+        ],
+        "orientation": "S",
+        "odb_tie_instance_id": "_55871_"
+      },
+      {
+        "bank": 1,
+        "sram_pin": "A_BIST_WEN",
+        "net": "net5207",
+        "magic_marker_um": [
+          1624.9,
+          80.54,
+          1646.62,
+          80.74
+        ],
+        "m3_route_bbox_um": [
+          1624.8,
+          80.54,
+          1646.72,
+          80.74
+        ],
+        "route_length_um": 21.92,
+        "tie_cell": "fabric.memory.bank1.ram.sram_5208",
+        "tie_origin_um": [
+          1623.36,
+          71.82
+        ],
+        "trial_tie_origin_um": [
+          1645.92,
+          75.6
+        ],
+        "orientation": "N",
+        "odb_tie_instance_id": "_55928_"
+      },
+      {
+        "bank": 1,
+        "sram_pin": "A_BIST_ADDR[4]",
+        "net": "net5181",
+        "magic_marker_um": [
+          1653.96,
+          80.54,
+          1686.14,
+          80.74
+        ],
+        "m3_route_bbox_um": [
+          1653.86,
+          80.54,
+          1686.24,
+          80.74
+        ],
+        "route_length_um": 32.38,
+        "tie_cell": "fabric.memory.bank1.ram.sram_5182",
+        "tie_origin_um": [
+          1686.24,
+          71.82
+        ],
+        "trial_tie_origin_um": [
+          1654.56,
+          75.6
+        ],
+        "orientation": "FN",
+        "odb_tie_instance_id": "_55902_"
+      }
+    ],
+    "trial": {
+      "first_job": "3018129",
+      "first_attempt_disposition": "failed before physical design because hierarchical names were not present in synthesized ODB",
+      "retry_job": "3018170",
+      "retry_config_sha256": "b64d3337a0859f03974c35ee017ea1c93451a43fd1085d5c1a3ba8be7767dd30",
+      "retry_script_sha256": "fc2c421b2505a547162b36c6e2ffa52dbef64bd802f0e693ab1c314dcd82e837",
+      "retry_status": "v5 job 3018213 FAILED at DetailedPlacement: the four targeted tie locations each overlap a fixed SRAM delay gate; DPL reports 4 overlap and 4 padding violations. The direct helper replay passed, but full PNR did not. Nearby unoccupied legal slots are no closer to the pin anchors than the original tie positions, so pursue M3 route avoidance or a joint local SRAM-pin placement change.",
+      "attempts": [
+        {
+          "job_id": "3018129",
+          "config_sha256": "b0f16716ba6158ec2de80842d2ef8b16ed54c07192f72cb79a01ca1153db1679",
+          "disposition": "failed before physical design: hierarchical tie names are absent in synthesized ODB"
+        },
+        {
+          "job_id": "3018145",
+          "config_sha256": "2394817e8fe57d2cdbb904799e06dc98e33068ff07f12b070d9a834d7181cc36",
+          "disposition": "transient ODB IDs placed before repair, then recreated under hierarchy names; second manual-placement/firm step rejected the vanished transient IDs"
+        },
+        {
+          "job_id": "3018170",
+          "config_sha256": "b64d3337a0859f03974c35ee017ea1c93451a43fd1085d5c1a3ba8be7767dd30",
+          "script_sha256": "fc2c421b2505a547162b36c6e2ffa52dbef64bd802f0e693ab1c314dcd82e837",
+          "mesh_plugin_sha256": "1cda83cb5a39f520376752229331fa3a0786f8aed4321f40ffeb4c87177864a3",
+          "firm_helper_sha256": "761c154330bc042ad9523e650d7d935242d1479e0507b9dc0a49e298eb1d0051",
+          "disposition": "failed at stage 39: LibreLane invoked built-in manual-global-placement with transient IDs after tie recreation; custom post-repair relocation/firm helper did not execute; no DPL/route/signoff result"
+        },
+        {
+          "job_id": "3018198",
+          "config_sha256": "ade10dc1ea2059fd54acf26b7f8bedc8460bc394c910b538f4a607513a594240",
+          "script_sha256": "f752e431affc39fb1f6a527e8406b7ad5f1fb148528a70801496b1a151909e90",
+          "mesh_plugin_sha256": "1cda83cb5a39f520376752229331fa3a0786f8aed4321f40ffeb4c87177864a3",
+          "firm_helper_sha256": "761c154330bc042ad9523e650d7d935242d1479e0507b9dc0a49e298eb1d0051",
+          "disposition": "failed during Project.FirmManualPlacements command construction: SRAM_BIST_TIE_PLACEMENTS contained Decimal coordinates not supported by json.dumps; flow dispatch itself worked, no DPL/route/signoff result"
+        },
+        {
+          "job_id": "3018213",
+          "config_sha256": "ade10dc1ea2059fd54acf26b7f8bedc8460bc394c910b538f4a607513a594240",
+          "script_sha256": "afef852c0ab69e37f5841ba89eb4b401cb5873c1133b2283cb8769fe937e9399",
+          "mesh_plugin_sha256": "811a8622342baf6f714b07741d94da1b30d33f806041474c68d3e8fcff3f776c",
+          "firm_helper_sha256": "761c154330bc042ad9523e650d7d935242d1479e0507b9dc0a49e298eb1d0051",
+          "disposition": "failed at DetailedPlacement: four trial tie cells overlap fixed SRAM delay cells; DPL-0005 and DPL-0011 each count 4 violations; no DPL/route/signoff result"
+        }
+      ],
+      "latest_checkpoint": {
+        "observed_at": "2026-12-04 10:29:28 UTC",
+        "job_id": "3018213",
+        "status": "FAILED",
+        "stage": "40-openroad-detailedplacement",
+        "error": "DPL-0005 overlap check failed (4), DPL-0011 padding check failed (4); DPL-0033",
+        "dpl_log": "/scratch/wzhang20/eda/candidate4_3x5_sram_tie_locality_v5_20261204/src/runs/current3x5_sram_tie_locality_v5/40-openroad-detailedplacement/openroad-detailedplacement.log",
+        "disposition": "No DPL/routing/signoff result."
+      },
+      "helper_replay": {
+        "purpose": "Validate Project.FirmManualPlacements directly against the actual v4 post-RepairDesignPostGPL ODB, independent of the v5 full flow.",
+        "input_odb": "/scratch/wzhang20/eda/candidate4_3x5_sram_tie_locality_v4_20261204/src/runs/current3x5_sram_tie_locality_v4/38-openroad-repairdesignpostgpl/tt_um_protocol_emulator.odb",
+        "input_odb_sha256": "dfa98982ec0a7a6792fe57b1435aa1e4cc5bf88ed121d8759b8a0717c958022c",
+        "helper_sha256": "761c154330bc042ad9523e650d7d935242d1479e0507b9dc0a49e298eb1d0051",
+        "plugin_sha256": "811a8622342baf6f714b07741d94da1b30d33f806041474c68d3e8fcff3f776c",
+        "result": "OpenROAD helper exited 0; output reports 396 durable placements FIRM and 4 recreated SRAM BIST ties relocated and FIRM.",
+        "output_def": "/scratch/wzhang20/eda/candidate4_3x5_sram_tie_helper_replay_20261204/out.def",
+        "output_def_sha256": "f74af4f66afc987480e68c6477b1c71defaf1b59891006fada0d4c871972f012",
+        "output_odb": "/scratch/wzhang20/eda/candidate4_3x5_sram_tie_helper_replay_20261204/out.odb",
+        "output_odb_sha256": "a56c9bdd219135c3ddfc87b353a3208b8768400e4a4df3888723a8019762e165",
+        "ties": [
+          {
+            "instance": "fabric.memory.bank0.ram.sram_5174",
+            "net": "net5173",
+            "location_um": [
+              72.0,
+              71.82
+            ],
+            "def_status": "FIXED"
+          },
+          {
+            "instance": "fabric.memory.bank0.ram.sram_5151",
+            "net": "net5150",
+            "location_um": [
+              81.6,
+              71.82
+            ],
+            "def_status": "FIXED"
+          },
+          {
+            "instance": "fabric.memory.bank1.ram.sram_5182",
+            "net": "net5181",
+            "location_um": [
+              1654.56,
+              75.6
+            ],
+            "def_status": "FIXED"
+          },
+          {
+            "instance": "fabric.memory.bank1.ram.sram_5208",
+            "net": "net5207",
+            "location_um": [
+              1645.92,
+              75.6
+            ],
+            "def_status": "FIXED"
+          }
+        ],
+        "scope_limit": "This helper replay does not evaluate legalization interactions, routing, Magic DRC, antenna, fanout, congestion, LVS, timing, or signoff. The matched v5 full PNR run remains necessary."
+      },
+      "v5_dpl_conflicts": [
+        {
+          "tie": "fabric.memory.bank0.ram.sram_5151",
+          "tie_xy_um": [
+            81.6,
+            71.82
+          ],
+          "overlap": "fabric.memory.bank0.ram.pin.in\\[13\\].dly.g\\[7\\].d",
+          "fixed_xy_um": [
+            79.68,
+            71.82
+          ]
+        },
+        {
+          "tie": "fabric.memory.bank0.ram.sram_5174",
+          "tie_xy_um": [
+            72.0,
+            71.82
+          ],
+          "overlap": "fabric.memory.bank0.ram.pin.in\\[9\\].dly.g\\[7\\].d",
+          "fixed_xy_um": [
+            70.08,
+            71.82
+          ]
+        },
+        {
+          "tie": "fabric.memory.bank1.ram.sram_5182",
+          "tie_xy_um": [
+            1654.56,
+            75.6
+          ],
+          "overlap": "fabric.memory.bank1.ram.pin.in\\[11\\].dly.g\\[7\\].d",
+          "fixed_xy_um": [
+            1652.64,
+            75.6
+          ]
+        },
+        {
+          "tie": "fabric.memory.bank1.ram.sram_5208",
+          "tie_xy_um": [
+            1645.92,
+            75.6
+          ],
+          "overlap": "fabric.memory.bank1.ram.pin.in\\[20\\].dly.g\\[7\\].d",
+          "fixed_xy_um": [
+            1644.0,
+            75.6
+          ]
+        }
+      ],
+      "tie_site_screen": "DEF component screening finds no unoccupied legal site closer to each target pin anchor than its original tie placement in rows y=56.70..75.60 um; the proposed near-pin placements coincide with fixed SRAM delay-gate footprints. The four target ties must not be moved to those overlapping locations."
+    }
+  },
+  "m3_bist_route_avoidance": {
+    "control_job": "3016831",
+    "trial_job": "3018290",
+    "status": "RUNNING on tri0812 in stage 46 global routing; extra overflow-removal iteration 27/50 at last check. Stage-44 post-CTS metrics exactly match control; routed result pending.",
+    "config": "config_bist_m3_blockage.json",
+    "config_sha256": "61f6c4fc2ad3aa84234e56ff2556295f24c8bad53b358d04614a59163de51770",
+    "script": "run_bist_m3_blockage.sbatch",
+    "script_sha256": "e51e6d7b8feb0a833dc98459a39ce13be672388c00cbd683ecc2d7de17c7ac42",
+    "manifest": "m3_bist_route_avoidance_manifest.json",
+    "changed_config_keys": [
+      "ROUTING_OBSTRUCTIONS"
+    ],
+    "added_metal3_blockages_um": [
+      [
+        51.0,
+        80.2,
+        73.5,
+        81.0
+      ],
+      [
+        81.84,
+        80.2,
+        97.46,
+        81.0
+      ],
+      [
+        1624.3,
+        80.2,
+        1647.22,
+        81.0
+      ],
+      [
+        1653.36,
+        80.2,
+        1686.74,
+        81.0
+      ]
+    ],
+    "rationale": "BIST macro input pins are on Metal2. Local M3 obstructions cover only the long M3 route spans implicated by Magic M3.f, testing whether PNR routes the trunks on another available layer.",
+    "physical_result": "pending",
+    "latest_checkpoint": {
+      "observed_at": "2026-12-04 current check",
+      "stage": "46-openroad-globalrouting",
+      "scheduler_state": "RUNNING on tri0812",
+      "extra_overflow_iteration": "27/50",
+      "stage44_postcts_match": "exact area, estimated wirelength and violation count match control"
+    },
+    "stage_metrics": {
+      "stage43_timing": "Exact match to control at pre-postCTS repair: setup WNS/TNS/violations 0/0/0; hold WNS/TNS/violations -0.0811654 ns/-0.345246 ns/11.",
+      "stage44_postcts": {
+        "area_stdcell_um2": 545900,
+        "estimated_wirelength_um": 1784160,
+        "design_violations": 0,
+        "comparison": "Exact match to control stage 44."
+      }
+    }
+  }
+}

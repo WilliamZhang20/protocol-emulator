@@ -1,0 +1,104 @@
+{
+  "source": "magic_drc.rpt",
+  "source_sha256": "030f1dff226f86e7f8b938bc270c10717d476a96e629dd1a3ceadaca1506782c",
+  "reported_total": 116192,
+  "parsed_coordinate_records": 116192,
+  "classification": "rule-name and coordinate-bounds inventory only; not physical attribution, waiver, or signoff disposition",
+  "rule_buckets": [
+    {
+      "rule": "Metal2 minimum area < 5760 (M2.d)",
+      "coordinate_records": 61440,
+      "bbox_um": [
+        5.295,
+        128.175,
+        1718.865,
+        415.725
+      ]
+    },
+    {
+      "rule": "Can't overlap those layers",
+      "coordinate_records": 51916,
+      "bbox_um": [
+        3.06,
+        93.75,
+        1721.1,
+        417.22
+      ]
+    },
+    {
+      "rule": "Extension of tie diffusion beyond tie contact < 6.0um (LU.d, LU.d1)",
+      "coordinate_records": 1156,
+      "bbox_um": [
+        4.23,
+        126.68,
+        1719.93,
+        417.22
+      ]
+    },
+    {
+      "rule": "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)",
+      "coordinate_records": 902,
+      "bbox_um": [
+        2.92,
+        127.225,
+        1721.24,
+        416.945
+      ]
+    },
+    {
+      "rule": "This layer can't abut or partially overlap between subcells",
+      "coordinate_records": 576,
+      "bbox_um": [
+        9.985,
+        93.82,
+        1714.175,
+        414.795
+      ]
+    },
+    {
+      "rule": "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)",
+      "coordinate_records": 148,
+      "bbox_um": [
+        3.2,
+        126.75,
+        1720.96,
+        417.15
+      ]
+    },
+    {
+      "rule": "N-diffusion overlap of N-diffusion contact < 14 (Cnt.c)",
+      "coordinate_records": 54,
+      "bbox_um": [
+        79.045,
+        101.57,
+        1667.555,
+        103.03
+      ]
+    }
+  ],
+  "spatial_attribution": {
+    "method": "each Magic-reported rectangle fully contained in the DEF/LEF bounding box of one SRAM macro",
+    "macro_bboxes_um": [
+      [
+        2.88,
+        81,
+        149.76,
+        417.46
+      ],
+      [
+        1574.4,
+        81,
+        1721.28,
+        417.46
+      ]
+    ],
+    "records_inside_macro_bbox": [
+      58096,
+      58096
+    ],
+    "records_outside_or_crossing_macro_bbox": 0,
+    "def_sha256": "ed1f058ba18c1bdf1f55e7e99bb723a3093b2e86fec63ca6dc23e8bb96657994",
+    "macro_lef_sha256": "ec006287efd6f79adf6cbeb4b471367a211914ef6fab13d50065065722594f11",
+    "qualification": "geometric containment only; does not identify foundry waiver status or prove deck applicability"
+  }
+}

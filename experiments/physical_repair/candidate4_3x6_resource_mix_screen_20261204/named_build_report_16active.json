@@ -1,0 +1,436 @@
+{
+  "contract": "mesh_3x6_sh3tc7_io2_logic3_crc_none_T2",
+  "kind_map_row_major": [
+    "logic",
+    "timer",
+    "timer",
+    "timer",
+    "timer",
+    "none",
+    "timer",
+    "crc",
+    "shifter",
+    "timer",
+    "shifter",
+    "io",
+    "io",
+    "shifter",
+    "none",
+    "logic",
+    "timer",
+    "logic"
+  ],
+  "standalone_programs": [
+    {
+      "name": "crc_link_trace",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/crc_link_trace.spt",
+      "placement_trials": 1,
+      "tracks": 1,
+      "max_hops": 1,
+      "source_sha256": "267a2c0e25737ae57e2a2aa6e270ddaa59df48b049ab30e2634df0af0e5f009d",
+      "image_sha256": {
+        ".hex": "cfe4a329a2c9fb0d535180ffa596b97a7f65a4cc7a7c68d4f5a7a8591fd7bcf6",
+        ".mesh.json": "a3dc89d218bd2e6cfa5a43a3a550250285f9036f756f73a938afb3e273ecfd7e",
+        ".plan.json": "8d431953bd7b17da39755372d48b0f0b1639d6f80819b6688175b15faae47882"
+      }
+    },
+    {
+      "name": "ethernet_rx",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/ethernet_rx.spt",
+      "placement_trials": 1,
+      "tracks": 4,
+      "max_hops": 1,
+      "source_sha256": "3d8863eb80560c0cfd2014e8943eed4cf38cadb1802859ac8d7d5f193ae68600",
+      "image_sha256": {
+        ".hex": "cb2ee7e16664a105d564b7c39ee8f702fd056273dcf587f3ab46a6e168856812",
+        ".mesh.json": "c8c8681c379a4e4b3298673e19bfe68ae4693b42e5e339ead79a22a56f79b61f",
+        ".plan.json": "3f2ff6d34484c51293a18bf90902787f437b419feb631277f6f2827b816f6337"
+      }
+    },
+    {
+      "name": "ethernet_tx_coded",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/ethernet_tx_coded.spt",
+      "placement_trials": 1,
+      "tracks": 3,
+      "max_hops": 1,
+      "source_sha256": "81aecc87cd7a2814000838dae22bed1a2d92e1735b55457e84183b2502ed7dca",
+      "image_sha256": {
+        ".hex": "92cb5b974b7d54c58f5044254bbec2555a8fc1ffd772394477cfc71b3c0125c8",
+        ".mesh.json": "209db2c31e4ea4af4e223fcc2af19805372685e3d3a81ea436c05ff6b3d5e9ad",
+        ".plan.json": "b2a567573033204aec764b9b6fadd94af262523c6d1515da0e43c3cafb5f26b7"
+      }
+    },
+    {
+      "name": "i2c_target",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/fabric/i2c_target.spt",
+      "placement_trials": 1,
+      "tracks": 9,
+      "max_hops": 1,
+      "source_sha256": "560afa4ca06145083d52f4161ee0902c4ff984b882debf57a437e205c78e24bd",
+      "image_sha256": {
+        ".hex": "92735bc11cf77fb6aabaa56a9583d183e5401d24cfb4b2c418817f840a58356e",
+        ".mesh.json": "3f07bc3b4cf700dd84c12b07695dc92eb83258de2446da62f265c31632fc21ee",
+        ".plan.json": "433bbd46b343050e9078f3bb393bdd4197b5945263ebb796d5a6de3d180f19e2"
+      }
+    },
+    {
+      "name": "i2c_target_rw",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/i2c_target_rw.spt",
+      "placement_trials": 2,
+      "tracks": 16,
+      "max_hops": 2,
+      "source_sha256": "27507d0c9e2241d07f0e24fa4031a833fe137e49acd71223509b407ed6b24883",
+      "image_sha256": {
+        ".hex": "aadf9b866ac867f6bcec08d9c28cb713c83fcf7740be06eead37e3b8cb8c857a",
+        ".mesh.json": "bfdd7658a2c03d9466c5983ece9b761cc762611a4d7958bb0b92e431ab74f1ae",
+        ".plan.json": "de3a5097e721f82439a791d6866b6d5e39c16e2efcc0000084ac30b8ebe4de50"
+      }
+    },
+    {
+      "name": "i2c_uart_tx",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/fabric/i2c_uart_tx.spt",
+      "placement_trials": 1,
+      "tracks": 10,
+      "max_hops": 1,
+      "source_sha256": "12853d7f0fa0d1f27830544ee2b3a7bc267ac4af0a38fd7d941ff9d18407b0b0",
+      "image_sha256": {
+        ".hex": "68d377f9c98b033ba625b29628afb82185f01b52a082b494aa8cbd921ee47790",
+        ".mesh.json": "cebbf475be69de31e434bddc51a136e1295d376c2826b8fd0aa44ad3d0fed5d3",
+        ".plan.json": "35cdf5039a0cdb95efc185274a67a439caa8d7143ff3083be8be78139979a523"
+      }
+    },
+    {
+      "name": "i3c_sdr_target",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/fabric/i3c_sdr_target.spt",
+      "placement_trials": 21,
+      "tracks": 16,
+      "max_hops": 2,
+      "source_sha256": "87283d2bd878d0e6fabdebc871c1c41fc02378989cb6672d26e8bae904d40aac",
+      "image_sha256": {
+        ".hex": "4a323d7ed564ac53b29a61451157a093d47ede42797ba22de7cb2bf6419d50bb",
+        ".mesh.json": "bfdd7658a2c03d9466c5983ece9b761cc762611a4d7958bb0b92e431ab74f1ae",
+        ".plan.json": "e0c4cf057b46c168e314d7b242a387aed9f8257f60a5d8d858db9875e2cb0e18"
+      }
+    },
+    {
+      "name": "jtag",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/jtag.spt",
+      "placement_trials": 1,
+      "tracks": 3,
+      "max_hops": 1,
+      "source_sha256": "e90feaa030d930995aad0ac2e747bdd34182c48c12d808547cbbda31d9609c9a",
+      "image_sha256": {
+        ".hex": "fd8e88f8a27c6c696f26fd53b54e559c88bb2108c06bc31f6e7d7ab8fdece58a",
+        ".mesh.json": "418b844f00f6666aeea8e263cf9c15e38fcc9b881719787539d7d34dd78a5533",
+        ".plan.json": "7beb16b5880d8eda79e2208187dfa516ae923828cc1a05bd54e51484d3465d3b"
+      }
+    },
+    {
+      "name": "loopback",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/loopback.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "5075e3df5aa8c5224e4ed260f384b53e83966d8e9034bddae369263494fb3558",
+      "image_sha256": {
+        ".hex": "15bd57c6fd949366a0898586a48084477fd3157fd1e0106dc0fce8f5861c1249",
+        ".mesh.json": "c171555474c2ee88844949bf320c8cfe29f7030025c88ddbf3d601a21a5c7d2a",
+        ".plan.json": "58134a5c619c20dde7471a84f2762befe933eb346f835292a07e062d1e7ab3cc"
+      }
+    },
+    {
+      "name": "memory_bandwidth",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/memory_bandwidth.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "297291973fb167a0481c16382d4422bda0da2834b9dfed61d30b23c2ef52c0da",
+      "image_sha256": {
+        ".hex": "1299cc519eabd7a95e89aae67d6d94fdc97bfb5759fe5994464b9f71dbebec0c",
+        ".mesh.json": "74b3f9af600c1024c621408d1e50d5623a3212d116ceeb1deeca2bb4db77f796",
+        ".plan.json": "7090508145535184f5757c1c0f9b8385fff297953bb8282a15f4e3f0c5e0c80c"
+      }
+    },
+    {
+      "name": "memory_bandwidth_bit2",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/memory_bandwidth_bit2.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "83dcde88427e68567d5cfb96b99b76b411ae9420047256f7ee33d65212dacb52",
+      "image_sha256": {
+        ".hex": "de79e960c53f448b8718503308f61e5ce2d2292bf3997fda007eca611d890a85",
+        ".mesh.json": "74b3f9af600c1024c621408d1e50d5623a3212d116ceeb1deeca2bb4db77f796",
+        ".plan.json": "b2f42ebb606358bf66213419c4af05b87ee62fc207a707900bee859175482781"
+      }
+    },
+    {
+      "name": "memory_bandwidth_fast",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/memory_bandwidth_fast.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "8a8c3ba191611dd26c9436847223ea8be4869ef7524a76de059a39b90709a774",
+      "image_sha256": {
+        ".hex": "e73a96cd69ab37a38191fa307500b4f3d4ff071e170e3eb5c1904db3fd7e7ac7",
+        ".mesh.json": "74b3f9af600c1024c621408d1e50d5623a3212d116ceeb1deeca2bb4db77f796",
+        ".plan.json": "1db3976eb2a1565ff3df67d8563d7e8702066281e26faa736613d90c1842eec8"
+      }
+    },
+    {
+      "name": "protocol_control",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/protocol_control.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "0c412542f97dae6b1c44eca1dc7d756f647e8b150bc88654e0f20b079cbc849f",
+      "image_sha256": {
+        ".hex": "387fa0637763cb9cad380b6f6200e7b4cd4e761a39067bbd9451441f333a25f0",
+        ".mesh.json": "cd1caa91cc0fea1393c55cea30ca593bbf00626ac8094ea127b885b0b6580e3e",
+        ".plan.json": "22052a664fc091439ac2b43d9ee1abc5fda4d00fd763753cf13b8588180dda50"
+      }
+    },
+    {
+      "name": "protocol_control_controller",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/protocol_control_controller.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "275e0c3b0d4311a92af20870d69b4d225eddb328abe3cd4c06869e3176032a8e",
+      "image_sha256": {
+        ".hex": "a89acdec2fcfa34bdea52f921b4e899a32ef067b4b8fb475d11462a65bb71648",
+        ".mesh.json": "514a70359d56079d91d360a4bcb6ebc6d80fc7eb0f09fe69501c91401387c7dd",
+        ".plan.json": "d9de0b80b9c4dad9a58545538e4edecfebf4de6eadcd7611fc722bae0a4728f3"
+      }
+    },
+    {
+      "name": "protocol_control_extended_actor",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/protocol_control_extended_actor.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "0673a1cf7180d8161dfbab7d634d6b9488ddb35e683e4ffe66c585b6440f6d84",
+      "image_sha256": {
+        ".hex": "b0a85de6cb4b4ebdd69dac0bda6964361838e3b6d482cd7246c2c375dcfed800",
+        ".mesh.json": "514a70359d56079d91d360a4bcb6ebc6d80fc7eb0f09fe69501c91401387c7dd",
+        ".plan.json": "bd0410bcaa31d7a2773656e682a9827c4895311f549434ae3de8be19e48ab361"
+      }
+    },
+    {
+      "name": "protocol_control_extended_actor_fast",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/protocol_control_extended_actor_fast.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "a4c0e03ee6f5e0b02d235adce8a2d5fc89b4b4713815e3656bc4ae359b1bb2d3",
+      "image_sha256": {
+        ".hex": "613a0ffd60ed0abca522f1f6652b05e094ad68929c7764bc0328414c1763a3ce",
+        ".mesh.json": "46d2b66016f056a1d7b36b3a71c50e086f54f37feff32d426844f8404acf36b7",
+        ".plan.json": "d4580701011f6ed6e4b628ab73d5c1cce7026a36bcd8d8d4abdfd05736807d23"
+      }
+    },
+    {
+      "name": "ps2",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/ps2.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "8ece881bee7b14c7c543a38d1ba808eba2071dc60b56e7fbb8cc372d8016b556",
+      "image_sha256": {
+        ".hex": "d6203fbb0bd53675334cdc8e3db5b4885235c5da2b0ed35ba6242e66b25f0436",
+        ".mesh.json": "86467e04e195239ecf6f44ed88c4ee46e012a6bd623c418afd7418191ef43cb3",
+        ".plan.json": "868e4dbb3747d181c12581d3c8452083e94ace7c9a753c65dda2f92c20f701c9"
+      }
+    },
+    {
+      "name": "ps2_host",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/ps2_host.spt",
+      "placement_trials": 1,
+      "tracks": 4,
+      "max_hops": 1,
+      "source_sha256": "b004542af6f3517ae19386d879b4e1b58592d1b53d2251db809b13d09bd4b5d1",
+      "image_sha256": {
+        ".hex": "d080372642245fb340feff872945625203077a57899ae2bf39c71c34d6c23bb1",
+        ".mesh.json": "acf3ffc9a399f28cb7574a0d28db40e261cd1a112d6937321f3acc25ab39677a",
+        ".plan.json": "c7ad6796761c98616fd7f3a826cf7e21fb735c3bfe21509b5558f1fd9bb4149a"
+      }
+    },
+    {
+      "name": "spi",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/spi.spt",
+      "placement_trials": 1,
+      "tracks": 3,
+      "max_hops": 1,
+      "source_sha256": "65986866be3e8a847ae93264134a41dcb42ebc6569e250ac3ff0dfeac5e22f63",
+      "image_sha256": {
+        ".hex": "b6f58bb0180de8b5f22e2d02e9a4f27552b8d31d78f8b67998ce18ff52c631c6",
+        ".mesh.json": "f989079ecee51041b4ebbef321637e7fb46788f6e3b73ec9340ff8a188d57591",
+        ".plan.json": "cae26addca9b5f3ab08f4ef4ffb0817497462460f0726e06e0338a0095a1bbbf"
+      }
+    },
+    {
+      "name": "spi_target",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/spi_target.spt",
+      "placement_trials": 1,
+      "tracks": 4,
+      "max_hops": 1,
+      "source_sha256": "b55704294804bd6f7e1b1a6ad160f6e3c0cfaeda8ea22355b02249d0886296f1",
+      "image_sha256": {
+        ".hex": "c29b047b26835771f0d86dce8378d1cf2a7c929fcfdac4dabf01817651303ee5",
+        ".mesh.json": "baf04c7cd8042cd835b1e33a340dec24e63579ca615c790075cb901949910dc0",
+        ".plan.json": "0d1273fe64fc66f794f3dc6dd33826c027368931b55b8d5c808ab1ea4be6257b"
+      }
+    },
+    {
+      "name": "stored_bytes",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/stored_bytes.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "3e8d0ae9321e36f4d0694597bd741747d09282ca18b822290161fa4877e40b15",
+      "image_sha256": {
+        ".hex": "a4118797aef1e93ce1a7586746d485b07c8323e223add79f67236e3dc5acc0ad",
+        ".mesh.json": "09c032163e0741c4b6069dfd14e88e90ac78f2498172d2b6aa51a296083dcb12",
+        ".plan.json": "fe8c939bc9d56b980c8a83d7e4d973d5d22d868ed029224baee5caf0fd9dc996"
+      }
+    },
+    {
+      "name": "swd",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/swd.spt",
+      "placement_trials": 1,
+      "tracks": 1,
+      "max_hops": 1,
+      "source_sha256": "4ab6da8baafcf44e34aa0618b6c72a2cee38ca02c606186a6f62611aabe354fa",
+      "image_sha256": {
+        ".hex": "b6edf2554e953828066736f61e98210c51f457d16f27e984f592ebb28331feb8",
+        ".mesh.json": "6a923fcf298cdc51a00f420c1abd5ff74ae30ab3b2d260aaa219efb961eca94d",
+        ".plan.json": "309301f164ea9d91083e9e4ad753290e55ce1e435f9284de1e38051024df88cb"
+      }
+    },
+    {
+      "name": "uart",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/uart.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "3a8de676a6a1fef3be46a6295b0b88dab5afe6691c80b07e0f6c47d056b4c2fa",
+      "image_sha256": {
+        ".hex": "15bd57c6fd949366a0898586a48084477fd3157fd1e0106dc0fce8f5861c1249",
+        ".mesh.json": "c171555474c2ee88844949bf320c8cfe29f7030025c88ddbf3d601a21a5c7d2a",
+        ".plan.json": "5cde2c352dcf802694008b1349c8d69facf4c4d0df10c27452198b9dd455c2bb"
+      }
+    },
+    {
+      "name": "uart_pair_rx",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/uart_pair_rx.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "dc1b68edea4a2017e837893abfe5fd4abe85b96b07e4bdf9150aa3083aad1c1d",
+      "image_sha256": {
+        ".hex": "73ff4829c436faeb8832318ba560ec00e6893839537a5d1aa5dd0aa3df780dcd",
+        ".mesh.json": "ceb977aabc0e40461112422adcdcd58c45d402441c4e88e885c0d0a4b916bec3",
+        ".plan.json": "73d450101dac2a4ec494c147a862031c05110ff0250c55ebf2aa75dac44627aa"
+      }
+    },
+    {
+      "name": "uart_pair_tx",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/uart_pair_tx.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "35ef94d7956f2a0890066fb4427b6f9eaf28cc642881cab8ec32575357e06274",
+      "image_sha256": {
+        ".hex": "083d3cf8a4eea17673833de1d07445f19cb32f24aa2abc43135796d0f7566b6f",
+        ".mesh.json": "d62e59c768f1322fd9d0fa46cbc52a004ad19ab4029769807a709a69781c70d1",
+        ".plan.json": "055bbcf5f5d68cd32b16094ab429e8bdff5176c75aca72b86a9a7f01e446171a"
+      }
+    },
+    {
+      "name": "uart_trio",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/uart_trio.spt",
+      "placement_trials": 1,
+      "tracks": 2,
+      "max_hops": 1,
+      "source_sha256": "ec3f4557db7e312e1bf64ac56dcb4bec0840261c7bf01da42d411655cb3afec3",
+      "image_sha256": {
+        ".hex": "42a0098fdb96413fe4bf893861a55603ff6c88b15cecb9e406c0a757f018bd5e",
+        ".mesh.json": "1c144bd5269a427e6a508c8f01c3dbb092cb96c5fee2c4cba07a2903b0b9defc",
+        ".plan.json": "3b95c4547a4dce703b6c7fbaa9bff8d6acc79fef6bba8b3e020e7f60cb1873d7"
+      }
+    },
+    {
+      "name": "usb",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/usb.spt",
+      "placement_trials": 43,
+      "tracks": 22,
+      "max_hops": 2,
+      "source_sha256": "5625b76b295e179426d42ad04143820788a267f1d92ada080ef9cb527af03dc0",
+      "image_sha256": {
+        ".hex": "73e5d7106145d19430b0197ee338c62f9a01015a3a13b7850f5ec2b20591c51b",
+        ".mesh.json": "544a5a35689978a1b6979cce5265bb9caa532ecb5655540b5f0f72e76d898d3a",
+        ".plan.json": "7bfdd86b57cc81d4f1094045dfa0faf973c275f881e9159c9a65eab396789686"
+      }
+    },
+    {
+      "name": "usb_device",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/usb_device.spt",
+      "placement_trials": 1,
+      "tracks": 14,
+      "max_hops": 2,
+      "source_sha256": "ad3fe0a52b23d7ab9f0a0b7a122bcf81b7ebcefc5edc95968a72372986d2d329",
+      "image_sha256": {
+        ".hex": "f57491f737881f01e33c2aeb20aae154cc6df9b5bd1652f57df967dd7c0792c8",
+        ".mesh.json": "4df9f897040cb78633a085c0f7497662b1f6caac3416e0e035ef0b617ec37fef",
+        ".plan.json": "6f5cc877c098b94c64856943f589ba45562766f94e5e09114f89d198d20dea4c"
+      }
+    },
+    {
+      "name": "usb_device_in",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/usb_device_in.spt",
+      "placement_trials": 1,
+      "tracks": 10,
+      "max_hops": 1,
+      "source_sha256": "d4d49c67a9d3c72567a5de2feb781129f98e08f8c9930d4cb63a72bc293d4619",
+      "image_sha256": {
+        ".hex": "1a322d8f668d466c6b51fc75776f835de78f9c99c38fa4dfebdaeaa533ead3fe",
+        ".mesh.json": "4df9f897040cb78633a085c0f7497662b1f6caac3416e0e035ef0b617ec37fef",
+        ".plan.json": "cdd8e90d935e3ac8e139f7c770308a0997eec796569a6bd157e377788ee484e3"
+      }
+    },
+    {
+      "name": "usb_device_rx",
+      "source": "/home/wzhang20/Documents/protocol-emulator-compiler/examples/usb_device_rx.spt",
+      "placement_trials": 1,
+      "tracks": 0,
+      "max_hops": 0,
+      "source_sha256": "a264396a893d124585782dc096f27e851a3832a9eeb57cff793915bb3029819e",
+      "image_sha256": {
+        ".hex": "7f56d0408eab062538b19d889db142876f19f3b162453ca0b2576c976a1922a9",
+        ".mesh.json": "000b60e3e4751ab79a390bc2ab9435121395d979afafa4ef66cb1dc1d56151d8",
+        ".plan.json": "cb6b6a344eb658eb2a356da447a92d2900e1a49eb2e2290a639a220fbe61132e"
+      }
+    }
+  ],
+  "count": 30,
+  "compiler_head": "33e9e96f884d6a5767dbd2976e9decdaeb5668f7",
+  "compiler_dirty": true,
+  "runner_sha256": "2c4c6dccfa329357b7558089acc462ab938e77e4f7fe7e5e7858a29c21be24a5",
+  "scope": "compiler build only; RTL pin simulation is a separate result",
+  "compiler_source_sha256": {
+    "backend/build.py": "44db860d3454e9364302f0512cd565f69b26cf329e0048cae65a9d095eaa2945",
+    "backend/hardware/architecture.py": "e70ed8d699495f1c991671072b36db882abe9b2e1a0b0915c74ed449ab4be1b9",
+    "backend/hardware/targets.py": "474682ddd946db3977115af551b02cfa0a228ad5a7d4a52df62b0e45e09ddc1e",
+    "backend/mapping/router.py": "fcbe437fc1bc578bd853ad1078508a2cbcb16f0cefd2d7d67e9877fe138a41ba",
+    "backend/lowering/frontend.py": "d888920bf7be2f33d0e495cdffd099540c35d3ee174f67755bb4b008c8f4df43",
+    "backend/lowering/logic.py": "24081265ec96cecfc8f5ca08ea162079b1bcc8815f6a37ab634e325f262a07a5",
+    "backend/lowering/parallel.py": "c03f05a35b94795c9fa2d1d8b92c755b5ad72e5b9eec261f6b8b9c105fc115b7",
+    "backend/lowering/circt_bridge.py": "34fb9fe0e933f6801f774c6561ab613a5a23dfb96a9e1a040cfa56b9dee94ed1",
+    "backend/hardware/group.py": "e018794d8cd7c09e84436747f0961a62a84834036428bff5f6778aa94b2f8ea2",
+    "backend/hardware/overlap.py": "ffd4e23cdabd9a939d8120f9506af06b8dcd2110645456028a8f4c2a41e16876"
+  },
+  "frontend_sha256": {
+    "spatial_wrapper": "aef24b8cddd2cd8c81a21ff7febadcfb3830c85483c165e0cb49a28f7c9a8e60",
+    "spatial_circt_library": "95f5653e28116b6b3c7d3fbe313940a29e57dc3d199089cb86aeb3ecc6772cdb"
+  }
+}

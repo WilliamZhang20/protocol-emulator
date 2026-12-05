@@ -1,0 +1,1766 @@
+
+-- Running command `read_liberty -lib /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib; read_verilog -DSYNTHESIS src/tile_shifter.v src/cell_config.v src/config_latch.v src/sink_mux.v src/shifter_pe.v src/config_bank.v; hierarchy -top tile_shifter; synth -top tile_shifter -flatten -noabc; dfflibmap -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib; abc -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib; clean; stat -liberty /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib' --
+
+1. Executing Liberty frontend: /scratch/wzhang20/eda/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+Imported 84 cell types from liberty file.
+
+2. Executing Verilog-2005 frontend: src/tile_shifter.v
+Parsing Verilog input from `src/tile_shifter.v' to AST representation.
+Generating RTLIL representation for module `\tile_shifter'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: src/cell_config.v
+Parsing Verilog input from `src/cell_config.v' to AST representation.
+Generating RTLIL representation for module `\cell_config'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: src/config_latch.v
+Parsing Verilog input from `src/config_latch.v' to AST representation.
+Generating RTLIL representation for module `\config_latch'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: src/sink_mux.v
+Parsing Verilog input from `src/sink_mux.v' to AST representation.
+Generating RTLIL representation for module `\sink_mux'.
+Successfully finished Verilog frontend.
+
+6. Executing Verilog-2005 frontend: src/shifter_pe.v
+Parsing Verilog input from `src/shifter_pe.v' to AST representation.
+Generating RTLIL representation for module `\shifter_pe'.
+Successfully finished Verilog frontend.
+
+7. Executing Verilog-2005 frontend: src/config_bank.v
+Parsing Verilog input from `src/config_bank.v' to AST representation.
+Generating RTLIL representation for module `\config_bank'.
+Successfully finished Verilog frontend.
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+
+8.1. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Used module:     \shifter_pe
+Used module:         \config_bank
+Used module:     \sink_mux
+Used module:     \cell_config
+Used module:         \config_latch
+Parameter \SINKS = 6
+
+8.2. Executing AST frontend in derive mode using pre-parsed AST for module `\sink_mux'.
+Parameter \SINKS = 6
+Generating RTLIL representation for module `$paramod\sink_mux\SINKS=s32'00000000000000000000000000000110'.
+Parameter \KIND = 2
+
+8.3. Executing AST frontend in derive mode using pre-parsed AST for module `\cell_config'.
+Parameter \KIND = 2
+Generating RTLIL representation for module `$paramod\cell_config\KIND=s32'00000000000000000000000000000010'.
+Parameter \WIDTH = 14
+
+8.4. Executing AST frontend in derive mode using pre-parsed AST for module `\config_bank'.
+Parameter \WIDTH = 14
+Generating RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110'.
+Parameter \WIDTH = 16
+
+8.5. Executing AST frontend in derive mode using pre-parsed AST for module `\config_bank'.
+Parameter \WIDTH = 16
+Generating RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000'.
+Parameter \WIDTH = 14
+Found cached RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110'.
+Parameter \WIDTH = 14
+Found cached RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110'.
+Parameter \WIDTH = 12
+
+8.6. Executing AST frontend in derive mode using pre-parsed AST for module `\config_bank'.
+Parameter \WIDTH = 12
+Generating RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100'.
+Parameter \WIDTH = 16
+Found cached RTLIL representation for module `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000'.
+
+8.7. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Used module:     \shifter_pe
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100
+Used module:     $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110
+Used module:     $paramod\cell_config\KIND=s32'00000000000000000000000000000010
+Used module:         \config_latch
+
+8.8. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Used module:     \shifter_pe
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100
+Used module:     $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110
+Used module:     $paramod\cell_config\KIND=s32'00000000000000000000000000000010
+Used module:         \config_latch
+Removing unused module `\config_bank'.
+Removing unused module `\sink_mux'.
+Removing unused module `\cell_config'.
+Removed 3 unused modules.
+
+9. Executing SYNTH pass.
+
+9.1. Executing HIERARCHY pass (managing design hierarchy).
+
+9.1.1. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Used module:     \shifter_pe
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100
+Used module:     $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110
+Used module:     $paramod\cell_config\KIND=s32'00000000000000000000000000000010
+Used module:         \config_latch
+
+9.1.2. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Used module:     \shifter_pe
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000
+Used module:         $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100
+Used module:     $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110
+Used module:     $paramod\cell_config\KIND=s32'00000000000000000000000000000010
+Used module:         \config_latch
+Removed 0 unused modules.
+
+9.2. Executing PROC pass (convert processes to netlists).
+
+9.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+9.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $proc$src/config_bank.v:35$2071 in module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.
+Marked 3 switch rules as full_case in process $proc$src/shifter_pe.v:413$1366 in module shifter_pe.
+Marked 3 switch rules as full_case in process $proc$src/shifter_pe.v:412$1345 in module shifter_pe.
+Marked 3 switch rules as full_case in process $proc$src/shifter_pe.v:411$1325 in module shifter_pe.
+Marked 3 switch rules as full_case in process $proc$src/shifter_pe.v:410$1306 in module shifter_pe.
+Marked 6 switch rules as full_case in process $proc$src/shifter_pe.v:565$1256 in module shifter_pe.
+Marked 2 switch rules as full_case in process $proc$src/shifter_pe.v:555$1248 in module shifter_pe.
+Marked 5 switch rules as full_case in process $proc$src/shifter_pe.v:482$1212 in module shifter_pe.
+Marked 8 switch rules as full_case in process $proc$src/shifter_pe.v:420$965 in module shifter_pe.
+Marked 1 switch rules as full_case in process $proc$src/shifter_pe.v:251$779 in module shifter_pe.
+Marked 2 switch rules as full_case in process $proc$src/config_bank.v:35$2060 in module $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.
+Marked 2 switch rules as full_case in process $proc$src/config_bank.v:35$2049 in module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.
+Marked 1 switch rules as full_case in process $proc$src/tile_shifter.v:129$26 in module tile_shifter.
+Marked 2 switch rules as full_case in process $proc$src/tile_shifter.v:117$21 in module tile_shifter.
+Marked 1 switch rules as full_case in process $proc$src/tile_shifter.v:110$17 in module tile_shifter.
+Marked 2 switch rules as full_case in process $proc$src/tile_shifter.v:81$1 in module tile_shifter.
+Removed a total of 0 dead cases.
+
+9.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 12 redundant assignments.
+Promoted 48 assignments to connections.
+
+9.2.4. Executing PROC_INIT pass (extract init attributes).
+
+9.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+9.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~82 debug messages>
+
+9.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+     1/3: $0\cur[0:0]
+     2/3: $0\shadow[11:0]
+     3/3: $0\active[11:0]
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:413$1366'.
+     1/3: $3\frame_bit_at$func$src/shifter_pe.v:413$763.$result[0:0]$1382
+     2/3: $2\frame_bit_at$func$src/shifter_pe.v:413$763.$result[0:0]$1377
+     3/3: $1\frame_bit_at$func$src/shifter_pe.v:413$763.$result[0:0]$1375
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:412$1345'.
+     1/3: $3\frame_bit_at$func$src/shifter_pe.v:412$762.$result[0:0]$1362
+     2/3: $2\frame_bit_at$func$src/shifter_pe.v:412$762.$result[0:0]$1357
+     3/3: $1\frame_bit_at$func$src/shifter_pe.v:412$762.$result[0:0]$1355
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:411$1325'.
+     1/3: $3\frame_bit_at$func$src/shifter_pe.v:411$761.$result[0:0]$1341
+     2/3: $2\frame_bit_at$func$src/shifter_pe.v:411$761.$result[0:0]$1336
+     3/3: $1\frame_bit_at$func$src/shifter_pe.v:411$761.$result[0:0]$1334
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:410$1306'.
+     1/3: $3\frame_bit_at$func$src/shifter_pe.v:410$760.$result[0:0]$1321
+     2/3: $2\frame_bit_at$func$src/shifter_pe.v:410$760.$result[0:0]$1316
+     3/3: $1\frame_bit_at$func$src/shifter_pe.v:410$760.$result[0:0]$1314
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+     1/20: $0\last_word[15:0]
+     2/20: $0\word_bad[0:0]
+     3/20: $0\ahead_err[0:0]
+     4/20: $0\ahead_byte[7:0]
+     5/20: $0\ahead_valid[0:0]
+     6/20: $0\word_err[0:0]
+     7/20: $0\word_eop[0:0]
+     8/20: $0\burst_end_seen[0:0]
+     9/20: $0\overrun[0:0]
+    10/20: $0\push_err[0:0]
+    11/20: $0\push_eop[0:0]
+    12/20: $0\push_byte[7:0]
+    13/20: $0\push_pending[0:0]
+    14/20: $0\lead_wait[0:0]
+    15/20: $0\active_r[0:0]
+    16/20: $0\index[4:0]
+    17/20: $0\post_wrong[0:0]
+    18/20: $0\par_cap[0:0]
+    19/20: $0\post_cap[3:0]
+    20/20: $0\rx_word[15:0]
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:555$1248'.
+     1/1: $0\tx_word[15:0]
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+     1/15: $0\crc_emit_r[0:0]
+     2/15: $0\crc_absorb_r[0:0]
+     3/15: $0\crc_bit_r[0:0]
+     4/15: $0\manch_err[0:0]
+     5/15: $0\first_half[0:0]
+     6/15: $0\stuff_err[0:0]
+     7/15: $0\prev_in[0:0]
+     8/15: $0\tail_left[5:0]
+     9/15: $0\tailing[0:0]
+    10/15: $0\stuffing[0:0]
+    11/15: $0\mid[0:0]
+    12/15: $0\skip_left[6:0]
+    13/15: $0\armed[0:0]
+    14/15: $0\cur_bit[0:0]
+    15/15: $0\run_len[2:0]
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+     1/131: $8\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1139
+     2/131: $8\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1143
+     3/131: $8\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1142
+     4/131: $8\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1141
+     5/131: $8\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1140
+     6/131: $7\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1125
+     7/131: $7\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1129
+     8/131: $7\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1128
+     9/131: $7\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1127
+    10/131: $7\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1126
+    11/131: $7\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1134
+    12/131: $7\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1133
+    13/131: $7\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1132
+    14/131: $7\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1131
+    15/131: $7\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1130
+    16/131: $6\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1105
+    17/131: $6\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1109
+    18/131: $6\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1108
+    19/131: $6\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1107
+    20/131: $6\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1106
+    21/131: $6\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1119
+    22/131: $6\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1118
+    23/131: $6\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1117
+    24/131: $6\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1116
+    25/131: $6\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1115
+    26/131: $6\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1114
+    27/131: $6\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1113
+    28/131: $6\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1112
+    29/131: $6\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1111
+    30/131: $6\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1110
+    31/131: $5\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1103
+    32/131: $5\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1102
+    33/131: $5\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1101
+    34/131: $5\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1100
+    35/131: $5\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1099
+    36/131: $5\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1098
+    37/131: $5\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1097
+    38/131: $5\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1096
+    39/131: $5\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1095
+    40/131: $5\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1094
+    41/131: $5\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1093
+    42/131: $5\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1092
+    43/131: $5\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1091
+    44/131: $5\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1090
+    45/131: $5\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1089
+    46/131: $4\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1088
+    47/131: $4\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1087
+    48/131: $4\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1086
+    49/131: $4\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1085
+    50/131: $4\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1084
+    51/131: $4\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1083
+    52/131: $4\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1082
+    53/131: $4\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1081
+    54/131: $4\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1080
+    55/131: $4\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1079
+    56/131: $4\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1078
+    57/131: $4\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1077
+    58/131: $4\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1076
+    59/131: $4\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1075
+    60/131: $4\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1074
+    61/131: $3\line_for$func$src/shifter_pe.v:426$756.$result[0:0]$1046
+    62/131: $3\line_for$func$src/shifter_pe.v:426$756.m[0:0]$1050
+    63/131: $3\line_for$func$src/shifter_pe.v:426$756.nrzi[0:0]$1049
+    64/131: $3\line_for$func$src/shifter_pe.v:426$756.prev[0:0]$1048
+    65/131: $3\line_for$func$src/shifter_pe.v:426$756.b[0:0]$1047
+    66/131: $3\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1065
+    67/131: $3\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1064
+    68/131: $3\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1063
+    69/131: $3\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1062
+    70/131: $3\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1061
+    71/131: $3\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1060
+    72/131: $3\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1059
+    73/131: $3\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1058
+    74/131: $3\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1057
+    75/131: $3\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1056
+    76/131: $3\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1055
+    77/131: $3\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1054
+    78/131: $3\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1053
+    79/131: $3\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1052
+    80/131: $3\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1051
+    81/131: $2\line_for$func$src/shifter_pe.v:424$755.$result[0:0]$1017
+    82/131: $2\line_for$func$src/shifter_pe.v:424$755.m[0:0]$1021
+    83/131: $2\line_for$func$src/shifter_pe.v:424$755.nrzi[0:0]$1020
+    84/131: $2\line_for$func$src/shifter_pe.v:424$755.prev[0:0]$1019
+    85/131: $2\line_for$func$src/shifter_pe.v:424$755.b[0:0]$1018
+    86/131: $2\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1041
+    87/131: $2\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1040
+    88/131: $2\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1039
+    89/131: $2\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1038
+    90/131: $2\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1037
+    91/131: $2\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1036
+    92/131: $2\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1035
+    93/131: $2\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1034
+    94/131: $2\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1033
+    95/131: $2\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1032
+    96/131: $2\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1031
+    97/131: $2\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1030
+    98/131: $2\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1029
+    99/131: $2\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1028
+   100/131: $2\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1027
+   101/131: $2\line_for$func$src/shifter_pe.v:426$756.m[0:0]$1026
+   102/131: $2\line_for$func$src/shifter_pe.v:426$756.nrzi[0:0]$1025
+   103/131: $2\line_for$func$src/shifter_pe.v:426$756.prev[0:0]$1024
+   104/131: $2\line_for$func$src/shifter_pe.v:426$756.b[0:0]$1023
+   105/131: $2\line_for$func$src/shifter_pe.v:426$756.$result[0:0]$1022
+   106/131: $1\line_for$func$src/shifter_pe.v:436$759.m[0:0]$1016
+   107/131: $1\line_for$func$src/shifter_pe.v:436$759.nrzi[0:0]$1015
+   108/131: $1\line_for$func$src/shifter_pe.v:436$759.prev[0:0]$1014
+   109/131: $1\line_for$func$src/shifter_pe.v:436$759.b[0:0]$1013
+   110/131: $1\line_for$func$src/shifter_pe.v:436$759.$result[0:0]$1012
+   111/131: $1\line_for$func$src/shifter_pe.v:434$758.m[0:0]$1011
+   112/131: $1\line_for$func$src/shifter_pe.v:434$758.nrzi[0:0]$1010
+   113/131: $1\line_for$func$src/shifter_pe.v:434$758.prev[0:0]$1009
+   114/131: $1\line_for$func$src/shifter_pe.v:434$758.b[0:0]$1008
+   115/131: $1\line_for$func$src/shifter_pe.v:434$758.$result[0:0]$1007
+   116/131: $1\line_for$func$src/shifter_pe.v:432$757.m[0:0]$1006
+   117/131: $1\line_for$func$src/shifter_pe.v:432$757.nrzi[0:0]$1005
+   118/131: $1\line_for$func$src/shifter_pe.v:432$757.prev[0:0]$1004
+   119/131: $1\line_for$func$src/shifter_pe.v:432$757.b[0:0]$1003
+   120/131: $1\line_for$func$src/shifter_pe.v:432$757.$result[0:0]$1002
+   121/131: $1\line_for$func$src/shifter_pe.v:426$756.m[0:0]$1001
+   122/131: $1\line_for$func$src/shifter_pe.v:426$756.nrzi[0:0]$1000
+   123/131: $1\line_for$func$src/shifter_pe.v:426$756.prev[0:0]$999
+   124/131: $1\line_for$func$src/shifter_pe.v:426$756.b[0:0]$998
+   125/131: $1\line_for$func$src/shifter_pe.v:426$756.$result[0:0]$997
+   126/131: $1\line_for$func$src/shifter_pe.v:424$755.m[0:0]$996
+   127/131: $1\line_for$func$src/shifter_pe.v:424$755.nrzi[0:0]$995
+   128/131: $1\line_for$func$src/shifter_pe.v:424$755.prev[0:0]$994
+   129/131: $1\line_for$func$src/shifter_pe.v:424$755.b[0:0]$993
+   130/131: $1\line_for$func$src/shifter_pe.v:424$755.$result[0:0]$992
+   131/131: $0\out_r[0:0]
+Creating decoders for process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+     1/5: $0\len_mask[15:0]
+     2/5: $0\data_last[4:0]
+     3/5: $0\last_index[4:0]
+     4/5: $0\par_end[4:0]
+     5/5: $0\data_end[4:0]
+Creating decoders for process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+     1/3: $0\cur[0:0]
+     2/3: $0\shadow[15:0]
+     3/3: $0\active[15:0]
+Creating decoders for process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+     1/3: $0\cur[0:0]
+     2/3: $0\shadow[13:0]
+     3/3: $0\active[13:0]
+Creating decoders for process `\tile_shifter.$proc$src/tile_shifter.v:129$26'.
+     1/1: $0\seen[3:0]
+Creating decoders for process `\tile_shifter.$proc$src/tile_shifter.v:117$21'.
+     1/3: $0\rx_hold[7:0]
+     2/3: $0\rx_over[0:0]
+     3/3: $0\rx_full[0:0]
+Creating decoders for process `\tile_shifter.$proc$src/tile_shifter.v:110$17'.
+     1/1: $0\pulse_q[1:0]
+Creating decoders for process `\tile_shifter.$proc$src/tile_shifter.v:81$1'.
+     1/2: $0\full[0:0]
+     2/2: $0\held[7:0]
+
+9.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\shifter_pe.\frame_bit_at$func$src/shifter_pe.v:413$754.$result' from process `\shifter_pe.$proc$src/shifter_pe.v:413$1366'.
+No latch inferred for signal `\shifter_pe.\frame_bit_at$func$src/shifter_pe.v:412$753.$result' from process `\shifter_pe.$proc$src/shifter_pe.v:412$1345'.
+No latch inferred for signal `\shifter_pe.\frame_bit_at$func$src/shifter_pe.v:411$752.$result' from process `\shifter_pe.$proc$src/shifter_pe.v:411$1325'.
+No latch inferred for signal `\shifter_pe.\frame_bit_at$func$src/shifter_pe.v:410$751.$result' from process `\shifter_pe.$proc$src/shifter_pe.v:410$1306'.
+
+9.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.\active' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+  created $dff cell `$procdff$4023' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.\shadow' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+  created $dff cell `$procdff$4024' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.\cur' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+  created $dff cell `$procdff$4025' with positive edge clock.
+Creating register for signal `\shifter_pe.\rx_word' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4026' with positive edge clock.
+Creating register for signal `\shifter_pe.\post_cap' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4027' with positive edge clock.
+Creating register for signal `\shifter_pe.\par_cap' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4028' with positive edge clock.
+Creating register for signal `\shifter_pe.\post_wrong' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4029' with positive edge clock.
+Creating register for signal `\shifter_pe.\index' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4030' with positive edge clock.
+Creating register for signal `\shifter_pe.\active_r' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4031' with positive edge clock.
+Creating register for signal `\shifter_pe.\lead_wait' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4032' with positive edge clock.
+Creating register for signal `\shifter_pe.\push_pending' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4033' with positive edge clock.
+Creating register for signal `\shifter_pe.\push_byte' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4034' with positive edge clock.
+Creating register for signal `\shifter_pe.\push_eop' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4035' with positive edge clock.
+Creating register for signal `\shifter_pe.\push_err' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4036' with positive edge clock.
+Creating register for signal `\shifter_pe.\overrun' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4037' with positive edge clock.
+Creating register for signal `\shifter_pe.\burst_end_seen' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4038' with positive edge clock.
+Creating register for signal `\shifter_pe.\word_eop' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4039' with positive edge clock.
+Creating register for signal `\shifter_pe.\word_err' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4040' with positive edge clock.
+Creating register for signal `\shifter_pe.\ahead_valid' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4041' with positive edge clock.
+Creating register for signal `\shifter_pe.\ahead_byte' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4042' with positive edge clock.
+Creating register for signal `\shifter_pe.\ahead_err' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4043' with positive edge clock.
+Creating register for signal `\shifter_pe.\word_bad' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4044' with positive edge clock.
+Creating register for signal `\shifter_pe.\last_word' using process `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+  created $dff cell `$procdff$4045' with positive edge clock.
+Creating register for signal `\shifter_pe.\tx_word' using process `\shifter_pe.$proc$src/shifter_pe.v:555$1248'.
+  created $dff cell `$procdff$4046' with positive edge clock.
+Creating register for signal `\shifter_pe.\run_len' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4047' with positive edge clock.
+Creating register for signal `\shifter_pe.\cur_bit' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4048' with positive edge clock.
+Creating register for signal `\shifter_pe.\armed' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4049' with positive edge clock.
+Creating register for signal `\shifter_pe.\skip_left' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4050' with positive edge clock.
+Creating register for signal `\shifter_pe.\mid' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4051' with positive edge clock.
+Creating register for signal `\shifter_pe.\stuffing' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4052' with positive edge clock.
+Creating register for signal `\shifter_pe.\tailing' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4053' with positive edge clock.
+Creating register for signal `\shifter_pe.\tail_left' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4054' with positive edge clock.
+Creating register for signal `\shifter_pe.\prev_in' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4055' with positive edge clock.
+Creating register for signal `\shifter_pe.\stuff_err' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4056' with positive edge clock.
+Creating register for signal `\shifter_pe.\first_half' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4057' with positive edge clock.
+Creating register for signal `\shifter_pe.\manch_err' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4058' with positive edge clock.
+Creating register for signal `\shifter_pe.\crc_absorb_r' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4059' with positive edge clock.
+Creating register for signal `\shifter_pe.\crc_bit_r' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4060' with positive edge clock.
+Creating register for signal `\shifter_pe.\crc_emit_r' using process `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+  created $dff cell `$procdff$4061' with positive edge clock.
+Creating register for signal `\shifter_pe.\out_r' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4062' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:424$755.$result' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4063' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:424$755.b' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4064' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:424$755.prev' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4065' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:424$755.nrzi' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4066' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:424$755.m' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4067' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:426$756.$result' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4068' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:426$756.b' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4069' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:426$756.prev' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4070' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:426$756.nrzi' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4071' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:426$756.m' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4072' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:432$757.$result' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4073' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:432$757.b' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4074' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:432$757.prev' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4075' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:432$757.nrzi' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4076' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:432$757.m' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4077' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:434$758.$result' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4078' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:434$758.b' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4079' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:434$758.prev' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4080' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:434$758.nrzi' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4081' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:434$758.m' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4082' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:436$759.$result' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4083' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:436$759.b' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4084' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:436$759.prev' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4085' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:436$759.nrzi' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4086' with positive edge clock.
+Creating register for signal `\shifter_pe.\line_for$func$src/shifter_pe.v:436$759.m' using process `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+  created $dff cell `$procdff$4087' with positive edge clock.
+Creating register for signal `\shifter_pe.\data_end' using process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+  created $dff cell `$procdff$4088' with positive edge clock.
+Creating register for signal `\shifter_pe.\par_end' using process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+  created $dff cell `$procdff$4089' with positive edge clock.
+Creating register for signal `\shifter_pe.\last_index' using process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+  created $dff cell `$procdff$4090' with positive edge clock.
+Creating register for signal `\shifter_pe.\data_last' using process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+  created $dff cell `$procdff$4091' with positive edge clock.
+Creating register for signal `\shifter_pe.\len_mask' using process `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+  created $dff cell `$procdff$4092' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.\active' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+  created $dff cell `$procdff$4093' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.\shadow' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+  created $dff cell `$procdff$4094' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.\cur' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+  created $dff cell `$procdff$4095' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.\active' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+  created $dff cell `$procdff$4096' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.\shadow' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+  created $dff cell `$procdff$4097' with positive edge clock.
+Creating register for signal `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.\cur' using process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+  created $dff cell `$procdff$4098' with positive edge clock.
+Creating register for signal `\tile_shifter.\seen' using process `\tile_shifter.$proc$src/tile_shifter.v:129$26'.
+  created $dff cell `$procdff$4099' with positive edge clock.
+Creating register for signal `\tile_shifter.\rx_full' using process `\tile_shifter.$proc$src/tile_shifter.v:117$21'.
+  created $dff cell `$procdff$4100' with positive edge clock.
+Creating register for signal `\tile_shifter.\rx_over' using process `\tile_shifter.$proc$src/tile_shifter.v:117$21'.
+  created $dff cell `$procdff$4101' with positive edge clock.
+Creating register for signal `\tile_shifter.\rx_hold' using process `\tile_shifter.$proc$src/tile_shifter.v:117$21'.
+  created $dff cell `$procdff$4102' with positive edge clock.
+Creating register for signal `\tile_shifter.\pulse_q' using process `\tile_shifter.$proc$src/tile_shifter.v:110$17'.
+  created $dff cell `$procdff$4103' with positive edge clock.
+Creating register for signal `\tile_shifter.\held' using process `\tile_shifter.$proc$src/tile_shifter.v:81$1'.
+  created $dff cell `$procdff$4104' with positive edge clock.
+Creating register for signal `\tile_shifter.\full' using process `\tile_shifter.$proc$src/tile_shifter.v:81$1'.
+  created $dff cell `$procdff$4105' with positive edge clock.
+
+9.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+9.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 4 empty switches in `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+Removing empty process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.$proc$src/config_bank.v:35$2071'.
+Found and cleaned up 3 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:413$1366'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:413$1366'.
+Found and cleaned up 3 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:412$1345'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:412$1345'.
+Found and cleaned up 3 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:411$1325'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:411$1325'.
+Found and cleaned up 3 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:410$1306'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:410$1306'.
+Found and cleaned up 21 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:565$1256'.
+Found and cleaned up 3 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:555$1248'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:555$1248'.
+Found and cleaned up 15 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:482$1212'.
+Found and cleaned up 9 empty switches in `\shifter_pe.$proc$src/shifter_pe.v:420$965'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:420$965'.
+Found and cleaned up 1 empty switch in `\shifter_pe.$proc$src/shifter_pe.v:251$779'.
+Removing empty process `shifter_pe.$proc$src/shifter_pe.v:251$779'.
+Found and cleaned up 4 empty switches in `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+Removing empty process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.$proc$src/config_bank.v:35$2060'.
+Found and cleaned up 4 empty switches in `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+Removing empty process `$paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.$proc$src/config_bank.v:35$2049'.
+Found and cleaned up 1 empty switch in `\tile_shifter.$proc$src/tile_shifter.v:129$26'.
+Removing empty process `tile_shifter.$proc$src/tile_shifter.v:129$26'.
+Found and cleaned up 4 empty switches in `\tile_shifter.$proc$src/tile_shifter.v:117$21'.
+Removing empty process `tile_shifter.$proc$src/tile_shifter.v:117$21'.
+Found and cleaned up 1 empty switch in `\tile_shifter.$proc$src/tile_shifter.v:110$17'.
+Removing empty process `tile_shifter.$proc$src/tile_shifter.v:110$17'.
+Found and cleaned up 3 empty switches in `\tile_shifter.$proc$src/tile_shifter.v:81$1'.
+Removing empty process `tile_shifter.$proc$src/tile_shifter.v:81$1'.
+Cleaned up 82 empty switches.
+
+9.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\cell_config\KIND=s32'00000000000000000000000000000010.
+Optimizing module $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110.
+Optimizing module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.
+<suppressed ~3 debug messages>
+Optimizing module shifter_pe.
+<suppressed ~151 debug messages>
+Optimizing module $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.
+<suppressed ~3 debug messages>
+Optimizing module config_latch.
+Optimizing module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.
+<suppressed ~3 debug messages>
+Optimizing module tile_shifter.
+<suppressed ~4 debug messages>
+
+9.3. Executing CHECK pass (checking for obvious problems).
+Checking module $paramod\cell_config\KIND=s32'00000000000000000000000000000010...
+Checking module $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110...
+Checking module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100...
+Checking module shifter_pe...
+Checking module $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000...
+Checking module config_latch...
+Checking module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110...
+Checking module tile_shifter...
+Found and reported 0 problems.
+
+9.4. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\cell_config\KIND=s32'00000000000000000000000000000010.
+Deleting now unused module $paramod\sink_mux\SINKS=s32'00000000000000000000000000000110.
+Deleting now unused module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001100.
+Deleting now unused module shifter_pe.
+Deleting now unused module $paramod\config_bank\WIDTH=s32'00000000000000000000000000010000.
+Deleting now unused module config_latch.
+Deleting now unused module $paramod\config_bank\WIDTH=s32'00000000000000000000000000001110.
+<suppressed ~45 debug messages>
+
+9.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~13 debug messages>
+
+9.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 542 unused cells and 1652 unused wires.
+<suppressed ~575 debug messages>
+
+9.7. Executing CHECK pass (checking for obvious problems).
+Checking module tile_shifter...
+Found and reported 0 problems.
+
+9.8. Executing OPT pass (performing simple optimizations).
+
+9.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 845 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 778 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 757 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 749 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~288 debug messages>
+Removed a total of 96 cells.
+
+9.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $flatten\core.$procmux$2278: \core.active_r -> 1'0
+      Replacing known input bits on port A of cell $flatten\core.$procmux$2276: \core.active_r -> 1'1
+      Replacing known input bits on port A of cell $flatten\core.$procmux$2261: \core.lead_wait -> 1'0
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $flatten\core.$procmux$2159.
+    dead port 1/2 on $mux $flatten\core.$procmux$2153.
+    dead port 1/2 on $mux $flatten\core.$procmux$2150.
+    dead port 1/2 on $mux $flatten\core.$procmux$2141.
+    dead port 1/2 on $mux $flatten\core.$procmux$2135.
+    dead port 1/2 on $mux $flatten\core.$procmux$2132.
+    dead port 1/2 on $mux $flatten\core.$procmux$2123.
+    dead port 1/2 on $mux $flatten\core.$procmux$2117.
+    dead port 1/2 on $mux $flatten\core.$procmux$2114.
+    dead port 1/2 on $mux $flatten\core.$procmux$2105.
+    dead port 1/2 on $mux $flatten\core.$procmux$2099.
+    dead port 1/2 on $mux $flatten\core.$procmux$2096.
+Removed 12 multiplexer ports.
+<suppressed ~376 debug messages>
+
+9.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+  Optimizing cells in module \tile_shifter.
+Performed a total of 1 changes.
+
+9.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 736 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 720 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 719 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~51 debug messages>
+Removed a total of 17 cells.
+
+9.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $flatten\core.\frame_r.$procdff$4095 ($dff) from module tile_shifter.
+
+9.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 0 unused cells and 121 unused wires.
+<suppressed ~1 debug messages>
+
+9.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~27 debug messages>
+
+9.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~330 debug messages>
+
+9.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 691 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 18 unused cells and 32 unused wires.
+<suppressed ~31 debug messages>
+
+9.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.8.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~312 debug messages>
+
+9.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.8.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 673 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.8.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.8.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.8.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.8.23. Finished fast OPT passes. (There is nothing left to do.)
+
+9.9. Executing FSM pass (extract and optimize FSM).
+
+9.9.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+9.9.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+9.9.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+9.9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.9.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+9.9.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+9.9.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+9.9.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+9.10. Executing OPT pass (performing simple optimizations).
+
+9.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 673 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~312 debug messages>
+
+9.10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 673 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.10.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$4099 ($dff) from module tile_shifter (D = $or$src/tile_shifter.v:131$29_Y, Q = \seen, rval = 4'0000).
+Adding SRST signal on $procdff$4100 ($dff) from module tile_shifter (D = $procmux$4001_Y, Q = \rx_full, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4152 ($sdff) from module tile_shifter (D = $procmux$4001_Y, Q = \rx_full).
+Adding SRST signal on $procdff$4101 ($dff) from module tile_shifter (D = $procmux$3993_Y, Q = \rx_over, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4156 ($sdff) from module tile_shifter (D = 1'1, Q = \rx_over).
+Adding EN signal on $procdff$4102 ($dff) from module tile_shifter (D = \core.push_byte, Q = \rx_hold).
+Adding SRST signal on $procdff$4103 ($dff) from module tile_shifter (D = { \stop \word }, Q = \pulse_q, rval = 2'00).
+Adding EN signal on $procdff$4104 ($dff) from module tile_shifter (D = \param_data [7:0], Q = \held).
+Adding SRST signal on $procdff$4105 ($dff) from module tile_shifter (D = $procmux$4012_Y, Q = \full, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4171 ($sdff) from module tile_shifter (D = $procmux$4012_Y, Q = \full).
+Adding SRST signal on $flatten\core.\coder2_r.$procdff$4096 ($dff) from module tile_shifter (D = \core.coder2_r.active_w, Q = \core.coder2_r.active, rval = 14'00000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4175 ($sdff) from module tile_shifter (D = \param_data [13:0], Q = \core.coder2_r.active).
+Adding SRST signal on $flatten\core.\coder_r.$procdff$4093 ($dff) from module tile_shifter (D = \core.coder_r.active_w, Q = \core.coder_r.active, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4177 ($sdff) from module tile_shifter (D = \param_data, Q = \core.coder_r.active).
+Adding SRST signal on $flatten\core.\burst_r.$procdff$4096 ($dff) from module tile_shifter (D = \core.burst_r.active_w, Q = \core.burst_r.active, rval = 14'00000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4179 ($sdff) from module tile_shifter (D = \param_data [13:0], Q = \core.burst_r.active).
+Adding SRST signal on $flatten\core.\io_r.$procdff$4096 ($dff) from module tile_shifter (D = \core.io_r.active_w, Q = \core.io_r.active, rval = 14'00000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4181 ($sdff) from module tile_shifter (D = \param_data [13:0], Q = \core.io_r.active).
+Adding SRST signal on $flatten\core.\step_r.$procdff$4023 ($dff) from module tile_shifter (D = \core.step_r.active_w, Q = \core.step_r.active, rval = 12'000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4183 ($sdff) from module tile_shifter (D = \param_data [11:0], Q = \core.step_r.active).
+Adding SRST signal on $flatten\core.\frame_r.$procdff$4093 ($dff) from module tile_shifter (D = \core.frame_next, Q = \core.frame_r.active, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4185 ($sdff) from module tile_shifter (D = { \param_data [14:12] \param_data [9] \param_data [6] }, Q = { \core.frame_r.active [14:12] \core.frame_r.active [9] \core.frame_r.active [6] }).
+Adding SRST signal on $flatten\core.$procdff$4091 ($dff) from module tile_shifter (D = $flatten\core.$sub$src/shifter_pe.v:260$781_Y, Q = \core.data_last, rval = 5'00000).
+Adding SRST signal on $flatten\core.$procdff$4090 ($dff) from module tile_shifter (D = $flatten\core.$sub$src/shifter_pe.v:262$783_Y, Q = \core.last_index, rval = 5'00000).
+Adding SRST signal on $flatten\core.$procdff$4089 ($dff) from module tile_shifter (D = \core.par_end_next, Q = \core.par_end, rval = 5'00001).
+Adding SRST signal on $flatten\core.$procdff$4088 ($dff) from module tile_shifter (D = \core.data_end_next, Q = \core.data_end, rval = 5'00001).
+Adding SRST signal on $flatten\core.$procdff$4062 ($dff) from module tile_shifter (D = $flatten\core.$procmux$3923_Y, Q = \core.out_r, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4192 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$3923_Y, Q = \core.out_r).
+Adding SRST signal on $flatten\core.$procdff$4061 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2373_Y, Q = \core.crc_emit_r, rval = 1'0).
+Adding SRST signal on $flatten\core.$procdff$4060 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2398_Y, Q = \core.crc_bit_r, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4199 ($sdff) from module tile_shifter (D = \core.coded_bit, Q = \core.crc_bit_r).
+Adding SRST signal on $flatten\core.$procdff$4059 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2382_Y, Q = \core.crc_absorb_r, rval = 1'0).
+Adding SRST signal on $flatten\core.$procdff$4058 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2405_Y, Q = \core.manch_err, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4212 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2405_Y, Q = \core.manch_err).
+Adding SRST signal on $flatten\core.$procdff$4057 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2410_Y, Q = \core.first_half, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4216 ($sdff) from module tile_shifter (D = \core.in_line, Q = \core.first_half).
+Adding SRST signal on $flatten\core.$procdff$4056 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2419_Y, Q = \core.stuff_err, rval = 1'0).
+Adding SRST signal on $flatten\core.$procdff$4055 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2426_Y, Q = \core.prev_in, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4219 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2426_Y, Q = \core.prev_in).
+Adding SRST signal on $flatten\core.$procdff$4054 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2434_Y, Q = \core.tail_left, rval = 6'000000).
+Adding EN signal on $auto$ff.cc:337:slice$4223 ($sdff) from module tile_shifter (D = $flatten\core.$sub$src/shifter_pe.v:549$1247_Y, Q = \core.tail_left).
+Adding SRST signal on $flatten\core.$procdff$4053 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2439_Y, Q = \core.tailing, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4229 ($sdff) from module tile_shifter (D = 1'1, Q = \core.tailing).
+Adding SRST signal on $flatten\core.$procdff$4052 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2447_Y, Q = \core.stuffing, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4233 ($sdff) from module tile_shifter (D = \core.stuff_tx, Q = \core.stuffing).
+Adding SRST signal on $flatten\core.$procdff$4051 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2455_Y, Q = \core.mid, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4235 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2455_Y, Q = \core.mid).
+Adding SRST signal on $flatten\core.$procdff$4050 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2468_Y, Q = \core.skip_left, rval = 7'0000000).
+Adding SRST signal on $flatten\core.$procdff$4049 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2475_Y, Q = \core.armed, rval = 1'0).
+Adding SRST signal on $flatten\core.$procdff$4048 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2480_Y, Q = \core.cur_bit, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4241 ($sdff) from module tile_shifter (D = \core.coded_bit, Q = \core.cur_bit).
+Adding SRST signal on $flatten\core.$procdff$4047 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2487_Y, Q = \core.run_len, rval = 3'000).
+Adding SRST signal on $flatten\core.$procdff$4046 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2368_Y [7:0], Q = \core.tx_word [7:0], rval = 8'00000000).
+Adding SRST signal on $flatten\core.$procdff$4046 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2365_Y [15:8], Q = \core.tx_word [15:8], rval = 8'00000000).
+Adding SRST signal on $flatten\core.$procdff$4043 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2174_Y, Q = \core.ahead_err, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4250 ($sdff) from module tile_shifter (D = $flatten\core.$logic_or$src/shifter_pe.v:622$1296_Y, Q = \core.ahead_err).
+Adding SRST signal on $flatten\core.$procdff$4042 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2179_Y, Q = \core.ahead_byte, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$4252 ($sdff) from module tile_shifter (D = \core.rx_next [7:0], Q = \core.ahead_byte).
+Adding SRST signal on $flatten\core.$procdff$4041 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2186_Y, Q = \core.ahead_valid, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4254 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2186_Y, Q = \core.ahead_valid).
+Adding SRST signal on $flatten\core.$procdff$4040 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2191_Y, Q = \core.word_err, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4258 ($sdff) from module tile_shifter (D = 1'0, Q = \core.word_err).
+Adding SRST signal on $flatten\core.$procdff$4039 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2196_Y, Q = \core.word_eop, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4260 ($sdff) from module tile_shifter (D = $flatten\core.$logic_and$src/shifter_pe.v:626$1298_Y, Q = \core.word_eop).
+Adding SRST signal on $flatten\core.$procdff$4038 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2206_Y, Q = \core.burst_end_seen, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4262 ($sdff) from module tile_shifter (D = 1'1, Q = \core.burst_end_seen).
+Adding SRST signal on $flatten\core.$procdff$4036 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2229_Y, Q = \core.push_err, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4270 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2229_Y, Q = \core.push_err).
+Adding SRST signal on $flatten\core.$procdff$4035 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2237_Y, Q = \core.push_eop, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4274 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2237_Y, Q = \core.push_eop).
+Adding SRST signal on $flatten\core.$procdff$4034 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2245_Y, Q = \core.push_byte, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$4278 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2245_Y, Q = \core.push_byte).
+Adding SRST signal on $flatten\core.$procdff$4033 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2255_Y, Q = \core.push_pending, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4282 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2255_Y, Q = \core.push_pending).
+Adding SRST signal on $flatten\core.$procdff$4032 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2271_Y, Q = \core.lead_wait, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4286 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2271_Y, Q = \core.lead_wait).
+Adding SRST signal on $flatten\core.$procdff$4031 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2284_Y, Q = \core.active_r, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4294 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2284_Y, Q = \core.active_r).
+Adding SRST signal on $flatten\core.$procdff$4030 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2299_Y [1:0], Q = \core.index [1:0], rval = 2'00).
+Adding SRST signal on $flatten\core.$procdff$4030 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2296_Y [4:2], Q = \core.index [4:2], rval = 3'000).
+Adding EN signal on $auto$ff.cc:337:slice$4301 ($sdff) from module tile_shifter (D = \core.next_index [4:2], Q = \core.index [4:2]).
+Adding EN signal on $auto$ff.cc:337:slice$4298 ($sdff) from module tile_shifter (D = $flatten\core.$procmux$2299_Y [1:0], Q = \core.index [1:0]).
+Adding SRST signal on $flatten\core.$procdff$4029 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2317_Y, Q = \core.post_wrong, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4322 ($sdff) from module tile_shifter (D = 1'1, Q = \core.post_wrong).
+Adding SRST signal on $flatten\core.$procdff$4028 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2333_Y, Q = \core.par_cap, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$4332 ($sdff) from module tile_shifter (D = \core.in_bit, Q = \core.par_cap).
+Adding SRST signal on $flatten\core.$procdff$4026 ($dff) from module tile_shifter (D = $flatten\core.$procmux$2354_Y, Q = \core.rx_word, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$4340 ($sdff) from module tile_shifter (D = $flatten\core.$or$src/shifter_pe.v:344$907_Y [15:8], Q = \core.rx_word [15:8]).
+Adding EN signal on $auto$ff.cc:337:slice$4340 ($sdff) from module tile_shifter (D = \core.rx_next [7:0], Q = \core.rx_word [7:0]).
+Adding SRST signal on $flatten\core.$procdff$4092 ($dff) from module tile_shifter (D = $flatten\core.$shr$src/shifter_pe.v:263$785_Y, Q = \core.len_mask, rval = 16'0000000000000001).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$4259 ($sdffe) from module tile_shifter.
+
+9.10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 96 unused cells and 96 unused wires.
+<suppressed ~102 debug messages>
+
+9.10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~16 debug messages>
+
+9.10.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.10.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+9.10.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.10.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 632 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 623 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~27 debug messages>
+Removed a total of 9 cells.
+
+9.10.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 0 unused cells and 9 unused wires.
+<suppressed ~1 debug messages>
+
+9.10.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.10.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.10.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+9.10.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.10.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 623 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.10.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.10.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.10.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.10.23. Finished fast OPT passes. (There is nothing left to do.)
+
+9.11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 6) from port B of cell tile_shifter.$flatten\config_.$eq$src/cell_config.v:56$2038 ($eq).
+Removed top 1 bits (of 6) from port B of cell tile_shifter.$flatten\config_.$eq$src/cell_config.v:56$2035 ($eq).
+Removed top 1 bits (of 6) from port B of cell tile_shifter.$flatten\config_.$eq$src/cell_config.v:56$2032 ($eq).
+Removed top 1 bits (of 6) from port B of cell tile_shifter.$flatten\config_.$eq$src/cell_config.v:56$2029 ($eq).
+Removed top 1 bits (of 6) from port B of cell tile_shifter.$flatten\config_.$eq$src/cell_config.v:56$2026 ($eq).
+Removed top 8 bits (of 16) from mux cell tile_shifter.$flatten\core.$procmux$2368 ($mux).
+Removed top 3 bits (of 5) from mux cell tile_shifter.$flatten\core.$procmux$2299 ($mux).
+Removed top 3 bits (of 5) from mux cell tile_shifter.$flatten\core.$procmux$2296 ($mux).
+Removed top 3 bits (of 5) from mux cell tile_shifter.$flatten\core.$procmux$2294 ($mux).
+Removed top 3 bits (of 5) from mux cell tile_shifter.$flatten\core.$procmux$2292 ($mux).
+Removed top 3 bits (of 5) from mux cell tile_shifter.$flatten\core.$procmux$2289 ($mux).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1374 ($lt).
+Removed top 2 bits (of 4) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1373 ($sub).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1354 ($lt).
+Removed top 2 bits (of 4) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1353 ($sub).
+Removed top 4 bits (of 5) from port B of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:412$1352 ($add).
+Removed top 3 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:287$1340 ($lt).
+Removed top 3 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:285$1335 ($lt).
+Removed top 3 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1333 ($lt).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1333 ($lt).
+Removed top 2 bits (of 4) from port A of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1332 ($sub).
+Removed top 2 bits (of 4) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1332 ($sub).
+Removed top 1 bits (of 4) from port Y of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1332 ($sub).
+Removed top 4 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:287$1320 ($lt).
+Removed top 4 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:285$1315 ($lt).
+Removed top 4 bits (of 5) from port A of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1313 ($lt).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$lt$src/shifter_pe.v:283$1313 ($lt).
+Removed top 3 bits (of 4) from port A of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1312 ($sub).
+Removed top 2 bits (of 4) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1312 ($sub).
+Removed top 1 bits (of 4) from port Y of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:282$1312 ($sub).
+Removed top 5 bits (of 6) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:549$1247 ($sub).
+Removed top 6 bits (of 7) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:526$1226 ($sub).
+Removed top 6 bits (of 7) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:524$1222 ($sub).
+Removed top 2 bits (of 3) from port B of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:473$1194 ($add).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$ge$src/shifter_pe.v:465$1172 ($ge).
+Removed top 1 bits (of 3) from port B of cell tile_shifter.$flatten\core.$eq$src/shifter_pe.v:391$945 ($eq).
+Removed top 1 bits (of 3) from port B of cell tile_shifter.$flatten\core.$eq$src/shifter_pe.v:388$943 ($eq).
+Removed top 2 bits (of 3) from port B of cell tile_shifter.$flatten\core.$eq$src/shifter_pe.v:385$941 ($eq).
+Removed top 8 bits (of 16) from mux cell tile_shifter.$flatten\core.$ternary$src/shifter_pe.v:343$908 ($mux).
+Removed top 15 bits (of 16) from port A of cell tile_shifter.$flatten\core.$shl$src/shifter_pe.v:342$902 ($shl).
+Removed top 4 bits (of 5) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:262$783 ($sub).
+Removed top 3 bits (of 5) from port B of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:262$782 ($add).
+Removed top 4 bits (of 5) from port B of cell tile_shifter.$flatten\core.$sub$src/shifter_pe.v:260$781 ($sub).
+Removed top 4 bits (of 5) from port B of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:248$778 ($add).
+Removed top 3 bits (of 5) from port A of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:247$776 ($add).
+Removed top 1 bits (of 5) from port A of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:246$775 ($add).
+Removed top 4 bits (of 5) from port B of cell tile_shifter.$flatten\core.$add$src/shifter_pe.v:246$775 ($add).
+Removed top 3 bits (of 5) from wire tile_shifter.$flatten\core.$procmux$2289_Y.
+Removed top 3 bits (of 5) from wire tile_shifter.$flatten\core.$procmux$2292_Y.
+Removed top 3 bits (of 5) from wire tile_shifter.$flatten\core.$procmux$2294_Y.
+Removed top 3 bits (of 5) from wire tile_shifter.$flatten\core.$procmux$2296_Y.
+Removed top 3 bits (of 5) from wire tile_shifter.$flatten\core.$procmux$2299_Y.
+Removed top 8 bits (of 16) from wire tile_shifter.$flatten\core.$procmux$2368_Y.
+Removed top 29 bits (of 64) from wire tile_shifter.lines.
+Removed top 284 bits (of 512) from wire tile_shifter.cc.
+
+9.12. Executing PEEPOPT pass (run peephole optimizers).
+
+9.13. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+9.14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module tile_shifter:
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:526$1226 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:524$1222 ($sub).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:473$1194 ($add).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:282$1353 ($sub).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:247$776 ($add).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:246$775 ($add).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:286$1378 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:282$1332 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:286$1358 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:286$1337 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:282$1312 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:263$784 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:286$1317 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:262$783 ($sub).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:262$782 ($add).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:282$1373 ($sub).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:260$781 ($sub).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:412$1352 ($add).
+  creating $macc model for $flatten\core.$sub$src/shifter_pe.v:549$1247 ($sub).
+  creating $macc model for $flatten\core.$add$src/shifter_pe.v:248$778 ($add).
+  merging $macc model for $flatten\core.$add$src/shifter_pe.v:262$782 into $flatten\core.$sub$src/shifter_pe.v:262$783.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:549$1247.
+  creating $alu model for $macc $flatten\core.$add$src/shifter_pe.v:412$1352.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:260$781.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:282$1373.
+  creating $alu model for $macc $flatten\core.$add$src/shifter_pe.v:248$778.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:286$1317.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:263$784.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:282$1312.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:286$1337.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:286$1358.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:282$1332.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:286$1378.
+  creating $alu model for $macc $flatten\core.$add$src/shifter_pe.v:246$775.
+  creating $alu model for $macc $flatten\core.$add$src/shifter_pe.v:247$776.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:282$1353.
+  creating $alu model for $macc $flatten\core.$add$src/shifter_pe.v:473$1194.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:524$1222.
+  creating $alu model for $macc $flatten\core.$sub$src/shifter_pe.v:526$1226.
+  creating $macc cell for $flatten\core.$sub$src/shifter_pe.v:262$783: $auto$alumacc.cc:382:replace_macc$4356
+  creating $alu model for $flatten\core.$ge$src/shifter_pe.v:465$1172 ($ge): new $alu
+  creating $alu model for $flatten\core.$ge$src/shifter_pe.v:320$843 ($ge): new $alu
+  creating $alu model for $flatten\core.$ge$src/shifter_pe.v:311$820 ($ge): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:283$1354 ($lt): merged with $flatten\core.$ge$src/shifter_pe.v:465$1172.
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:287$1381 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:285$1376 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:285$1356 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:283$1333 ($lt): merged with $flatten\core.$sub$src/shifter_pe.v:282$1332.
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:285$1335 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:287$1361 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:283$1313 ($lt): merged with $flatten\core.$sub$src/shifter_pe.v:282$1312.
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:285$1315 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:287$1340 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:287$1320 ($lt): new $alu
+  creating $alu model for $flatten\core.$lt$src/shifter_pe.v:283$1374 ($lt): new $alu
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:283$1374: $auto$alumacc.cc:512:replace_alu$4369
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:287$1320: $auto$alumacc.cc:512:replace_alu$4374
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:287$1340: $auto$alumacc.cc:512:replace_alu$4379
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:285$1315: $auto$alumacc.cc:512:replace_alu$4384
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:287$1361: $auto$alumacc.cc:512:replace_alu$4389
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:285$1335: $auto$alumacc.cc:512:replace_alu$4394
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:285$1356: $auto$alumacc.cc:512:replace_alu$4399
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:285$1376: $auto$alumacc.cc:512:replace_alu$4404
+  creating $alu cell for $flatten\core.$lt$src/shifter_pe.v:287$1381: $auto$alumacc.cc:512:replace_alu$4409
+  creating $alu cell for $flatten\core.$ge$src/shifter_pe.v:311$820: $auto$alumacc.cc:512:replace_alu$4414
+  creating $alu cell for $flatten\core.$ge$src/shifter_pe.v:320$843: $auto$alumacc.cc:512:replace_alu$4427
+  creating $alu cell for $flatten\core.$ge$src/shifter_pe.v:465$1172, $flatten\core.$lt$src/shifter_pe.v:283$1354: $auto$alumacc.cc:512:replace_alu$4440
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:526$1226: $auto$alumacc.cc:512:replace_alu$4453
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:524$1222: $auto$alumacc.cc:512:replace_alu$4456
+  creating $alu cell for $flatten\core.$add$src/shifter_pe.v:473$1194: $auto$alumacc.cc:512:replace_alu$4459
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:282$1353: $auto$alumacc.cc:512:replace_alu$4462
+  creating $alu cell for $flatten\core.$add$src/shifter_pe.v:247$776: $auto$alumacc.cc:512:replace_alu$4465
+  creating $alu cell for $flatten\core.$add$src/shifter_pe.v:246$775: $auto$alumacc.cc:512:replace_alu$4468
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:286$1378: $auto$alumacc.cc:512:replace_alu$4471
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:282$1332, $flatten\core.$lt$src/shifter_pe.v:283$1333: $auto$alumacc.cc:512:replace_alu$4474
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:286$1358: $auto$alumacc.cc:512:replace_alu$4479
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:286$1337: $auto$alumacc.cc:512:replace_alu$4482
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:282$1312, $flatten\core.$lt$src/shifter_pe.v:283$1313: $auto$alumacc.cc:512:replace_alu$4485
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:263$784: $auto$alumacc.cc:512:replace_alu$4490
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:286$1317: $auto$alumacc.cc:512:replace_alu$4493
+  creating $alu cell for $flatten\core.$add$src/shifter_pe.v:248$778: $auto$alumacc.cc:512:replace_alu$4496
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:282$1373: $auto$alumacc.cc:512:replace_alu$4499
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:260$781: $auto$alumacc.cc:512:replace_alu$4502
+  creating $alu cell for $flatten\core.$add$src/shifter_pe.v:412$1352: $auto$alumacc.cc:512:replace_alu$4505
+  creating $alu cell for $flatten\core.$sub$src/shifter_pe.v:549$1247: $auto$alumacc.cc:512:replace_alu$4508
+  created 30 $alu and 1 $macc cells.
+
+9.15. Executing SHARE pass (SAT-based resource sharing).
+
+9.16. Executing OPT pass (performing simple optimizations).
+
+9.16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~15 debug messages>
+
+9.16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 643 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+9.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 643 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 9 unused cells and 27 unused wires.
+<suppressed ~11 debug messages>
+
+9.16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~182 debug messages>
+
+9.16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 634 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.16.16. Finished fast OPT passes. (There is nothing left to do.)
+
+9.17. Executing MEMORY pass.
+
+9.17.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+9.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+9.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+9.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+9.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+9.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+9.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+9.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+9.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.19. Executing OPT pass (performing simple optimizations).
+
+9.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~49 debug messages>
+
+9.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 609 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 608 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+9.19.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.19.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 0 unused cells and 26 unused wires.
+<suppressed ~1 debug messages>
+
+9.19.5. Finished fast OPT passes.
+
+9.20. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+9.21. Executing OPT pass (performing simple optimizations).
+
+9.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~1 debug messages>
+
+9.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 608 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.21.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~138 debug messages>
+
+9.21.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+    Consolidated identical input bits for $mux cell $flatten\sinks.$ternary$src/sink_mux.v:25$1397:
+      Old ports: A={ \config_.byte_q[24].stored.bit_[5].latch_.latch.q \config_.byte_q[24].stored.bit_[4].latch_.latch.q \config_.byte_q[24].stored.bit_[3].latch_.latch.q \config_.byte_q[24].stored.bit_[2].latch_.latch.q \config_.byte_q[24].stored.bit_[1].latch_.latch.q \config_.byte_q[24].stored.bit_[0].latch_.latch.q }, B={ 1'0 \config_.byte_q[24].stored.bit_[4].latch_.latch.q \config_.byte_q[24].stored.bit_[3].latch_.latch.q \config_.byte_q[24].stored.bit_[2].latch_.latch.q \config_.byte_q[24].stored.bit_[1].latch_.latch.q \config_.byte_q[24].stored.bit_[0].latch_.latch.q }, Y=\sinks.sink[0].v
+      New ports: A=\config_.byte_q[24].stored.bit_[5].latch_.latch.q, B=1'0, Y=\sinks.sink[0].v [5]
+      New connections: \sinks.sink[0].v [4:0] = { \config_.byte_q[24].stored.bit_[4].latch_.latch.q \config_.byte_q[24].stored.bit_[3].latch_.latch.q \config_.byte_q[24].stored.bit_[2].latch_.latch.q \config_.byte_q[24].stored.bit_[1].latch_.latch.q \config_.byte_q[24].stored.bit_[0].latch_.latch.q }
+  Optimizing cells in module \tile_shifter.
+Performed a total of 1 changes.
+
+9.21.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 608 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.21.6. Executing OPT_SHARE pass.
+
+9.21.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.21.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.21.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.21.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+9.21.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \tile_shifter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~138 debug messages>
+
+9.21.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \tile_shifter.
+Performed a total of 0 changes.
+
+9.21.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 608 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Removed a total of 0 cells.
+
+9.21.14. Executing OPT_SHARE pass.
+
+9.21.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.21.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+
+9.21.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.21.18. Finished fast OPT passes. (There is nothing left to do.)
+
+9.22. Executing TECHMAP pass (map to technology primitives).
+
+9.22.1. Executing Verilog-2005 frontend: /home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/../share/yosys/techmap.v
+Parsing Verilog input from `/home/wzhang20/Documents/protocol-emulator/.tools/oss-cad-suite/lib/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+9.22.2. Continuing TECHMAP pass.
+Using template $paramod$a04dd9d4d8b430140c4ff94b50470fb380fda2a0\_90_alu for cells of type $alu.
+Using template $paramod$672a140277c71df8314410f22acc08d55222c3c7\_90_alu for cells of type $alu.
+Using template $paramod$943564b9366bbc392bf4bbc801aa0a2d7742a4e0\_90_alu for cells of type $alu.
+Using template $paramod$3ac6e4268d0279df14823f25676acf685165517e\_90_alu for cells of type $alu.
+Using template $paramod$dc04b7d98e503a7bab16fce2df70e6e2c5ca34d6\_90_alu for cells of type $alu.
+Using template $paramod$5ccf584370207a3ccc3032757a8e590623d4de56\_90_alu for cells of type $alu.
+Using template $paramod$b3c20b05d9b1fc2c940ef2f6c917486aead042e8\_90_alu for cells of type $alu.
+Using template $paramod$740b056ede97228d3eae64ea2fdc81f0a33e0fe7\_90_alu for cells of type $alu.
+Using template $paramod$b18e16801adf491a64caa0542270798e5d4ac6b6\_90_alu for cells of type $alu.
+Using template $paramod$649fc39eef2451024566705288528c8671211199\_90_alu for cells of type $alu.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$10ed987432f06055e5279101f9ec60a49861b43c\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod$eae5c6d909a05153739c7821f34da2cbc0422532\_90_alu for cells of type $alu.
+Using template $paramod$78e969f2586efcf3a5b0b0440bcca0db83d5cca2\_90_alu for cells of type $alu.
+Using extmapper maccmap for cells of type $macc_v2.
+  add \core.par_end_next (5 bits, unsigned)
+  add \core.frame_next [8:7] (2 bits, unsigned)
+  add 5'11111 (5 bits, unsigned)
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $dffe.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $logic_or.
+Using template $paramod$constmap:6309c15178cddd9b304478024a3be9fa69b1dbba$paramod$05fd02ee8975e559bee57b6e5e564b3ecd2ab687\_90_shift_shiftx for cells of type $shiftx.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $reduce_xor.
+Using template $paramod$constmap:53dd6ada2d45a8116ef2136a4476a16275b4fd66$paramod$962bb79c2a50a422516483c1c9c06046761917ac\_90_shift_shiftx for cells of type $shiftx.
+Using template $paramod$constmap:33340bb22044b419d8ea17bb2d06159339dffebd$paramod$e194a9e890de0a7be18db8bd15a1479dea055e42\_90_shift_shiftx for cells of type $shiftx.
+Using template $paramod$constmap:cd091ea91e3c923bb92039f58cc19ac12c809578$paramod$0c53878c2ab6a84f047b5c15f705bf752551700e\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Analyzing pattern of constant bits for this cell:
+  Constant input on bit 0 of port A: 1'0
+  Constant input on bit 5 of port A: 1'0
+  Constant input on bit 6 of port A: 1'0
+  Constant input on bit 7 of port A: 1'0
+  Constant input on bit 8 of port A: 1'0
+  Constant input on bit 9 of port A: 1'0
+  Constant input on bit 10 of port A: 1'0
+  Constant input on bit 11 of port A: 1'0
+  Constant input on bit 12 of port A: 1'0
+  Constant input on bit 13 of port A: 1'0
+  Constant input on bit 14 of port A: 1'0
+  Constant input on bit 15 of port A: 1'0
+  Constant input on bit 16 of port A: 1'0
+  Constant input on bit 17 of port A: 1'0
+  Constant input on bit 18 of port A: 1'0
+  Constant input on bit 19 of port A: 1'0
+  Constant input on bit 20 of port A: 1'0
+  Constant input on bit 21 of port A: 1'0
+  Constant input on bit 22 of port A: 1'0
+  Constant input on bit 23 of port A: 1'0
+  Constant input on bit 24 of port A: 1'0
+  Constant input on bit 25 of port A: 1'0
+  Constant input on bit 26 of port A: 1'0
+  Constant input on bit 27 of port A: 1'0
+  Constant input on bit 28 of port A: 1'0
+  Constant input on bit 29 of port A: 1'0
+  Constant input on bit 30 of port A: 1'0
+  Constant input on bit 31 of port A: 1'0
+  Constant input on bit 32 of port A: 1'0
+  Constant input on bit 35 of port A: 1'0
+  Constant input on bit 36 of port A: 1'0
+  Constant input on bit 37 of port A: 1'0
+  Constant input on bit 38 of port A: 1'0
+  Constant input on bit 39 of port A: 1'0
+  Constant input on bit 40 of port A: 1'0
+  Constant input on bit 41 of port A: 1'0
+  Constant input on bit 42 of port A: 1'0
+  Constant input on bit 43 of port A: 1'0
+  Constant input on bit 44 of port A: 1'0
+  Constant input on bit 45 of port A: 1'0
+  Constant input on bit 46 of port A: 1'0
+  Constant input on bit 47 of port A: 1'0
+  Constant input on bit 48 of port A: 1'0
+  Constant input on bit 49 of port A: 1'0
+  Constant input on bit 50 of port A: 1'0
+  Constant input on bit 51 of port A: 1'0
+  Constant input on bit 52 of port A: 1'0
+  Constant input on bit 53 of port A: 1'0
+  Constant input on bit 54 of port A: 1'0
+  Constant input on bit 55 of port A: 1'0
+  Constant input on bit 56 of port A: 1'0
+  Constant input on bit 57 of port A: 1'0
+  Constant input on bit 58 of port A: 1'0
+  Constant input on bit 59 of port A: 1'0
+  Constant input on bit 60 of port A: 1'0
+  Constant input on bit 61 of port A: 1'0
+  Constant input on bit 62 of port A: 1'0
+  Constant input on bit 63 of port A: 1'0
+Creating constmapped module `$paramod$constmap:ff16bf1fbe405b953aeab0c48e2be430c608ffad$paramod$05fd02ee8975e559bee57b6e5e564b3ecd2ab687\_90_shift_shiftx'.
+
+9.22.51. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod$constmap:ff16bf1fbe405b953aeab0c48e2be430c608ffad$paramod$05fd02ee8975e559bee57b6e5e564b3ecd2ab687\_90_shift_shiftx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$5182.
+    dead port 2/2 on $mux $procmux$5188.
+    dead port 2/2 on $mux $procmux$5194.
+    dead port 2/2 on $mux $procmux$5200.
+    dead port 2/2 on $mux $procmux$5206.
+    dead port 2/2 on $mux $procmux$5212.
+Removed 6 multiplexer ports.
+<suppressed ~1731 debug messages>
+
+9.22.52. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod$constmap:ff16bf1fbe405b953aeab0c48e2be430c608ffad$paramod$05fd02ee8975e559bee57b6e5e564b3ecd2ab687\_90_shift_shiftx.
+<suppressed ~3 debug messages>
+Removed 0 unused cells and 12 unused wires.
+Using template $paramod$constmap:ff16bf1fbe405b953aeab0c48e2be430c608ffad$paramod$05fd02ee8975e559bee57b6e5e564b3ecd2ab687\_90_shift_shiftx for cells of type $shiftx.
+Using template $paramod$constmap:46e720fcd6f9114c0fb6fd9b7148c7d304c2fe77$paramod$f32fe74d2f8ab5a9d1f90720afb1f17fabd90573\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shr.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000101 for cells of type $fa.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000110 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000110 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~1905 debug messages>
+
+9.23. Executing OPT pass (performing simple optimizations).
+
+9.23.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+<suppressed ~2152 debug messages>
+
+9.23.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 5466 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5365 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5341 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5335 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5331 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5329 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5323 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5319 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 5317 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~447 debug messages>
+Removed a total of 149 cells.
+
+9.23.3. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:337:slice$4682 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [7], Q = \core.len_mask [15], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4668 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [1], Q = \core.len_mask [1], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4669 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [2], Q = \core.len_mask [2], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4670 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [3], Q = \core.len_mask [3], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4671 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [4], Q = \core.len_mask [4], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4672 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [5], Q = \core.len_mask [5], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4673 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [6], Q = \core.len_mask [6], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4674 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [7], Q = \core.len_mask [7], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4675 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$10\buffer[15:0] [8], Q = \core.len_mask [8], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4676 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [1], Q = \core.len_mask [9], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4677 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [2], Q = \core.len_mask [10], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4678 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [3], Q = \core.len_mask [11], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4679 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [4], Q = \core.len_mask [12], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4680 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [5], Q = \core.len_mask [13], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:337:slice$4681 ($_SDFF_PN0_) from module tile_shifter (D = $techmap$flatten\core.$shr$src/shifter_pe.v:263$785.$11\buffer[15:0] [6], Q = \core.len_mask [14], rval = 1'0).
+
+9.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 3161 unused cells and 1678 unused wires.
+<suppressed ~3162 debug messages>
+
+9.23.5. Rerunning OPT passes. (Removed registers in this run.)
+
+9.23.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tile_shifter.
+
+9.23.7. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tile_shifter'.
+Computing hashes of 2193 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 2178 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 2165 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+Computing hashes of 2159 cells of `\tile_shifter'.
+Finding duplicate cells in `\tile_shifter'.
+<suppressed ~102 debug messages>
+Removed a total of 34 cells.
+
+9.23.8. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.23.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tile_shifter..
+Removed 0 unused cells and 34 unused wires.
+<suppressed ~1 debug messages>
+
+9.23.10. Finished fast OPT passes.
+
+9.24. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `tile_shifter'. Setting top module to tile_shifter.
+
+9.24.1. Analyzing design hierarchy..
+Top module:  \tile_shifter
+
+9.24.2. Analyzing design hierarchy..
+Top module:  \tile_shifter
+Removed 0 unused modules.
+
+9.25. Printing statistics.
+
+=== tile_shifter ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1205 wires
+     8450 wire bits
+      493 public wires
+     2663 public wire bits
+       38 ports
+      146 port bits
+     2159 cells
+      411   $_AND_
+       16   $_DFFE_PP_
+      763   $_MUX_
+      187   $_NOT_
+      263   $_OR_
+       78   $_SDFFE_PN0P_
+       63   $_SDFFE_PP0P_
+       39   $_SDFF_PN0_
+        3   $_SDFF_PN1_
+       41   $_SDFF_PP0_
+      214   $_XOR_
+       45   $scopeinfo
+       36   sg13cmos5l_dlhrq_1
+
+9.26. Executing CHECK pass (checking for obvious problems).
+Checking module tile_shifter...
+Found and reported 0 problems.
+
+10. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sg13cmos5l_dfrbpq_1 (noninv, pins=4, area=48.99) is a direct match for cell type $_DFF_PN0_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    unmapped dff cell: $_DFF_P_
+    unmapped dff cell: $_DFF_NN0_
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sg13cmos5l_dfrbpq_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_PN1_
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    unmapped dff cell: $_DFFE_PP_
+    unmapped dff cell: $_DFFSR_NNN_
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    unmapped dff cell: $_DFFSR_PNN_
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+10.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~4 debug messages>
+Mapping DFF cells in module `\tile_shifter':
+  mapped 240 $_DFF_PN0_ cells to \sg13cmos5l_dfrbpq_1 cells.
+
+11. Executing ABC pass (technology mapping using ABC).
+
+11.1. Extracting gate netlist of module `\tile_shifter' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_e08df566.scl (1 files)
+
+11.1.1. Executed ABC.
+Extracted 2219 gates and 2596 wires to a netlist network with 375 inputs and 247 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Jul 29 2026 03:55:55)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_scl /tmp/yosys-liberty-scl-cache/yosys_merged_e08df566.scl 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+
+11.1.2. Re-integrating ABC results.
+ABC RESULTS:          _const1_ cells:        1
+ABC RESULTS:   sg13cmos5l_a21o_1 cells:       34
+ABC RESULTS:   sg13cmos5l_a21oi_1 cells:      246
+ABC RESULTS:   sg13cmos5l_a221oi_1 cells:       37
+ABC RESULTS:   sg13cmos5l_a22oi_1 cells:       42
+ABC RESULTS:   sg13cmos5l_and2_1 cells:       76
+ABC RESULTS:   sg13cmos5l_and3_1 cells:       13
+ABC RESULTS:   sg13cmos5l_inv_1 cells:      181
+ABC RESULTS:   sg13cmos5l_mux2_1 cells:      115
+ABC RESULTS:   sg13cmos5l_mux4_1 cells:       63
+ABC RESULTS:   sg13cmos5l_nand2_1 cells:      199
+ABC RESULTS:   sg13cmos5l_nand2b_1 cells:       60
+ABC RESULTS:   sg13cmos5l_nand3_1 cells:       54
+ABC RESULTS:   sg13cmos5l_nand3b_1 cells:       14
+ABC RESULTS:   sg13cmos5l_nand4_1 cells:       14
+ABC RESULTS:   sg13cmos5l_nor2_1 cells:      146
+ABC RESULTS:   sg13cmos5l_nor2b_1 cells:       43
+ABC RESULTS:   sg13cmos5l_nor3_1 cells:       43
+ABC RESULTS:   sg13cmos5l_nor4_1 cells:       11
+ABC RESULTS:   sg13cmos5l_o21ai_1 cells:      232
+ABC RESULTS:   sg13cmos5l_or2_1 cells:       32
+ABC RESULTS:   sg13cmos5l_or3_1 cells:        5
+ABC RESULTS:   sg13cmos5l_or4_1 cells:        7
+ABC RESULTS:   sg13cmos5l_xnor2_1 cells:       90
+ABC RESULTS:   sg13cmos5l_xor2_1 cells:       35
+ABC RESULTS:        internal signals:     1974
+ABC RESULTS:           input signals:      375
+ABC RESULTS:          output signals:      247
+Removing temp directory.
+Removing global temp directory.
+Removed 0 unused cells and 1590 unused wires.
+
+12. Printing statistics.
+
+=== tile_shifter ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     2164        - wires
+     4178        - wire bits
+      379        - public wires
+     2393        - public wire bits
+       38        - ports
+      146        - port bits
+     2113 3.19E+04 cells
+       45        -   $scopeinfo
+       34  431.827   sg13cmos5l_a21o_1
+      246 2.23E+03   sg13cmos5l_a21oi_1
+       37  537.062   sg13cmos5l_a221oi_1
+       42  455.641   sg13cmos5l_a22oi_1
+       76  689.472   sg13cmos5l_and2_1
+       13   165.11   sg13cmos5l_and3_1
+      240 1.18E+04   sg13cmos5l_dfrbpq_1
+       36  979.776   sg13cmos5l_dlhrq_1
+      181  985.219   sg13cmos5l_inv_1
+      115  2086.56   sg13cmos5l_mux2_1
+       63  2.4E+03   sg13cmos5l_mux4_1
+      199 1.44E+03   sg13cmos5l_nand2_1
+       60   544.32   sg13cmos5l_nand2b_1
+       54  489.888   sg13cmos5l_nand3_1
+       14  177.811   sg13cmos5l_nand3b_1
+       14   152.41   sg13cmos5l_nand4_1
+      146  1059.61   sg13cmos5l_nor2_1
+       43  390.096   sg13cmos5l_nor2b_1
+       43  390.096   sg13cmos5l_nor3_1
+       11   119.75   sg13cmos5l_nor4_1
+      232  2.1E+03   sg13cmos5l_o21ai_1
+       32  290.304   sg13cmos5l_or2_1
+        5   63.504   sg13cmos5l_or3_1
+        7  101.606   sg13cmos5l_or4_1
+       90 1.31E+03   sg13cmos5l_xnor2_1
+       35  508.032   sg13cmos5l_xor2_1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\tile_shifter': 31862.905200
+     of which used for sequential elements: 11757.312000 (36.90%)
+

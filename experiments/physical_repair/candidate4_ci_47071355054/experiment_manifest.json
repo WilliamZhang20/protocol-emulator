@@ -1,0 +1,87 @@
+{
+  "workflow": "47071355054",
+  "source_commit": "af68749",
+  "physical_flow": "LibreLane from CI GDS job; IHP SG13CMOS5L",
+  "files_sha256": {
+    "final_metrics.json": "93bd4dc3d73ddeceea8fcb31ef597dbb8f829da11cc3a17c6b293b6b8297fa5f",
+    "resolved.json": "02f71b973dd7bb476d57fa2e5560e8dcd469fbacfd435a3a3f80b5b267d7bab4",
+    "final_gds.gds": "e9c1dc10bd602dc2585f5b211eda3be13f272fc38dc82c881d24d8696becd276",
+    "global_route.log": "fd5e969dadc5aaa4b10ab2f70813fb21c7fd61b0d514c1124c23a3ceea7f3521",
+    "detailed_route.log": "22569da80c9ed0bae46c736a6cc8735e25933cbe6e0eec53ad797aad61b56cce",
+    "antenna.rpt": "c1ec4564fd9989ce6387cb2e57bcc5db0fcfbef68eeb71aa72852b37e851c2d1",
+    "antenna_summary.rpt": "7b4efd0c941b0f650958f1ea25360e15d0fc040981f94b436fcf884f10ead9e7",
+    "klayout_drc.log": "b87b0ae7c307042734d8ed6926166dd51346e5e9d2d8133cd8a64bedf40b0365",
+    "lvs.log": "fa6a38d328cd3567a558689de0f0526bba55a3a0e915b18643994807076c53d1",
+    "manufacturability.rpt": "deb1b0a5041c897f6a1d7225472b5f4cd6da8c14dc8adf6533e37898d2a501e1",
+    "gl_results.xml": "29c7d9e25fc6cfefc9bab34f1a3ef30eadcdf5596c2aed46f67a44da8e517bf3",
+    "precheck_reports/results.md": "110b9623329adb5831d80d501e191948194d39a4b640f24f43d3dd70857efedf",
+    "precheck_reports/results.xml": "31d661c8dc7fef129001c29c0fa7518e3b283eef4e47fa8b33a85806ab6df18e",
+    "precheck_reports/drc_zero_area.xml": "a51c1b76b59a47ad4f94f1483eafb5e253025ce63a9f6c147848a6f2e762bec4",
+    "precheck_reports/drc_pin_label_purposes_overlapping_drawing.xml": "d036b8b153951670b8926716b2a152a42b6e39736075b4faf28a0ff23193e9fc",
+    "precheck_input_manifest.sha256": "2dda780135f4e0c7832702d0e87b667e7e0e067cdb9d9ba5db07b20d6f34d37a"
+  },
+  "workflow_url": "https://github.com/WilliamZhang20/protocol-emulator/actions/runs/47071355054",
+  "workflow_jobs": {
+    "gds": {
+      "job_id": 144131321303,
+      "conclusion": "success"
+    },
+    "gl_test": {
+      "job_id": 144229014231,
+      "conclusion": "success"
+    },
+    "precheck": {
+      "job_id": 144229014356,
+      "conclusion": "success"
+    },
+    "viewer": {
+      "job_id": 144229014616,
+      "conclusion": "success"
+    }
+  },
+  "artifacts": {
+    "tt_submission": 15711994842,
+    "gatelevel_test_results": 15715825525,
+    "precheck_reports": 15739199991
+  },
+  "precheck_evidence": {
+    "klayout_sg13cmos5l_drc_items": 0,
+    "result_page": "all nine checks marked passed",
+    "log_caveat": "PreCheck DRC enabled: false; XML is report evidence, not proof of an enforced DRC gate",
+    "precheck_job_log_sha256": "0cd31a06be2d65cb7fa6bdd100a7f2973a0926a0982ca52a64ad17b4f8367a02",
+    "report_sha256": "6ddf86fdaa7d21ce5e10cf8ecc210816890f79d560f212d25b5d12bb9ed02bae"
+  },
+  "gatelevel_evidence": {
+    "result_testcases": [
+      "chip_compiled_programs"
+    ],
+    "gatelevel_programs": [
+      "i2c_target",
+      "spi",
+      "uart",
+      "usb",
+      "uart_pair_tx",
+      "uart_pair_rx",
+      "uart_trio",
+      "combo_srx23_srx64_srx37"
+    ],
+    "excluded_diagnostics": [
+      "i3c_sdr_target",
+      "streams_rx2_32_fast12"
+    ],
+    "scope": "The GL run passes the selected subset; it does not verify I3C."
+  },
+  "configuration_gates": {
+    "RUN_KLAYOUT_DRC": true,
+    "RUN_MAGIC_DRC": false,
+    "ERROR_ON_PDN_VIOLATIONS": false,
+    "ERROR_ON_ILLEGAL_OVERLAPS": false,
+    "MESH_REGIONS": false,
+    "CTS_SINK_CLUSTERING_SIZE": null
+  },
+  "local_p10_comparison": {
+    "local_p10_cts6_gds_sha256": "57547d03acf90b0d8671c69411275550ca820753630892be14293c0a0c883959",
+    "ci_gds_is_local_p10_gds": false,
+    "interpretation": "CI evidence is for this CI GDS only; it is not the matched local P10 CTS-6 signoff artifact."
+  }
+}

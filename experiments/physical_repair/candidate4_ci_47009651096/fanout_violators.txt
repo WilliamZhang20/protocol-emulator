@@ -1,0 +1,12 @@
+Post-route STA report_check_types -max_fanout -violators.
+The same list/count appears at fast, typical, and slow corners.
+
+144 total:
+- 140 clkbuf_leaf_* clock-buffer outputs, each fanout 9-18 against limit 8.
+- 4 non-clock outputs:
+
+Pin             Limit  Fanout
+fanout1212/X       8      10
+_53419_/Q          8       9
+fanout1284/X       8       9
+fanout4917/X       8       9

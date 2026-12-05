@@ -1,0 +1,450 @@
+{
+  "scope": "PE-group standard-cell bbox, area-weighted centroid, and logical-neighbor spacing from detailed-placement DEF; physical placement geometry, not routed communication locality or signoff.",
+  "rows": 3,
+  "cols": 5,
+  "parser_path": "/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x5_current_preflight_20261204/measure_placed_locality.py",
+  "parser_sha256": "41ea7462b693d011657037f69255c5439dadf9a2d7e12286b2b203dbe1ce80f7",
+  "def_path": "/scratch/wzhang20/eda/candidate4_3x5_current_preflight3/src/runs/current3x5_generic_region_pnr/41-openroad-detailedplacement/tt_um_protocol_emulator.def",
+  "def_sha256": "746a14ad1e0bc73f69d47ea39d88ce71793ec1a47d752dc07d9b5920607285a6",
+  "lef_path": "/scratch/wzhang20/eda/pdk_overlay/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef",
+  "lef_sha256": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+  "cells": [
+    {
+      "cell": 0,
+      "instance_count": 361,
+      "area_um2": 9824.97600000006,
+      "centroid_um": [
+        161.23146814404336,
+        612.3547645429321
+      ],
+      "bbox_um": [
+        18.24,
+        502.74,
+        335.04720000000003,
+        687.96378
+      ],
+      "bbox_area_um2": 58680.22711521602,
+      "bbox_utilization": 0.16743248080327222,
+      "bbox_aspect_ratio": 1.7104024116125909
+    },
+    {
+      "cell": 1,
+      "instance_count": 369,
+      "area_um2": 10042.704000000063,
+      "centroid_um": [
+        612.6393495934919,
+        610.2548780487774
+      ],
+      "bbox_um": [
+        450.24,
+        495.18,
+        766.5672,
+        691.74378
+      ],
+      "bbox_area_um2": 62178.470148816,
+      "bbox_utilization": 0.16151417003287746,
+      "bbox_aspect_ratio": 1.609285291522171
+    },
+    {
+      "cell": 2,
+      "instance_count": 369,
+      "area_um2": 10042.704000000063,
+      "centroid_um": [
+        966.8845528455225,
+        610.9002439024363
+      ],
+      "bbox_um": [
+        812.16,
+        498.96,
+        1136.1671999999999,
+        691.74378
+      ],
+      "bbox_area_um2": 62463.332763216,
+      "bbox_utilization": 0.1607775883184079,
+      "bbox_aspect_ratio": 1.6806766627358376
+    },
+    {
+      "cell": 3,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        1293.4472727272753,
+        590.0481818181831
+      ],
+      "bbox_um": [
+        1177.44,
+        498.96,
+        1408.3272,
+        684.1837800000001
+      ],
+      "bbox_area_um2": 42765.799937616,
+      "bbox_utilization": 0.049002520777279256,
+      "bbox_aspect_ratio": 1.246531087962895
+    },
+    {
+      "cell": 4,
+      "instance_count": 74,
+      "area_um2": 2013.9839999999963,
+      "centroid_um": [
+        1566.1167567567597,
+        595.094594594596
+      ],
+      "bbox_um": [
+        1462.56,
+        498.96,
+        1674.2472,
+        680.40378
+      ],
+      "bbox_area_um2": 38409.325745616,
+      "bbox_utilization": 0.052434765799810226,
+      "bbox_aspect_ratio": 1.1666820433304461
+    },
+    {
+      "cell": 5,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        212.63064935064975,
+        329.71909090909145
+      ],
+      "bbox_um": [
+        54.24,
+        249.48,
+        316.3272,
+        457.38378
+      ],
+      "bbox_area_um2": 54488.91956961601,
+      "bbox_utilization": 0.03845978258611972,
+      "bbox_aspect_ratio": 1.2606177723175593
+    },
+    {
+      "cell": 6,
+      "instance_count": 39,
+      "area_um2": 1061.424,
+      "centroid_um": [
+        412.6584615384616,
+        344.4161538461538
+      ],
+      "bbox_um": [
+        371.52,
+        298.62,
+        540.9671999999999,
+        378.00378
+      ],
+      "bbox_area_um2": 13451.359246416001,
+      "bbox_utilization": 0.07890830811635688,
+      "bbox_aspect_ratio": 2.1345317645493815
+    },
+    {
+      "cell": 7,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        961.013333333333,
+        275.835
+      ],
+      "bbox_um": [
+        886.56,
+        245.7,
+        1023.8471999999999,
+        298.62378
+      ],
+      "bbox_area_um2": 7265.757569616002,
+      "bbox_utilization": 0.13484842985915668,
+      "bbox_aspect_ratio": 2.594055073163706
+    },
+    {
+      "cell": 8,
+      "instance_count": 76,
+      "area_um2": 2068.415999999996,
+      "centroid_um": [
+        1202.8926315789497,
+        310.4573684210532
+      ],
+      "bbox_um": [
+        1150.56,
+        241.92,
+        1264.8072,
+        389.34378000000004
+      ],
+      "bbox_area_um2": 16842.754078415994,
+      "bbox_utilization": 0.12280746903801637,
+      "bbox_aspect_ratio": 1.2903929374199112
+    },
+    {
+      "cell": 9,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        1425.3466666666666,
+        287.2799999999999
+      ],
+      "bbox_um": [
+        1336.8,
+        249.48,
+        1496.6471999999999,
+        313.74378
+      ],
+      "bbox_area_um2": 10272.385294416,
+      "bbox_utilization": 0.09537959995840496,
+      "bbox_aspect_ratio": 2.487360687466562
+    },
+    {
+      "cell": 10,
+      "instance_count": 30,
+      "area_um2": 816.4800000000001,
+      "centroid_um": [
+        373.4399999999998,
+        89.45999999999998
+      ],
+      "bbox_um": [
+        300.0,
+        41.58,
+        411.3672,
+        124.74378
+      ],
+      "bbox_area_um2": 9261.717320016001,
+      "bbox_utilization": 0.08815643706113345,
+      "bbox_aspect_ratio": 1.3391310495987556
+    },
+    {
+      "cell": 11,
+      "instance_count": 76,
+      "area_um2": 2068.415999999996,
+      "centroid_um": [
+        558.6378947368432,
+        91.81421052631597
+      ],
+      "bbox_um": [
+        491.04,
+        34.02,
+        619.2072,
+        162.54378
+      ],
+      "bbox_area_um2": 16472.533016015994,
+      "bbox_utilization": 0.12556757348665845,
+      "bbox_aspect_ratio": 1.0027821470703895
+    },
+    {
+      "cell": 12,
+      "instance_count": 77,
+      "area_um2": 2095.631999999996,
+      "centroid_um": [
+        838.4883116883132,
+        125.50090909090933
+      ],
+      "bbox_um": [
+        712.32,
+        30.24,
+        911.5272,
+        211.68378
+      ],
+      "bbox_area_um2": 36144.90737121599,
+      "bbox_utilization": 0.05797862416625954,
+      "bbox_aspect_ratio": 1.0979004074981238
+    },
+    {
+      "cell": 13,
+      "instance_count": 36,
+      "area_um2": 979.7760000000002,
+      "centroid_um": [
+        1244.5866666666664,
+        158.34
+      ],
+      "bbox_um": [
+        1191.36,
+        124.74,
+        1308.0072,
+        192.78378
+      ],
+      "bbox_area_um2": 7937.116414415997,
+      "bbox_utilization": 0.12344231189811658,
+      "bbox_aspect_ratio": 1.7142962957084389
+    },
+    {
+      "cell": 14,
+      "instance_count": 74,
+      "area_um2": 2013.9839999999963,
+      "centroid_um": [
+        1510.0281081081107,
+        124.38243243243268
+      ],
+      "bbox_um": [
+        1368.96,
+        30.24,
+        1686.2472,
+        226.80378
+      ],
+      "bbox_area_um2": 62367.17137761599,
+      "bbox_utilization": 0.03229237362403178,
+      "bbox_aspect_ratio": 1.6141692024848113
+    }
+  ],
+  "logical_horizontal_neighbor_distances": [
+    {
+      "cells": [
+        0,
+        1
+      ],
+      "distance_um": 451.4127656125464
+    },
+    {
+      "cells": [
+        1,
+        2
+      ],
+      "distance_um": 354.2457911170682
+    },
+    {
+      "cells": [
+        2,
+        3
+      ],
+      "distance_um": 327.2277777171945
+    },
+    {
+      "cells": [
+        3,
+        4
+      ],
+      "distance_um": 272.7161781097983
+    },
+    {
+      "cells": [
+        5,
+        6
+      ],
+      "distance_um": 200.5670194912875
+    },
+    {
+      "cells": [
+        6,
+        7
+      ],
+      "distance_um": 552.6268542914283
+    },
+    {
+      "cells": [
+        7,
+        8
+      ],
+      "distance_um": 244.34464044638906
+    },
+    {
+      "cells": [
+        8,
+        9
+      ],
+      "distance_um": 223.6581948727397
+    },
+    {
+      "cells": [
+        10,
+        11
+      ],
+      "distance_um": 185.21285733490845
+    },
+    {
+      "cells": [
+        11,
+        12
+      ],
+      "distance_um": 281.87062551478
+    },
+    {
+      "cells": [
+        12,
+        13
+      ],
+      "distance_um": 407.4239558590782
+    },
+    {
+      "cells": [
+        13,
+        14
+      ],
+      "distance_um": 267.6046995656422
+    }
+  ],
+  "logical_vertical_neighbor_distances": [
+    {
+      "cells": [
+        0,
+        5
+      ],
+      "distance_um": 287.27130006174383
+    },
+    {
+      "cells": [
+        1,
+        6
+      ],
+      "distance_um": 332.6598606278749
+    },
+    {
+      "cells": [
+        2,
+        7
+      ],
+      "distance_um": 335.1166795161939
+    },
+    {
+      "cells": [
+        3,
+        8
+      ],
+      "distance_um": 293.8897173593706
+    },
+    {
+      "cells": [
+        4,
+        9
+      ],
+      "distance_um": 338.4760595808933
+    },
+    {
+      "cells": [
+        5,
+        10
+      ],
+      "distance_um": 289.10911092653015
+    },
+    {
+      "cells": [
+        6,
+        11
+      ],
+      "distance_um": 291.7494416205099
+    },
+    {
+      "cells": [
+        7,
+        12
+      ],
+      "distance_um": 193.9399902510447
+    },
+    {
+      "cells": [
+        8,
+        13
+      ],
+      "distance_um": 157.727886999231
+    },
+    {
+      "cells": [
+        9,
+        14
+      ],
+      "distance_um": 183.59347494949506
+    }
+  ],
+  "logical_neighbor_distance_summary_um": {
+    "count": 22,
+    "mean": 294.20204008298856,
+    "median": 288.190205494137,
+    "p95_nearest_rank": 451.4127656125464,
+    "min": 157.727886999231,
+    "max": 552.6268542914283,
+    "population_sd": 91.58911272941573
+  }
+}

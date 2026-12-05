@@ -1,0 +1,12 @@
+16-active matched PNR 3015171 interim hard-gate results
+Detailed-route DRC XML: zero items; routed wire 2,144,606 um; 302,450 vias.
+Post-route slow setup: WNS -1.2082495 ns; TNS -13.8435276 ns; 30 violating paths.
+Fast and typical setup pass. Hold is zero in all corners; max slew, fanout and capacitance violations are zero.
+Worst slow path: CRC additive register in logical cell 7 to fabric.rd_left[0], through a long buffer/logic chain.
+Placed cell centers are approximately 948.7 um apart from exact detailed-route DEF coordinates; this is not routed wire length.
+Post-repair antenna check: 2 violating nets and 2 violating pins remain after antenna repair.
+Post-route stdcell area 566,202 um2; SRAM macros 98,838.5 um2; timing-repair buffers 109,613 um2.
+IR estimate: VPWR drop 0.02%, VGND drop 0.01%, rails connected; VSRC_LOC_FILES is unset, so this is not qualified IR signoff.
+Exact KLayout streamout GDS SHA-256: f4bdd6a3a8c7fcc6fd2a42f62047ea8d0ef02ced81a1d092139d2afeace3b4bc
+Magic GDS DRC is enabled and running; its report is currently zero bytes. KLayout DRC and LVS have not completed.
+Conclusion: not promotable; slow-corner setup and antenna are hard-gate failures.

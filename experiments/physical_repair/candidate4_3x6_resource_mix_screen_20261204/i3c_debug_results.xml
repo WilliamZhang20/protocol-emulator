@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796353100" />
+    <testcase name="i3c_debug" classname="cocotb_tests.test_i3c_debug" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_i3c_debug.py" lineno="31" time="0.8613462448120117" sim_time_ns="169340.0" ratio_time="196599.22013935097" />
+  </testsuite>
+</testsuites>

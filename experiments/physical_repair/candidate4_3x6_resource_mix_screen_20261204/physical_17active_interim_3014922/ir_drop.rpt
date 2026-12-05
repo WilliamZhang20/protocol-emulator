@@ -1,0 +1,26 @@
++ analyze_power_grid -net VPWR -voltage_file /home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource17_pnr/65-openroad-irdropreport/net-VPWR.csv
+[INFO PSM-0040] All shapes on net VPWR are connected.
+########## IR report #################
+Net              : VPWR
+Corner           : nom_typ_1p20V_25C
+Total power      : 9.64e-03 W
+Supply voltage   : 1.20e+00 V
+Worstcase voltage: 1.20e+00 V
+Average voltage  : 1.20e+00 V
+Average IR drop  : 2.87e-05 V
+Worstcase IR drop: 2.11e-04 V
+Percentage drop  : 0.02 %
+######################################
++ analyze_power_grid -net VGND -voltage_file /home/runner/work/protocol-emulator/protocol-emulator/src/runs/resource17_pnr/65-openroad-irdropreport/net-VGND.csv
+[INFO PSM-0040] All shapes on net VGND are connected.
+########## IR report #################
+Net              : VGND
+Corner           : nom_typ_1p20V_25C
+Total power      : 9.64e-03 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 2.22e-04 V
+Average voltage  : 2.85e-05 V
+Average IR drop  : 2.85e-05 V
+Worstcase IR drop: 2.22e-04 V
+Percentage drop  : 0.02 %
+######################################

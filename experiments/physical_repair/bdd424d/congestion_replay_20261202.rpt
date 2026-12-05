@@ -1,0 +1,304 @@
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1684.8000, 424.8000) - (1692.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.core.period\[6\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1584.0000, 424.8000) - (1591.2000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net977
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (57.6000, 410.4000) - (64.8000, 417.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_04247_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1591.2000, 417.6000) - (1598.4000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[18\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[19\].dly.t\[7\]
+	comment: capacity:1 usage:2 overflow:1
+	bbox = (1641.6000, 64.8000) - (1648.8000, 72.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[2\].latch_.latch.q
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1699.2000, 424.8000) - (1706.4000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_00147_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (79.2000, 417.6000) - (86.4000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1576.8000, 417.6000) - (1584.0000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_06059_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (21.6000, 424.8000) - (28.8000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.ck.x net:fabric.memory.bank1.ram.pin.in\[20\].dly.t\[7\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (1634.4000, 72.0000) - (1641.6000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.pin.in\[12\].dly.t\[8\] net:fabric.memory.bank0.ram.pin.in\[13\].dly.t\[7\] net:fabric.memory.bank0.ram.pin.in\[17\].dly.t\[8\]
+	comment: capacity:0 usage:3 overflow:3
+	bbox = (79.2000, 79.2000) - (86.4000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_04178_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1656.0000, 417.6000) - (1663.2000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_08791_ net:_08824_ net:clknet_leaf_24_clk_regs
+	comment: capacity:0 usage:3 overflow:3
+	bbox = (50.4000, 424.8000) - (57.6000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_21169_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (7.2000, 417.6000) - (14.4000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[8\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1648.8000, 72.0000) - (1656.0000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.reader.remaining\[10\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (14.4000, 424.8000) - (21.6000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[15\].dly.t\[8\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1627.2000, 79.2000) - (1634.4000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_08789_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (64.8000, 424.8000) - (72.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[13\].dly.t\[5\] net:fabric.memory.bank1.ram.pin.in\[13\].dly.t\[6\]
+	comment: capacity:1 usage:2 overflow:1
+	bbox = (1656.0000, 64.8000) - (1663.2000, 72.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_06061_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (122.4000, 417.6000) - (129.6000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1634.4000, 86.4000) - (1641.6000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[16\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1656.0000, 72.0000) - (1663.2000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4927 net:fabric.memory.bank0.ram.pin.in\[20\].dly.t\[7\]
+	comment: capacity:1 usage:2 overflow:1
+	bbox = (64.8000, 64.8000) - (72.0000, 72.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4955
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (57.6000, 86.4000) - (64.8000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1620.0000, 424.8000) - (1627.2000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net2402
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1576.8000, 424.8000) - (1584.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[4\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[4\].dly.t\[8\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (1677.6000, 79.2000) - (1684.8000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4963
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1627.2000, 72.0000) - (1634.4000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.men net:fabric.memory.bank0.ram.pin.in\[19\].dly.t\[7\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (64.8000, 72.0000) - (72.0000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.pin.in\[11\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (72.0000, 79.2000) - (79.2000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net10180
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (50.4000, 410.4000) - (57.6000, 417.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4928
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (79.2000, 72.0000) - (86.4000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net3268
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1663.2000, 417.6000) - (1670.4000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[17\].dly.t\[4\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1663.2000, 79.2000) - (1670.4000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1677.6000, 424.8000) - (1684.8000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[11\].dly.t\[8\] net:fabric.memory.bank1.ram.pin.in\[13\].dly.t\[8\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (1648.8000, 79.2000) - (1656.0000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.pin.in\[15\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (50.4000, 72.0000) - (57.6000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_04238_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1612.8000, 424.8000) - (1620.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[3\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[3\].dly.t\[8\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (1605.6000, 79.2000) - (1612.8000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_04539_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1670.4000, 417.6000) - (1677.6000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1627.2000, 86.4000) - (1634.4000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[6\].latch_.latch.q
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1648.8000, 424.8000) - (1656.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.dout\[0\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (7.2000, 79.2000) - (14.4000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1641.6000, 86.4000) - (1648.8000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_04357_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1598.4000, 424.8000) - (1605.6000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4933 net:net4955
+	comment: capacity:1 usage:2 overflow:1
+	bbox = (50.4000, 64.8000) - (57.6000, 72.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4977
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1584.0000, 72.0000) - (1591.2000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4955
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (64.8000, 86.4000) - (72.0000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net3267
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1634.4000, 410.4000) - (1641.6000, 417.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_5_8_0_clk_regs
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (79.2000, 424.8000) - (86.4000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_00185_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (14.4000, 417.6000) - (21.6000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net423
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (28.8000, 424.8000) - (36.0000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[4\].latch_.latch.q
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1656.0000, 424.8000) - (1663.2000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:_06068_
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (115.2000, 424.8000) - (122.4000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4955
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (50.4000, 86.4000) - (57.6000, 93.6000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4970 net:fabric.memory.bank1.ram.dout\[3\]
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (1612.8000, 79.2000) - (1620.0000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net3945
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1612.8000, 417.6000) - (1620.0000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:net4959 net:fabric.memory.bank1.ram.pin.in\[19\].dly.t\[8\] net:fabric.memory.bank1.ram.pin.in\[8\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[8\].dly.t\[8\]
+	comment: capacity:0 usage:4 overflow:4
+	bbox = (1641.6000, 72.0000) - (1648.8000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[0\].latch_.latch.en
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1634.4000, 424.8000) - (1641.6000, 432.0000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.pin.in\[15\].dly.t\[8\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (57.6000, 72.0000) - (64.8000, 79.2000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank1.ram.dout\[4\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1670.4000, 79.2000) - (1677.6000, 86.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[51\].stored.bit_\[5\].latch_.latch.q
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1648.8000, 417.6000) - (1656.0000, 424.8000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:fabric.memory.bank0.ram.pin.in\[5\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (115.2000, 79.2000) - (122.4000, 86.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4957 net:net4960 net:net4961 net:net4962 net:fabric.memory.bank1.ram.pin.in\[10\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[11\].dly.t\[7\]
+	comment: capacity:5 usage:6 overflow:1
+	bbox = (1648.8000, 64.8000) - (1656.0000, 72.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1648.8000, 79.2000) - (1656.0000, 86.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4964 net:net4975 net:net4985 net:fabric.memory.bank1.ram.pin.in\[15\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[20\].dly.t\[6\]
+	comment: capacity:4 usage:5 overflow:1
+	bbox = (1634.4000, 64.8000) - (1641.6000, 72.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4955
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (50.4000, 79.2000) - (57.6000, 86.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4955
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (72.0000, 79.2000) - (79.2000, 86.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4927 net:net4953 net:net4956 net:fabric.memory.bank0.ram.pin.in\[18\].dly.t\[8\] net:fabric.memory.bank0.ram.pin.in\[20\].dly.t\[7\] net:fabric.memory.bank0.ram.pin.in\[8\].dly.t\[8\] net:net
+	comment: capacity:5 usage:7 overflow:2
+	bbox = (72.0000, 64.8000) - (79.2000, 72.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:_04248_ net:_04249_ net:_04250_ net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[52\].stored.bit_\[4\].latch_.latch.q net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[52\].stored.bit_\[5\].latch_.latch.q net:fabric.fabric.cells\[8\].timer.tile.core.period\[5\]
+	comment: capacity:5 usage:6 overflow:1
+	bbox = (1591.2000, 424.8000) - (1598.4000, 432.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:_04358_ net:_04374_ net:_04375_ net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[52\].stored.bit_\[0\].latch_.latch.en net:fabric.fabric.cells\[8\].timer.tile.config_.byte_q\[52\].stored.bit_\[5\].latch_.latch.q net:fabric.fabric.cells\[8\].timer.tile.core.period\[5\] net:net3267 net:net3830
+	comment: capacity:7 usage:8 overflow:1
+	bbox = (1605.6000, 424.8000) - (1612.8000, 432.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:fabric.memory.bank1.ram.pin.in\[12\].dly.t\[7\]
+	comment: capacity:0 usage:1 overflow:1
+	bbox = (1627.2000, 79.2000) - (1634.4000, 86.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4958 net:net4959 net:net4984 net:net4986 net:net4987 net:fabric.memory.bank1.ram.pin.in\[18\].dly.t\[8\] net:fabric.memory.bank1.ram.pin.in\[19\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[8\].dly.t\[7\] net:fabric.memory.bank1.ram.pin.in\[9\].dly.t\[7\] net:clknet_1_1_0_clk
+	comment: capacity:8 usage:10 overflow:2
+	bbox = (1641.6000, 64.8000) - (1648.8000, 72.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:_00184_ net:_06057_ net:_21170_ net:net423 net:net8805 net:net9050 net:net9400 net:net9402
+	comment: capacity:6 usage:8 overflow:2
+	bbox = (14.4000, 424.8000) - (21.6000, 432.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net4929 net:net4930 net:net4931 net:net4935 net:fabric.memory.bank0.ram.pin.in\[10\].dly.t\[7\] net:fabric.memory.bank0.ram.pin.in\[11\].dly.t\[7\] net:fabric.memory.bank0.ram.pin.in\[17\].dly.t\[7\]
+	comment: capacity:6 usage:7 overflow:1
+	bbox = (79.2000, 64.8000) - (86.4000, 72.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net977 net:net10180
+	comment: capacity:0 usage:2 overflow:2
+	bbox = (57.6000, 410.4000) - (64.8000, 417.6000) on Layer -

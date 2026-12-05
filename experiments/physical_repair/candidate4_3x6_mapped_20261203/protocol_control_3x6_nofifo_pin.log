@@ -1,0 +1,34 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796291993
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+  4480.00ns INFO     cocotb.tb                          call wait_for_high([]): 74 clocks, host delay 0
+  4880.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io3_abi_win_T2: test "actor takes the high transition" passed
+ 29320.00ns INFO     cocotb.tb                          call wait_for_high([]): 1071 clocks, host delay 997
+ 29720.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io3_abi_win_T2: test "actor takes the high transition" passed (host delay 997)
+ 34220.00ns INFO     cocotb.tb                          call wait_for_low([]): 74 clocks, host delay 0
+ 34620.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io3_abi_win_T2: test "actor takes the low transition" passed
+ 59060.00ns INFO     cocotb.tb                          call wait_for_low([]): 1071 clocks, host delay 997
+ 59460.00ns INFO     cocotb.tb                          protocol_control.mesh_3x6_sh4tc7_io3_abi_win_T2: test "actor takes the low transition" passed (host delay 997)
+ 59460.00ns INFO     cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs passed
+ 59460.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   PASS       59460.00           0.27     223343.23  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                               59460.00           0.27     222913.23  **
+                                                        *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6-nofifo-rate/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6-nofifo-rate/test'

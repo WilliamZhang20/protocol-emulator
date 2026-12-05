@@ -1,0 +1,94 @@
+{
+  "full_report": "experiments/physical_repair/p10_final_odb_replay_3013299/reports/magic_full/drc.magic.rpt",
+  "full_report_sha256": "9441bda7f36abc49f00f09c3ae3d8815f5e6861ba1b8f6d3f6e48f19e114d6eb",
+  "macro_report": "experiments/physical_repair/sram_macro_magic_drc_3008790/drc.magic.rpt",
+  "macro_report_sha256": "fb86e1918ba5ff453e35f4ce8abb31089269b0c0868d2404f6eaf28ff6b588f8",
+  "placement_source": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203/src/runs/p10_actual_gds_extract_v2/resolved.json",
+  "placement_source_sha256": "bc7fb3fbaf09263e2992cd8d135d8ab52c9e7af64ce18ca9b3796f39a6ef23f8",
+  "lef": "/home/wzhang20/Documents/protocol-emulator/macro/RM_IHPSG13_1P_1024x8_c2_bm_bist/RM_IHPSG13_1P_1024x8_c2_bm_bist.lef",
+  "lef_sha256": "ec006287efd6f79adf6cbeb4b471367a211914ef6fab13d50065065722594f11",
+  "center_tolerance_um": 0.02,
+  "macro_size_um": [
+    146.88,
+    336.46
+  ],
+  "placements": [
+    {
+      "instance": "fabric.memory.bank0.ram.sram",
+      "orientation": "N",
+      "box_um": [
+        2.88,
+        81.0,
+        149.76,
+        417.46
+      ]
+    },
+    {
+      "instance": "fabric.memory.bank1.ram.sram",
+      "orientation": "N",
+      "box_um": [
+        1574.4,
+        81.0,
+        1721.2800000000002,
+        417.46
+      ]
+    }
+  ],
+  "classification": {
+    "full_chip_raw_markers": 116190,
+    "macro_report_raw_markers": 58088,
+    "marker_centers_per_macro": {
+      "fabric.memory.bank0.ram.sram": 58097,
+      "fabric.memory.bank1.ram.sram": 58093
+    },
+    "marker_centers_outside_all_sram_boxes": 0,
+    "overlapping_or_ambiguous_centers": 0,
+    "outside_examples": [],
+    "per_rule": {
+      "Can't overlap those layers": {
+        "full_chip_markers": 51916,
+        "one_macro_markers": 25958,
+        "two_macro_markers": 51916,
+        "delta_from_two_macros": 0
+      },
+      "Extension of tie diffusion beyond tie contact < 6.0um (LU.d, LU.d1)": {
+        "full_chip_markers": 1156,
+        "one_macro_markers": 578,
+        "two_macro_markers": 1156,
+        "delta_from_two_macros": 0
+      },
+      "Metal2 minimum area < 5760 (M2.d)": {
+        "full_chip_markers": 61440,
+        "one_macro_markers": 30720,
+        "two_macro_markers": 61440,
+        "delta_from_two_macros": 0
+      },
+      "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": {
+        "full_chip_markers": 903,
+        "one_macro_markers": 449,
+        "two_macro_markers": 898,
+        "delta_from_two_macros": 5
+      },
+      "N-diffusion overlap of N-diffusion contact < 14 (Cnt.c)": {
+        "full_chip_markers": 54,
+        "one_macro_markers": 27,
+        "two_macro_markers": 54,
+        "delta_from_two_macros": 0
+      },
+      "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": {
+        "full_chip_markers": 145,
+        "one_macro_markers": 68,
+        "two_macro_markers": 136,
+        "delta_from_two_macros": 9
+      },
+      "This layer can't abut or partially overlap between subcells": {
+        "full_chip_markers": 576,
+        "one_macro_markers": 288,
+        "two_macro_markers": 576,
+        "delta_from_two_macros": 0
+      }
+    }
+  },
+  "gds_file": "/scratch/wzhang20/eda/p10_final_odb_replay_20261203/src/runs/p10_final_odb/66-klayout-streamout/tt_um_protocol_emulator.gds",
+  "gds_sha256": "d3e9eba412a06bd332348a0e6644489c5e4816a6d6528f975d7125b5764fb269"
+}

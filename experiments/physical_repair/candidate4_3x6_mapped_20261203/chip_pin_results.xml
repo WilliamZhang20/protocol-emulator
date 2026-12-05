@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796288774" />
+    <testcase name="chip_compiled_programs" classname="cocotb_tests.test_chip" file="/tmp/protocol-emulator-fabric3x6/test/cocotb_tests/test_chip.py" lineno="313" time="813.0602395534515" sim_time_ns="184351325.0" ratio_time="226737.59708290413" />
+  </testsuite>
+</testsuites>

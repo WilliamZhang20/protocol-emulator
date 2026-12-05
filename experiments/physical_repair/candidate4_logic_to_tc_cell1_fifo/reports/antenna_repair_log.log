@@ -1,0 +1,36 @@
+[WARNING ORD-0032] Invalid thread number specification: None.
+Reading timing models for corner nom_typ_1p20V_25C…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib'…
+Reading timing library for the 'nom_typ_1p20V_25C' corner at '/home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_1024x8_c2_bm_bist_typ_1p20V_25C.lib'…
+Reading OpenROAD database at '/home/runner/work/protocol-emulator/protocol-emulator/src/runs/logic1tc_fifo/48-openroad-repairdesignpostgrt/tt_um_protocol_emulator.odb'…
+Reading design constraints file at '/home/runner/work/protocol-emulator/protocol-emulator/src/mesh_chip_pnr.sdc'…
++ repair_antennas sg13cmos5l_antennanp -iterations 3 -ratio_margin 10 -allow_congestion
+[INFO GRT-0012] Found 42 antenna violations.
+[INFO GRT-0302] Inserted 12 jumpers for 11 nets.
+[INFO GRT-0012] Found 31 antenna violations.
+[INFO GRT-0015] Inserted 42 diodes.
+[INFO GRT-0012] Found 19 antenna violations.
+[INFO GRT-0302] Inserted 23 jumpers for 19 nets.
+[INFO GRT-0012] Found 0 antenna violations.
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+fabric.memory.bank0.ram.sram matched with fabric.memory.bank0.ram.sram
+fabric.memory.bank0.ram.sram matched with fabric.memory.bank0.ram.sram
+fabric.memory.bank1.ram.sram matched with fabric.memory.bank1.ram.sram
+fabric.memory.bank1.ram.sram matched with fabric.memory.bank1.ram.sram
+[INFO ODB-0403] 84 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Macro                                     2   98838.49
+  Antenna cell                             42     228.61
+  Buffer                                  354    5748.02
+  Clock buffer                            226    5330.71
+  Timing Repair Buffer                   8932  106184.13
+  Inverter                               1421    7734.79
+  Clock inverter                           88     758.42
+  Sequential cell                        3899  151838.06
+  Multi-Input combinational cell        24880  251885.89
+  Total                                 39844  628547.13
+Writing OpenROAD database to '/home/runner/work/protocol-emulator/protocol-emulator/src/runs/logic1tc_fifo/50-openroad-repairantennas/1-openroad-diodeinsertion/tt_um_protocol_emulator.odb'…
+Writing layout to '/home/runner/work/protocol-emulator/protocol-emulator/src/runs/logic1tc_fifo/50-openroad-repairantennas/1-openroad-diodeinsertion/tt_um_protocol_emulator.def'…

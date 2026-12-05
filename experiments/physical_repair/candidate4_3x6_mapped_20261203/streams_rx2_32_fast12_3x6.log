@@ -1,0 +1,33 @@
+make: Entering directory '/tmp/protocol-emulator-fabric3x6/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/protocol-emulator-fabric3x6/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796289835
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_chip.chip_compiled_programs (1/1)
+ 46580.00ns WARNING  cocotb.Task 4.ChipPort._receive    a receive register overran: the host read too slowly for the line
+                                                        Traceback (most recent call last):
+                                                          File "/tmp/protocol-emulator-fabric3x6/test/cocotb_tests/test_chip.py", line 145, in _receive
+                                                            raise Failure('a receive register overran: the host read too slowly for the line')
+                                                        cocotb_tests.test_compiled.Failure: a receive register overran: the host read too slowly for the line
+ 46580.00ns WARNING  cocotb.regression                  cocotb_tests.test_chip.chip_compiled_programs failed
+ 46580.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** cocotb_tests.test_chip.chip_compiled_programs   FAIL       46580.00           0.22     212498.25  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                               46580.00           0.22     209570.10  **
+                                                        *******************************************************************************************************
+-Info: /tmp/protocol-emulator-fabric3x6/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] Error 1
+make[1]: Leaving directory '/tmp/protocol-emulator-fabric3x6/test'
+make: *** [/home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2
+make: Leaving directory '/tmp/protocol-emulator-fabric3x6/test'

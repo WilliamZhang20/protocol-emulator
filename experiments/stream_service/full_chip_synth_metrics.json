@@ -1,0 +1,64 @@
+{
+  "variant": "candidate4_generic_capture_plus_two_byte_rx_fifo",
+  "source_snapshot": "candidate4 isolated worktree d576fa0 plus tile_shifter two-byte FIFO",
+  "flow": "LibreLane 3.1.0.dev3, IHP SG13CMOS5L typical synthesis",
+  "run_tag": "fifo",
+  "slurm_job": "3007313",
+  "synthesis_stage": "PASS",
+  "floorplan_stage": "FAIL_BEFORE_PLACEMENT",
+  "floorplan_failure": "This attempt's config lacked DIE_AREA. Retry 3007338 included die area and TT pins but failed config validation because FP_DEF_TEMPLATE's tt tree was absent.",
+  "full_physical_retry": {
+    "slurm_job": "3007372",
+    "status_at_capture": "RUNNING_DETAILED_ROUTING",
+    "setup": "Added the missing Tiny Tapeout tt tree to the local source snapshot; full PNR has progressed through GRT and post-GRT repair.",
+    "grt_initial_overflow": {
+      "total": 28,
+      "metal2": 5,
+      "metal3": 18,
+      "metal4": 5
+    },
+    "grt_post_repair_overflow": {
+      "total": 29,
+      "metal2": 7,
+      "metal3": 19,
+      "metal4": 3
+    },
+    "comparison_note": "The no-FIFO candidate-4 CI run reports 81 overflow units, but that is a different invocation. A no-FIFO control with the same local config/PDK is queued as job 3007430 after this FIFO route (3007372) for attribution."
+  },
+  "synthesis": {
+    "stdcell_area_um2": 428167.8576,
+    "sequential_area_um2": 101014.9056,
+    "cell_count_including_two_sram_macros": 31633,
+    "sram_macro_count": 2,
+    "sram_macro_area_included": false
+  },
+  "controlled_reference_candidate4_no_fifo": {
+    "source": "candidate4 CI workflow 47009651096, same d576fa0 candidate RTL without FIFO",
+    "yosys_version": "0.66, git sha1 86f2ddebce7e98ce7cacc27e8a5c14cb53b51b51",
+    "stdcell_area_um2": 424794.7368,
+    "sequential_area_um2": 98859.3984,
+    "cell_count_including_two_sram_macros": 31484,
+    "sram_macro_count": 2
+  },
+  "fifo_only_synthesis_delta_vs_candidate4_no_fifo": {
+    "stdcell_area_um2": 3373.1208,
+    "stdcell_area_percent": 0.794,
+    "sequential_area_um2": 2155.5072,
+    "cell_count": 149
+  },
+  "reference": {
+    "source": "bdd424d baseline physical_bdd Yosys.Synthesis report",
+    "stdcell_area_um2": 415658.0988,
+    "sequential_area_um2": 91462.0896,
+    "cell_count_including_two_sram_macros": 30701,
+    "sram_macro_count": 2,
+    "sram_macro_area_included": false
+  },
+  "delta_vs_reference": {
+    "stdcell_area_um2": 12509.7588,
+    "stdcell_area_percent": 3.0097,
+    "sequential_area_um2": 9552.816,
+    "cell_count": 932
+  },
+  "comparison_limit": "The controlled candidate4 CI versus candidate4+FIFO Yosys reports use the same Yosys version and isolate the tile FIFO at synthesis. The older bdd424d comparison bundles candidate4 and compare/capture changes. FIFO PPA is still unmeasured: its LibreLane run has not completed placement, CTS, detailed routing or signoff."
+}

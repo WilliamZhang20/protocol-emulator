@@ -1,0 +1,661 @@
+PREFLIGHT 16active ODB /scratch/wzhang20/eda/candidate4_3x6_16active_pnr_retry1/src/runs/resource16_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] mesh regions: 2 placement blockages removed for global placement
+[INFO] mesh regions: 33165 movable instances, 17763 seeded, 30799 in mesh cells (407618 um2 of 444085), 2366 unconstrained
+[INFO] mesh regions: cell 0 assigned stdcell area 126157 um2, 7742 instances; direct seeds 91722 um2, propagated 34435 um2
+[INFO] mesh regions: cell 0 direct seed area by source: cell_scope=80144, config_storage=11578 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.d accounts for 8168 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[1\].latch_.latch.d accounts for 8141 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[2\].latch_.latch.d accounts for 7978 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[3\].latch_.latch.d accounts for 7760 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[7\].latch_.latch.d accounts for 7651 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[4\].latch_.latch.d accounts for 7570 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[6\].latch_.latch.d accounts for 7570 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[5\].latch_.latch.d accounts for 7542 um2
+[INFO] mesh regions: cell 0 large instance _54901_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54902_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54903_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54904_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54913_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54915_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54916_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _54917_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 assigned stdcell area 15988 um2, 1423 instances; direct seeds 8230 um2, propagated 7758 um2
+[INFO] mesh regions: cell 1 direct seed area by source: cell_scope=8230 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 345 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 207 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 191 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 151 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.remaining\[12\] accounts for 149 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.first\[0\] accounts for 143 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.remaining\[10\] accounts for 134 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.remaining\[0\] accounts for 134 um2
+[INFO] mesh regions: cell 1 large instance _54783_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55163_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55164_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55165_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55166_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55167_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55168_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _55169_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 assigned stdcell area 15328 um2, 1358 instances; direct seeds 8167 um2, propagated 7161 um2
+[INFO] mesh regions: cell 2 direct seed area by source: cell_scope=8167 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 234 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[12\] accounts for 161 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[8\] accounts for 151 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[10\] accounts for 142 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[0\] accounts for 132 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.first\[0\] accounts for 132 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[15\] accounts for 132 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[13\] accounts for 131 um2
+[INFO] mesh regions: cell 2 large instance _54784_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55131_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55132_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55133_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55134_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55135_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55136_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _55137_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 assigned stdcell area 15431 um2, 1368 instances; direct seeds 8119 um2, propagated 7312 um2
+[INFO] mesh regions: cell 3 direct seed area by source: cell_scope=8119 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 296 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 167 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[0\] accounts for 160 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[11\] accounts for 143 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[8\] accounts for 136 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 129 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[3\] accounts for 127 um2
+[INFO] mesh regions: cell 3 large instance _54785_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55099_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55100_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55101_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55102_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55103_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55104_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _55105_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 assigned stdcell area 15328 um2, 1378 instances; direct seeds 7826 um2, propagated 7503 um2
+[INFO] mesh regions: cell 4 direct seed area by source: cell_scope=7826 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 241 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[12\] accounts for 151 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 138 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[13\] accounts for 138 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.first\[0\] accounts for 138 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[0\] accounts for 134 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.first\[8\] accounts for 134 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[10\] accounts for 129 um2
+[INFO] mesh regions: cell 4 large instance _54786_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55067_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55068_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55069_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55070_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55071_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55072_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _55073_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 assigned stdcell area 0 um2, 0 instances; direct seeds 0 um2, propagated 0 um2
+[INFO] mesh regions: cell 6 assigned stdcell area 14742 um2, 1318 instances; direct seeds 8145 um2, propagated 6597 um2
+[INFO] mesh regions: cell 6 direct seed area by source: cell_scope=8145 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 287 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[13\] accounts for 152 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[12\] accounts for 142 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[0\] accounts for 138 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.first\[0\] accounts for 138 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[8\] accounts for 134 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.first\[8\] accounts for 129 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.first\[11\] accounts for 122 um2
+[INFO] mesh regions: cell 6 large instance _54787_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55035_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55036_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55037_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55038_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55039_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55040_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _55041_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 assigned stdcell area 25256 um2, 1865 instances; direct seeds 19015 um2, propagated 6242 um2
+[INFO] mesh regions: cell 7 direct seed area by source: cell_scope=19015 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.additive accounts for 813 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.carry accounts for 232 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[27\].stored.bit_\[6\].latch_.latch.q accounts for 196 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 174 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 174 um2
+[INFO] mesh regions: cell 7 large instance _54788_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54819_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54820_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54821_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54822_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54823_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54824_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _54825_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 assigned stdcell area 30036 um2, 2151 instances; direct seeds 20639 um2, propagated 9397 um2
+[INFO] mesh regions: cell 8 direct seed area by source: cell_scope=20639 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 198 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[27\].stored.bit_\[6\].latch_.latch.q accounts for 191 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.frame\[12\] accounts for 191 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.q accounts for 181 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.frame\[4\] accounts for 176 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.coder\[5\] accounts for 171 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 8 large instance _54789_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54863_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54864_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54865_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54866_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54867_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54868_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _54869_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 assigned stdcell area 16021 um2, 1432 instances; direct seeds 8613 um2, propagated 7408 um2
+[INFO] mesh regions: cell 9 direct seed area by source: cell_scope=8613 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 281 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 234 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 212 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.remaining\[10\] accounts for 151 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.remaining\[11\] accounts for 149 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.first\[0\] accounts for 138 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.first\[15\] accounts for 134 um2
+[INFO] mesh regions: cell 9 large instance _54790_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55003_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55004_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55005_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55006_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55007_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55008_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _55009_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 assigned stdcell area 41316 um2, 3288 instances; direct seeds 25645 um2, propagated 15671 um2
+[INFO] mesh regions: cell 10 direct seed area by source: cell_scope=25645 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.loaded accounts for 3897 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.active accounts for 693 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.locals\[0\] accounts for 399 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.sinks.source\[24\] accounts for 279 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 241 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.core.out accounts for 241 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 232 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 214 um2
+[INFO] mesh regions: cell 10 large instance _54780_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54791_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54792_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54793_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54794_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54795_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54796_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _54797_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 assigned stdcell area 4336 um2, 315 instances; direct seeds 3556 um2, propagated 780 um2
+[INFO] mesh regions: cell 11 direct seed area by source: cell_scope=3556 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.sync\[0\] accounts for 305 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.prev\[0\] accounts for 201 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 127 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 122 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 122 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[47\].stored.bit_\[2\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[48\].stored.bit_\[4\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 large instance _55498_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _55499_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _55500_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _55501_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _56644_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _56645_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _56646_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _56647_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 assigned stdcell area 6840 um2, 619 instances; direct seeds 4115 um2, propagated 2725 um2
+[INFO] mesh regions: cell 12 direct seed area by source: cell_scope=4115 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[7\] accounts for 263 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.core.out\[0\] accounts for 250 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.core.out\[2\] accounts for 234 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[14\] accounts for 225 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[4\] accounts for 210 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[12\] accounts for 209 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[24\].stored.bit_\[5\].latch_.latch.q accounts for 187 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[25\].stored.bit_\[2\].latch_.latch.q accounts for 181 um2
+[INFO] mesh regions: cell 12 large instance _55502_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55503_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55504_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55505_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55531_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55532_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55557_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _55616_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 assigned stdcell area 29978 um2, 2205 instances; direct seeds 19777 um2, propagated 10201 um2
+[INFO] mesh regions: cell 13 direct seed area by source: cell_scope=19777 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[20\] accounts for 724 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[23\] accounts for 421 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[22\] accounts for 267 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[21\] accounts for 183 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.frame\[12\] accounts for 167 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.auto_pull accounts for 160 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.tx_word\[12\] accounts for 147 um2
+[INFO] mesh regions: cell 13 large instance _54781_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54805_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54806_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54807_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54808_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54809_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54810_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _54811_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 14 assigned stdcell area 0 um2, 0 instances; direct seeds 0 um2, propagated 0 um2
+[INFO] mesh regions: cell 15 assigned stdcell area 18714 um2, 1604 instances; direct seeds 14339 um2, propagated 4375 um2
+[INFO] mesh regions: cell 15 direct seed area by source: cell_scope=14339 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[15\].stored.bit_\[5\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[48\].stored.bit_\[5\].latch_.latch.q accounts for 176 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[54\].stored.bit_\[2\].latch_.latch.q accounts for 174 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[53\].stored.bit_\[0\].latch_.latch.q accounts for 174 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[40\].stored.bit_\[0\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[21\].stored.bit_\[2\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[16\].stored.bit_\[2\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 large instance _54881_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54882_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54883_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _54884_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55715_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55716_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55717_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _55718_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 assigned stdcell area 15036 um2, 1333 instances; direct seeds 7633 um2, propagated 7403 um2
+[INFO] mesh regions: cell 16 direct seed area by source: cell_scope=7633 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 261 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[13\] accounts for 152 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[10\] accounts for 149 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 149 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[0\] accounts for 134 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.first\[0\] accounts for 131 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[9\] accounts for 120 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.first\[8\] accounts for 118 um2
+[INFO] mesh regions: cell 16 large instance _54782_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55195_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55196_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55197_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55198_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55199_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55200_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _55201_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 assigned stdcell area 17110 um2, 1400 instances; direct seeds 13441 um2, propagated 3669 um2
+[INFO] mesh regions: cell 17 direct seed area by source: cell_scope=13441 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[53\].stored.bit_\[5\].latch_.latch.q accounts for 185 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[54\].stored.bit_\[7\].latch_.latch.q accounts for 183 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[54\].stored.bit_\[2\].latch_.latch.q accounts for 183 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[58\].stored.bit_\[0\].latch_.latch.q accounts for 178 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[53\].stored.bit_\[0\].latch_.latch.q accounts for 178 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[41\].stored.bit_\[7\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[41\].stored.bit_\[2\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[11\].stored.bit_\[7\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 17 large instance _54877_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54878_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54879_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _54880_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55756_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55757_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55758_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _55759_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: core 1208173 um2, blocked 98838 um2, taps 0 um2, GPL blockage charge 22398 um2 per region (2 rectangles), cells 407618 um2, outside 36468 um2
+[INFO] mesh regions: channel 8 um: worst cell region 1.40, outside logic 0.55
+[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's accounting (best cell utilization 1.40/0.85, outside utilization 0.55/0.85); refusing infeasible fences
+PREFLIGHT_EXIT 16active 1
+PREFLIGHT 17active ODB /scratch/wzhang20/eda/candidate4_3x6_17active_pnr_retry1/src/runs/resource17_pnr/24-odb-addroutingobstructions/tt_um_protocol_emulator.odb
+WARNING: passwd file doesn't exist in container, not updating
+WARNING: group file doesn't exist in container, not updating
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] mesh regions: 2 placement blockages removed for global placement
+[INFO] mesh regions: 35498 movable instances, 19029 seeded, 33144 in mesh cells (437673 um2 of 473898), 2354 unconstrained
+[INFO] mesh regions: cell 0 assigned stdcell area 127757 um2, 8055 instances; direct seeds 93859 um2, propagated 33898 um2
+[INFO] mesh regions: cell 0 direct seed area by source: cell_scope=82245, config_storage=11614 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[0\].latch_.latch.d accounts for 8277 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[1\].latch_.latch.d accounts for 8250 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[2\].latch_.latch.d accounts for 8087 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[3\].latch_.latch.d accounts for 7869 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[7\].latch_.latch.d accounts for 7733 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[4\].latch_.latch.d accounts for 7679 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[5\].latch_.latch.d accounts for 7651 um2
+[INFO] mesh regions: cell 0 direct seed net fabric.fabric.cells\[0\].logic_.tile.config_.byte_q\[10\].stored.bit_\[6\].latch_.latch.d accounts for 7651 um2
+[INFO] mesh regions: cell 0 large instance _58821_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58822_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58823_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58824_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58842_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58843_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58845_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 0 large instance _58846_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 assigned stdcell area 15716 um2, 1385 instances; direct seeds 8203 um2, propagated 7513 um2
+[INFO] mesh regions: cell 1 direct seed area by source: cell_scope=8203 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 267 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 163 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.remaining\[8\] accounts for 158 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.first\[8\] accounts for 154 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.first\[11\] accounts for 147 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.remaining\[10\] accounts for 142 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.first\[0\] accounts for 142 um2
+[INFO] mesh regions: cell 1 direct seed net fabric.fabric.cells\[1\].timer.tile.core.first\[10\] accounts for 142 um2
+[INFO] mesh regions: cell 1 large instance _58688_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59091_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59092_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59093_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59094_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59095_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59096_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 1 large instance _59097_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 assigned stdcell area 16010 um2, 1403 instances; direct seeds 7962 um2, propagated 8049 um2
+[INFO] mesh regions: cell 2 direct seed area by source: cell_scope=7962 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 279 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 194 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[10\] accounts for 149 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[9\] accounts for 140 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[0\] accounts for 125 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.first\[11\] accounts for 120 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.remaining\[15\] accounts for 120 um2
+[INFO] mesh regions: cell 2 direct seed net fabric.fabric.cells\[2\].timer.tile.core.pending accounts for 116 um2
+[INFO] mesh regions: cell 2 large instance _58689_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _58844_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _58856_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _58868_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _58880_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _59059_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _59060_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 2 large instance _59061_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 assigned stdcell area 15011 um2, 1325 instances; direct seeds 8236 um2, propagated 6775 um2
+[INFO] mesh regions: cell 3 direct seed area by source: cell_scope=8236 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 308 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.remaining\[12\] accounts for 143 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[0\] accounts for 143 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.remaining\[11\] accounts for 140 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.remaining\[0\] accounts for 134 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.remaining\[13\] accounts for 131 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.remaining\[10\] accounts for 125 um2
+[INFO] mesh regions: cell 3 direct seed net fabric.fabric.cells\[3\].timer.tile.core.first\[8\] accounts for 123 um2
+[INFO] mesh regions: cell 3 large instance _58690_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59027_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59028_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59029_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59030_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59031_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59032_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 3 large instance _59033_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 assigned stdcell area 15568 um2, 1379 instances; direct seeds 8207 um2, propagated 7361 um2
+[INFO] mesh regions: cell 4 direct seed area by source: cell_scope=8207 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 249 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[15\] accounts for 151 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[11\] accounts for 140 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.first\[0\] accounts for 138 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[12\] accounts for 134 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 134 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[0\] accounts for 134 um2
+[INFO] mesh regions: cell 4 direct seed net fabric.fabric.cells\[4\].timer.tile.core.remaining\[8\] accounts for 134 um2
+[INFO] mesh regions: cell 4 large instance _58691_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _58995_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _58996_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _58997_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _58998_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _58999_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _59000_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 4 large instance _59001_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 assigned stdcell area 25300 um2, 1757 instances; direct seeds 17084 um2, propagated 8216 um2
+[INFO] mesh regions: cell 5 direct seed area by source: cell_scope=17084 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.coder\[5\] accounts for 172 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.frame\[4\] accounts for 156 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.frame\[12\] accounts for 151 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.auto_pull accounts for 142 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.tx_word\[10\] accounts for 142 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.index\[1\] accounts for 122 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.frame\[0\] accounts for 120 um2
+[INFO] mesh regions: cell 5 direct seed net fabric.fabric.cells\[5\].shifter.tile.core.frame\[2\] accounts for 118 um2
+[INFO] mesh regions: cell 5 large instance _58692_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58725_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58726_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58727_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58728_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58729_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58730_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 5 large instance _58731_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 assigned stdcell area 14717 um2, 1294 instances; direct seeds 7876 um2, propagated 6840 um2
+[INFO] mesh regions: cell 6 direct seed area by source: cell_scope=7876 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 220 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.first\[0\] accounts for 161 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[8\] accounts for 156 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.pending accounts for 143 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[12\] accounts for 138 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[15\] accounts for 132 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.core.remaining\[11\] accounts for 131 um2
+[INFO] mesh regions: cell 6 direct seed net fabric.fabric.cells\[6\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 127 um2
+[INFO] mesh regions: cell 6 large instance _58693_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58963_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58964_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58965_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58966_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58967_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58968_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 6 large instance _58969_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 assigned stdcell area 25505 um2, 1838 instances; direct seeds 18256 um2, propagated 7249 um2
+[INFO] mesh regions: cell 7 direct seed area by source: cell_scope=18256 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.additive accounts for 965 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.carry accounts for 285 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 161 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.crc\[10\] accounts for 152 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.q accounts for 145 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 138 um2
+[INFO] mesh regions: cell 7 direct seed net fabric.fabric.cells\[7\].crc.tile.core.crc\[15\] accounts for 136 um2
+[INFO] mesh regions: cell 7 large instance _58694_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58739_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58740_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58741_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58742_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58743_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58744_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 7 large instance _58745_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 assigned stdcell area 30010 um2, 2184 instances; direct seeds 20274 um2, propagated 9736 um2
+[INFO] mesh regions: cell 8 direct seed area by source: cell_scope=20274 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 303 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 301 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 296 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 281 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.auto_pull accounts for 229 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.coder\[5\] accounts for 178 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.config_.byte_q\[27\].stored.bit_\[6\].latch_.latch.q accounts for 174 um2
+[INFO] mesh regions: cell 8 direct seed net fabric.fabric.cells\[8\].shifter.tile.core.frame\[4\] accounts for 165 um2
+[INFO] mesh regions: cell 8 large instance _58695_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58783_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58784_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58785_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58786_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58787_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58788_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 8 large instance _58789_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 assigned stdcell area 16406 um2, 1476 instances; direct seeds 9081 um2, propagated 7325 um2
+[INFO] mesh regions: cell 9 direct seed area by source: cell_scope=9081 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 337 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 249 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[24\].stored.bit_\[6\].latch_.latch.q accounts for 234 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 218 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.remaining\[12\] accounts for 151 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.first\[11\] accounts for 149 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.remaining\[10\] accounts for 147 um2
+[INFO] mesh regions: cell 9 direct seed net fabric.fabric.cells\[9\].timer.tile.core.first\[5\] accounts for 140 um2
+[INFO] mesh regions: cell 9 large instance _58696_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58931_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58932_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58933_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58934_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58935_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58936_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 9 large instance _58937_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 assigned stdcell area 43126 um2, 3469 instances; direct seeds 27007 um2, propagated 16119 um2
+[INFO] mesh regions: cell 10 direct seed area by source: cell_scope=27007 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.loaded accounts for 3963 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.active accounts for 728 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.locals\[0\] accounts for 621 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.sinks.source\[20\] accounts for 325 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.sinks.source\[24\] accounts for 305 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.config_.byte_q\[26\].stored.bit_\[2\].latch_.latch.q accounts for 259 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.sinks.source\[26\] accounts for 243 um2
+[INFO] mesh regions: cell 10 direct seed net fabric.fabric.cells\[10\].shifter.tile.core.out accounts for 223 um2
+[INFO] mesh regions: cell 10 large instance _58685_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58697_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58698_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58699_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58700_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58701_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58702_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 10 large instance _58703_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 assigned stdcell area 4326 um2, 291 instances; direct seeds 3328 um2, propagated 998 um2
+[INFO] mesh regions: cell 11 direct seed area by source: cell_scope=3328 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.sync\[0\] accounts for 305 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.prev\[0\] accounts for 201 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[46\].stored.bit_\[0\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[47\].stored.bit_\[2\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[48\].stored.bit_\[4\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.config_.byte_q\[49\].stored.bit_\[6\].latch_.latch.q accounts for 114 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.meta\[0\] accounts for 98 um2
+[INFO] mesh regions: cell 11 direct seed net fabric.fabric.cells\[11\].io.tile.core.meta\[1\] accounts for 98 um2
+[INFO] mesh regions: cell 11 large instance _58848_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _58860_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _58872_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _58884_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _59426_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _59427_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _59428_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 11 large instance _59429_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 assigned stdcell area 7241 um2, 660 instances; direct seeds 4231 um2, propagated 3010 um2
+[INFO] mesh regions: cell 12 direct seed area by source: cell_scope=4231 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[4\] accounts for 299 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[7\] accounts for 283 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[12\] accounts for 270 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.sinks.source\[15\] accounts for 261 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.core.out\[3\] accounts for 214 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 189 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[25\].stored.bit_\[2\].latch_.latch.q accounts for 187 um2
+[INFO] mesh regions: cell 12 direct seed net fabric.fabric.cells\[12\].io.tile.config_.byte_q\[24\].stored.bit_\[5\].latch_.latch.q accounts for 183 um2
+[INFO] mesh regions: cell 12 large instance _59172_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59430_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59431_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59432_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59433_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59459_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59460_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 12 large instance _59485_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 assigned stdcell area 29103 um2, 2141 instances; direct seeds 19566 um2, propagated 9536 um2
+[INFO] mesh regions: cell 13 direct seed area by source: cell_scope=19566 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[20\] accounts for 562 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.auto_pull accounts for 383 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[23\] accounts for 359 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.sinks.source\[22\] accounts for 203 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[27\].stored.bit_\[6\].latch_.latch.q accounts for 198 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.config_.byte_q\[25\].stored.bit_\[4\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.frame\[12\] accounts for 171 um2
+[INFO] mesh regions: cell 13 direct seed net fabric.fabric.cells\[13\].shifter.tile.core.frame\[4\] accounts for 152 um2
+[INFO] mesh regions: cell 13 large instance _58686_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58711_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58712_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58713_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58714_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58715_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58716_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 13 large instance _58717_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 14 assigned stdcell area 0 um2, 0 instances; direct seeds 0 um2, propagated 0 um2
+[INFO] mesh regions: cell 15 assigned stdcell area 19175 um2, 1751 instances; direct seeds 14551 um2, propagated 4623 um2
+[INFO] mesh regions: cell 15 direct seed area by source: cell_scope=14551 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[27\].stored.bit_\[0\].latch_.latch.q accounts for 178 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[6\].stored.bit_\[7\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[48\].stored.bit_\[0\].latch_.latch.q accounts for 172 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[16\].stored.bit_\[2\].latch_.latch.q accounts for 167 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[63\].stored.bit_\[5\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[41\].stored.bit_\[2\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[41\].stored.bit_\[7\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 15 direct seed net fabric.fabric.cells\[15\].logic_.tile.config_.byte_q\[21\].stored.bit_\[2\].latch_.latch.q accounts for 165 um2
+[INFO] mesh regions: cell 15 large instance _58801_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _58802_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _58803_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _58804_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _59643_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _59644_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _59645_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 15 large instance _59646_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 assigned stdcell area 15682 um2, 1388 instances; direct seeds 8112 um2, propagated 7570 um2
+[INFO] mesh regions: cell 16 direct seed area by source: cell_scope=8112 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[50\].stored.bit_\[2\].latch_.latch.q accounts for 396 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[8\] accounts for 143 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[13\] accounts for 134 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.first\[0\] accounts for 132 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[12\] accounts for 131 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[10\] accounts for 131 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.core.remaining\[9\] accounts for 131 um2
+[INFO] mesh regions: cell 16 direct seed net fabric.fabric.cells\[16\].timer.tile.config_.byte_q\[24\].stored.bit_\[0\].latch_.latch.q accounts for 125 um2
+[INFO] mesh regions: cell 16 large instance _58687_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59123_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59124_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59125_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59126_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59127_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59128_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 16 large instance _59129_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 assigned stdcell area 17021 um2, 1348 instances; direct seeds 13800 um2, propagated 3221 um2
+[INFO] mesh regions: cell 17 direct seed area by source: cell_scope=13800 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[53\].stored.bit_\[0\].latch_.latch.q accounts for 194 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[53\].stored.bit_\[5\].latch_.latch.q accounts for 194 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[49\].stored.bit_\[2\].latch_.latch.q accounts for 171 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[20\].stored.bit_\[5\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[20\].stored.bit_\[0\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[11\].stored.bit_\[2\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[6\].stored.bit_\[7\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 17 direct seed net fabric.fabric.cells\[17\].logic_.tile.config_.byte_q\[6\].stored.bit_\[2\].latch_.latch.q accounts for 169 um2
+[INFO] mesh regions: cell 17 large instance _58797_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _58798_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _58799_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _58800_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _59155_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _59684_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _59685_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: cell 17 large instance _59686_ master sg13cmos5l_dfrbpq_1 area 49.0 um2
+[INFO] mesh regions: core 1208173 um2, blocked 98838 um2, taps 0 um2, GPL blockage charge 22398 um2 per region (2 rectangles), cells 437673 um2, outside 36224 um2
+[INFO] mesh regions: channel 8 um: worst cell region 34811.80, outside logic inf
+[INFO] mesh regions: channel 10 um: worst cell region 34811.80, outside logic inf
+[INFO] mesh regions: channel 12 um: worst cell region 34811.80, outside logic 3.64
+[INFO] mesh regions: channel 14 um: worst cell region 34811.80, outside logic 1.53
+[INFO] mesh regions: channel 16 um: worst cell region 34811.80, outside logic 0.97
+[INFO] mesh regions: channel 18 um: worst cell region 34811.80, outside logic 0.71
+[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's accounting (best cell utilization 34811.80/0.85, outside utilization 3.64/0.85); refusing infeasible fences
+PREFLIGHT_EXIT 17active 1
+
+scontrol show job 3015625
+JobId=3015625 JobName=mesh3x6-regions
+   UserId=wzhang20(3157164) GroupId=wzhang20(3157164) MCS_label=N/A
+   Priority=11488119 Nice=0 Account=def-yashpant QOS=normal
+   JobState=COMPLETING Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=1:0
+   RunTime=00:00:17 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-03T23:42:38 EligibleTime=2026-12-03T23:42:38
+   AccrueTime=2026-12-03T23:42:38
+   StartTime=2026-12-03T23:42:39 EndTime=2026-12-03T23:42:56 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-03T23:42:39 Scheduler=Main
+   Partition=debug AllocNode:Sid=tri-login01:2123069
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=tri0001
+   BatchHost=tri0001
+   NumNodes=1 NumCPUs=192 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=767000M,node=1,billing=1
+   AllocTRES=cpu=192,mem=767000M,node=1,billing=192
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=767000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/wzhang20/Documents/protocol-emulator/experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   SubmitLine=SBATCH --comment /opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   WorkDir=/home/wzhang20/Documents/protocol-emulator
+   Comment=/opt/slurm/bin/sbatch --export=NONE --get-user-env experiments/physical_repair/candidate4_3x6_resource_mix_screen_20261204/run_region_preflight.sbatch
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/wzhang20/eda/candidate4_3x6_region_preflight-3015625.log
+   TresPerTask=cpu=1
+
+sacct -j 3015625
+JobID           JobName    Account    Elapsed  MaxVMSize     MaxRSS  SystemCPU    UserCPU ExitCode 
+------------ ---------- ---------- ---------- ---------- ---------- ---------- ---------- -------- 
+3015625      mesh3x6-r+ def-yashp+   00:00:17                         00:00:00   00:00:00      0:0 
+3015625.bat+      batch def-yashp+   00:00:17                         00:00:00   00:00:00      0:0 
+3015625.ext+     extern def-yashp+   00:00:17                         00:00:00   00:00:00      0:0 
+

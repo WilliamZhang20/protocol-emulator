@@ -1,0 +1,29 @@
+make: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/wzhang20/Documents/protocol-emulator/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=cocotb_tests.test_i3c_debug COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /home/wzhang20/Documents/protocol-emulator/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.050 2026-07-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796353100
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/wzhang20/Documents/protocol-emulator/.venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cocotb_tests.test_i3c_debug.i3c_debug (1/1)
+     0.00ns INFO     cocotb.tb                          DBG state local[0,1,2,13]=(0, 0, 0, 0) tx_req=0 tx_valid=0 tx_ready=0 pins(in,oe,out)=00/00/00
+ 28060.00ns INFO     cocotb.tb                          DBG state local[0,1,2,13]=(0, 0, 0, 0) tx_req=0 tx_valid=1 tx_ready=0 pins(in,oe,out)=e9/00/00
+169340.00ns ERROR    cocotb.tb                          DBG test failure: line 96: ctl.entdaa() returned [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], expected [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]; identity=[0, 0, 0, 0, 0, 0, 0, 0], ACKs=[True, True, True, True], starts=1, repeated_starts=1
+169340.00ns INFO     cocotb.regression                  cocotb_tests.test_i3c_debug.i3c_debug passed
+169340.00ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                        ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************
+                                                        ** cocotb_tests.test_i3c_debug.i3c_debug   PASS      169340.00           0.86     196599.22  **
+                                                        ***********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                      169340.00           0.86     196330.54  **
+                                                        ***********************************************************************************************
+-Info: /home/wzhang20/Documents/protocol-emulator/test/tb.v:12: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'
+make: Leaving directory '/home/wzhang20/Documents/protocol-emulator/test'

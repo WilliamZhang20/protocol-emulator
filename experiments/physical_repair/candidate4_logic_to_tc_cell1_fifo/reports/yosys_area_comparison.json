@@ -1,0 +1,28 @@
+{
+  "scope": "Yosys mapped standard-cell synthesis; SRAM macro area unknown/blackboxed; before placement and CTS",
+  "candidate4_fifo_control": {
+    "mapped_stdcell_area_um2": 428167.8576,
+    "instance_count": 31633,
+    "sequential_area_um2": 101014.9056,
+    "state_out_sha256": "706232c54b10a178490c6874285a51a5da45f435687793f74b35a38bb8b9c084",
+    "stat_sha256": "41313abf8c8939650ff87a010beb60d17e5bb536d7d22f0a3731595373bcb150"
+  },
+  "logic1tc_variant": {
+    "mapped_stdcell_area_um2": 417168.4356,
+    "instance_count": 30556,
+    "sequential_area_um2": 102876.48,
+    "state_out_sha256": "285697dafe431258d33186cd9f0b8350b1fcfdfff271d04a201822db46cdb1a5",
+    "stat_sha256": "5a2927bf685c0dc9e0407cf7558d5cfd8c785c81254b6d0e85215631cfe6b2d3"
+  },
+  "delta_variant_minus_control": {
+    "mapped_stdcell_area_um2": -10999.421999999962,
+    "mapped_stdcell_area_percent": -2.568950892683719,
+    "instance_count": -1077,
+    "sequential_area_um2": 1861.5743999999977
+  },
+  "config_sha256": "6b8726ea706a1267af811d8c2ac960e4c09d972c6e2e6899e48a6830415de8b0",
+  "limitations": [
+    "No placement/GRT/DRT or signoff result yet",
+    "No compiler placement mapping or product workload claim"
+  ]
+}

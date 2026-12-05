@@ -1,0 +1,156 @@
+Net: net271
+  Pin:   fabric.memory.bank1.ram.pin.in\[16\].ff.sram_pin_cell/D (sg13cmos5l_dfrbpq_1)
+    Layer: Via1
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.33
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal2
+      Partial area ratio:    3.63
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:    3.63
+      Required ratio:  200.00 (Cumulative area) 
+      Partial area ratio:   17.97
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:   17.97
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via2
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.66
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal3
+      Partial area ratio:  321.54
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  325.17
+      Required ratio:  200.00 (Cumulative area) (VIOLATED)
+      Partial area ratio: 1450.18
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1468.15
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via3
+      Partial area ratio:    0.33
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.99
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal4
+      Partial area ratio:    9.76
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  334.93
+      Required ratio: 28272.00 (Cumulative area) 
+      Partial area ratio:   45.58
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1513.72
+      Required ratio:    0.00 (Cumulative side area) 
+
+
+
+Net: net4309
+  Pin:   _26016_/A (sg13cmos5l_inv_1)
+    Layer: Via1
+      Partial area ratio:    0.15
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.15
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal2
+      Partial area ratio:    2.81
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:    2.81
+      Required ratio:  200.00 (Cumulative area) 
+      Partial area ratio:   13.36
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:   13.36
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via2
+      Partial area ratio:    0.30
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.45
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal3
+      Partial area ratio:  268.18
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  271.00
+      Required ratio:  200.00 (Cumulative area) (VIOLATED)
+      Partial area ratio: 1208.28
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1221.64
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via3
+      Partial area ratio:    0.30
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.75
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal4
+      Partial area ratio:   27.60
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:  298.60
+      Required ratio: 68580.00 (Cumulative area) 
+      Partial area ratio:  125.01
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio: 1346.65
+      Required ratio:    0.00 (Cumulative side area) 
+
+
+  Pin:   wire4308/A (sg13cmos5l_buf_2)
+    Layer: Via1
+      Partial area ratio:    0.17
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.17
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal2
+      Partial area ratio:    0.69
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:    0.69
+      Required ratio:  200.00 (Cumulative area) 
+      Partial area ratio:    3.93
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:    3.93
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via2
+      Partial area ratio:    0.17
+      Required ratio:   20.00 (Gate area) 
+      Cumulative area ratio:    0.34
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal3
+      Partial area ratio:   14.24
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:   14.93
+      Required ratio: 40308.00 (Cumulative area) 
+      Partial area ratio:   64.92
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:   68.85
+      Required ratio:    0.00 (Cumulative side area) 
+
+    Layer: Via3
+      Partial area ratio:    0.17
+      Required ratio: 1007.70 (Gate area) 
+      Cumulative area ratio:    0.51
+      Required ratio:    0.00 (Cumulative area) 
+
+    Layer: Metal4
+      Partial area ratio:   27.60
+      Required ratio:    0.00 (Gate area) 
+      Cumulative area ratio:   42.54
+      Required ratio: 68580.00 (Cumulative area) 
+      Partial area ratio:  125.01
+      Required ratio:    0.00 (Side area) 
+      Cumulative area ratio:  193.86
+      Required ratio:    0.00 (Cumulative side area) 
+
+
+
+[INFO ANT-0002] Found 2 net violations.
+[INFO ANT-0001] Found 2 pin violations.

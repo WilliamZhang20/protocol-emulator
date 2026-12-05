@@ -1,0 +1,7 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796350940" />
+    <testcase name="chip_compiled_programs" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="459" time="3.4603352546691895" sim_time_ns="721840.0" ratio_time="208604.064888218" />
+    <testcase name="chip_i3c_sdr_target" classname="cocotb_tests.test_chip" file="/home/wzhang20/Documents/protocol-emulator/test/cocotb_tests/test_chip.py" lineno="480" time="1.3113021850585938e-05" sim_time_ns="0.0" ratio_time="0.0" />
+  </testsuite>
+</testsuites>
