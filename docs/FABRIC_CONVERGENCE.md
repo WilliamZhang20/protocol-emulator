@@ -1044,3 +1044,19 @@ at 60% completion, not a final count. The variable-shape jigsaw search
 (`3022084`) is still consuming its allocated CPU time and has emitted no result
 yet. All these checkpoints are provisional until the jobs terminate and their
 final reports and exact artifacts are inspected.
+
+#### Matched P10 control checkpoint: job 3021918 (2026-12-04 19:38 EST)
+
+This control run has reached KLayout DRC; it is still active and has not
+finished DRC/LVS signoff. Its canonical Magic LEF/DEF report contains 96 M4.b
+spacing markers, so the control fails the Magic gate. The exact KLayout
+streamout GDS SHA-256 is
+`15e7194136ca994f1a0068e96ed38543cfd0cd9715a94ed37e7f1fb3894a73a5`.
+Detailed-route DRC is 0 and antenna is 0 nets / 0 pins; disconnected pins are
+0. Final reported GRT overflow is 23 units (M2 4, M3 15, M4 4), while slow
+corner setup is −0.050834 ns with 2 violations and max fanout has 2 violations
+at every corner. Post-route hold, slew, and capacitance checks report zero
+violations. Standard-cell area is 545,699 µm², plus 98,838.5 µm² SRAM macros.
+IR reports a 0.000173 V worst drop, but remains unqualified because
+`VSRC_LOC_FILES` is null. These are run artifacts, not a promotable candidate;
+the pending KLayout DRC, LVS, and subsequent gates still need final inspection.
