@@ -1118,9 +1118,13 @@ flow advanced through post-antenna design repair and into stage 52, the
 post-GRT resizer. Its saved input state (before this repair) has slow-corner
 setup WNS −14.761 ns / TNS −7,495.707 ns with 882 setup violations; hold WNS
 is −4.180 ns / TNS −2,943.931 ns. It also records 9,259 max-slew and 1,367
-max-fanout violations. These are inputs to the enabled resizer, not terminal
-timing results. The stage-52 output and detailed route are pending. No run
-without the post-extension checker can qualify the power-grid gate.
+max-fanout violations. Stage 52 reported no setup violations in its repair
+view and found two hold endpoints, inserting two hold buffers. Stage 53's
+nominal typical-corner report has setup WNS +9.172 ns, hold WNS +0.506 ns,
+zero setup/hold violations, and zero max-slew, max-fanout, or max-cap
+violations. Its typical-corner WNS is not the final multi-corner result. The
+flow has entered detailed routing. No run without the post-extension checker
+can qualify the power-grid gate.
 
 Fanout run `3022764` did stage the enhanced plugin from the preserved
 obstruction-split source. Its stage-22 log independently reports `PSM-0040`
