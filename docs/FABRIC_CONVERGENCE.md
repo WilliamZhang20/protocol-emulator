@@ -1167,6 +1167,37 @@ obstruction-split source. Its stage-22 log independently reports `PSM-0040`
 for both VPWR and VGND. This proves connectivity for that saved post-extension
 ODB only; it does not qualify IR/EM or resolve the run's other signoff blockers.
 
+#### FLEX 0.22 µm no-region checkpoint: job 3023242
+
+Job `3023242` has completed detailed routing and entered physical DRC. Its
+route checker reports zero detailed-route errors after five repair iterations;
+antenna repair inserted 45 diodes and the post-repair antenna check is zero.
+Routed wirelength is 2,141,342 µm with 301,412 vias. Post-route standard-cell
+area is 580,044 µm² plus 98,838.5 µm² macros. The exact KLayout-streamout GDS
+SHA-256 is `7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`.
+The run has started Magic `drc(full)`; final Magic, KLayout, LVS, and
+manufacturing results are pending.
+
+The route is not timing-feasible: slow-corner setup WNS is −1.057254 ns with
+15 violations (TNS −8.773865 ns). Hold is +0.879380 ns with zero violations;
+slew and capacitance counts are zero; fanout has two violations at each
+corner. The worst path is the generic FLEX logic output
+`fabric.fabric.cells[3].flex.tile.logic_tile.core.pool[9]` at
+`(1490.88, 223.02) µm` to `fabric.fabric.words.learned_cmp_value[3]` at
+`(352.80, 185.22) µm`, separated by 1,175.88 µm Manhattan distance. This is
+the measured locality/timing target. IR reports connected VPWR/VGND and small
+modeled drop, but remains unqualified because `VSRC_LOC_FILES` is unset.
+
+FLEX region job `3023168` uses `MESH_REGIONS_GPL_ONLY=true`; its stage-32 log
+removes the 15 inclusive mesh-cell regions after global placement. It tests
+global-placement guidance but does not keep the region arrangement through
+detailed placement. Follow-up job `3024153` sets
+`MESH_REGIONS_GPL_ONLY=false` on the same generic FLEX source, 0.22 µm PDN
+setup, and area-aware row-flex region search. It is pending allocation and
+will first test whether the fences remain legal through detailed placement.
+If feasible, compare the resulting critical-path distance and final signoff
+against `3023242`; neither result is promotable while any physical gate fails.
+
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
 Job `3021918` terminated with exit 2 after all configured physical checkers

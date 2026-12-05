@@ -5,10 +5,10 @@
 #SBATCH --job-name=flex3x5-matched
 #SBATCH --output=/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/slurm-%j.log
 set -euo pipefail
-ROLE=${1:?use flex, control, flex-gap022, or flex-regions}
+ROLE=${1:?use flex, control, flex-gap022, flex-regions, or flex-regions-fenced}
 case "$ROLE" in
-  flex|control|flex-gap022|flex-regions) ;;
-  *) echo "invalid role: $ROLE (use flex, control, flex-gap022, or flex-regions)" >&2; exit 2 ;;
+  flex|control|flex-gap022|flex-regions|flex-regions-fenced) ;;
+  *) echo "invalid role: $ROLE (use flex, control, flex-gap022, flex-regions, or flex-regions-fenced)" >&2; exit 2 ;;
 esac
 BASE_RUN=/scratch/wzhang20/eda/p10_postant_fanout_repair_20261203
 SOURCE_RUN=/scratch/wzhang20/eda/candidate4_3x5_current_preflight3
@@ -22,7 +22,7 @@ rsync -a --exclude='runs/' "$SOURCE_RUN/src/" "$DEST_RUN/src/"
 rsync -a --exclude='config.json' "$ROOT/src/" "$DEST_RUN/src/"
 if [ "$ROLE" = control ]; then cp "$EXP/mesh_p10_control.v" "$DEST_RUN/src/mesh.v"; fi
 cp "$EXP/config_matched_bist_m3_ant3_overlapcheck.json" "$DEST_RUN/src/config.json"
-if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-regions ]; then
+if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-regions ] || [ "$ROLE" = flex-regions-fenced ]; then
   python3 - "$DEST_RUN/src/config.json" "$ROLE" <<'PY'
 import json
 import sys
@@ -31,8 +31,10 @@ path, role = sys.argv[1:3]
 with open(path, encoding="utf-8") as stream:
     config = json.load(stream)
 config["SRAM_PDN_OBS_CLEARANCE_UM"] = 0.22
-if role == "flex-regions":
+if role in ("flex-regions", "flex-regions-fenced"):
     config["MESH_REGION_GUIDANCE"] = True
+if role == "flex-regions-fenced":
+    config["MESH_REGIONS_GPL_ONLY"] = False
 with open(path, "w", encoding="utf-8") as stream:
     json.dump(config, stream, indent=2)
     stream.write("\n")

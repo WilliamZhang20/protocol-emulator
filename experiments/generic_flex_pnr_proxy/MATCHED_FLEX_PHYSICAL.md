@@ -258,3 +258,38 @@ no-region clearance job `3022853`; this fills the missing matched point.
 Slurm job `3023242` was submitted from runner commit `89aee8c` and is pending
 allocation. The older FLEX run `3021919` remains useful for its route/timing
 comparison, but its Magic result does not test the M4-clearance repair.
+
+## Updated 0.22 µm FLEX route checkpoint and retained-region follow-up
+
+The matched 0.22 µm FLEX run `3023242` has completed detailed routing and
+streamed out its GDS (`7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`);
+the flow has started its Magic DRC stage, with KLayout, LVS, and manufacturing
+checks still pending. Detailed-route DRC is zero after five routing iterations
+(46, 3, then 0 errors for the remaining iterations); antenna is zero after 45
+diodes. Routed wirelength is 2,141,342 µm with 301,412 vias, and post-route
+standard-cell area is 580,044 µm² plus 98,838.5 µm² SRAM macros.
+
+The final STA checkpoint fails slow setup: WNS −1.057254 ns, TNS −8.773865 ns,
+15 paths. Hold WNS is +0.879380 ns with zero hold violations; slew and
+capacitance counts are zero; max-fanout has 2 violations at each corner. The
+critical path is from PE3's generic logic state
+`fabric.fabric.cells[3].flex.tile.logic_tile.core.pool[9]` at DEF
+`(1490.88, 223.02) µm` to
+`fabric.fabric.words.learned_cmp_value[3]` at `(352.80, 185.22) µm`, a
+1,175.88 µm Manhattan separation. This identifies a concrete long-range
+logic-to-word-network path for the locality experiment. IR reports connected
+VPWR/VGND and small modeled drops, but remains unqualified because
+`VSRC_LOC_FILES` is unset. The source artifacts are under
+`/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-gap022/`.
+
+The existing region FLEX run `3023168` uses
+`MESH_REGIONS_GPL_ONLY=true`; its stage-32 restore log removes all 15 mesh-cell
+regions after global placement, before detailed placement. It tests region
+guidance during global placement, not a final region-constrained arrangement.
+To test the locality objective directly, follow-up job `3024153` keeps the
+same FLEX source, 0.22 µm PDN configuration, and row-flex geometry search but
+sets `MESH_REGIONS_GPL_ONLY=false`, retaining the 15 region fences through
+detailed placement. Its first decision point is whether detailed placement
+can legalize the area-aware regions without overflow; if it passes, compare
+the critical-path endpoint distance and all routing/signoff gates against
+`3023242`.

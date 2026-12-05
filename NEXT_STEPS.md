@@ -14,22 +14,16 @@ source of truth; this file is only the short execution queue.
 ## Active work
 
 1. **Finish matched placement experiments.** Current active jobs:
-   `3022889` P10 region and `3023168` FLEX region are still in GRT;
-   `3023242` FLEX no-region and `3023831` P10 CTS4/resizer are in detailed
-   route; corrected-clearance P10 job `3023947` is in detailed route; and
-   supplemental full-GDS Magic scan `3023808` completed. None has a
-   terminal signoff result yet. The detailed findings and GDS hashes are in
-   the convergence record.
-   Latest live logs: P10-region `3022889` and FLEX-region `3023168` exhausted
-   one 50-iteration GRT pass, disabled NDR on congested clock nets, and began
-   another pass (at iterations 24/50 and 25/50 in the latest logs). FLEX
-   no-region `3023242` is in another detailed-route pass, at 40% with 42
-   violations after its previous pass ended with 32. P10 CTS4/resizer
-   `3023831` is at 90% of a detailed-route pass with 15,331 interim
-   violations. Corrected-clearance P10 `3023947` completed an initial route
-   pass with 17,180 violations and started another, at 10% with 21,997.
-   These are router iteration counts, not final DRC results; do not promote a
-   candidate from them.
+   `3022889` P10 region has advanced from GRT into antenna repair; FLEX-region
+   `3023168` is at GRT iteration 48/50 after congestion fallback. FLEX
+   no-region `3023242` completed detailed routing with zero route DRC and is
+   running full-GDS Magic DRC; its final STA already fails slow setup (−1.057254
+   ns, 15 paths) and has 2 max-fanout violations. P10 CTS4/resizer `3023831`
+   and corrected-clearance P10 `3023947` remain in detailed route with interim
+   violations. Region-fenced FLEX follow-up `3024153` is pending allocation;
+   it keeps the area-aware PE regions through detailed placement, unlike
+   `3023168`, which removes them after global placement. These are interim or
+   failing checkpoints, not a promotable result.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
    the earlier 96 M4.b markers. Runs `3022853`, `3022889`, `3023168`,
    `3023242`, `3023831`, and initial clearance run `3023916` were
