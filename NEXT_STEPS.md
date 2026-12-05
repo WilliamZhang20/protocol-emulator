@@ -30,8 +30,12 @@ source of truth; this file is only the short execution queue.
    diagnostic only for PDN signoff. Corrected post-extension connectivity
    checking is back in the source plugin; job `3023947` reruns the 0.50 µm
    clearance with that gate enabled and has passed the stage-22 connectivity
-   check (all VPWR/VGND shapes connected). Routing and final signoff are
-   pending. `3023916` was stopped before placement.
+   check (all VPWR/VGND shapes connected). It completed global route with
+   26 overflow units, 2,773,756 µm estimated wire, and 285,590 vias. The
+   matched 0.22 µm repair run `3023831` has identical global-route metrics;
+   the clearance change has not affected this stage's area or congestion.
+   Detailed route and final signoff are pending. `3023916` was stopped before
+   placement.
    Fanout run `3022764` did use the post-extension checker; its stage-22 log
    reports all VPWR/VGND shapes connected. Its other signoff blockers remain.
    No candidate has a terminal zero-exception signoff result. P10 control

@@ -1108,9 +1108,12 @@ repository plugin while retaining configurable obstruction clearance.
 Initial 0.50 µm job `3023916` was stopped before physical placement and replaced
 by corrected run `3023947`. Its stage-22 `post-extend-pdn-check.log` reports
 `PSM-0040` for both VPWR and VGND, and the flow passed its power-grid
-violations checker. The corrected run is now at mid-PnR timing analysis;
-placement, route, and all final signoff checks remain pending. No run without
-the post-extension checker can qualify the power-grid gate.
+violations checker. Its global-route run completed with 26 overflow units
+(M2 4, M3 18, M4 4), 2,773,756 µm estimated wire, and 285,590 vias. The
+config-matched 0.22 µm CTS4/resizer run `3023831` has identical GRT metrics;
+at this stage the larger clearance adds no measured area or congestion cost.
+Detailed route and final signoff remain pending. No run without the
+post-extension checker can qualify the power-grid gate.
 
 Fanout run `3022764` did stage the enhanced plugin from the preserved
 obstruction-split source. Its stage-22 log independently reports `PSM-0040`
