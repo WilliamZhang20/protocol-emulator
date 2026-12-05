@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
-COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled'))
 
 
 def contract():

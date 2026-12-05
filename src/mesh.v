@@ -6,14 +6,15 @@
 //
 //            col 0      col 1     col 2     col 3     col 4
 //   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
-//   row 1    5 timer   6 crc*    7 shifter 8 -       9 shifter
-//   row 2   10 shifter 11 -      12 timer  13 shifter 14 timer
+//   row 1    5 timer   6 crc*    7 shifter 8 timer+  9 shifter
+//   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
 //
 //   * cell 6 is also the word port: the PE beside the word network.
-//   - cells 8 and 11 are empty (edge-io revision A): their io functions
-//     are the two io units of edge_io.v, at the edge beside the pins. Each
-//     unit's four pin events are appended to every cell's source list
-//     (items E0, E1); its pad sinks select any grid local.
+//   + cells 8 and 11 are timers (edge-io revision B; empty in revision A):
+//     their io functions are the two io units of edge_io.v, at the edge
+//     beside the pins. Each unit's four pin events are appended to every
+//     cell's source list (items E0, E1); its pad sinks select any grid
+//     local.
 //
 // Every PE has four 1-bit outputs ("locals") and up to eight 1-bit inputs
 // ("sinks"). Routing uses eight overlapping 2 x 2 windows:
@@ -117,8 +118,7 @@ module mesh (
 
   function integer kind(input integer c);
     case (c)
-      8, 11:                kind = NONE;      // the io functions moved to edge_io
-      3, 4, 5, 12, 14:      kind = TIMER;
+      3, 4, 5, 8, 11, 12, 14: kind = TIMER;  // 8, 11: revision B (io in edge_io)
       7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
       default:              kind = LOGIC;     // 0, 1, 2

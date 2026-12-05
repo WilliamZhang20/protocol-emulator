@@ -16,7 +16,11 @@ rewritten:
 A pad sink that reads an io event, or a word-network capture of one, has no
 revision-A equivalent and refuses the program.
 
-Usage: convert.py OUT_DIR STEM... (STEM = path without .hex)
+Revision B (cells 8 and 11 become timers) has revision A's layout, so a
+converted program, which leaves cells 8 and 11 unconfigured, is also a
+revision-B program: --to mesh_3x5_edgeio_b names it so.
+
+Usage: convert.py [--to CONTRACT] OUT_DIR STEM... (STEM = path without .hex)
 """
 import json
 import sys
@@ -174,10 +178,16 @@ def remap_flags(x):
 
 
 def main():
-    out = Path(sys.argv[1])
+    global NEW
+    args = sys.argv[1:]
+    if args[0] == '--to':
+        NEW = args[1]
+        assert NEW in ('mesh_3x5_edgeio_a', 'mesh_3x5_edgeio_b'), NEW
+        args = args[2:]
+    out = Path(args[0])
     out.mkdir(parents=True, exist_ok=True)
     ok = 0
-    for stem in sys.argv[2:]:
+    for stem in args[1:]:
         stem = Path(stem)
         name = stem.name.split('.')[0]
         words = [int(x, 16) for x in Path(f'{stem}.hex').read_text().split()]
@@ -197,7 +207,7 @@ def main():
         plan = remap_flags(json.loads(Path(f'{stem}.plan.json').read_text()))
         (out / f'{name}.{NEW}.plan.json').write_text(json.dumps(plan, indent=1) + '\n')
         ok += 1
-    print(f'{ok} of {len(sys.argv) - 2} programs converted to {NEW}')
+    print(f'{ok} of {len(args) - 1} programs converted to {NEW}')
 
 
 if __name__ == '__main__':
