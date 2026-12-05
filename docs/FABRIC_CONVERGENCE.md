@@ -1028,24 +1028,27 @@ Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
 
-#### Live checkpoint (2026-12-04 20:03 EST; interim, not signoff)
+#### Live checkpoint (2026-12-04 20:18 EST; interim, not signoff)
 
 Jobs `3022853` (P10, no regions) and `3022889` (P10, PE regions) remain active;
 neither has produced final GDS or signoff. `3022853` is in detailed routing;
-the latest route-progress line is 60% with 16,573 violations, not a final
-count. `3022889` completed one global-route optimization sequence and began
-another, so there is not yet a final locality or region-benefit measurement.
-The generic FLEX no-region run `3021919` is still in Magic DRC after route and
-STA; its final Magic result is pending. FLEX region-guided run `3023168` has
-advanced to global-route extra iteration 33/50. Fanout repair `3022764` is in
-detailed routing, with 18,687 intermediate violations at 90% of the latest
-iteration. Jigsaw job `3022084` remains active with high CPU use. Its scratch
-JSON is still the preflight artifact copied at launch (1,000 randomized greedy
-trials and a 50,000-node bounded pass); that artifact found no feasible
-15-region layout and packed at most 14. The active rerun raises the node bound
-to 1,000,000, and has not written its result yet. FLEX clearance job `3023242`
-remains pending allocation. These are interim checkpoints until every job
-terminates and final exact-source reports are inspected.
+its second optimization iteration is at 60% with 11,797 violations, not a
+final count. `3022889` is in global-route optimization at extra iteration
+44/50, so there is not yet a final locality or region-benefit measurement.
+The generic FLEX no-region run `3021919` terminated with a Magic DRC failure;
+its terminal result is detailed below. FLEX region-guided run `3023168` is at
+global-route extra iteration 47/50. Fanout repair `3022764` is in detailed
+routing at 60% of its second optimization iteration, with 15,883 violations.
+Jigsaw job `3022084` timed out at two hours before writing a result;
+the scratch JSON is the earlier preflight artifact, not output from this job.
+That search result cannot establish infeasibility: the exact capacity input
+includes a known feasible 15-box row-major layout with calculated maximum
+region utilization 0.802, outside utilization 0.709, and mean
+structural-edge center distance 315.86 µm. FLEX clearance run `3023242` has
+advanced through global routing and post-GRT antenna repair. P10 no-region
+clearance `3022853` is in detailed routing, and P10 region clearance `3022889`
+is in global-route optimization. Final exact-source reports remain pending for
+those runs.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
@@ -1079,24 +1082,28 @@ The initial matched P10/FLEX no-region pair (`3021918`/`3021919`) instead used
 the earlier stripe-splitter SHA `0f356f12…`; do not treat its Magic result as a
 test of the 0.22 µm clearance repair. The corrected FLEX no-region comparison
 is job `3023242` (`flex-gap022`), submitted with the same 0.22 µm clearance as
-P10 no-region job `3022853`; it is pending allocation.
+P10 no-region job `3022853`; it is in post-CTS timing repair.
 
-#### Generic FLEX no-region post-route checkpoint: job 3021919 (in progress)
+#### Generic FLEX no-region result: job 3021919 (failed Magic DRC)
 
-The generic timer/logic FLEX-at-PE3 run has completed post-route STA and is at
-Magic streamout; Magic has now reported 96 M4.b markers at the SRAM obstruction
-edge, matching the earlier P10 result. This job used the older splitter, so
-the marker count does not test the 0.22 µm clearance fix. KLayout DRC and
-subsequent signoff stages are still running. Detailed-route DRC=0,
-antenna=0 nets/pins, and disconnected pins=0. Slow-corner setup is −1.057254 ns
-with 15 violations. Fast/typical setup slack is positive; hold, slew, and
-capacitance violation counts are zero. STA reports 2 max-fanout violations at
-each corner. Standard-cell area is 580,044 µm² plus 98,838.5 µm² SRAM macros;
-detailed route wirelength is 2,141,342 µm. Global-route overflow was 39 units
-(M2 5, M3 32, M4 2), versus 23 for the matched P10 control. The worst path
-starts at `fabric.cells[3].flex.tile.logic_tile.core.pool[9]` and ends at
+The generic timer/logic FLEX-at-PE3 run completed its configured flow and
+failed on 96 Magic M4.b markers at the SRAM obstruction edge; its old splitter
+means this does not test the 0.22 µm repair. KLayout GDS DRC reports zero,
+antenna reports zero nets/pins, and Netgen LVS passes. Detailed-route DRC is
+zero and disconnected pins are zero. The exact streamout GDS SHA-256 is
+`55e7a8c764b31a618de80486752d9592eec8657b3742ba906bbf498e5b77153d`.
+
+Slow-corner setup WNS is −1.057254 ns with 15 violations; fast/typical slack is
+positive. STA reports two max-fanout violations at each corner; hold, slew, and
+capacitance counts are zero. Standard-cell area is 580,044 µm² plus 98,838.5
+µm² SRAM macros. Detailed-route wirelength is 2,141,342 µm and vias are
+301,412; GRT overflow is 39 units (M2 5, M3 32, M4 2). The worst path starts
+at `fabric.cells[3].flex.tile.logic_tile.core.pool[9]` and ends at
 `fabric.words.learned_cmp_value[3]`; the placed endpoint-cell Manhattan
-distance is 1,175.88 µm. The matched region-guided FLEX job `3023168` will test
-whether PE regions reduce that distance and improve timing. IR remains
-unqualified without source locations. These are interim post-route metrics,
-not final signoff or a candidate promotion.
+distance is 1,175.88 µm. IR drop reports 0.02% VPWR / 0.01% VGND, but
+`VSRC_LOC_FILES` is unset, so this is unqualified. GeneratePDN also logged six
+unconnected VPWR shapes and six SRAM VDD! instances before the SRAM stripe
+extension; its grid-check warning is not waived by the later report. This
+candidate fails physical gates and is not promoted. FLEX region job `3023168`
+and corrected-clearance job `3023242` continue to test locality and the SRAM
+obstruction repair.

@@ -15,10 +15,10 @@ source of truth; this file is only the short execution queue.
 
 1. **Finish matched placement experiments.** Active jobs at last check:
    `3022853` tests 0.22 µm SRAM M4 clearance without PE regions; `3022889`
-   tests the same clearance with P10 PE-region guidance; `3021919` routes
-   generic FLEX at PE3 using the earlier splitter; `3023168` routes FLEX with
-   row-flex region guidance; and `3023242` is the corrected no-region FLEX run
-   using the same 0.22 µm clearance as `3022853`. Compare final
+   tests the same clearance with P10 PE-region guidance; `3023168` routes FLEX
+   with row-flex region guidance; and `3023242` is the corrected no-region FLEX
+   run using the same 0.22 µm clearance as `3022853`. `3021919` is terminally
+   failed on Magic DRC with the old splitter. Compare final
    DRC/LVS/timing/area/congestion and the identified long setup paths. The P10
    control `3021918` is terminally failed and is not a candidate.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
@@ -58,16 +58,19 @@ cleared the 22 overlap findings but retained 96 Magic markers; the 0.22 µm
 clearance reruns and matched FLEX/region runs are in progress. No candidate is
 tapeout-ready. See `docs/FABRIC_CONVERGENCE.md` for the exact GDS hash, reports,
 and path-locality measurements.
-The generic FLEX-at-PE3 no-region run `3021919` has reached Magic DRC after
-post-route STA: slow setup WNS is −1.057254 ns (15 violations), fanout count is
-2, and GRT overflow is 39. Its 1,175.88 µm critical endpoint distance is under
-test with row-flex PE guidance in job `3023168`, which is currently optimizing
-global routing. The copied preflight geometry-only jigsaw artifact reports
-zero feasible 15-region layouts in 1,000 trials and, with its 50,000-node
-bound, at most 14 regions packed. Active job `3022084` is rerunning
-backtracking with a 1,000,000-node bound; its output has not been written yet.
-Treat the old result as a heuristic screen, not a rejection of region
-placement or every possible rearrangement.
+FLEX no-region job `3021919` terminated: KLayout DRC, antenna, and LVS pass,
+but Magic reports 96 M4.b markers at the SRAM obstruction edge, so the flow
+fails. Slow setup is −1.057254 ns (15 violations); GRT overflow is 39 and its
+critical endpoint distance is 1,175.88 µm. It used the old splitter; corrected
+0.22 µm FLEX job `3023242` is the relevant clearance comparison and has
+advanced through post-GRT antenna repair. FLEX region job `3023168` remains in
+global routing. Jigsaw search
+`3022084` timed out at two hours without producing output. The earlier
+1,000-trial heuristic found no candidate, but its capacity input already
+contains a feasible 15-box row-major baseline: maximum region utilization
+0.802, outside utilization 0.709, and mean structural-edge center distance
+315.86 µm. Seed the next geometry/function-placement search from those boxes;
+do not repeat the same uncheckpointed DFS.
 
 ## Deferred work
 

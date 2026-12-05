@@ -175,11 +175,12 @@ marker coordinates, and gate details are recorded in
 
 ## Generic FLEX no-region post-route checkpoint (job 3021919)
 
-At the latest check, job `3021919` had completed its Magic DRC stage, which
-reports 96 M4.b markers at the SRAM obstruction edge. This run used the older
-stripe splitter, so it does not test the 0.22 µm clearance repair. KLayout DRC
-and later LVS/signoff stages are still running. Post-route detailed DRC is 0; antenna is
-0 nets / 0 pins; disconnected pins are 0. Slow-corner setup is −1.057254 ns
+Job `3021919` completed and failed the configured flow on 96 Magic M4.b markers
+at the SRAM obstruction edge. It used the older stripe splitter, so it does
+not test the 0.22 µm clearance repair. KLayout DRC is 0, LVS passes, antenna is
+0 nets / 0 pins, post-route detailed DRC is 0, and disconnected pins are 0.
+Its exact streamout GDS SHA-256 is
+`55e7a8c764b31a618de80486752d9592eec8657b3742ba906bbf498e5b77153d`. Slow-corner setup is −1.057254 ns
 with 15 violations; the fast and typical corners have positive slack. STA
 reports 2 fanout violations at every corner, while hold, slew, and capacitance
 counts are 0. Detailed wirelength is 2,141,342 µm. Standard-cell area is
@@ -191,8 +192,10 @@ The worst path starts at the new generic PE3 logic state
 1,175.88 µm. This is a large locality/timing cost in the no-region placement.
 Job `3023168` tests whether row-flex PE regions shorten this path and improve
 setup. IR is not qualified without source
-locations. Treat every metric here as post-route but pre-final-signoff until
-job `3021919` terminates and its exact reports are archived.
+locations. GeneratePDN also logged six unconnected VPWR shapes and six SRAM
+VDD! instances before stripe extension; the IR report is unqualified because
+`VSRC_LOC_FILES` is unset. This run is archived as a failed physical candidate,
+not a signoff pass.
 
 ## FLEX with placement-region guidance
 
@@ -229,15 +232,15 @@ matched runs provide final constraints and locality data.
 
 The preflight geometry-only artifact copied into
 `/scratch/wzhang20/eda/jigsaw_shape_search_20261204/jigsaw_shape/jigsaw_shape_screen.json`
-reports zero feasible layouts in 1,000 randomized greedy trials and none in its
-50,000-node bounded backtracking pass; the best partial packing placed 14 of
-15 regions. The active job `3022084` was launched to rerun backtracking with a
-1,000,000-node limit. At the latest check, the copied JSON still had its
-preflight timestamp and the active run had not written a replacement. The
-screen enforces 26 µm separation and estimated region capacity, but does not
-run GPL, routing, timing, or signoff. It is evidence that this heuristic and
-box constraint set need improvement, not a physical rejection of all block
-rearrangements.
+reports zero candidates from 1,000 randomized trials and its 50,000-node
+backtracking pass. However, the same capacity input's existing 15 row-major
+boxes are feasible under the screen's capacity metrics: maximum region
+utilization 0.802, outside utilization 0.709, and mean structural-edge center
+distance 315.86 µm. The search did not seed or rediscover this known-feasible
+layout, so its zero-candidate count is a search failure, not geometric
+infeasibility. The expanded 1,000,000-node job `3022084` timed out at two hours
+before writing output. Seed follow-up search from the known layout and retain
+checkpoints; the geometry screen itself is not GPL, routing, timing, or signoff.
 
 ## Matched no-region FLEX with SRAM M4 clearance
 
