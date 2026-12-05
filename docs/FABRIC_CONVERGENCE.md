@@ -1028,34 +1028,33 @@ Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
 
-#### Live checkpoint (2026-12-04 20:56 EST; interim, not signoff)
+#### Live checkpoint (2026-12-04 21:05 EST; interim, not signoff)
 
 Jobs `3022853` (P10, no regions) and `3022889` (P10, PE regions) remain active;
 neither has produced final GDS or signoff. `3022853` reached zero DRT
 violations after five DRT iterations. Its antenna check found 39 net/pin
 violations and inserted 44 diodes; the reroute again reached zero DRT
 violations, but its antenna check found 3 residual net/pin violations and
-inserted 3 more diodes. It has since rerouted and advanced to Magic DRC; the
-clearance correction is not yet accepted because no terminal reports exist.
-`3022889` remains in global-route optimization (extra iteration 27/50), so
-there is not yet a final locality or region-benefit measurement.
+inserted 3 more diodes. It has since rerouted and advanced into Magic DRC rule
+checking; the clearance correction is not yet accepted because no terminal
+reports exist. `3022889` remains in global-route optimization, so there is not
+yet a final locality or region-benefit measurement.
 The generic FLEX no-region run `3021919` terminated with a Magic DRC failure;
 its terminal result is detailed below. FLEX region-guided run `3023168` is in
-global-route optimization (extra iteration 17/50). Fanout repair `3022764`
+global-route optimization (new cycle, extra iteration 1/50). Fanout repair `3022764`
 reached zero DRT violations after five DRT iterations; its antenna check found
 64 net violations, inserted 64 diodes, and its reroute reached zero DRT and
 zero antenna violations. It is still running Magic DRC, with no terminal
-result. FLEX clearance run `3023242` is at 60% DRT with 19,774 interim
-violations. These changing router counts are not final DRC results.
+result. FLEX clearance run `3023242` has begun its second DRT optimization
+iteration after the first pass reached 90% with 14,752 violations. Those
+changing router counts are not final DRC results.
 Jigsaw job `3022084` timed out at two hours before writing a result;
 the scratch JSON is the earlier preflight artifact, not output from this job.
 That search result cannot establish infeasibility: the exact capacity input
 includes a known feasible 15-box row-major layout with calculated maximum
 region utilization 0.802, outside utilization 0.709, and mean
-structural-edge center distance 315.86 µm. FLEX clearance run `3023242` is in
-its DRT pass at 60% with 19,774 violations; this interim count is not a
-terminal route result. Final exact-source reports remain pending for all five
-active runs.
+structural-edge center distance 315.86 µm. Final exact-source reports remain
+pending for all five matched physical runs.
 
 #### P10 max-fanout trial 3022764: exact post-route electrical findings
 
@@ -1083,6 +1082,16 @@ KLayout GDS DRC is enabled but has not produced a terminal report; no LVS
 result exists for this job. The exact GDS hash above identifies the streamout
 being checked; zero antenna and detailed-route counts alone do not clear the
 remaining electrical, manufacturing, or signoff gates.
+
+Supplemental full-streamout Magic DRC job `3023808` is checking the exact GDS
+above with `MAGIC_DRC_USE_GDS=1`; it is active and has not produced a report
+yet. The first launch (`3023800`) stopped before DRC because the report/output
+directories were absent; the corrected runner creates them. Matched repair
+job `3023831` is now running from the 0.22 µm no-region P10 baseline with
+`CTS_SINK_CLUSTERING_SIZE=4` and `RUN_POST_GRT_RESIZER_TIMING=1`. It also sets
+`MAGIC_DRC_USE_GDS=1` and `RUN_KLAYOUT_XOR=1`. It is a targeted test of the
+clock-branch fanout, `uio_out[6]` slew, and full-streamout checks; no result is
+available yet.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 

@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 20:56 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 21:05 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -13,35 +13,26 @@ source of truth; this file is only the short execution queue.
 
 ## Active work
 
-1. **Finish matched placement experiments.** Active jobs at last check:
-   `3022853` tests 0.22 µm SRAM M4 clearance without PE regions; `3022889`
-   tests the same clearance with P10 PE-region guidance; `3023168` routes FLEX
-   with row-flex region guidance; and `3023242` is the corrected no-region FLEX
-   run using the same 0.22 µm clearance as `3022853`. `3021919` is terminally
-   failed on Magic DRC with the old splitter. Compare final
-   DRC/LVS/timing/area/congestion and the identified long setup paths. The P10
-   no-region clearance run `3022853` reached zero detailed-route violations
-   after five router iterations. Its antenna repair found 39 net/pin
-   violations, inserted 44 diodes, and restarted routing; that reroute again
-   reached zero DRT violations, but left 3 antenna net/pin violations, so 3
-   more diodes were inserted and routing restarted. Fanout repair `3022764`
-   also reached zero DRT violations, then found 64 antenna net violations and
-   inserted 64 diodes before rerouting. `3022853` has since reached Magic DRC;
-   `3022889` remains in GRT iteration 27/50; `3023168` in GRT iteration 17/50;
-   and `3023242` is at 60% DRT with 19,774 interim violations. `3022764` has
-   zero DRT and antenna violations but is still in Magic DRC. Its post-route
-   STA report has 16 clock-tree max-fanout violations and two slow-corner slew
-   violations on the `uio_out[6]` cone, so it is not a passing result. Exact
-   details and checker limitations are in the convergence record. No final
-   candidate result is available.
-   control `3021918` is terminally failed and is not a candidate.
+1. **Finish matched placement experiments.** Active physical jobs at 21:05:
+   `3022853` is in Magic DRC after 0.22 µm no-region P10 routing;
+   `3022889` is in a GRT optimization cycle; `3023168` is in a new GRT cycle;
+   and `3023242` is in its second DRT optimization iteration. `3022764` has 0
+   DRT and antenna violations but still has post-route electrical blockers and
+   is in Magic DRC. Its full-GDS Magic run `3023808` is also active. New matched
+   P10 repair candidate `3023831` combines CTS sink-cluster size 4, post-GRT
+   resizer repair, 0.22 µm SRAM clearance, Magic full-GDS DRC, and KLayout XOR.
+   The detailed findings and exact GDS hash are in the convergence record.
+   No candidate has a terminal zero-exception signoff result. P10 control
+   `3021918` and old-splitter FLEX `3021919` are terminal failures, not
+   candidates.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
    96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
    violations, and 23 GRT overflow units. Fanout trial `3022764` shows all 16
    max-fanout violations are CTS branches (fanout 16, library limit 8), while
    two slew violations are on `uio_out[6]` with roughly 280 µm placed
    separation. Test CTS branching and pin-cone locality repairs against the
-   exact reports. Qualify IR with actual package/source locations; no source
+   exact reports; matched repair job `3023831` tests both changes. Qualify IR
+   with actual package/source locations; no source
    map is present, so do not invent one. Require complete applicable DRC/LVS/antenna/
    electrical/manufacturing evidence with no disabled gate or unexplained
    exception. Do not call the open IHP Preview flow production tapeout signoff.
