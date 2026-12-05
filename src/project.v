@@ -1,138 +1,108 @@
-/*
- * SPDX-License-Identifier: Apache-2.0
- */
-
+/* SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
-
+// =============================================================================
+// tt_um_protocol_emulator: the chip top.
+//
+//   host_interface   the host interface on the Tiny Tapeout pins
+//   config_store    the configuration store the host writes
+//   mesh_soc    the mesh of 15 PEs (mesh.v) with its two SRAM banks and
+//               stream engines
+//
+// Pins:
+//   ui[7:0]    host data (stable while the strobe is high)
+//   uio[1]     host strobe (a command on each rise)
+//   uio[4:2]   host command (host_interface.v)
+//   uo[7:0]    the last byte read
+//   uio[0], uio[5], uio[6], uio[7]
+//              protocol pads 0-3, each driven only while the mesh drives
+//              it (open drain or push-pull, as configured). The mesh's pads
+//              4-7 are not bonded and read high.
+// =============================================================================
 module tt_um_protocol_emulator (
-    input  wire [7:0] ui_in,
-    output wire [7:0] uo_out,
-    input  wire [7:0] uio_in,
-    output wire [7:0] uio_out,
-    output wire [7:0] uio_oe,
-    input  wire       ena,
-    input  wire       clk,
-    input  wire       rst_n
+  input  wire [7:0] ui_in,
+  output wire [7:0] uo_out,
+  input  wire [7:0] uio_in,
+  output wire [7:0] uio_out,
+  output wire [7:0] uio_oe,
+  input  wire       ena,
+  input  wire       clk,
+  input  wire       rst_n
 );
-  wire internal_rst_n = rst_n && ena;
+  wire reset_n = rst_n && ena;
 
-  wire engine_enable;
-  wire engine_halted;
-  wire host_program_enable;
-  wire host_program_write;
-  wire host_program_read;
-  wire [9:0] host_program_address;
-  wire [7:0] host_program_write_data;
-  wire [7:0] host_program_write_mask;
-  wire [7:0] program_read_data;
+  // host <-> SRAM
+  wire        mem_req, mem_we, mem_ready, mem_rvalid;
+  wire [10:0] mem_addr;
+  wire [7:0]  mem_wdata, mem_rdata;
+  // host <-> configuration store
+  wire          cfg_we, cfg_clear, cfg_busy;
+  wire [9:0]    cfg_addr;
+  wire [7:0]    cfg_data;
+  wire          cfg_strobe, cfg_rn;      // the store's staged write, to the tiles
+  wire [9:0]    cfg_addr_q;
+  wire [7:0]    cfg_data_q;
+  wire [287:0]  cfg_top;
+  // host <-> mesh
+  wire          mesh_hold, run_req, ready;
+  wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
+  wire [10:0]   rd_base, rd_length, wr_base, wr_length, wr_count;
+  wire [2:0]    pk_count;
+  wire [10:0]   pk_end;
+  wire          pk_err, pk_overflow, pk_pop;
+  wire [3:0]    host_ev;
+  wire [59:0]   seen;
+  wire          seen_clear;
+  wire [14:0]   held_full, rx_pop, rx_full, rx_over;
+  wire [119:0]  rx_hold;
+  wire          param_we;
+  wire [3:0]    param_cell;
+  wire [2:0]    param_addr;
+  wire [15:0]   param_data;
 
-  wire [9:0] instruction_address;
-  wire instruction_read;
+  host_interface host(
+    .clk(clk), .rst_n(reset_n),
+    .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(uo_out),
+    .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .mem_wdata(mem_wdata),
+    .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
+    .cfg_we(cfg_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cfg_clear(cfg_clear), .cfg_busy(cfg_busy),
+    .mesh_hold(mesh_hold), .run_req(run_req), .ready(ready),
+    .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
+    .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
+    .wr_count(wr_count),
+    .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow), .pk_pop(pk_pop),
+    .host_ev(host_ev), .seen(seen), .seen_clear(seen_clear), .held_full(held_full),
+    .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold), .rx_pop(rx_pop),
+    .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data));
 
-  wire tx_push;
-  wire [7:0] tx_push_data;
-  wire tx_pop;
-  wire [7:0] tx_pop_data;
-  wire tx_empty;
-  wire tx_full;
-  wire [2:0] tx_level;
+  config_store store(
+    .clk(clk), .rst_n(reset_n), .clear(cfg_clear),
+    .we(cfg_we), .addr(cfg_addr), .data(cfg_data), .busy(cfg_busy),
+    .strobe(cfg_strobe), .addr_q(cfg_addr_q), .data_q(cfg_data_q), .latch_rn(cfg_rn),
+    .cfg_top(cfg_top));
 
-  wire rx_push;
-  wire [7:0] rx_push_data;
-  wire rx_pop;
-  wire [7:0] rx_pop_data;
-  wire rx_empty;
-  wire rx_full;
-  wire [2:0] rx_level;
+  // Pads 0-3 on uio 0, 5, 6, 7.
+  wire [7:0]   pad_oe, pad_out;
+  wire [7:0]   pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
+  wire [14:0]  host_valid;
+  wire [119:0] host_byte;
 
-  host_interface host (
-      .clk(clk),
-      .rst_n(internal_rst_n),
-      .host_in(ui_in),
-      .host_out(uo_out),
-      .engine_enable(engine_enable),
-      .program_enable(host_program_enable),
-      .program_write(host_program_write),
-      .program_read(host_program_read),
-      .program_address(host_program_address),
-      .program_write_data(host_program_write_data),
-      .program_write_mask(host_program_write_mask),
-      .program_read_data(program_read_data),
-      .tx_push(tx_push),
-      .tx_push_data(tx_push_data),
-      .tx_full(tx_full),
-      .tx_level(tx_level),
-      .rx_pop(rx_pop),
-      .rx_pop_data(rx_pop_data),
-      .rx_empty(rx_empty),
-      .rx_level(rx_level),
-      .engine_halted(engine_halted)
-  );
+  mesh_soc fabric(
+    .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
+    .seen(seen), .seen_clear(seen_clear),
+    .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
+    .cfg_strobe(cfg_strobe), .cfg_addr(cfg_addr_q), .cfg_data(cfg_data_q), .cfg_rn(cfg_rn),
+    .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
+    .host_req(mem_req), .host_we(mem_we), .host_addr(mem_addr), .host_wdata(mem_wdata),
+    .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
+    .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
+    .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
+    .wr_count(wr_count),
+    .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow), .pk_pop(pk_pop),
+    .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
+    .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 
-  wire memory_owned_by_engine = engine_enable;
-  wire memory_enable = memory_owned_by_engine ? instruction_read :
-                                               host_program_enable;
-  wire memory_write = memory_owned_by_engine ? 1'b0 : host_program_write;
-  wire memory_read = memory_owned_by_engine ? instruction_read :
-                                             host_program_read;
-  wire [9:0] memory_address = memory_owned_by_engine ? instruction_address :
-                                                      host_program_address;
-
-  program_memory program_memory (
-      .clk(clk),
-      .enable(memory_enable),
-      .write_enable(memory_write),
-      .read_enable(memory_read),
-      .address(memory_address),
-      .write_data(host_program_write_data),
-      .write_mask(host_program_write_mask),
-      .read_data(program_read_data)
-  );
-
-  byte_fifo tx_fifo (
-      .clk(clk),
-      .rst_n(internal_rst_n),
-      .push(tx_push),
-      .push_data(tx_push_data),
-      .pop(tx_pop),
-      .pop_data(tx_pop_data),
-      .empty(tx_empty),
-      .full(tx_full),
-      .level(tx_level)
-  );
-
-  byte_fifo rx_fifo (
-      .clk(clk),
-      .rst_n(internal_rst_n),
-      .push(rx_push),
-      .push_data(rx_push_data),
-      .pop(rx_pop),
-      .pop_data(rx_pop_data),
-      .empty(rx_empty),
-      .full(rx_full),
-      .level(rx_level)
-  );
-
-  protocol_emulator_core core (
-      .clk(clk),
-      .rst_n(internal_rst_n),
-      .enable(engine_enable),
-      .instruction_address(instruction_address),
-      .instruction_read(instruction_read),
-      .instruction_data(program_read_data),
-      .tx_data(tx_pop_data),
-      .tx_empty(tx_empty),
-      .tx_pop(tx_pop),
-      .rx_data(rx_push_data),
-      .rx_push(rx_push),
-      .rx_full(rx_full),
-      .gpio_in(uio_in),
-      .gpio_out(uio_out),
-      .gpio_oe(uio_oe),
-      .halted(engine_halted)
-  );
-
-  wire _unused = 1'b0;
+  assign uio_out = {pad_out[3], pad_out[2], pad_out[1], 4'b0, pad_out[0]};
+  assign uio_oe  = {pad_oe[3],  pad_oe[2],  pad_oe[1],  4'b0, pad_oe[0]};
+  wire unused = &{1'b0, host_valid, host_byte, pad_oe[7:4], pad_out[7:4]};
 endmodule
-
 `default_nettype wire

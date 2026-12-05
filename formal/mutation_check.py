@@ -27,40 +27,66 @@ class Mutation:
     sources: tuple[str, ...]
     harness: str
     top: str
+    engine: str = "smtbmc boolector"
 
 
 MUTATIONS = (
     Mutation(
-        "fifo_count_direction", "byte_fifo", "byte_fifo.v",
-        "2'b10: count <= count + 1'b1;",
-        "2'b10: count <= count - 1'b1;",
-        ("byte_fifo.v",), "byte_fifo_properties.sv", "byte_fifo_properties",
+        "shifter_rx_bit_order", "shifter_pe", "shifter_pe.v",
+        "wire [3:0] data_pos = msb_first ? (frame[3:0] - data_pos_raw) : data_pos_raw;",
+        "wire [3:0] data_pos = data_pos_raw;",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(
-        "timer_token_decrement", "event_engine", "event_engine.v",
-        "next_timer = next_timer - 1'b1;",
-        "next_timer = next_timer + 1'b1;",
-        ("event_engine.v",), "event_engine_properties.sv", "event_engine_properties",
+        "shifter_burst_end_forgotten", "shifter_pe", "shifter_pe.v",
+        "!(burst_end_seen || levels[burst[4:0]] || (burst[6] && word_eop));",
+        "!(levels[burst[4:0]] || (burst[6] && word_eop));",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(
-        "mapping_alias", "gpio_ownership", "gpio_datapath.v",
-        "pin_map[swap_index] <= pin_map[logical_pin];",
-        "pin_map[swap_index] <= physical_pin;",
-        ("gpio_arbiter.v", "gpio_datapath.v"),
-        "gpio_ownership_properties.sv", "gpio_ownership_properties",
+        "shifter_burst_keeps_pre", "shifter_pe", "shifter_pe.v",
+        "        index     <= pre_n;",
+        "        index     <= 5'd0;",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(
-        "claim_release", "action_engine", "action_lane.v",
-        "assign claim = reserved_claim;",
-        "assign claim = 8'b0;",
-        ("action_lane.v",), "action_engine_properties.sv", "action_engine_properties",
+        "shifter_rx_eop_lost", "shifter_pe", "shifter_pe.v",
+        "push_eop  <= done && burst_mode;",
+        "push_eop  <= 1'b0;",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(
-        "branch_polarity", "shared_resources", "vm_sequencer.v",
-        "(is_jz && alu_zero) ||",
-        "(is_jz && !alu_zero) ||",
-        ("instruction_decoder.v", "vm_sequencer.v"),
-        "shared_resources_properties.sv", "shared_resources_properties",
+        "coder_stuffs_late", "shifter_pe", "shifter_pe.v",
+        "run_len >= stuff_n",
+        "run_len > stuff_n",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_coder_properties.sv",
+        "shifter_pe_coder_properties",
+    ),
+    Mutation(
+        "coder_run_restarts_per_word", "shifter_pe", "shifter_pe.v",
+        "wire [2:0] run_b   = fresh ?",
+        "wire [2:0] run_b   = (start || burst_next) ?",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_coder_properties.sv",
+        "shifter_pe_coder_properties",
+    ),
+    Mutation(
+        "manchester_mid_bit_no_flip", "shifter_pe", "shifter_pe.v",
+        "      out_r <= !out_r;",
+        "      out_r <= out_r;",
+        ("config_bank.v", "shifter_pe.v"), "shifter_pe_manchester_properties.sv",
+        "shifter_pe_manchester_properties",
+    ),
+    Mutation(
+        "crc_absorb_gate_ignored", "crc_pe", "crc_pe.v",
+        "(!gate_cfg[5]  || lines[{1'b1, gate_cfg[4:0]}]);",
+        "1'b1;",
+        ("crc_pe.v",), "crc_pe_properties.sv", "crc_pe_properties",
+    ),
+    Mutation(
+        "crc_feedback_ignores_data", "crc_pe", "crc_pe.v",
+        "wire        feedback = msb ^ data_in;",
+        "wire        feedback = msb;",
+        ("crc_pe.v",), "crc_pe_properties.sv", "crc_pe_properties",
     ),
 )
 
@@ -81,23 +107,26 @@ def run_mutation(mutation: Mutation, sby: str, scratch: Path) -> bool:
     harness = ROOT / "formal" / mutation.target / mutation.harness
     config = scratch / mutation.name / "mutation.sby"
     config.write_text(
-        "[tasks]\nbmc\n\n[options]\nmode bmc\ndepth 48\nmulticlock on\n\n"
-        "[engines]\nsmtbmc boolector\n\n[script]\n"
+        "[tasks]\nbmc\n\n[options]\nmode bmc\ndepth 24\n\n"
+        f"[engines]\n{mutation.engine}\n\n[script]\n"
         + "\n".join(f"read -formal -sv {source.name}" for source in sources)
         + f"\nread -formal -sv {harness.name}\nprep -top {mutation.top}\n\n"
         "[files]\n"
         + "\n".join(str(source) for source in sources)
         + f"\n{harness}\n"
     )
-    result = subprocess.run(
-        [sby, "-f", "-d", str(scratch / mutation.name / "run"), str(config), "bmc"],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    log = result.stdout + result.stderr
-    caught = result.returncode != 0 and "DONE (FAIL" in log
+    try:
+        result = subprocess.run(
+            [sby, "-f", "-d", str(scratch / mutation.name / "run"), str(config), "bmc"],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        log = result.stdout + result.stderr
+        caught = result.returncode != 0 and "DONE (FAIL" in log
+    except subprocess.TimeoutExpired:
+        log, caught = "timed out after 600 s", False
     if not caught:
         print(f"{mutation.name}: verification did not reject the mutation")
         print("\n".join(log.splitlines()[-12:]))

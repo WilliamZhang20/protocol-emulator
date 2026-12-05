@@ -10,9 +10,9 @@ COCOTB_CONFIG := $(if $(wildcard $(CURDIR)/../.venv/bin/cocotb-config),$(CURDIR)
 export PYTHONPATH := $(CURDIR):$(PYTHONPATH)
 
 ifeq ($(SIM),verilator)
-COMPILE_ARGS += --timing -Wno-fatal
+COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
 endif
-PROJECT_SOURCES = project.v protocol_emulator_core.v instruction_decoder.v program_memory.v register_file.v timer_counter.v serial_shifter.v action_dispatcher.v action_lane.v action_engine.v event_engine.v vm_sequencer.v gpio_arbiter.v gpio_datapath.v crc_engine.v byte_fifo.v host_interface.v
+PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v tile_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v
 
 ifneq ($(GATES),yes)
 SIM_BUILD = sim_build/rtl
@@ -20,6 +20,8 @@ COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 else
 SIM_BUILD = sim_build/gl
+# Lets long real-time cases skip themselves under gate-level simulation.
+export GATES
 COMPILE_ARGS += -DGL_TEST -DFUNCTIONAL -DSIM
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v
@@ -31,6 +33,6 @@ VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPS
 COMPILE_ARGS += -I$(SRC_DIR)
 VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
-COCOTB_TEST_MODULES = cocotb_tests.test_top,cocotb_tests.test_uart,cocotb_tests.test_clocked_regions,cocotb_tests.test_orchestrate,cocotb_tests.test_fuzz,cocotb_tests.test_usb_ls,cocotb_tests.test_alu_branch,cocotb_tests.test_time_event,cocotb_tests.test_sideset,cocotb_tests.test_crc,cocotb_tests.test_jtag,cocotb_tests.test_onewire,cocotb_tests.test_manchester,cocotb_tests.test_host_stream,cocotb_tests.test_action,cocotb_tests.test_differential
+COCOTB_TEST_MODULES = cocotb_tests.test_chip
 
 include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim

@@ -10,13 +10,18 @@ from __future__ import annotations
 
 import json
 import struct
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "src" / "config.json"
 MACRO_NAME = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
-INSTANCE_NAME = "program_memory.sram"
+CORE_X0, CORE_X1 = 2.88, 1721.28  # 13-openroad-floorplan rows
+INSTANCES = {
+    "fabric.memory.bank0.ram.sram": [2.88, 81],
+    "fabric.memory.bank1.ram.sram": [1574.4, 81],
+}
 MACRO_DIR = ROOT / "macro" / MACRO_NAME
 PDN_CONFIG_PATH = ROOT / "src" / "pdn_cfg.tcl"
 PLUGIN_PATH = ROOT / "librelane_plugin_sram_pdn.py"
@@ -163,36 +168,38 @@ def main() -> None:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     macro = config.get("MACROS", {}).get(MACRO_NAME)
     require(macro is not None, f"MACROS.{MACRO_NAME} is missing")
-    require(
-        INSTANCE_NAME in macro.get("instances", {}),
-        f"macro placement for {INSTANCE_NAME} is missing",
-    )
-
-    placement = macro["instances"][INSTANCE_NAME]
-    require(
-        placement.get("orientation") == "R0",
-        "SRAM must use R0 so Metal4 power columns keep die-frame X",
-    )
-    require(
-        placement.get("location") == [42, 81],
-        "SRAM location must stay at [42, 81]",
-    )
+    require(set(macro.get("instances", {})) == set(INSTANCES), "expected exactly the two memory bank macros")
+    for instance, location in INSTANCES.items():
+        placement = macro["instances"][instance]
+        require(placement.get("orientation") == "R0", f"{instance} must use R0")
+        require(placement.get("location") == location, f"{instance} has unexpected placement")
+    # The kept cells at the SRAM pins (src/program_memory.v PIN_REG) sit
+    # beside their pins, before design repair runs on the pin nets.
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sram_pin_placement
+    require(config.get("MANUAL_GLOBAL_PLACEMENTS") == sram_pin_placement.placements(),
+            "MANUAL_GLOBAL_PLACEMENTS differs from tools/sram_pin_placement.py (run it with --write)")
+    require(config.get("meta", {}).get("substituting_steps", {}).get("-OpenROAD.RepairDesignPostGPL")
+            == "Odb.ManualGlobalPlacement", "the SRAM pin cells must be placed before RepairDesignPostGPL")
+    require("sram_pin_cell" not in config.get("RSZ_DONT_TOUCH_RX", ""),
+            "dont_touch SRAM pin cells block design repair of the nets they load (RSZ-3006)")
+    positions = list(INSTANCES.values())
+    require(positions[0][0] + 146.88 < positions[1][0], "the SRAM macro footprints overlap")
+    fp_obstructions = config.get("FP_OBSTRUCTIONS", [])
+    # Each SRAM abuts its core edge (no trapped strip to the die edge) and keeps
+    # a 3 um cell keepout on its inner edge.
+    (x0, _), (x1, _) = positions
+    require(x0 == CORE_X0 and round(x1 + 146.88, 2) == CORE_X1, "each SRAM must abut its core edge")
+    for needed in ([round(x0 + 146.88, 2), 78.5, round(x0 + 149.88, 2), 417.5], [round(x1 - 3, 2), 78.5, x1, 417.5]):
+        require(any(r[0] <= needed[0] and r[1] <= needed[1] and r[2] >= needed[2] and r[3] >= needed[3]
+                    for r in fp_obstructions), f"missing SRAM inner-edge cell keepout {needed}")
 
     routing_obs = config.get("ROUTING_OBSTRUCTIONS", [])
-    hotspot = (174.0, 80.4, 189.4, 81.0)
-    covered = any(
-        ob[0] == "Metal3"
-        and ob[1] <= hotspot[0]
-        and ob[2] <= hotspot[1]
-        and ob[3] >= hotspot[2]
-        and ob[4] >= hotspot[3]
-        for ob in routing_obs
-    )
-    require(
-        covered,
-        "Metal3 keepout must cover the SRAM M3.f hotspot "
-        f"(at least {hotspot})",
-    )
+    for x, y in INSTANCES.values():
+        hotspot = (round(x + 132.0, 2), round(y - 0.6, 2), round(x + 147.4, 2), y)
+        covered = any(ob[0] == "Metal3" and ob[1] <= hotspot[0] and ob[2] <= hotspot[1]
+                      and ob[3] >= hotspot[2] and ob[4] >= hotspot[3] for ob in routing_obs)
+        require(covered, f"Metal3 keepout must cover SRAM hotspot {hotspot}")
 
     expected_views = {
         "gds": MACRO_DIR / f"{MACRO_NAME}.gds",
@@ -229,11 +236,9 @@ def main() -> None:
             )
 
     hooks = set(config.get("PDN_MACRO_CONNECTIONS", []))
-    for hook in (
-        f"{INSTANCE_NAME} VPWR VGND VDD! VSS!",
-        f"{INSTANCE_NAME} VPWR VGND VDDARRAY! VSS!",
-    ):
-        require(hook in hooks, f"missing supply hook: {hook}")
+    for instance in INSTANCES:
+        for hook in (f"{instance} VPWR VGND VDD! VSS!", f"{instance} VPWR VGND VDDARRAY! VSS!"):
+            require(hook in hooks, f"missing supply hook: {hook}")
 
     require(
         config.get("MAGIC_DRC_USE_GDS") in (0, False),

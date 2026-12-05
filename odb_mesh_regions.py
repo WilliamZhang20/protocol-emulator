@@ -1,0 +1,474 @@
+# Tile-aware placement regions for the mesh chip (FABRIC_REORG.md step 7).
+#
+# OpenROAD places the flattened netlist with no notion of the mesh's cells.
+# This step recovers each mesh cell's logic from the names that survive
+# flattening and gives each cell a rectangular INCLUSIVE region laid out
+# like the logical mesh (row 0 at the top, column 0 at the left), with a
+# channel between regions for inter-cell routing and unassigned glue:
+#
+#   1. Seeds: an instance on a net named inside cell c's generate scope
+#      (`...cells[c]...`) or on per-cell configuration bit i (`cfg[i]`,
+#      i // CELL_BITS == c) belongs to cell c. The separate top-level
+#      `store.byte_` latches hold word-network and shared-window settings:
+#      word-network bytes are colocated with the CRC/word port, while shared
+#      window settings remain global instead of being charged to cell 0.
+#   2. Every other instance takes the label of the nearest seed through the
+#      netlist (multi-source breadth-first search over nets with at most
+#      MAX_FANOUT pins, so clock, reset and broadcast nets do not merge
+#      cells); instances no seed reaches, or reached first from host /
+#      stream logic, stay unconstrained.
+#   3. Column widths follow the largest cell of each column and row heights
+#      the largest of each row (logic area / TARGET utilization), scaled to
+#      the core; each box is shrunk by MARGIN on every side (the channel).
+#
+# It prints the assignment, each region's box and its utilization (cell
+# area over free area, SRAM and obstructions removed), so a run's log says
+# whether a region was overfull before placement started.
+import collections
+import json
+import math
+import random
+import re
+
+import click
+import odb
+from reader import click_odb
+
+CELL = re.compile(r"(?:^|[./])cells\[(\d+)\]\.")
+CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
+STORE = re.compile(r"^store\.byte_\[(\d+)\]\.")           # configuration byte b's storage
+OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
+
+
+def physical(inst):
+    """Tap, end-cap and filler cells: placed by the flow, not logic."""
+    t = str(inst.getMaster().getType()).upper()
+    n = inst.getMaster().getName().lower()
+    return any(k in t for k in ("WELLTAP", "ENDCAP", "SPACER", "TIEHIGH_NEVER")) or \
+        any(k in n for k in ("tap", "endcap", "fill", "decap"))
+
+
+def fixed(inst):
+    if inst.getMaster().isBlock() or physical(inst):
+        return True
+    try:
+        return str(inst.getPlacementStatus()).upper() in ("FIRM", "LOCKED", "COVER")
+    except Exception:
+        return False
+
+
+@click.command()
+@click.option("--rows", default=3, type=int)
+@click.option("--cols", default=5, type=int)
+@click.option("--cell-bits", default=512, type=int)
+@click.option("--margin", default=4.0, type=float, help="channel half-width, um")
+@click.option("--target", default=0.85, type=float, help="outside logic utilization limit (placer accounting)")
+@click.option("--max-fanout", default=24, type=int)
+@click.option("--word-port-cell", default=6, type=int,
+              help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
+@click.option("--gpl-blockages", default="[]", help="Global-placement rectangles in um (JSON list).")
+@click.option("--geometry-search", is_flag=True,
+              help="Search nonuniform row/column dimensions for a feasible region layout.")
+@click.option("--row-flex", default=0, type=int,
+              help="Allow each physical row to use independent column widths.")
+@click.option("--enabled", default=1, type=int, help="0: leave the design unconstrained")
+@click.option("--guidance", default=1, type=int,
+              help="0: remove/restore GPL obstructions without creating PE regions")
+@click_odb
+def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_blockages,
+            word_port_cell, geometry_search, row_flex, enabled, guidance):
+    block = reader.block
+    if not enabled:
+        print("[INFO] mesh regions: disabled (MESH_REGIONS 0); placement unconstrained")
+        return
+    # OpenROAD's global placer charges every region the whole design's
+    # placement-blockage area (run 45963905292: 15,850 um2 per region, the
+    # FP_OBSTRUCTIONS beside the SRAMs). They come out for global placement
+    # and Project.RestoreObstructions puts them back before detailed
+    # placement, which legalizes the cells out of them.
+    removed = 0
+    for b in list(block.getBlockages()):
+        odb.dbBlockage_destroy(b)
+        removed += 1
+    print(f"[INFO] mesh regions: {removed} placement blockages removed for global placement")
+    if not guidance:
+        print("[INFO] mesh regions: GPL-only locality guidance disabled; obstruction lifecycle retained")
+        return
+    dbu = block.getDefUnits()
+    n = rows * cols
+    if not 0 <= word_port_cell < n:
+        raise click.BadParameter(f"word-port cell {word_port_cell} is outside the {n}-cell mesh")
+    label = {}
+    direct = set()
+    direct_kind = {}
+    direct_net = {}
+    insts = [i for i in block.getInsts() if not i.getMaster().isBlock()
+             and not i.getMaster().getName().startswith(("sg13cmos5l_fill", "sg13cmos5l_decap"))
+             and not fixed(i)]
+
+    def seed(net):
+        name = net.getName().replace("\\", "")     # OpenROAD escapes [ ] in names
+        m = CELL.search(name)
+        if m:
+            return int(m.group(1))
+        m = CFG.match(name)
+        if m and int(m.group(1)) < n * cell_bits:
+            return int(m.group(1)) // cell_bits
+        m = STORE.match(name)
+        if m:
+            # config_store.byte_[0..15] stores the 128-bit word network;
+            # bytes 16..35 store shared window-wire configuration. They are
+            # not per-PE bytes, so never derive a PE index from byte number.
+            return word_port_cell if int(m.group(1)) < 16 else "other"
+        if OTHER.match(name):
+            return "other"
+        return None
+
+    frontier = collections.deque()
+    for net in block.getNets():
+        if net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+            continue
+        s = seed(net)
+        if s is None:
+            continue
+        if CELL.search(net.getName().replace("\\", "")):
+            kind = "cell_scope"
+        elif CFG.match(net.getName().replace("\\", "")):
+            kind = "config_bit"
+        elif (m := STORE.match(net.getName().replace("\\", ""))):
+            kind = "word_port_config" if int(m.group(1)) < 16 else "shared_window_config"
+        else:
+            kind = "host_or_glue"
+        pins = net.getITerms()
+        # A flattened high-fanout net can inherit the name of its first PE
+        # alias (for example cells[0].*.latch.d on the shared config-data
+        # bus). Do not use that alias as a region seed: the fanout is exactly
+        # the case excluded from the connectivity walk below.
+        if kind == "cell_scope" and len(pins) > max_fanout:
+            continue
+        for it in pins:
+            inst = it.getInst()
+            if fixed(inst):
+                continue
+            if inst.getName() not in label:
+                label[inst.getName()] = s
+                direct.add(inst.getName())
+                direct_kind[inst.getName()] = kind
+                direct_net[inst.getName()] = net.getName()
+                frontier.append(inst)
+    seeded = len(label)
+    while frontier:
+        inst = frontier.popleft()
+        s = label[inst.getName()]
+        for it in inst.getITerms():
+            net = it.getNet()
+            if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                continue
+            pins = net.getITerms()
+            if len(pins) > max_fanout:
+                continue
+            for other in pins:
+                o = other.getInst()
+                if fixed(o) or o.getName() in label:
+                    continue
+                label[o.getName()] = s
+                frontier.append(o)
+
+    area = collections.Counter()
+    direct_area = collections.Counter()
+    direct_area_by_kind = collections.defaultdict(collections.Counter)
+    direct_area_by_net = collections.defaultdict(collections.Counter)
+    members = collections.defaultdict(list)
+    for inst in insts:
+        s = label.get(inst.getName())
+        if isinstance(s, int):
+            m = inst.getMaster()
+            area[s] += m.getWidth() * m.getHeight() / dbu / dbu
+            if inst.getName() in direct:
+                inst_area = m.getWidth() * m.getHeight() / dbu / dbu
+                direct_area[s] += inst_area
+                direct_area_by_kind[s][direct_kind[inst.getName()]] += inst_area
+                direct_area_by_net[s][direct_net[inst.getName()]] += inst_area
+            members[s].append(inst)
+    free = sum(1 for i in insts if not isinstance(label.get(i.getName()), int))
+    total = sum(m.getWidth() * m.getHeight() for m in (i.getMaster() for i in insts)) / dbu / dbu
+    print(f"[INFO] mesh regions: {len(insts)} movable instances, {seeded} seeded, "
+          f"{len(insts) - free} in mesh cells ({sum(area.values()):.0f} um2 of {total:.0f}), {free} unconstrained")
+    for cell in range(n):
+        print(f"[INFO] mesh regions: cell {cell} assigned stdcell area {area[cell]:.0f} um2, "
+              f"{len(members[cell])} instances; direct seeds {direct_area[cell]:.0f} um2, "
+              f"propagated {area[cell] - direct_area[cell]:.0f} um2")
+        if direct_area_by_kind[cell]:
+            kinds = ", ".join(f"{kind}={value:.0f}" for kind, value in
+                               sorted(direct_area_by_kind[cell].items()))
+            print(f"[INFO] mesh regions: cell {cell} direct seed area by source: {kinds} um2")
+        for net_name, net_area in direct_area_by_net[cell].most_common(8):
+            print(f"[INFO] mesh regions: cell {cell} direct seed net {net_name} accounts for "
+                  f"{net_area:.0f} um2")
+        # Make unexpectedly large labels auditable before a hard-fence run.
+        # In particular, broad low-fanout glue can otherwise absorb a large
+        # fraction of the design through the multi-source traversal above.
+        largest = sorted(members[cell], key=lambda inst: (
+            inst.getMaster().getWidth() * inst.getMaster().getHeight()), reverse=True)[:8]
+        for inst in largest:
+            master = inst.getMaster()
+            inst_area = master.getWidth() * master.getHeight() / dbu / dbu
+            print(f"[INFO] mesh regions: cell {cell} large instance {inst.getName()} "
+                  f"master {master.getName()} area {inst_area:.1f} um2")
+
+    if not area:
+        sample = [net.getName() for net in block.getNets()][:: max(1, block.getNets().__len__() // 40)][:40]
+        print("[ERROR] mesh regions: no instance was assigned to a mesh cell; sample net names:")
+        for name in sample:
+            print("    " + name)
+        raise SystemExit(1)
+    core = block.getCoreArea()
+    cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
+    blockages = [(i.getBBox().xMin() / dbu, i.getBBox().yMin() / dbu, i.getBBox().xMax() / dbu,
+                  i.getBBox().yMax() / dbu) for i in block.getInsts() if i.getMaster().isBlock()]
+    blockages += [(b.getBBox().xMin() / dbu, b.getBBox().yMin() / dbu, b.getBBox().xMax() / dbu,
+                   b.getBBox().yMax() / dbu) for b in block.getBlockages()]
+
+    def overlap(a, b):
+        w = min(a[2], b[2]) - max(a[0], b[0])
+        h = min(a[3], b[3]) - max(a[1], b[1])
+        return max(w, 0) * max(h, 0)
+
+    # The regions are fences: instances outside every region (host, streams,
+    # word-network glue) may only use the channels. LibreLane's global placer
+    # charges the full GPL_BLOCKAGES area to every region (confirmed by
+    # GPL-0017 on run 3016246), even when a rectangle is elsewhere on die.
+    # The custom GPL blockage rectangles are added in a later flow step, after
+    # this step creates regions. Keep them out of this removal pass; the
+    # configured GPL_BLOCKAGES are charged explicitly in the capacity model.
+    free_area = total - sum(area.values())
+    core_area = (cx1 - cx0) * (cy1 - cy0)
+    core_box = (cx0, cy0, cx1, cy1)
+    # Global placement reserves fixed standard-cell area in each region as
+    # well as macro/placement blockage area. Count actual fixed-cell overlap
+    # in each candidate box and the full GPL blockage charge for every region.
+    fixed_cells = []
+    for inst in block.getInsts():
+        master = inst.getMaster()
+        if master.isBlock() or not fixed(inst):
+            continue
+        bbox = inst.getBBox()
+        rect = (bbox.xMin() / dbu, bbox.yMin() / dbu,
+                bbox.xMax() / dbu, bbox.yMax() / dbu)
+        if rect[2] <= rect[0] or rect[3] <= rect[1]:
+            continue
+        inst_area = master.getWidth() * master.getHeight() / dbu / dbu
+        fixed_cells.append((inst.getName(), rect, inst_area))
+    fixed_total_area = sum(item[2] for item in fixed_cells)
+    gpl_rects = [[float(v) for v in rect] for rect in json.loads(gpl_blockages)]
+    def union_area(rects, clip):
+        clipped = []
+        for rect in rects:
+            x0, y0 = max(clip[0], rect[0]), max(clip[1], rect[1])
+            x1, y1 = min(clip[2], rect[2]), min(clip[3], rect[3])
+            if x1 > x0 and y1 > y0:
+                clipped.append((x0, y0, x1, y1))
+        xs = sorted({x for rect in clipped for x in (rect[0], rect[2])})
+        area = 0.0
+        for x0, x1 in zip(xs, xs[1:]):
+            intervals = sorted((r[1], r[3]) for r in clipped if r[0] < x1 and r[2] > x0)
+            if not intervals:
+                continue
+            y0, y1 = intervals[0]
+            covered_y = 0.0
+            for lo, hi in intervals[1:]:
+                if lo > y1:
+                    covered_y += y1 - y0
+                    y0, y1 = lo, hi
+                else:
+                    y1 = max(y1, hi)
+            covered_y += y1 - y0
+            area += (x1 - x0) * covered_y
+        return area
+
+    all_blockages = blockages + gpl_rects
+    blocked = union_area(blockages, core_box)
+    gpl_blockage_area = union_area(gpl_rects, core_box)
+    total_blocked = union_area(all_blockages, core_box)
+    INFLATE_IN, INFLATE_OUT = 1.16, 1.26
+    print(f"[INFO] mesh regions: core {core_area:.0f} um2, blocked {blocked:.0f} um2, "
+          f"fixed stdcell area {fixed_total_area:.0f} um2 ({len(fixed_cells)} instances), "
+          f"GPL blockage area {gpl_blockage_area:.0f} um2 across core ({len(gpl_rects)} rectangles), "
+          f"cells {sum(area.values()):.0f} um2, outside {free_area:.0f} um2")
+
+    def layout(m, cw, rh):
+        ys = [cy1]
+        for h in rh:
+            ys.append(ys[-1] - (cy1 - cy0) * h / sum(rh))
+        boxes = {}
+        for r in range(rows):
+            row_widths = cw[r] if row_flex else cw
+            xs = [cx0]
+            for w in row_widths:
+                xs.append(xs[-1] + (cx1 - cx0) * w / sum(row_widths))
+            for c in range(cols):
+                boxes[r * cols + c] = (xs[c] + m, ys[r + 1] + m,
+                                       xs[c + 1] - m, ys[r] - m)
+        boxa = {k: (b[2] - b[0]) * (b[3] - b[1]) if b[2] > b[0] and b[3] > b[1] else 1.0 for k, b in boxes.items()}
+        fixed_overlap = {
+            k: sum(overlap(b, rect) for _, rect, _ in fixed_cells)
+            for k, b in boxes.items()
+        }
+        avail = {k: max(1.0, boxa[k] - union_area(blockages, b)
+                 - gpl_blockage_area - fixed_overlap[k])
+                 for k, b in boxes.items()}
+        util = {k: INFLATE_IN * area[k] / avail[k] for k in boxes}
+        # Empty PE slots have no placement group/region below, so their boxes
+        # remain available to host, stream and glue logic. Only subtract the
+        # boxes actually fenced around assigned mesh-cell instances.
+        fenced_area = sum(boxa[k] for k in boxes if members[k])
+        fixed_in_regions = sum(fixed_overlap[k] for k in boxes if members[k])
+        fixed_outside = max(0.0, fixed_total_area - fixed_in_regions)
+        outside = core_area - blocked - gpl_blockage_area - fenced_area - fixed_outside
+        return boxes, avail, util, outside, fixed_overlap
+
+    limit = 0.85                                 # a cell region, on the placer's accounting (GPL-0301 at 1.0)
+    # Seed dimensions from cell demand; exact local blockage overlap is
+    # accounted by layout() for each candidate geometry.
+    fixed_share = (fixed_total_area + gpl_blockage_area *
+                   sum(bool(members[k]) for k in range(n))) / max(
+                       1, sum(bool(members[k]) for k in range(n)))
+    demand = {k: fixed_share + INFLATE_IN * area[k] / limit for k in range(n)}
+    cw = [float(max(math.sqrt(demand[r * cols + c]) for r in range(rows)))
+          for c in range(cols)]
+    rh = [float(max(math.sqrt(demand[r * cols + c]) for c in range(cols)))
+          for r in range(rows)]
+    best = None
+    margins = [margin + k for k in range(0, 40)]
+    if geometry_search:
+        rng = random.Random(20261204)
+        # Coordinate search over the six column widths and three row heights.
+        # Pair transfers preserve the core dimensions while allowing the
+        # high-demand PE regions to grow independently of lightly loaded ones.
+        # Multiple deterministic starts avoid relying on one local optimum of
+        # this non-convex, obstruction-aware geometry problem.
+        for m in margins:
+            if row_flex:
+                base_rows = []
+                for r in range(rows):
+                    weights = [math.sqrt(max(1.0, demand[r * cols + c])) for c in range(cols)]
+                    base_rows.append(weights)
+                starts = [(base_rows, rh[:]), ([[1.0] * cols for _ in range(rows)], [1.0] * rows)]
+            else:
+                starts = [(cw[:], rh[:]), ([1.0] * cols, [1.0] * rows)]
+            for _ in range(4):
+                random_widths = [[rng.expovariate(1.0) + 0.2 for _ in range(cols)]
+                                 for _ in range(rows)] if row_flex else [rng.expovariate(1.0) + 0.2
+                                                                          for _ in range(cols)]
+                starts.append((random_widths, [rng.expovariate(1.0) + 0.2 for _ in range(rows)]))
+            for start_cw, start_rh in starts:
+                scw = [v[:] for v in start_cw] if row_flex else start_cw[:]
+                srh = start_rh[:]
+
+                def evaluate(xw, yh):
+                    bx, av, ut, outside_area, _ = layout(m, xw, yh)
+                    worst_local = max((ut[k] for k in range(n) if members[k]), default=0.0)
+                    outside_util = INFLATE_OUT * free_area / outside_area if outside_area > 0 else float("inf")
+                    value = max(worst_local / limit, outside_util / target)
+                    return value, bx, av, worst_local, outside_util
+
+                for step in (0.20, 0.10, 0.05, 0.025, 0.0125, 0.00625, 0.003125):
+                    for _ in range(12):
+                        changed = False
+                        group_sizes = ([cols] * rows if row_flex else [cols]) + [rows]
+                        for group_index, group_size in enumerate(group_sizes):
+                            for a in range(group_size):
+                                for b in range(a + 1, group_size):
+                                    current = evaluate(scw, srh)[0]
+                                    chosen = None
+                                    if row_flex and group_index < rows:
+                                        dims = scw[group_index]
+                                    else:
+                                        dims = srh if group_index == len(group_sizes) - 1 else scw
+                                    total = sum(dims)
+                                    delta = step * total
+                                    for src, dst in ((a, b), (b, a)):
+                                        if dims[src] - delta <= 0:
+                                            continue
+                                        trial_w = [v[:] for v in scw] if row_flex else scw[:]
+                                        trial_h = srh[:]
+                                        if row_flex and group_index < rows:
+                                            target_dims = trial_w[group_index]
+                                        else:
+                                            target_dims = trial_h if group_index == len(group_sizes) - 1 else trial_w
+                                        target_dims[src] -= delta
+                                        target_dims[dst] += delta
+                                        score = evaluate(trial_w, trial_h)[0]
+                                        if score + 1e-9 < current and (chosen is None or score < chosen[0]):
+                                            chosen = (score, trial_w, trial_h)
+                                    if chosen is not None:
+                                        _, scw, srh = chosen
+                                        changed = True
+                        if not changed:
+                            break
+                score, boxes, avails, worst, fu = evaluate(scw, srh)
+                print(f"[INFO] mesh regions: area-aware channel {2 * m:.0f} um: "
+                      f"worst cell region {worst:.2f}, outside logic {fu:.2f}, score {score:.3f}")
+                if best is None or score < best[0]:
+                    best = (score, m, boxes, avails, worst, fu)
+    else:
+        for m in margins:
+            for _ in range(60):                  # balance on the free area at this channel width
+                boxes, avails, util, outside, _ = layout(m, cw, rh)
+                mean = sum(util.values()) / len(util)
+                for c in range(cols):
+                    cw[c] *= (max(util[r * cols + c] for r in range(rows)) / mean) ** 0.3
+                for r in range(rows):
+                    rh[r] *= (max(util[r * cols + c] for c in range(cols)) / mean) ** 0.3
+            boxes, avails, util, outside, _ = layout(m, cw, rh)
+            worst = max(util.values())
+            fu = INFLATE_OUT * free_area / outside if outside > 0 else float("inf")
+            score = max(fu / target, worst / limit)
+            print(f"[INFO] mesh regions: channel {2 * m:.0f} um: worst cell region {worst:.2f}, outside logic {fu:.2f}")
+            if best is None or score < best[0]:
+                best = (score, m, boxes, avails, worst, fu)
+            if fu <= target and worst <= limit:
+                break
+            if fu <= target:
+                break                            # wider channels only fill the cells more
+    _, margin, boxes, avails, worst, fu = best
+    if best[0] > 1.0 or best[4] > limit or best[5] > target:
+        print("[ERROR] mesh regions: no channel width fits the cells and the outside logic on the placer's "
+              f"accounting (best cell utilization {best[4]:.2f}/{limit:.2f}, "
+              f"outside utilization {best[5]:.2f}/{target:.2f}); refusing infeasible fences")
+        raise SystemExit(1)
+    print(f"[INFO] mesh regions: chose channel {2 * margin:.0f} um: worst cell region {worst:.2f}, "
+          f"outside logic {fu:.2f} of its channels" + ("  OVER LIMITS" if best[0] > 1 else ""))
+    made = 0
+    for r in range(rows):
+        for c in range(cols):
+            cell = r * cols + c
+            box = boxes[cell]
+            avail = avails[cell]
+            util = INFLATE_IN * area[cell] / avail if avail > 0 else float("inf")
+            fixed_area = sum(overlap(box, rect) for _, rect, _ in fixed_cells)
+            print(f"[INFO] cell {cell} (row {r}, col {c}): {len(members[cell])} instances, {area[cell]:.0f} um2, "
+                  f"box ({box[0]:.1f}, {box[1]:.1f})-({box[2]:.1f}, {box[3]:.1f}), "
+                  f"fixed overlap {fixed_area:.0f} um2, movable capacity {avail:.0f} um2, "
+                  f"GPL utilization estimate {util:.2f}" + ("  OVERFULL" if util > limit else ""))
+            if not members[cell]:
+                continue
+            region = odb.dbRegion_create(block, f"mesh_cell_{cell}")
+            odb.dbBox_create(region, *(int(round(v * dbu)) for v in box))
+            try:
+                region.setRegionType(odb.dbRegionType(odb.dbRegionType.INCLUSIVE))
+            except Exception:
+                pass
+            if hasattr(odb, "dbGroup_create"):
+                group = odb.dbGroup_create(region, f"mesh_cell_{cell}")
+                for inst in members[cell]:
+                    group.addInst(inst)
+            else:
+                for inst in members[cell]:
+                    region.addInst(inst)
+            made += 1
+    print(f"[INFO] mesh regions: {made} regions created (target utilization {target}, channel {2 * margin} um)")
+
+
+if __name__ == "__main__":
+    regions()

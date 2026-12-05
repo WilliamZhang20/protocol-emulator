@@ -1,0 +1,104 @@
+`default_nettype none
+// =============================================================================
+// config_store: the configuration store's write path.
+//
+// The host writes the configuration vector (mesh.v describes its layout) a
+// byte at a time: byte b holds vector bits [8b, 8b+8). The bits live where
+// they are read, one reset latch each, and every unused bit reads 0:
+//   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
+//   - the word network (117 bits) and the window wires (160 bits) here,
+//     bytes [960, 996), output as cfg_top (vector bits [7680, 7968)).
+//
+// A write is staged so each latch enable is glitch-free by construction:
+//   clock 0  address and data are registered (busy rises)
+//   clock 1  strobe rises: the enable of that byte's latches is strobe AND
+//            the address decode registered a clock earlier
+//   clock 2  strobe falls; the latches close on the still-held data
+//   clock 3  busy falls: the next write may change address and data
+// The host holds a write while busy. Reset and `clear` (registered first)
+// empty the store (latch_rn). The host writes it only while the mesh is
+// held, so the PEs load from a complete configuration when the hold is
+// released.
+//
+// The tiles' latches open on the same staged write: strobe, addr_q, data_q
+// and latch_rn go to the mesh. mesh_chip.sdc times every latch against the
+// generated clock on the `strobe` flop (store.strobe_ff/Q).
+// =============================================================================
+module config_store (
+  input  wire         clk,
+  input  wire         rst_n,
+  input  wire         clear,
+  input  wire         we,
+  input  wire [9:0]   addr,
+  input  wire [7:0]   data,
+  output wire         busy,
+  // the staged write, for the tiles' latches
+  output wire         strobe,
+  output reg  [9:0]   addr_q,
+  output reg  [7:0]   data_q,
+  output wire         latch_rn,
+  // the bits held here
+  output wire [287:0] cfg_top
+);
+  localparam TOP_BYTE = 960;                 // vector bit 7680
+
+  // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
+  function used(input integer i);
+    used = i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
+  endfunction
+  function byte_used(input integer b);
+    integer j;
+    begin
+      byte_used = 0;
+      for (j = 0; j < 8; j = j + 1)
+        if (used(8*b + j)) byte_used = 1;
+    end
+  endfunction
+
+  reg staged, settle, clear_q;
+  always @(posedge clk)
+    if (!rst_n) begin
+      addr_q  <= 10'd0;
+      data_q  <= 8'd0;
+      staged  <= 1'b0;
+      settle  <= 1'b0;
+      clear_q <= 1'b0;
+    end else begin
+      clear_q <= clear;
+      if (we && !busy) begin
+        addr_q <= addr;
+        data_q <= data;
+      end
+      staged <= we && !busy;
+      settle <= strobe;
+    end
+
+  // The strobe flop is a kept IHP cell, store.strobe_ff, so the SDC can name
+  // its Q pin as the generated clock's source whatever synthesis calls the
+  // net (a synchronous reset, as the other staging flops).
+`ifdef SYNTHESIS
+  (* keep *) sg13cmos5l_dfrbpq_1 strobe_ff(.CLK(clk), .D(rst_n && staged), .RESET_B(1'b1), .Q(strobe));
+`else
+  reg strobe_q;
+  always @(posedge clk) strobe_q <= rst_n && staged;
+  assign strobe = strobe_q;
+`endif
+  assign busy     = staged || strobe || settle;
+  assign latch_rn = rst_n && !clear_q;
+
+  genvar b, j;
+  generate for (b = 0; b < 36; b = b + 1) begin: byte_
+    localparam USED = byte_used(b);              // constant: evaluated at elaboration
+    localparam [9:0] ADDR = TOP_BYTE + b;
+    wire en = USED && strobe && addr_q == ADDR;
+    for (j = 0; j < 8; j = j + 1) begin: bit_
+      localparam BIT = used(8*b + j);
+      if (BIT) begin: stored
+        config_latch latch(.d(data_q[j]), .en(en), .rn(latch_rn), .q(cfg_top[8*b + j]));
+      end else begin: zero
+        assign cfg_top[8*b + j] = 1'b0;
+      end
+    end
+  end endgenerate
+endmodule
+`default_nettype wire

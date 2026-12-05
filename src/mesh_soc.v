@@ -1,0 +1,201 @@
+`default_nettype none
+// =============================================================================
+// mesh_soc: the mesh with its SRAM streams.
+//
+// The word network's reader and writer ports are stream engines
+// (grid_stream_tiles.v) on the two-bank stream memory (stream_memory.v),
+// where the host, the reader and the writer share each single-port bank
+// round-robin.
+//
+// Host port:
+//   memory   host_req/we/addr/wdata -> host_ready, host_rvalid/rdata.
+//            Address bit 10 selects the bank. Changing banks disarms the
+//            memory for one clock while its route is rewritten; the request
+//            waits until the route matches.
+//   streams  rd_start sends [rd_base, +rd_length) through the reader
+//            (rd_active, rd_done). wr_start opens a receive region for the
+//            writer (wr_active, wr_done when full); wr_count is the number
+//            of bytes written so far.
+//   packets  A received byte tagged end-of-packet (word bit 8) queues a
+//            descriptor {err: bit 9 of any of its bytes, end: bytes accepted
+//            so far}. Up to four are queued (a fifth sets pk_overflow); the
+//            oldest shows on pk_end/pk_err and pk_pop removes it. wr_start
+//            clears the queue. The reader tags the last byte of each region
+//            end-of-packet, so one region is one packet out.
+// mesh_hold holds only the mesh in reset (the host writes the configuration
+// meanwhile; releasing it loads the PEs).
+// =============================================================================
+module mesh_soc (
+  input  wire          clk,
+  input  wire          rst_n,
+  input  wire          run_req,
+  input  wire          mesh_hold,
+  input  wire [3:0]    host_ev,
+  output wire [59:0]   seen,
+  input  wire          seen_clear,
+  input  wire          param_we,
+  input  wire [3:0]    param_cell,
+  input  wire [2:0]    param_addr,
+  input  wire [15:0]   param_data,
+  input  wire          cfg_strobe,      // configuration: the store's staged write
+  input  wire [9:0]    cfg_addr,
+  input  wire [7:0]    cfg_data,
+  input  wire          cfg_rn,
+  input  wire [287:0]  cfg_top,
+  input  wire [7:0]    pins,
+  output wire [7:0]    pad_oe,
+  output wire [7:0]    pad_out,
+  output wire          ready,
+  // host memory port
+  input  wire          host_req,
+  input  wire          host_we,
+  input  wire [10:0]   host_addr,
+  input  wire [7:0]    host_wdata,
+  output wire          host_ready,
+  output wire          host_rvalid,
+  output wire [7:0]    host_rdata,
+  // streams
+  input  wire          rd_start,
+  input  wire [10:0]   rd_base,
+  input  wire [10:0]   rd_length,
+  output wire          rd_active,
+  output wire          rd_done,
+  input  wire          wr_start,
+  input  wire [10:0]   wr_base,
+  input  wire [10:0]   wr_length,
+  output wire          wr_active,
+  output wire          wr_done,
+  output wire [10:0]   wr_count,
+  // packet descriptors
+  output wire [2:0]    pk_count,
+  output wire [10:0]   pk_end,
+  output wire          pk_err,
+  output reg           pk_overflow,
+  input  wire          pk_pop,
+  // shifter bytes for the host
+  output wire [14:0]   host_valid,
+  output wire [119:0]  host_byte,
+  output wire [14:0]   held_full,
+  input  wire [14:0]   rx_pop,
+  output wire [14:0]   rx_full,
+  output wire [14:0]   rx_over,
+  output wire [119:0]  rx_hold
+);
+  // Word-network endpoints of the mesh.
+  wire [15:0] m_rd_data, m_wr_data;
+  wire        m_rd_valid, m_rd_ready, m_wr_valid, m_wr_ready;
+
+  mesh fabric(
+    .clk(clk), .rst_n(rst_n && !mesh_hold), .run_req(run_req), .host_ev(host_ev),
+    .seen(seen), .seen_clear(seen_clear),
+    .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
+    .cfg_strobe(cfg_strobe), .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cfg_rn(cfg_rn),
+    .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
+    .rd_data(m_rd_data), .rd_valid(m_rd_valid), .rd_ready(m_rd_ready),
+    .wr_data(m_wr_data), .wr_valid(m_wr_valid), .wr_ready(m_wr_ready),
+    .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
+    .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
+
+  // Host bank route, rewritten while the memory is disarmed for one clock.
+  // (The reader and writer stay enabled: a stream request during the
+  // disarm simply waits for its grant.)
+  reg host_bank, mem_off;
+  always @(posedge clk)
+    if (!rst_n) begin
+      host_bank <= 1'b0;
+      mem_off   <= 1'b1;
+    end else if (host_addr[10] != host_bank && host_req) begin
+      host_bank <= host_addr[10];
+      mem_off   <= 1'b1;
+    end else
+      mem_off <= 1'b0;
+
+  // Memory ports: 0 host, 1 reader, 2 writer.
+  wire [2:0]  m_ready, m_rvalid;
+  wire [23:0] m_rdata;
+
+  // Reader: SRAM -> word network.
+  wire        rd_req, rd_err, rd_valid;
+  wire [10:0] rd_addr;
+  wire [7:0]  rd_byte;
+  wire [1:0]  rd_queued, rd_outstanding;
+  stream_reader #(.DEPTH(2)) reader(
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd_start), .base(rd_base), .length(rd_length),
+    .req(rd_req), .ready(m_ready[1]), .addr(rd_addr), .rvalid(m_rvalid[1]), .rdata(m_rdata[15:8]),
+    .valid(rd_valid), .consume(m_rd_ready && rd_valid), .data(rd_byte),
+    .active(rd_active), .done(rd_done), .error(rd_err), .queued(rd_queued), .outstanding(rd_outstanding));
+  // The last byte of a region goes out tagged end-of-packet (bit 8).
+  reg [10:0] rd_left;
+  always @(posedge clk)
+    if (!rst_n)                                        rd_left <= 11'd0;
+    else if (rd_start)                                 rd_left <= rd_length;
+    else if (m_rd_valid && m_rd_ready && rd_left != 0) rd_left <= rd_left - 11'd1;
+  assign m_rd_valid = rd_valid;
+  assign m_rd_data  = {7'd0, rd_left == 11'd1, rd_byte};
+
+  // Writer: word network -> SRAM.
+  wire        wr_req, wr_err;
+  wire [10:0] wr_addr;
+  wire [7:0]  wr_byte;
+  wire [1:0]  wr_queued;
+  stream_writer #(.DEPTH(2)) writer(
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(wr_start), .base(wr_base), .length(wr_length),
+    .valid(m_wr_valid), .accept_ready(m_wr_ready), .data(m_wr_data[7:0]),
+    .req(wr_req), .ready(m_ready[2]), .addr(wr_addr), .wdata(wr_byte),
+    .active(wr_active), .done(wr_done), .error(wr_err), .queued(wr_queued));
+
+  stream_memory memory(
+    .clk(clk), .rst_n(rst_n), .enable(!mem_off), .cfg_we(mem_off),
+    .cfg_routes({host_bank, host_bank, host_bank}), .stream_banks({wr_addr[10], rd_addr[10]}),
+    .req({wr_req, rd_req, host_req && !mem_off && host_addr[10] == host_bank}),
+    .we({1'b1, 1'b0, host_we}),
+    .addr({wr_addr[9:0], rd_addr[9:0], host_addr[9:0]}),
+    .wdata({wr_byte, 8'b0, host_wdata}),
+    .ready(m_ready), .rvalid(m_rvalid), .rdata(m_rdata));
+  assign host_ready  = m_ready[0];
+  assign host_rvalid = m_rvalid[0];
+  assign host_rdata  = m_rdata[7:0];
+
+  // Bytes written so far into the open receive region.
+  reg [10:0] written;
+  always @(posedge clk)
+    if (!rst_n || wr_start)        written <= 11'd0;
+    else if (wr_req && m_ready[2]) written <= written + 11'd1;
+  assign wr_count = written;
+
+  // Packet descriptors: {err, end} in a four-entry queue.
+  reg [10:0] accepted;
+  reg        pk_bad;
+  reg [11:0] pk_q [0:3];
+  reg [1:0]  pk_rd, pk_wr;
+  reg [2:0]  pk_n;
+  wire accept = m_wr_valid && m_wr_ready;
+  wire pk_in  = accept && m_wr_data[8] && pk_n != 3'd4;
+  wire pk_out = pk_pop && pk_n != 3'd0;
+  always @(posedge clk)
+    if (!rst_n || wr_start) begin
+      accepted    <= 11'd0;
+      pk_bad      <= 1'b0;
+      pk_rd       <= 2'd0;
+      pk_wr       <= 2'd0;
+      pk_n        <= 3'd0;
+      pk_overflow <= 1'b0;
+    end else begin
+      if (accept) begin
+        accepted <= accepted + 11'd1;
+        pk_bad   <= m_wr_data[8] ? 1'b0 : pk_bad || m_wr_data[9];
+      end
+      if (pk_in) begin
+        pk_q[pk_wr] <= {pk_bad || m_wr_data[9], accepted + 11'd1};
+        pk_wr       <= pk_wr + 2'd1;
+      end
+      if (accept && m_wr_data[8] && pk_n == 3'd4 && !pk_out) pk_overflow <= 1'b1;
+      if (pk_out) pk_rd <= pk_rd + 2'd1;
+      pk_n <= pk_n + {2'b0, pk_in} - {2'b0, pk_out};
+    end
+  assign pk_count = pk_n;
+  // The head reads 0 while the queue is empty (entries are not reset).
+  assign pk_end = pk_n != 3'd0 ? pk_q[pk_rd][10:0] : 11'd0;
+  assign pk_err = pk_n != 3'd0 && pk_q[pk_rd][11];
+endmodule
+`default_nettype wire

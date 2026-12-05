@@ -9,9 +9,19 @@ permissions:
   contents: read
 
 jobs:
-  formal:
+  grid-formal:
+    # Proofs of RTL the chip uses (mesh.v: timer_pe, shifter_pe,
+    # fabric_counter, crc_pe; stream_memory: sram_wrapper), plus
+    # the lane controller against its ISA reference model, and the mutation
+    # check (each proof must reject representative RTL defects). The
+    # pre-mesh core and its proofs were deleted on 2026-11-30.
+    name: grid formal (${{ matrix.target }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -19,14 +29,17 @@ jobs:
       - name: Install OSS CAD Suite
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
+          # The 2026-12-03 release has no linux-x64 asset; pin the latest
+          # release that contains the runner's architecture.
+          version: '2026-12-02'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run formal suite
-        run: make formal
+      - name: Run ${{ matrix.target }}
+        run: timeout 25m make -C formal ${{ matrix.target }} BUILD_DIR=$PWD/build/formal
 
       - name: Upload formal results
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: formal-results
+          name: grid-formal-results-${{ matrix.target }}
           path: build/formal/

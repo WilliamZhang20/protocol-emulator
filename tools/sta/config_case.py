@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Configuration-aware static timing: the Tcl that turns the chip's netlist
+into the circuit one compiled program forms.
+
+A generic run (src/mesh_chip.sdc) times every path any configuration could
+form. Chips with combinational actors (ACTOR=1) disabled the actor_cut_buf
+A -> X arcs there, so routes through an actor were not timed at all; this
+re-enables them (a no-op on ACTOR=2 chips, whose actor outputs are flops). With a program's image
+fixed on the configuration latches (set_case_analysis on each latch's Q:
+byte b of the vector is store.by[b], bit k is .s.bit_[k]), OpenSTA
+propagates the constants through every track and sink selector, so only
+the paths the program forms remain, and the actor arcs can be timed.
+
+    tools/sta/config_case.py NETLIST STEM OUT.tcl
+
+STEM is a compiled program without extension (its STEM.hex is the vector,
+32-bit words, word i = bits [32i, 32i+32)). Not covered, so still timed for
+every value (conservative): the PE-held shifter/CRC tile words (written over
+the parameter port into flops, mesh_soc PE_HELD) and every tile register
+the mesh loads from the store (case analysis stops at a flop).
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+LATCH = re.compile(r"\\store\.by\[(\d+)\]\.s\.bit_\[(\d+)\]\.in_range\.l\.q\.u ")
+
+
+def tcl_name(name: str) -> str:
+    return name.replace("[", "\\[").replace("]", "\\]")
+
+
+def main() -> None:
+    netlist, stem, out = sys.argv[1:4]
+    words = [int(x, 16) for x in Path(stem + ".hex").read_text().split()]
+    vector = sum(w << (32 * i) for i, w in enumerate(words))
+    latches = sorted({(int(b), int(k)) for b, k in LATCH.findall(Path(netlist).read_text())})
+    if not latches:
+        sys.exit(f"no configuration latches found in {netlist}")
+    ones = 0
+    lines = [f"# {Path(stem).name}: {len(latches)} configuration latches fixed to its image",
+             "set_disable_timing -from A -to X [get_cells -hierarchical *actor_cut_buf] ;# (no-op if absent)",
+             "unset_disable_timing -from A -to X [get_cells -hierarchical *actor_cut_buf]"]
+    for b, k in latches:
+        v = vector >> (8 * b + k) & 1
+        ones += v
+        lines.append(f"set_case_analysis {v} [get_pins {{{tcl_name(f'store.by[{b}].s.bit_[{k}].in_range.l.q.u')}/Q}}]")
+    stored = {8 * b + k for b, k in latches}
+    lost = [i for i in range(vector.bit_length()) if vector >> i & 1 and i not in stored]
+    Path(out).write_text("\n".join(lines) + "\n")
+    print(f"{Path(stem).name}: {len(latches)} latches, {ones} set to 1; "
+          f"{len(lost)} image 1-bits have no latch (PE-held words or unstored)")
+
+
+if __name__ == "__main__":
+    main()

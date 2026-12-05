@@ -1,0 +1,45 @@
+[tasks]
+prove
+cover
+counter_prove
+counter_cover
+
+[options]
+prove: mode prove
+prove: depth 6
+cover: mode cover
+cover: depth 20
+counter_prove: mode prove
+counter_prove: depth 8
+counter_cover: mode cover
+counter_cover: depth 16
+
+[engines]
+smtbmc boolector
+
+[script]
+prove: read -formal -sv timer_pe.v
+prove: read -formal -sv timer_pe_properties.sv
+prove: prep -top timer_pe_properties
+cover: read -formal -sv timer_pe.v
+cover: read -formal -sv timer_pe_properties.sv
+cover: prep -top timer_pe_properties
+# The counter function (mode bit 2) against fabric_counter.v, a reference
+# model kept here (it is not part of the chip).
+counter_prove: read -formal -sv config_bank.v
+counter_prove: read -formal -sv fabric_counter.v
+counter_prove: read -formal -sv timer_pe.v
+counter_prove: read -formal -sv timer_pe_counter_properties.sv
+counter_prove: prep -top timer_pe_counter_properties
+counter_cover: read -formal -sv config_bank.v
+counter_cover: read -formal -sv fabric_counter.v
+counter_cover: read -formal -sv timer_pe.v
+counter_cover: read -formal -sv timer_pe_counter_properties.sv
+counter_cover: prep -top timer_pe_counter_properties
+
+[files]
+../../src/timer_pe.v
+../../src/config_bank.v
+fabric_counter.v
+timer_pe_properties.sv
+timer_pe_counter_properties.sv

@@ -1,58 +1,45 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# SRAM-Programmed Protocol Emulator
+# Spatial Protocol Emulator
 
-This Tiny Tapeout design is a deterministic, reprogrammable bit-level protocol
-engine. A host loads bytecode into the on-chip foundry SRAM, exchanges payload
-bytes through TX/RX FIFOs, and starts the engine. Timing, shifting, GPIO output
-and output-enable control, pin mapping, waits, and branches are protocol-neutral;
-UART behavior is supplied entirely by the SRAM image.
+A Tiny Tapeout chip (IHP SG13CMOS5L) that speaks serial protocols on its
+pins without any of them built into the hardware: a 3 x 5 fabric of
+timers, shifters, a CRC engine, logic cells and pin PEs, wired by
+configuration and fed from two SRAM banks. Programs come from the
+protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
 
-The RTL includes UART TX/RX, a synchronous host interface, an 8×16 register
-file and ALU, configurable GPIO, TX/RX FIFOs, a generic CPU CRC/timer path,
-and two 16-slot real-time action lanes. SPI, I²C, JTAG, and low-speed
-line patterns are action-region programs; the old bit-transfer and line-pair
-blocks and opcodes have been removed. See [architecture.md](docs/architecture.md).
+## RTL (`src/`)
 
-Each lane has separate TX/RX shifters, a counter and delay timer, and a local
-configurable CRC/LFSR. A compound action can shift, sample, change a side-set
-pin, update the LFSR, count, and schedule a short delay together. Streaming
-shifts automatically pull and push bytes with FIFO backpressure. The dispatcher
-admits complete pin claims atomically, stalls conflicts, and fairly arbitrates
-the shared FIFO ports. GPIO mapping remains one-to-one by swapping assignments.
+One module per file, named after the file.
+
+| File | Role |
+|---|---|
+| `project.v` | chip top (`tt_um_protocol_emulator`) |
+| `host_interface.v` | host commands on the TT pins, control registers |
+| `config_store.v`, `config_latch.v` | configuration store, one latch per used bit |
+| `mesh_soc.v` | the mesh, SRAM streams and packet queue |
+| `mesh.v` | 15 PEs, switch windows, word-network wiring |
+| `io_pe.v`, `timer_pe.v`, `shifter_pe.v`, `crc_pe.v`, `logic_pe.v` | the PEs |
+| `config_bank.v` | a PE configuration register |
+| `word_network.v` | 16-bit stream switch and word stages |
+| `stream_reader.v`, `stream_writer.v` | SRAM stream engines |
+| `stream_memory.v`, `stream_bank.v` | two SRAM banks, round-robin per bank |
+| `sram_wrapper.v`, `sram_pin_*.v` | the SRAM macro with its pin flops, delay chains and buffers |
 
 ## Local verification
 
-Python dependencies are isolated in `.venv`; RTL/formal tools can be supplied by
-the YosysHQ OSS CAD Suite under `.tools/oss-cad-suite` or through `PATH`.
+Python dependencies live in `.venv`; the RTL and formal tools come from the
+YosysHQ OSS CAD Suite in `.tools/oss-cad-suite` or `PATH`.
 
 ```sh
 uv venv --python 3.12
 uv pip install --python .venv/bin/python -r test/requirements.txt pytest
 export PATH="$PWD/.tools/oss-cad-suite/bin:$PWD/.venv/bin:$PATH"
-make verify
+make verify      # lint, synthesis checks, unit tests, chip regression
+make formal      # SymbiYosys proofs of the PEs and the SRAM wrapper
+make help        # every target
 ```
 
-`make verify` runs:
-
-- full-hierarchy Verilator lint;
-- a standalone compile/test of the delivered foundry SRAM model;
-- a flattened-synthesis check that requires the LibreLane-visible SRAM instance
-  to be named `program_memory.sram`;
-- cocotb smoke, UART, clocked-region, orchestration, and fuzz tests through the
-  top-level pins; and
-- a GDS configuration preflight for the SRAM views, placement, supply hooks,
-  required Metal4 PDN, and the SRAM Metal3 M3.f keepout;
-- formal SRAM/UART checks plus FIFO ordering, event tokens, GPIO ownership,
-  lane admission, action repeat/claim lifetime, automatic stream handshakes,
-  shared-resource safety, cover traces, and mutation testing.
-
-Individual commands include `make lint`, `make synth-check`,
-`make gds-config-check`, `make memory-test`, `make sim`, and `make formal`.
-
-## Documentation
-
-- [Architecture, ISA, and host protocol](docs/architecture.md)
-- [Dynamic verification](test/README.md)
-- [Formal verification](formal/README.md)
-- [Tiny Tapeout datasheet text](docs/info.md)
+`make precommit` (lint and the chip regression) is the pre-commit hook;
+`make install-hooks` enables it. See [test/README.md](test/README.md) and
+[formal/README.md](formal/README.md).

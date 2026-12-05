@@ -1,78 +1,93 @@
 # Formal verification
 
 Formal checks complement the cocotb regression; they do not replace it. Each
-implemented RTL block gets an independent directory containing its harness,
-properties, and `.sby` task definition.
+RTL block has its own directory with a property harness and an `.sby` task
+file. Every harness checks the block against an independently written
+reference (a model, a scoreboard, or a pin-level contract), never against a
+copy of its own logic.
 
 ## Running the suite
 
 Install the YosysHQ OSS CAD Suite, then run from the repository root:
 
 ```sh
-make formal
-```
-
-Run an individual target with:
-
-```sh
-make -C formal program_memory
-make -C formal uart_tx
-make -C formal uart_rx
-make -C formal byte_fifo
-make -C formal event_engine
-make -C formal gpio_ownership
-make -C formal action_dispatcher
-make -C formal action_engine
-make -C formal action_stream
-make -C formal shared_resources
+make formal                 # every target, then the mutation check
+make -C formal list         # target names
+make -C formal shifter_pe
 ```
 
 Results and counterexample traces are written beneath `build/formal/`.
+Harnesses are single-clock: one solver step is one clock cycle, so a depth
+of N checks every input sequence of N cycles from reset.
 
-The SRAM target runs bounded checks, an unbounded induction proof, and a cover
-trace. Its formal macro is a tracked arbitrary-address abstraction, which proves
-masked write and synchronous read behavior without expanding all 8192 storage
-bits into the solver.
+## Targets
 
-Each UART target exhaustively checks 300 formal steps for every possible
-8-bit payload and produces a reachable complete-frame cover trace. The cover
-tasks use BTORMC, which finds the RX witness at step 265 and TX at step 274
-without the long SMTBMC search; each also has a 120-second timeout. TX assertions
-check FIFO consumption, output enable, start/data/stop levels, and idle recovery;
-RX assertions check one correctly reconstructed FIFO byte.
+| Target | Tasks | Checked behavior |
+| --- | --- | --- |
+| `sram_wrapper` | BMC, proof, cover | Masked writes and synchronous reads of the SRAM wrapper against a tracked-address abstraction of the macro. |
+| `shifter_pe` | BMC (24 cycles), cover | `out` equals an independently built frame (pre/data in both bit orders/parity/post, lead mode), including gapless restarts and burst mode (words chained with no inner framing, end latch, FIFO underrun, eop-tagged end) and injected parity errors, and the abort line (the frame in progress is dropped with no word pulse or push); with the input looped back, a fully sampled frame reproduces the word in `rx_data` and in every RX push; FIFO requests hold until granted; overrun is flagged; RX pushes are tagged eop exactly at the end of a burst frame and, with the frame fully sampled in loopback, err exactly when its parity was injected. |
+| `shifter_pe` (coder) | BMC (30 cycles), cover | Bit coder, sending: the harness counts the bits on the line itself (no access to the tile's run counter); for any stuff length 1-7, either run kind, word length, bit order, FIFO data and timing, and a 0-3 bit CRC tail, no run is longer than N, across burst words, back-to-back frames and the tail. |
+| `shifter_pe` (manch) | BMC (30 cycles), cover | Bit coder, Manchester sending: counting ticks from the start from idle (no access to the tile's half-bit state), every odd tick is mid-bit and flips the line, for any word length, bit order, idle level, FIFO data and timing, 0-3 bit CRC tail and stuffing, across burst words and back-to-back frames. |
+| `crc_pe` | BMC, proof, cover | The 32-bit configuration against the mirror-image reflected LFSR used by software on every absorb and emit (each with or without its gate level), init, output bit, linked-tail lookahead bit and (registered) residue match. |
 
-The additional targets check the architecture's shared resources directly:
+The proofs are unbounded (`abc pdr`). PDR did not converge on the shifter
+within 30 minutes, nor did k-induction (its reference model counts
+differently from the RTL, and without hierarchical references a harness
+cannot state the linking invariant), so it is bounded.
 
-| Target | Proved behavior |
+Each target also has cover statements so over-constrained harnesses are
+visible: a pulled three-word burst framed by start and stop bits, SRAM
+readback, and so on.
+
+The `timer_pe` target (and the `-mutations` jobs) are listed in
+`formal/Makefile`; CI runs every target as its own job
+(`.github/workflows/formal.yaml`). Its counter-mode proof checks the
+timer against `timer_pe/fabric_counter.v`, a reference model that is not
+part of the chip.
+
+
+
+## Removed
+
+The pre-mesh design (protocol_emulator_core, its byte-code controller,
+host_interface, byte_fifo, byte tiles and the old timer/edge/logic cells)
+was deleted with its proofs: the whole-core protocol proofs (`protocols/`,
+`slurm/`), their targets and mutations, and the manual `formal-legacy`
+workflow. They are in the history (e.g. commit 3bfb547). The lane controller,
+lane core and standalone counter proofs went with the non-chip RTL
+(tag archive/pre-rtl-cleanup).
+
+## Mutation check
+
+`make formal` runs `mutation_check.py` last. It builds temporary RTL
+variants with one representative defect each and requires the focused BMC
+target to reject every one (the repository RTL is never modified):
+
+| Target | Mutations |
 | --- | --- |
-| `byte_fifo` | Unbounded FIFO count, full/empty, ordering, and simultaneous push/pop against an age-ordered reference queue. |
-| `event_engine` | Unbounded timer/region token counts, sticky edge/compare behavior, consume precedence, and source/pin detail against a reference scoreboard. |
-| `gpio_ownership` | Unbounded one-to-one logical/physical map and action-claim isolation from CPU and side-set writes. |
-| `action_dispatcher` | Atomic pin-conflict admission, selected-lane readiness, exclusive FIFO grants, backpressure, and priority selection. |
-| `action_engine` | Bounded and unbounded lane repeat count, claim lifetime, completion, and immunity to an attempted live table rewrite. |
-| `action_stream` | Bounded checks for exactly one automatic TX pull and RX push per byte, receive ordering, and stable requests across FIFO stalls. |
-| `shared_resources` | CPU stalls during shared FIFO/table/map ownership, pin-conflict hold, NOP forward progress, and JZ/JNZ branch polarity. |
+| `shifter_pe` | RX bit order; burst end latch forgotten; pre bits repeated between burst words; RX eop tag lost; bit coder stuffs one bit late; stuffing run restarts at every word; Manchester mid-bit tick not flipping the line |
+| `crc_pe` | feedback ignoring data; absorb gate ignored |
 
-Each target also has a cover task so its important scenario is demonstrably
-reachable. `make formal` runs `mutation-check` last. That script makes five
-temporary RTL variants and requires the focused BMC targets to reject a FIFO
-count reversal, event-token decrement reversal, GPIO map alias, dropped
-action pin claim, and JZ branch-polarity flip. The repository RTL is never
-modified by the mutation run.
+CI runs it as the `mutation-check` job of `formal.yaml`. Seven older
+mutations were dropped on 2026-11-30 because their anchor text no longer
+exists in the RTL (it only ran in the manual legacy workflow, so they had
+drifted): shifter TX bit order, parity polarity, overrun lost, injected
+parity error ignored, abort ignored, Manchester advancing every tick, and
+the CRC tail lookahead. The shifter and CRC keep their own mutation jobs
+(`shifter_pe-mutations`, `crc_pe-mutations`).
 
 ## Adding a block
 
-1. Create `formal/<block>/<block>.sby` and a property harness.
-2. Keep environmental constraints separate from design assertions.
+1. Create `formal/<block>/<block>.sby` and a property harness with a
+   `clk` input.
+2. Write the reference independently of the RTL, and keep environment
+   assumptions separate from design assertions.
 3. Add cover statements so over-constrained proofs are visible.
-4. Add the directory name to `TARGETS` in `formal/Makefile`.
+4. Add the directory name and its tasks to `formal/Makefile`, and at least
+   one mutation to `mutation_check.py`.
 5. Run bounded checks before adding an unbounded proof task.
 
-Use simple clocked `assume`, `assert`, `$past`, and `cover` constructs supported
-by the open-source Yosys frontend. Prefer properties at module interfaces over
-assertions coupled to private implementation state.
-
-The foundry SRAM is replaced only during formal runs by the sound tracked-address
-abstraction. Physical views and timing are validated by the ASIC flow, while
-cocotb and the standalone Verilator test compile and exercise the delivered
-behavioral model.
+The foundry SRAM is replaced only during formal runs by the sound
+tracked-address abstraction. Physical views and timing are validated by
+the ASIC flow, while cocotb and the standalone Verilator test compile and
+exercise the delivered behavioral model.

@@ -1,0 +1,24 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+prove: mode prove
+cover: mode cover
+depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv sram_wrapper.v
+read -formal RM_IHPSG13_1P_1024x8_c2_bm_bist_formal.v
+read -formal -sv sram_wrapper_properties.sv
+prep -top sram_wrapper_properties
+
+[files]
+../../src/sram_wrapper.v
+../models/RM_IHPSG13_1P_1024x8_c2_bm_bist_formal.v
+sram_wrapper_properties.sv
