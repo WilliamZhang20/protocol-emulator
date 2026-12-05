@@ -5,6 +5,7 @@
 # RUN_DIR: an unpacked GDS_logs artifact's runs/wokwi (gh run download -n GDS_logs).
 # Setup (once): STA_SIF=<librelane .sif> and PDK_ROOT=<IHP-Open-PDK checkout at
 # the revision tt-gds-action's install_sg13cmos5l.sh pins>.
+# STA_SDC (optional): a constraint file in place of src/mesh_chip.sdc.
 set -euo pipefail
 RUN=$(realpath "$1"); OUT=$(realpath -m "$2"); EXTRA=${3:+$(realpath "$3")}
 SIF=${STA_SIF:?set STA_SIF to the librelane container image}
@@ -22,7 +23,7 @@ pids=()
 for c in "${!CORNER_LIBS[@]}"; do
   mkdir -p "$OUT/$c"
   ( export CORNER=$c LIBS="${CORNER_LIBS[$c]}" NETLIST="$RUN/final/nl/tt_um_protocol_emulator.nl.v" \
-      SPEF="$RUN/final/spef/nom/tt_um_protocol_emulator.nom.spef" SDC="$REPO/src/mesh_chip.sdc" \
+      SPEF="$RUN/final/spef/nom/tt_um_protocol_emulator.nom.spef" SDC="${STA_SDC:-$REPO/src/mesh_chip.sdc}" \
       OUT="$OUT/$c" EXTRA_TCL="$EXTRA"
     log="$OUT/sta.log"
     for try in 1 2 3; do   # apptainer can fail to start when several start at once
