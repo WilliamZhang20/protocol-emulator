@@ -1073,3 +1073,20 @@ PE-region comparison. All 96 Magic marker rectangles span y=119.845–126.445
 µm, matching the placed SRAM M4 obstruction edge previously identified in job
 `3021146`; the 0.22 µm obstruction-clearance jobs `3022853` (no PE regions) and
 `3022889` (PE regions) directly test that DRC cause and its locality tradeoff.
+
+#### Generic FLEX no-region post-route checkpoint: job 3021919 (in progress)
+
+The generic timer/logic FLEX-at-PE3 run has completed post-route STA and is at
+Magic streamout; final DRC/LVS has not completed. Detailed-route DRC=0,
+antenna=0 nets/pins, and disconnected pins=0. Slow-corner setup is −1.057254 ns
+with 15 violations. Fast/typical setup slack is positive; hold, slew, and
+capacitance violation counts are zero. STA reports 2 max-fanout violations at
+each corner. Standard-cell area is 580,044 µm² plus 98,838.5 µm² SRAM macros;
+detailed route wirelength is 2,141,342 µm. Global-route overflow was 39 units
+(M2 5, M3 32, M4 2), versus 23 for the matched P10 control. The worst path
+starts at `fabric.cells[3].flex.tile.logic_tile.core.pool[9]` and ends at
+`fabric.words.learned_cmp_value[3]`; the placed endpoint-cell Manhattan
+distance is 1,175.88 µm. The matched region-guided FLEX job `3023168` will test
+whether PE regions reduce that distance and improve timing. IR remains
+unqualified without source locations. These are interim post-route metrics,
+not final signoff or a candidate promotion.

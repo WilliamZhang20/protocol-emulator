@@ -173,6 +173,25 @@ not establish exception-free full-GDS signoff. Its exact paths, obstruction
 marker coordinates, and gate details are recorded in
 [`docs/FABRIC_CONVERGENCE.md`](../../docs/FABRIC_CONVERGENCE.md).
 
+## Generic FLEX no-region post-route checkpoint (job 3021919)
+
+At the latest check, job `3021919` had reached Magic streamout and had not yet
+produced final GDS DRC/LVS results. Post-route detailed DRC is 0; antenna is
+0 nets / 0 pins; disconnected pins are 0. Slow-corner setup is −1.057254 ns
+with 15 violations; the fast and typical corners have positive slack. STA
+reports 2 fanout violations at every corner, while hold, slew, and capacitance
+counts are 0. Detailed wirelength is 2,141,342 µm. Standard-cell area is
+580,044 µm² plus the same 98,838.5 µm² SRAM macros. Its earlier GRT checkpoint
+had 39 overflow units (M2 5, M3 32, M4 2), versus 23 for the P10 control.
+The worst path starts at the new generic PE3 logic state
+`fabric.cells[3].flex.tile.logic_tile.core.pool[9]` and reaches
+`fabric.words.learned_cmp_value[3]`; the endpoint-cell Manhattan distance is
+1,175.88 µm. This is a large locality/timing cost in the no-region placement.
+Job `3023168` tests whether row-flex PE regions shorten this path and improve
+setup. IR is not qualified without source
+locations. Treat every metric here as post-route but pre-final-signoff until
+job `3021919` terminates and its exact reports are archived.
+
 ## FLEX with placement-region guidance
 
 The no-region pair leaves the locality objective unanswered. Runner

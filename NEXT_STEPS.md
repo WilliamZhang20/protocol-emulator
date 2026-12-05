@@ -57,6 +57,10 @@ cleared the 22 overlap findings but retained 96 Magic markers; the 0.22 µm
 clearance reruns and matched FLEX/region runs are in progress. No candidate is
 tapeout-ready. See `docs/FABRIC_CONVERGENCE.md` for the exact GDS hash, reports,
 and path-locality measurements.
+The generic FLEX-at-PE3 no-region run `3021919` has also reached post-route
+STA: its slow setup WNS is −1.057254 ns (15 violations), fanout count is 2, and
+GRT overflow is 39. Its 1,175.88 µm critical endpoint distance is under test
+with row-flex PE guidance in job `3023168`.
 
 ## Deferred work
 
