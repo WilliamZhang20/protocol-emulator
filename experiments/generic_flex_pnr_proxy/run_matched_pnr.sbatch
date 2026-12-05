@@ -5,10 +5,10 @@
 #SBATCH --job-name=flex3x5-matched
 #SBATCH --output=/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/slurm-%j.log
 set -euo pipefail
-ROLE=${1:?use flex or control}
+ROLE=${1:?use flex, control, or flex-regions}
 case "$ROLE" in
-  flex|control) ;;
-  *) echo "invalid role: $ROLE" >&2; exit 2 ;;
+  flex|control|flex-regions) ;;
+  *) echo "invalid role: $ROLE (use flex, control, or flex-regions)" >&2; exit 2 ;;
 esac
 BASE_RUN=/scratch/wzhang20/eda/p10_postant_fanout_repair_20261203
 SOURCE_RUN=/scratch/wzhang20/eda/candidate4_3x5_current_preflight3
@@ -22,6 +22,20 @@ rsync -a --exclude='runs/' "$SOURCE_RUN/src/" "$DEST_RUN/src/"
 rsync -a --exclude='config.json' "$ROOT/src/" "$DEST_RUN/src/"
 if [ "$ROLE" = control ]; then cp "$EXP/mesh_p10_control.v" "$DEST_RUN/src/mesh.v"; fi
 cp "$EXP/config_matched_bist_m3_ant3_overlapcheck.json" "$DEST_RUN/src/config.json"
+if [ "$ROLE" = flex-regions ]; then
+  python3 - "$DEST_RUN/src/config.json" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as stream:
+    config = json.load(stream)
+config["MESH_REGION_GUIDANCE"] = True
+with open(path, "w", encoding="utf-8") as stream:
+    json.dump(config, stream, indent=2)
+    stream.write("\n")
+PY
+fi
 cp "$CONTROL_RUN"/librelane_plugin_*.py "$CONTROL_RUN"/odb_*.py "$DEST_RUN/"
 cp "$ROOT/odb_sram_stripes.py" "$DEST_RUN/odb_sram_stripes.py"
 cd "$DEST_RUN"

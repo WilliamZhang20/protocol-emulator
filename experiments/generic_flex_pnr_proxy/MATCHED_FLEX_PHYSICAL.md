@@ -155,3 +155,16 @@ partial DRT optimizer counts are not comparable final results. Source metric
 files: `control/src/runs/generic-flex-3x5-control/46-openroad-globalrouting/state_out.json`
 and `flex/src/runs/generic-flex-3x5-flex/46-openroad-globalrouting/state_out.json`
 under `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/`.
+
+## FLEX with placement-region guidance
+
+The no-region pair leaves the locality objective unanswered. Runner
+`run_matched_pnr.sbatch flex-regions` stages the same generic timer/logic
+FLEX-at-PE3 RTL and matched physical inputs, changing only
+`MESH_REGION_GUIDANCE` to enable the row-flex PE-region placement path used by
+the P10 region experiment. It records the full config and source hashes under
+`/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-regions/`.
+Compare GPL/DPL feasibility, post-route endpoint distances, congestion, area,
+and signoff reports against both the no-region FLEX run and the P10 region run.
+This candidate remains exploratory until all zero-exception physical gates
+pass and the named workloads and I3C pin tests are verified on its exact image.
