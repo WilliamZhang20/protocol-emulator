@@ -192,10 +192,12 @@ The worst path starts at the new generic PE3 logic state
 1,175.88 µm. This is a large locality/timing cost in the no-region placement.
 Job `3023168` tests whether row-flex PE regions shorten this path and improve
 setup. IR is not qualified without source
-locations. GeneratePDN also logged six unconnected VPWR shapes and six SRAM
-VDD! instances before stripe extension; the IR report is unqualified because
-`VSRC_LOC_FILES` is unset. This run is archived as a failed physical candidate,
-not a signoff pass.
+locations. GeneratePDN initially logged unconnected power shapes and SRAM
+supply pins before stripe extension; the custom post-extension `check_power_grid`
+then reported all VPWR/VGND shapes connected and the stale pre-extension
+violation count was reset. This passes the configured connectivity check, but
+IR remains unqualified because `VSRC_LOC_FILES` is unset. This run is archived
+as a failed physical candidate, not a signoff pass.
 
 ## FLEX with placement-region guidance
 

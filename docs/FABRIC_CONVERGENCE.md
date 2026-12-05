@@ -1101,9 +1101,11 @@ capacitance counts are zero. Standard-cell area is 580,044 µm² plus 98,838.5
 at `fabric.cells[3].flex.tile.logic_tile.core.pool[9]` and ends at
 `fabric.words.learned_cmp_value[3]`; the placed endpoint-cell Manhattan
 distance is 1,175.88 µm. IR drop reports 0.02% VPWR / 0.01% VGND, but
-`VSRC_LOC_FILES` is unset, so this is unqualified. GeneratePDN also logged six
-unconnected VPWR shapes and six SRAM VDD! instances before the SRAM stripe
-extension; its grid-check warning is not waived by the later report. This
-candidate fails physical gates and is not promoted. FLEX region job `3023168`
+`VSRC_LOC_FILES` is unset, so this is unqualified. Initial GeneratePDN logged
+unconnected power shapes and SRAM supply pins before the SRAM stripe
+extension; the custom post-extension `check_power_grid` then reported all
+VPWR/VGND shapes connected and the flow reset the stale pre-extension count.
+This connectivity check passes, but does not qualify IR drop. This candidate
+still fails physical gates and is not promoted. FLEX region job `3023168`
 and corrected-clearance job `3023242` continue to test locality and the SRAM
 obstruction repair.
