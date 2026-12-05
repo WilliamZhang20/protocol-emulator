@@ -1084,7 +1084,10 @@ P10 no-region job `3022853`; it is pending allocation.
 #### Generic FLEX no-region post-route checkpoint: job 3021919 (in progress)
 
 The generic timer/logic FLEX-at-PE3 run has completed post-route STA and is at
-Magic streamout; final DRC/LVS has not completed. Detailed-route DRC=0,
+Magic streamout; Magic has now reported 96 M4.b markers at the SRAM obstruction
+edge, matching the earlier P10 result. This job used the older splitter, so
+the marker count does not test the 0.22 µm clearance fix. KLayout DRC and
+subsequent signoff stages are still running. Detailed-route DRC=0,
 antenna=0 nets/pins, and disconnected pins=0. Slow-corner setup is −1.057254 ns
 with 15 violations. Fast/typical setup slack is positive; hold, slew, and
 capacitance violation counts are zero. STA reports 2 max-fanout violations at

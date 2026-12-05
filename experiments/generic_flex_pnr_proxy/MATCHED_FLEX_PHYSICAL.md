@@ -175,8 +175,10 @@ marker coordinates, and gate details are recorded in
 
 ## Generic FLEX no-region post-route checkpoint (job 3021919)
 
-At the latest check, job `3021919` had reached Magic streamout and had not yet
-produced final GDS DRC/LVS results. Post-route detailed DRC is 0; antenna is
+At the latest check, job `3021919` had completed its Magic DRC stage, which
+reports 96 M4.b markers at the SRAM obstruction edge. This run used the older
+stripe splitter, so it does not test the 0.22 µm clearance repair. KLayout DRC
+and later LVS/signoff stages are still running. Post-route detailed DRC is 0; antenna is
 0 nets / 0 pins; disconnected pins are 0. Slow-corner setup is −1.057254 ns
 with 15 violations; the fast and typical corners have positive slack. STA
 reports 2 fanout violations at every corner, while hold, slew, and capacitance
