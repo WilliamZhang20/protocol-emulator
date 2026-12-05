@@ -20,7 +20,8 @@ source of truth; this file is only the short execution queue.
    running full-GDS Magic DRC; its final STA already fails slow setup (−1.057254
    ns, 15 paths) and has 2 max-fanout violations. P10 CTS4/resizer `3023831`
    and corrected-clearance P10 `3023947` remain in detailed route with interim
-   violations. Region-fenced FLEX follow-up `3024153` is pending allocation;
+   violations. Region-fenced FLEX follow-up `3024153` is running at manual
+   macro placement;
    it keeps the area-aware PE regions through detailed placement, unlike
    `3023168`, which removes them after global placement. These are interim or
    failing checkpoints, not a promotable result.

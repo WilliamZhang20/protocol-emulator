@@ -1193,8 +1193,8 @@ removes the 15 inclusive mesh-cell regions after global placement. It tests
 global-placement guidance but does not keep the region arrangement through
 detailed placement. Follow-up job `3024153` sets
 `MESH_REGIONS_GPL_ONLY=false` on the same generic FLEX source, 0.22 µm PDN
-setup, and area-aware row-flex region search. It is pending allocation and
-will first test whether the fences remain legal through detailed placement.
+setup, and area-aware row-flex region search. It is running at manual macro
+placement; it will first test whether the fences remain legal through detailed placement.
 If feasible, compare the resulting critical-path distance and final signoff
 against `3023242`; neither result is promotable while any physical gate fails.
 
