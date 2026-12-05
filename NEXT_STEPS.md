@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 20:43 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 20:56 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -26,17 +26,23 @@ source of truth; this file is only the short execution queue.
    reached zero DRT violations, but left 3 antenna net/pin violations, so 3
    more diodes were inserted and routing restarted. Fanout repair `3022764`
    also reached zero DRT violations, then found 64 antenna net violations and
-   inserted 64 diodes before rerouting. At 20:43, `3022853` was at 60% DRT
-   with 24 violations; `3022764` at 40% with 127; and `3023242` at 90% with
-   14,752. Region-guided jobs `3022889` and `3023168` remained in global-route
-   optimization at extra iterations 18/50 and 24/50. These are interim router
-   counts, not final DRC or signoff. Neither final route is available. P10
+   inserted 64 diodes before rerouting. `3022853` has since reached Magic DRC;
+   `3022889` remains in GRT iteration 27/50; `3023168` in GRT iteration 17/50;
+   and `3023242` is at 60% DRT with 19,774 interim violations. `3022764` has
+   zero DRT and antenna violations but is still in Magic DRC. Its post-route
+   STA report has 16 clock-tree max-fanout violations and two slow-corner slew
+   violations on the `uio_out[6]` cone, so it is not a passing result. Exact
+   details and checker limitations are in the convergence record. No final
+   candidate result is available.
    control `3021918` is terminally failed and is not a candidate.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
    96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
-   violations, and 23 GRT overflow units. The fanout-repair experiment is
-   `3022764`. Qualify IR with actual package/source locations; no source map is
-   present, so do not invent one. Require complete applicable DRC/LVS/antenna/
+   violations, and 23 GRT overflow units. Fanout trial `3022764` shows all 16
+   max-fanout violations are CTS branches (fanout 16, library limit 8), while
+   two slew violations are on `uio_out[6]` with roughly 280 µm placed
+   separation. Test CTS branching and pin-cone locality repairs against the
+   exact reports. Qualify IR with actual package/source locations; no source
+   map is present, so do not invent one. Require complete applicable DRC/LVS/antenna/
    electrical/manufacturing evidence with no disabled gate or unexplained
    exception. Do not call the open IHP Preview flow production tapeout signoff.
 3. **Ratify the workload and operating contract.** Review
