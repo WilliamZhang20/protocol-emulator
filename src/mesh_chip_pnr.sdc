@@ -103,7 +103,7 @@ set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.00
 set_timing_derate -early 0.9500
 set_timing_derate -late 1.0500
 # Design Rules
-set_max_fanout 10.0000 [current_design]
+set_max_fanout 8.0000 [current_design]   ;# the IHP library default_max_fanout: the resizer repairs to the limit signoff checks
 # No actor timing cut: the chip's control actors register their outputs
 # (src/mesh.v mesh_logic ACTOR=2), so no path crosses an actor
 # combinationally and static timing times every route. The cut this

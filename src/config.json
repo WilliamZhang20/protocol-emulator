@@ -2839,6 +2839,8 @@
   "RUN_POST_GRT_RESIZER_TIMING": 0,
   "// CTS_SINK_CLUSTERING_SIZE": "P10 control: clustering 6 sinks per CTS leaf cut post-CTS max-fanout from 150 to 1 (job 3009363).",
   "CTS_SINK_CLUSTERING_SIZE": 6,
+  "// MAX_FANOUT_CONSTRAINT": "8, the IHP library default_max_fanout that signoff STA applies; at 10 the resizer left a 9-load net (6 configuration latches + 3 antenna diodes) that STA flags.",
+  "MAX_FANOUT_CONSTRAINT": 8,
 
   "// DRT_OPT_ITERS": "Fail fast when detailed routing cannot converge. Good runs (d628e18 and earlier) finish detailed routing with 0 violations by iteration 2-3; every run since 7193f31 sat at ~540 violations through iteration 55 and hit the 6 h CI limit with no artifacts. 20 iterations ends a non-converging run in about 2 h with its logs and reports.",
   "// DRT_OPT_ITERS 24": "3b1d1f9 reached 5 violations at iteration 20 (then ran out of time in the antenna reroute); the time saved above buys a few more iterations, still failing fast on a non-converging route.",

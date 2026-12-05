@@ -23,7 +23,10 @@
 //                  [8b, 8b+8)); written only while the mesh is held; read 0
 //   0x2000-       control registers:
 //     00 CTRL      [0] run [1] hold (reset 1); writing [2]=1 clears the
-//                  configuration. The mesh runs while run && !hold.
+//                  configuration, only in a write that also sets [1] (the
+//                  mesh stays held: what the latches feed is quiescent, as
+//                  for configuration writes). The mesh runs while
+//                  run && !hold.
 //     01 STATUS    [7] ready (configuration loaded) [6] reader active
 //                  [5] reader done (since its start) [4] writer active
 //                  [3] writer done (since its start)
@@ -130,7 +133,7 @@ module host_interface (
   assign cfg_we     = wr && region == 4'd1 && hold;
   assign cfg_addr   = addr[9:0];
   assign cfg_data   = c_data;
-  assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2];
+  assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
   assign mesh_hold  = hold;
   assign run_req    = run && !hold;
   assign rd_start   = ctl_wr && reg_a == 8'h06;
