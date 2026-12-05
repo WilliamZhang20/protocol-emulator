@@ -1101,10 +1101,16 @@ it with the older repository version. The older version performs stripe
 extension but omits the post-extension `check_power_grid` verification and
 stale-metric reset. The same overwrite affects matched jobs `3022889`,
 `3023168`, and `3023242`. Inspection of their staging scripts also confirms
-that `3022853` has the same issue. Treat these six runs' PDN
-outcome as unverified; their routing, timing, DRC, and locality reports remain
-diagnostic. I restored the connectivity checker and metric handling in the
-repository plugin while retaining configurable obstruction clearance.
+that `3022853` has the same issue. Post-hoc audit job `3024022` ran the same
+direct `check_power_grid` call on the saved stage-22 ODBs from all five jobs;
+each reports PSM-0040 (all shapes connected) for VPWR and VGND. The audit
+manifest [`pdn_connectivity_posthoc_3024022.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/pdn_connectivity_posthoc_3024022.json)
+records each ODB and checker-log SHA-256. This confirms connectivity at the
+post-extension stage for those exact ODBs; it does not rewrite their original
+flow metric, qualify IR/EM, or establish final routed signoff. Job `3023916`
+was stopped before stage 22 and has no ODB to audit. I restored the integrated
+connectivity checker and metric handling in the repository plugin while
+retaining configurable obstruction clearance.
 Initial 0.50 µm job `3023916` was stopped before physical placement and replaced
 by corrected run `3023947`. Its stage-22 `post-extend-pdn-check.log` reports
 `PSM-0040` for both VPWR and VGND, and the flow passed its power-grid

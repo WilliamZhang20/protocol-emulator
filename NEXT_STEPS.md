@@ -13,22 +13,23 @@ source of truth; this file is only the short execution queue.
 
 ## Active work
 
-1. **Finish matched placement experiments.** Active physical jobs at 21:05:
-   `3022853` is in Magic DRC after 0.22 µm no-region P10 routing;
-   `3022889` is in a GRT optimization cycle; `3023168` is in a new GRT cycle;
-   and `3023242` is in its second DRT optimization iteration. `3022764` has 0
-   DRT and antenna violations but still has post-route electrical blockers and
-   is in Magic DRC. Its full-GDS Magic run `3023808` is also active. New matched
-   P10 repair candidate `3023831` combines CTS sink-cluster size 4, post-GRT
-   resizer repair, 0.22 µm SRAM clearance, Magic full-GDS DRC, and KLayout XOR.
-   The detailed findings and exact GDS hash are in the convergence record.
+1. **Finish matched placement experiments.** Current active jobs:
+   `3022889` P10 region and `3023168` FLEX region are still in GRT;
+   `3023242` FLEX no-region and `3023831` P10 CTS4/resizer are in detailed
+   route; corrected-clearance P10 job `3023947` is in detailed route; and
+   supplemental full-GDS Magic scan `3023808` is still running. None has a
+   terminal signoff result yet. The detailed findings and GDS hashes are in
+   the convergence record.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
    the earlier 96 M4.b markers. Runs `3022853`, `3022889`, `3023168`,
    `3023242`, `3023831`, and initial clearance run `3023916` were
-   staged with a stale PDN plugin that
-   omits the mandatory post-extension connectivity check. Treat them as
-   diagnostic only for PDN signoff. Corrected post-extension connectivity
-   checking is back in the source plugin; job `3023947` reruns the 0.50 µm
+   staged with a stale PDN plugin that omitted the integrated post-extension
+   connectivity check. Post-hoc audit job `3024022` ran the same direct
+   `check_power_grid` against their five saved stage-22 ODBs; all five pass for
+   VPWR and VGND. The exact ODB/checker hashes are in
+   [`pdn_connectivity_posthoc_3024022.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/pdn_connectivity_posthoc_3024022.json).
+   `3023916` had no stage-22 ODB. Corrected integrated post-extension
+   connectivity checking is back in the source plugin; job `3023947` reruns the 0.50 µm
    clearance with that gate enabled and has passed the stage-22 connectivity
    check (all VPWR/VGND shapes connected). It completed global route with
    26 overflow units, 2,773,756 µm estimated wire, and 285,590 vias. The

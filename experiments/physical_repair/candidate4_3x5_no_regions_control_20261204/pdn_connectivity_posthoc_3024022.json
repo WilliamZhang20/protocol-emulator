@@ -1,0 +1,55 @@
+{
+  "audit_job_id": 3024022,
+  "checker": "librelane_plugin_sram_pdn.verify_power_grid / OpenROAD check_power_grid",
+  "rails": [
+    "VPWR",
+    "VGND"
+  ],
+  "scope": "Saved stage-22 ODB immediately after SRAM stripe extension. This verifies connectivity only; it does not reset original flow metrics and does not qualify IR/EM or final routed signoff.",
+  "runner_sha256": "1107d61d49a98d91b95af099784aff6f026ef4ead9c343638404a6640bcdc383",
+  "runs": {
+    "3022853_p10_gap022_no_regions": {
+      "pnr_job_id": "3022853",
+      "odb_path": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_gap022_20261204/src/runs/current3x5_bist_m3_ant3_gap022/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+      "odb_sha256": "d90140b33ec4ae8e2de38f5e0d061e2241a6ed14b30036f501d8e971970df020",
+      "result": "PASS: all shapes connected on VPWR and VGND",
+      "check_log_path": "/scratch/wzhang20/eda/posthoc_pdn_audit_20261204/3022853_p10_gap022_no_regions/post-extend-pdn-check.log",
+      "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b"
+    },
+    "3022889_p10_gap022_regions": {
+      "pnr_job_id": "3022889",
+      "odb_path": "/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_gap022_regions_20261204/src/runs/current3x5_bist_m3_ant3_gap022_regions/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+      "odb_sha256": "d90140b33ec4ae8e2de38f5e0d061e2241a6ed14b30036f501d8e971970df020",
+      "result": "PASS: all shapes connected on VPWR and VGND",
+      "check_log_path": "/scratch/wzhang20/eda/posthoc_pdn_audit_20261204/3022889_p10_gap022_regions/post-extend-pdn-check.log",
+      "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b"
+    },
+    "3023168_flex_regions": {
+      "pnr_job_id": "3023168",
+      "odb_path": "/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-regions/src/runs/generic-flex-3x5-flex-regions/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+      "odb_sha256": "ef04b3f6c4783c05b41910d77e1dca033058abd5bcd89abd267411151fb6f49a",
+      "result": "PASS: all shapes connected on VPWR and VGND",
+      "check_log_path": "/scratch/wzhang20/eda/posthoc_pdn_audit_20261204/3023168_flex_regions/post-extend-pdn-check.log",
+      "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b"
+    },
+    "3023242_flex_gap022": {
+      "pnr_job_id": "3023242",
+      "odb_path": "/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-gap022/src/runs/generic-flex-3x5-flex-gap022/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+      "odb_sha256": "ef04b3f6c4783c05b41910d77e1dca033058abd5bcd89abd267411151fb6f49a",
+      "result": "PASS: all shapes connected on VPWR and VGND",
+      "check_log_path": "/scratch/wzhang20/eda/posthoc_pdn_audit_20261204/3023242_flex_gap022/post-extend-pdn-check.log",
+      "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b"
+    },
+    "3023831_p10_gap022_cts4": {
+      "pnr_job_id": "3023831",
+      "odb_path": "/scratch/wzhang20/eda/p10_gap022_cts4_resizer_full_20261204/src/runs/p10_gap022_cts4_resizer_full_drc/22-project-extendpowerstripes/tt_um_protocol_emulator.odb",
+      "odb_sha256": "d90140b33ec4ae8e2de38f5e0d061e2241a6ed14b30036f501d8e971970df020",
+      "result": "PASS: all shapes connected on VPWR and VGND",
+      "check_log_path": "/scratch/wzhang20/eda/posthoc_pdn_audit_20261204/3023831_p10_gap022_cts4/post-extend-pdn-check.log",
+      "check_log_sha256": "bfd4f0e57403b8ede316cffcb7edfde4caaceb4c589d50f0228ce533528e413b"
+    }
+  },
+  "not_audited": {
+    "3023916": "Cancelled before stage 22; no post-extension ODB was produced."
+  }
+}
