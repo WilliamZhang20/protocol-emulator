@@ -1060,3 +1060,13 @@ violations. Standard-cell area is 545,699 µm², plus 98,838.5 µm² SRAM macros
 IR reports a 0.000173 V worst drop, but remains unqualified because
 `VSRC_LOC_FILES` is null. These are run artifacts, not a promotable candidate;
 the pending KLayout DRC, LVS, and subsequent gates still need final inspection.
+The two slow-corner paths are `fabric.rd_active` →
+`fabric.fabric.words.learned_cmp_value[5]` (−0.050834 ns) and
+`fabric.rd_active` → `fabric.fabric.words.learned_cmp_value[0]` (−0.027178 ns).
+Their placed endpoint-cell Manhattan distances are 234.42 µm and 274.68 µm,
+respectively, in this no-region control; these are concrete locality targets
+for the PE-region comparison.
+The 96 Magic marker rectangles span y=119.845–126.445 µm, matching the placed
+SRAM M4 obstruction edge already identified in job `3021146`; this confirms the
+0.22 µm obstruction-clearance experiment (`3022853`) is testing the relevant
+DRC cause.
