@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status:** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 20:43 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -26,7 +26,11 @@ source of truth; this file is only the short execution queue.
    reached zero DRT violations, but left 3 antenna net/pin violations, so 3
    more diodes were inserted and routing restarted. Fanout repair `3022764`
    also reached zero DRT violations, then found 64 antenna net violations and
-   inserted 64 diodes before rerouting. Neither final route is available. P10
+   inserted 64 diodes before rerouting. At 20:43, `3022853` was at 60% DRT
+   with 24 violations; `3022764` at 40% with 127; and `3023242` at 90% with
+   14,752. Region-guided jobs `3022889` and `3023168` remained in global-route
+   optimization at extra iterations 18/50 and 24/50. These are interim router
+   counts, not final DRC or signoff. Neither final route is available. P10
    control `3021918` is terminally failed and is not a candidate.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
    96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
