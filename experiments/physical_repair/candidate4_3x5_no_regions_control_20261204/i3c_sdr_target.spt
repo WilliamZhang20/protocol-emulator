@@ -1,0 +1,140 @@
+// I3C SDR target with ENTDAA address capture and private transfers.
+//
+// Private writes pass bytes to the host; private reads send host-armed bytes.
+// Repeated START is supported. Target-initiated IBI / Hot-Join need a generic
+// programmable event-to-TX-start path that this fabric does not currently expose.
+// HDR-DDR is not implemented (it needs 20-bit word framing and a two-byte
+// data path; the chip's network shifter currently transfers byte words).
+//
+// The host arms the number of bytes the controller will read. SDA stays
+// open-drain for this SDR data implementation.
+
+clock 50 MHz
+const DYNAMIC_ADDRESS = 0x22
+
+pin scl: in
+pin sda: open_drain = if ack.DRIVE { 0 } else { tx.out }
+
+// The address byte: 7-bit address, either direction.
+counter daa_ids { count: tx.done, limit: 8, clear: addressed.match }
+compare addressed on rx { value: 0xFC, mask: 0xFE, dynamic: 1, capture: daa_ids.at_least, capture_match: 1 }
+counter assigned { count: addressed.match, limit: 3 }
+
+// START is SDA falling while SCL is high, STOP is SDA rising while SCL is high.
+machine bus {
+    state IDLE { on sda.fall && scl -> STARTED }
+    state STARTED {                         // after a START, before the first bit
+        on scl.fall -> ADDRESS
+        on sda.rise && scl -> IDLE
+    }
+    state ADDRESS {
+        on addressed.match -> SELECTED
+        on addressed.mismatch -> IDLE
+    }
+    state SELECTED {
+        on sda.fall && scl -> STARTED       // a repeated START
+        on sda.rise && scl -> IDLE          // STOP
+    }
+}
+
+// The direction: the R/W bit is SDA at the address byte's eighth SCL rise,
+// the last before the address is matched. A read lasts until the next START
+// or STOP. (Registers here read pins and events only, not machine states: a
+// logic cell of the contexted fabric has one context.)
+reg rw on scl.rise = sda
+reg start_stop = (sda.fall && scl) || (sda.rise && scl)
+reg reading = (addressed.match && rw) || (reading && !start_stop)
+reg data_gate = !reading && assigned.at_least
+
+// Drive SDA low for the acknowledge bit: from the SCL fall after the byte to
+// the next SCL fall. A read acknowledges only its address (the controller
+// acknowledges the bytes it reads; the receiver is held idle meanwhile).
+machine ack {
+    state RELEASED {
+        on if bus.ADDRESS { addressed.match } else { if bus.SELECTED { rx.word } else { 0 } } -> WAIT
+    }
+    state WAIT { on scl.fall -> DRIVE }
+    state DRIVE { on scl.fall -> RELEASED }
+}
+
+// A received byte starts at the first SCL fall after a START, or as the
+// acknowledge bit ends. A START or STOP abandons a byte in progress (one
+// started by the last acknowledge), and the shifter is held idle while
+// reading.
+reg hold_rx = start_stop
+shifter rx {
+    frame: [data(8, msb_first)],
+    // The word gate discards bytes outside SELECTED. Framing and turnaround
+    // are expressed by program events; the shifter has no protocol-specific
+    // word-port controls.
+    start: if bus.STARTED { scl.fall } else { if bus.SELECTED { if ack.DRIVE { scl.fall } else { 0 } } else { 0 } },
+    shift: scl.rise,
+    sample: sda at scl.rise,
+    abort: hold_rx,
+}
+
+// A sent byte starts on an SCL fall while reading with an armed byte: the
+// fall that ends the address acknowledge (`armed` follows `reading` at each
+// fall, so the fall that starts the acknowledge does not send), then the
+// fall that ends the controller's acknowledge slot (the frame's released
+// ninth bit). Each bit changes after SCL falls.
+reg armed on scl.fall = reading
+reg send_private = scl.fall && armed && reading
+shifter tx {
+    frame: [data(8, msb_first), 1],
+    idle: 1,
+    start: send_private,
+    shift: scl.fall,
+}
+
+// Bytes written while addressed reach the host; the host arms the bytes to read.
+export stream data: rx -> host { gate { open: if bus.SELECTED { data_gate } else { 0 } } }
+export stream reply: host -> tx
+
+// ─── tests ───────────────────────────────────────────────
+
+test "ENTDAA assigns the private address before writes" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: 40, hold: 10, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x11, 0x22])
+    expect ctl.read(3) == [0, 0, 0]
+    expect data.read(2) == [0x11, 0x22]
+}
+
+test "private reads send the armed bytes to the controller" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: 40, hold: 10, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    reply.write([0xA5, 0x3C, 0x81])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0, 0, 0])
+    expect ctl.read(4) == [0, 0xA5, 0x3C, 0x81]
+}
+
+test "a repeated START begins a private read" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: 40, hold: 10, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    reply.write([0x5A, 0xFF])
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x07])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0, 0])
+    expect ctl.read(5) == [0, 0, 0, 0x5A, 0xFF]
+    expect data.read(1) == [0x07]
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x42])
+    expect ctl.read(2) == [0, 0]
+    expect data.read(1) == [0x42]
+}
+
+test "other addresses are not acknowledged" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: 40, hold: 10, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    ctl.write([0x93, 0])
+    expect ctl.read(1) == [1]
+    ctl.write([0x92, 0x33])
+    expect ctl.read(1) == [1]
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x44])
+    expect ctl.read(2) == [0, 0]
+    expect data.read(1) == [0x44]
+}
+

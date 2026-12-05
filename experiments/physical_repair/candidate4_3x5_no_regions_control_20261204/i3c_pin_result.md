@@ -56,8 +56,8 @@ lacked the generic learned-compare update.
 
 - Fresh compiler output `.hex` SHA-256:
   `c5283b048a9325db61862428da5720ec6d9e957c09574a27149644085b82a846`.
-- Source `.spt` SHA-256: `147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7`.
-- Compiler checkout HEAD: `f937eb085f54d3f3eaceb57601a1275121643d4f`, dirty worktree.
+- Archived source: [`i3c_sdr_target.spt`](i3c_sdr_target.spt), SHA-256: `147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7`.
+- Compiler checkout HEAD: `f937eb085f54d3f3eaceb57601a1275121643d4f`, dirty worktree. The archived source copy is identical by SHA-256; the wrapper now reads that copy. Set `PROTOCOL_EMULATOR_COMPILER` to select the compiler checkout.
 - Fresh compiler output `.mesh.json` SHA-256:
   `bdf5d03756528c15bf2386a947cdb5cbf3c45e7c96843ec6548b17f72a5146ce`.
 - Fresh compiler output `.plan.json` SHA-256:
@@ -99,7 +99,7 @@ behavior is not established.
 ## Provenance and correction
 
 - RTL `src/mesh.v` SHA-256: `b7db347a51045584e5bf7733b99283daf5fe05e99d40f359afe4d88645cf5f4a`.
-- I3C source `examples/fabric/i3c_sdr_target.spt` SHA-256:
+- Original compiler-repository source `examples/fabric/i3c_sdr_target.spt` SHA-256:
   `147a98c1848a87d31aa8fa6d2c0426ea60c6c5a70441c792fb9d054451c383d7`.
 - Matching image `.hex` SHA-256:
   `55a7f663eb14c5eb9ca4d8013ddd8bb99cb499b25a59ab07316f5148ddc52d97`.
