@@ -21,11 +21,13 @@ source of truth; this file is only the short execution queue.
    failed on Magic DRC with the old splitter. Compare final
    DRC/LVS/timing/area/congestion and the identified long setup paths. The P10
    no-region clearance run `3022853` reached zero detailed-route violations
-   after five router iterations, then antenna repair found 39 violations, inserted
-   44 diodes, and restarted routing. Fanout repair `3022764` also reached zero
-   DRT violations, then found 64 antenna net violations and inserted 64 diodes
-   before rerouting. Neither route result is final. P10 control `3021918` is
-   terminally failed and is not a candidate.
+   after five router iterations. Its antenna repair found 39 net/pin
+   violations, inserted 44 diodes, and restarted routing; that reroute again
+   reached zero DRT violations, but left 3 antenna net/pin violations, so 3
+   more diodes were inserted and routing restarted. Fanout repair `3022764`
+   also reached zero DRT violations, then found 64 antenna net violations and
+   inserted 64 diodes before rerouting. Neither final route is available. P10
+   control `3021918` is terminally failed and is not a candidate.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
    96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
    violations, and 23 GRT overflow units. The fanout-repair experiment is
