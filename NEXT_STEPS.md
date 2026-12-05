@@ -20,6 +20,16 @@ source of truth; this file is only the short execution queue.
    supplemental full-GDS Magic scan `3023808` completed. None has a
    terminal signoff result yet. The detailed findings and GDS hashes are in
    the convergence record.
+   Latest live logs: P10-region `3022889` and FLEX-region `3023168` exhausted
+   one 50-iteration GRT pass, disabled NDR on congested clock nets, and began
+   another pass (at iterations 24/50 and 25/50 in the latest logs). FLEX
+   no-region `3023242` is in another detailed-route pass, at 40% with 42
+   violations after its previous pass ended with 32. P10 CTS4/resizer
+   `3023831` is at 90% of a detailed-route pass with 15,331 interim
+   violations. Corrected-clearance P10 `3023947` completed an initial route
+   pass with 17,180 violations and started another, at 10% with 21,997.
+   These are router iteration counts, not final DRC results; do not promote a
+   candidate from them.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
    the earlier 96 M4.b markers. Runs `3022853`, `3022889`, `3023168`,
    `3023242`, `3023831`, and initial clearance run `3023916` were

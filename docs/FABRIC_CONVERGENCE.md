@@ -1136,6 +1136,18 @@ violations. Its typical-corner WNS is not the final multi-corner result. The
 flow has entered detailed routing. No run without the post-extension checker
 can qualify the power-grid gate.
 
+Live router status (2026-12-04 21:56 EST): P10-region `3022889` and
+FLEX-region `3023168` each completed a 50-iteration global-route congestion
+pass, disabled NDR on a congested clock net, and restarted global routing.
+The latest logs show the new passes at 24/50 and 25/50, respectively. This
+fallback is an interim routing action, not a signoff result. FLEX no-region
+`3023242` is in another detailed-route pass at 40% with 42 interim violations
+(the preceding pass ended with 32). P10 CTS4/resizer `3023831` is at 90% of a
+detailed-route pass with 15,331 interim violations. Corrected-clearance P10
+`3023947` completed an initial route pass with 17,180 violations and began
+another pass, at 10% with 21,997. None of these iteration counts is a final
+DRC count; all five Slurm jobs remain active.
+
 Supplemental full-GDS Magic run `3023808` completed successfully at the tool
 level (Slurm exit 0) on the exact streamout GDS from fanout run `3022764` and
 reported 116,188 marker fragments. A coordinate audit placed all markers
