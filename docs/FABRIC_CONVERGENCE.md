@@ -1073,6 +1073,10 @@ PE-region comparison. All 96 Magic marker rectangles span y=119.845–126.445
 µm, matching the placed SRAM M4 obstruction edge previously identified in job
 `3021146`; the 0.22 µm obstruction-clearance jobs `3022853` (no PE regions) and
 `3022889` (PE regions) directly test that DRC cause and its locality tradeoff.
+The initial matched P10/FLEX no-region pair (`3021918`/`3021919`) instead used
+the earlier stripe-splitter SHA `0f356f12…`; do not treat its Magic result as a
+test of the 0.22 µm clearance repair. The corrected FLEX no-region comparison
+is being added as `flex-gap022` so it can be measured against `3022853`.
 
 #### Generic FLEX no-region post-route checkpoint: job 3021919 (in progress)
 

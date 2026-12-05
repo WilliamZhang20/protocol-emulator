@@ -195,10 +195,14 @@ job `3021919` terminates and its exact reports are archived.
 ## FLEX with placement-region guidance
 
 The no-region pair leaves the locality objective unanswered. Runner
-`run_matched_pnr.sbatch flex-regions` stages the same generic timer/logic
-FLEX-at-PE3 RTL and matched physical inputs, changing only
-`MESH_REGION_GUIDANCE` to enable the row-flex PE-region placement path used by
-the P10 region experiment. It records the full config and source hashes under
+`run_matched_pnr.sbatch flex-regions` stages generic timer/logic FLEX-at-PE3
+RTL and enables row-flex PE-region guidance. It copies the updated splitter
+(`odb_sram_stripes.py` SHA-256 `9c547a50…`, whose CLI default is 0.22 µm), but
+the copied PDN plugin is the earlier version and does not record that value in
+the config. This means its source is not byte-for-byte matched to P10 region
+job `3022889`; the physical ODB splitter behavior is expected to use 0.22 µm
+and must be confirmed from the staged command/artifacts. It records the full
+config and source hashes under
 `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-regions/`.
 Slurm job `3023168` was submitted from runner commit `7005896`; it is running
 and has not produced physical metrics yet.
@@ -206,3 +210,17 @@ Compare GPL/DPL feasibility, post-route endpoint distances, congestion, area,
 and signoff reports against both the no-region FLEX run and the P10 region run.
 This candidate remains exploratory until all zero-exception physical gates
 pass and the named workloads and I3C pin tests are verified on its exact image.
+
+## Matched no-region FLEX with SRAM M4 clearance
+
+The initial P10/FLEX pair used an older SRAM stripe splitter (`odb_sram_stripes.py`
+SHA-256 `0f356f12…`), so the P10 control's 96 M4.b markers do not test the
+clearance repair; the FLEX Magic result is still pending. The P10 clearance
+runs use the obstruction-aware splitter (SHA-256
+`9c547a50…`) and 0.22 µm clearance. To make the resource comparison under the
+repaired PDN inputs, `run_matched_pnr.sbatch flex-gap022` now stages the same
+FLEX-at-PE3 image with that splitter, explicit updated PDN plugin, and 0.22 µm
+config value, without PE-region guidance. Compare it directly with P10
+no-region clearance job `3022853`; this fills the missing matched point. The
+older FLEX run `3021919` remains useful for its route/timing comparison, but
+its Magic result does not test the M4-clearance repair.
