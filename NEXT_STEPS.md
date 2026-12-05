@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 21:22 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 22:05 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -17,7 +17,7 @@ source of truth; this file is only the short execution queue.
    `3022889` P10 region and `3023168` FLEX region are still in GRT;
    `3023242` FLEX no-region and `3023831` P10 CTS4/resizer are in detailed
    route; corrected-clearance P10 job `3023947` is in detailed route; and
-   supplemental full-GDS Magic scan `3023808` is still running. None has a
+   supplemental full-GDS Magic scan `3023808` completed. None has a
    terminal signoff result yet. The detailed findings and GDS hashes are in
    the convergence record.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
@@ -47,6 +47,13 @@ source of truth; this file is only the short execution queue.
    and signoff are still pending.
    Fanout run `3022764` did use the post-extension checker; its stage-22 log
    reports all VPWR/VGND shapes connected. Its other signoff blockers remain.
+   Supplemental full-GDS Magic job `3023808` exited 0 but reported 116,188
+   marker fragments; all are inside the two SRAM macro bounding boxes. This
+   localizes the disagreement but does not establish a foundry waiver or a
+   zero-violation result. The same GDS's configured KLayout DRC reports zero;
+   classify this as an unresolved checker/macro-qualification issue pending
+   authoritative SRAM signoff basis. The PDK KLayout deck defaults to deep
+   mode, so do not assume it simply ignores macro contents.
    No candidate has a terminal zero-exception signoff result. P10 control
    `3021918` and old-splitter FLEX `3021919` are terminal failures, not
    candidates.

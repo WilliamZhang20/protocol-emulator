@@ -617,7 +617,9 @@ config documents the intended mode as `0` because the IHP SRAM macro is
 foundry-hardened; Magic checks its LEF integration view while KLayout checks
 physical GDS. Every full-GDS Magic finding was geometrically inside the two
 SRAM macro boxes, so those 116,192 records are not evidence of fabric DRC
-failures. Standalone correct-mode Magic integration check `3015883` is running
+failures by location; they remain unresolved full-GDS findings until an
+authoritative macro qualification/waiver or corrected checker explanation is
+recorded. Standalone correct-mode Magic integration check `3015883` is running
 on the exact 17-active routed DEF. The 17-active slow-setup failure remains a
 hard disqualifier regardless of that result.
 
@@ -1083,10 +1085,12 @@ result exists for this job. The exact GDS hash above identifies the streamout
 being checked; zero antenna and detailed-route counts alone do not clear the
 remaining electrical, manufacturing, or signoff gates.
 
-Supplemental full-streamout Magic DRC job `3023808` is checking the exact GDS
-above with `MAGIC_DRC_USE_GDS=1`; it is active and has not produced a report
-yet. The first launch (`3023800`) stopped before DRC because the report/output
-directories were absent; the corrected runner creates them. Matched repair
+Supplemental full-streamout Magic DRC job `3023808` checked the exact GDS
+above with `MAGIC_DRC_USE_GDS=1` and exited 0 at the tool level, with 116,188
+marker fragments; all lie inside the two SRAM bounding boxes. This remains an
+unresolved checker/macro-qualification issue (see the audit below). The first
+launch (`3023800`) stopped before DRC because the report/output directories
+were absent; the corrected runner creates them. Matched repair
 job `3023831` is now running from the 0.22 µm no-region P10 baseline with
 `CTS_SINK_CLUSTERING_SIZE=4` and `RUN_POST_GRT_RESIZER_TIMING=1`. It also sets
 `MAGIC_DRC_USE_GDS=1` and `RUN_KLAYOUT_XOR=1`. It is a targeted test of the
@@ -1131,6 +1135,20 @@ zero setup/hold violations, and zero max-slew, max-fanout, or max-cap
 violations. Its typical-corner WNS is not the final multi-corner result. The
 flow has entered detailed routing. No run without the post-extension checker
 can qualify the power-grid gate.
+
+Supplemental full-GDS Magic run `3023808` completed successfully at the tool
+level (Slurm exit 0) on the exact streamout GDS from fanout run `3022764` and
+reported 116,188 marker fragments. A coordinate audit placed all markers
+inside the two SRAM macro bounding boxes. The same GDS's configured KLayout
+DRC report is zero. This disagreement is still an open signoff item: spatial
+localization and a passing second checker do not constitute an approved SRAM
+waiver or prove zero applicable violations. The PDK KLayout deck defaults to
+deep mode (`setup_run_mode` in `ihp-sg13cmos5l.drc`), so do not attribute its
+zero count to an assumed macro exclusion. The Magic deck defines explicit
+SRAMID exceptions for selected rules, but no project/foundry qualification
+record covering these full-GDS findings has been found. See the archived raw
+report and parsed rule inventory under
+`/scratch/wzhang20/eda/p10_fanout4_20261204/magic_gds_drc_supplemental/`.
 
 Fanout run `3022764` did stage the enhanced plugin from the preserved
 obstruction-split source. Its stage-22 log independently reports `PSM-0040`
