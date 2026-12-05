@@ -1027,3 +1027,20 @@ these will measure the routing and locality cost of the area-aware regions.
 Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
+
+#### Live checkpoint (2026-12-04 19:30 EST; interim, not signoff)
+
+Jobs `3022853` (no regions) and `3022889` (PE regions) are both still running;
+neither has produced a final GDS or signoff result. Job `3022853` has completed
+the first global-route repair pass: overflow is 27 units (M2 5, M3 18, M4 4),
+one fewer than the 28-unit `3021146` baseline. The intermediate antenna scan
+before the configured post-antenna repair currently reports 58 nets / 59 pins;
+this is not its final antenna result. Job `3022889` has reached global routing
+with PE guidance and remains in the route flow, so no locality or region benefit
+can yet be claimed. The two matched 3×5 P10/FLEX runs (`3021918`, `3021919`)
+remain active in detailed routing. The fanout-repair run (`3022764`) remains
+active in detailed routing; its interim iteration reported 4,725 route
+violations, not a final count. The variable-shape jigsaw search (`3022084`)
+is still consuming its allocated CPU time; it has emitted no result yet. All
+these checkpoints are explicitly provisional until the corresponding jobs
+terminate and their final reports and exact artifacts are inspected.
