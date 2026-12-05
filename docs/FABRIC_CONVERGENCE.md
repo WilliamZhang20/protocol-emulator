@@ -987,6 +987,13 @@ meet zero-violation signoff. Its exact GDS/DRC/LVS results and source hashes
 are recorded in
 [`obssplit_signoff_3021146.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/obssplit_signoff_3021146.json).
 The 3×5 source map remains a physical control, not a promoted candidate.
+OpenROAD defines `VSRC_LOC_FILES` as the location file for the power C4/IO
+sources; its CSV supplies each source's x/y location, edge length, and voltage
+([OpenROAD PSM source-file format](https://openroad.readthedocs.io/en/latest/main/openroad/psm/doc/vsrc_desciption.html)).
+No such package/source map is present in this candidate branch or the archived
+flow config. The reported drop is therefore an unqualified block estimate; it
+cannot establish package-level IR or EM signoff. Source positions must come
+from the actual integration/power-delivery model before that gate can pass.
 
 The 96 Magic markers are localized to the SRAM's short Metal4 LEF obstruction
 bar (master-frame y=39.085–45.205 µm; the placed macro starts at y=81 µm).
