@@ -1112,8 +1112,11 @@ violations checker. Its global-route run completed with 26 overflow units
 (M2 4, M3 18, M4 4), 2,773,756 µm estimated wire, and 285,590 vias. The
 config-matched 0.22 µm CTS4/resizer run `3023831` has identical GRT metrics;
 at this stage the larger clearance adds no measured area or congestion cost.
-Detailed route and final signoff remain pending. No run without the
-post-extension checker can qualify the power-grid gate.
+After GRT's 60 antenna net/pin findings, antenna repair inserted 32 diodes.
+The subsequent antenna check reports zero violating nets and zero pins. The
+flow has advanced to post-antenna design repair; detailed route and final
+signoff remain pending. No run without the post-extension checker can qualify
+the power-grid gate.
 
 Fanout run `3022764` did stage the enhanced plugin from the preserved
 obstruction-split source. Its stage-22 log independently reports `PSM-0040`

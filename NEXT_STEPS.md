@@ -34,8 +34,9 @@ source of truth; this file is only the short execution queue.
    26 overflow units, 2,773,756 µm estimated wire, and 285,590 vias. The
    matched 0.22 µm repair run `3023831` has identical global-route metrics;
    the clearance change has not affected this stage's area or congestion.
-   Detailed route and final signoff are pending. `3023916` was stopped before
-   placement.
+   Post-GRT antenna repair inserted 32 diodes; the immediate antenna check is
+   now zero nets and zero pins. Detailed route and final signoff remain
+   pending. `3023916` was stopped before placement.
    Fanout run `3022764` did use the post-extension checker; its stage-22 log
    reports all VPWR/VGND shapes connected. Its other signoff blockers remain.
    No candidate has a terminal zero-exception signoff result. P10 control
