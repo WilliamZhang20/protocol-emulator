@@ -958,7 +958,7 @@ classify and eliminate the 22 overlap findings, repair the fanout tree without
 reintroducing antenna violations, reduce GRT overflow to the approved limit,
 and provide qualified IR source locations.
 
-### SRAM PDN obstruction-split rerun submitted
+### SRAM PDN obstruction-split rerun: job 3021146 (failed signoff)
 
 The matched P10/BIST-blockage/three-iteration antenna flow is being rerun with
 `odb_sram_stripes.py` splitting each SRAM-column M4 supply stripe around every
@@ -966,10 +966,29 @@ intersected SRAM LEF M4 obstruction. The overlap checker remains enabled. The
 runner is
 [`run_bist_m3_ant3_obssplit.sbatch`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/run_bist_m3_ant3_obssplit.sbatch)
 on branch `fix/p10-sram-pdn-obstruction-split` at commit `b83f618`.
-Slurm job `3021146` has passed its post-PDN `Checker.PowerGridViolations`
-step, and the first GRT checkpoint still reported 28 overflow units. It is
-running post-GRT repair and another route pass; final results are pending.
-Dependent job `3021220` will measure 3×5 cell-region capacity on the same
-saved pre-GPL ODB after the PNR run terminates. Submission `3021124` failed
-before the flow because `/tmp/protocol-emulator-obssplit` was not visible from
-the compute node, so it produced no design data.
+Slurm job `3021146` terminated after 1:52:03 with exit 2 at deferred Magic
+DRC. The change did fix an important independent gate: `Checker.IllegalOverlap`
+is clear with its gate enabled, where job `3019951` had 22 findings. The exact
+streamed GDS SHA-256 is
+`3f80d1c83e08dd89abdba7a258a610cd4ec25e7a45a2a82b2fcdb8346e7c4d8c`.
+Detailed-route DRC is zero, KLayout DRC is zero across 333 rules, Netgen LVS
+uniquely matches, antenna reports zero nets/pins, disconnected pins are zero,
+and setup/hold/slew/capacitance checks pass at all three corners (slow setup
+WNS +0.780664 ns; fast hold WNS +0.254711 ns). Post-extension power-grid
+connectivity reports zero violations.
+
+This is not a clean candidate. Canonical Magic LEF/DEF integration DRC reports
+96 `M4.b` markers near the macro-edge y coordinates; it is configured with
+`MAGIC_DRC_USE_GDS=0`, so do not conflate those with the zero-marker KLayout
+streamed-GDS check or silently waive them. Global-route overflow remains 28
+units and final STA retains one fanout violation at all three corners. The IR
+estimate is unqualified because `VSRC_LOC_FILES` is absent. The run did not
+meet zero-violation signoff. Its exact GDS/DRC/LVS results and source hashes
+are recorded in
+[`obssplit_signoff_3021146.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/obssplit_signoff_3021146.json).
+The 3×5 source map remains a physical control, not a promoted candidate.
+
+Dependent job `3021220` measures 3×5 cell-region capacity on the saved pre-GPL
+ODB. Submission `3021124` failed before the flow because
+`/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
+produced no design data.
