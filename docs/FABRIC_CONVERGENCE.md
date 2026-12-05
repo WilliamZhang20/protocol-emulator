@@ -1028,22 +1028,24 @@ Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
 
-#### Live checkpoint (2026-12-04 19:31 EST; interim, not signoff)
+#### Live checkpoint (2026-12-04 20:03 EST; interim, not signoff)
 
-Jobs `3022853` (no regions) and `3022889` (PE regions) are both still running;
-neither has produced a final GDS or signoff result. Job `3022853` has finished
-its first global-route repair pass: overflow is 27 units (M2 5, M3 18, M4 4),
-one fewer than the 28-unit `3021146` baseline. It has advanced into configured
-post-antenna repair; the earlier intermediate antenna scan (58 nets / 59 pins)
-is not its final result. Job `3022889` is in global-route optimization, at
-extra iteration 32/50 in the latest log, so no locality or region benefit can
-yet be claimed. The matched 3×5 P10/FLEX runs (`3021918`, `3021919`) remain
-active in detailed routing. The fanout-repair run (`3022764`) is also in
-detailed routing; its latest interim iteration reports 10,000 route violations
-at 60% completion, not a final count. The variable-shape jigsaw search
-(`3022084`) is still consuming its allocated CPU time and has emitted no result
-yet. All these checkpoints are provisional until the jobs terminate and their
-final reports and exact artifacts are inspected.
+Jobs `3022853` (P10, no regions) and `3022889` (P10, PE regions) remain active;
+neither has produced final GDS or signoff. `3022853` is in detailed routing;
+the latest route-progress line is 60% with 16,573 violations, not a final
+count. `3022889` completed one global-route optimization sequence and began
+another, so there is not yet a final locality or region-benefit measurement.
+The generic FLEX no-region run `3021919` is still in Magic DRC after route and
+STA; its final Magic result is pending. FLEX region-guided run `3023168` has
+advanced to global-route extra iteration 33/50. Fanout repair `3022764` is in
+detailed routing, with 18,687 intermediate violations at 90% of the latest
+iteration. Jigsaw job `3022084` remains active with high CPU use. Its scratch
+JSON is still the preflight artifact copied at launch (1,000 randomized greedy
+trials and a 50,000-node bounded pass); that artifact found no feasible
+15-region layout and packed at most 14. The active rerun raises the node bound
+to 1,000,000, and has not written its result yet. FLEX clearance job `3023242`
+remains pending allocation. These are interim checkpoints until every job
+terminates and final exact-source reports are inspected.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 

@@ -62,11 +62,12 @@ The generic FLEX-at-PE3 no-region run `3021919` has reached Magic DRC after
 post-route STA: slow setup WNS is −1.057254 ns (15 violations), fanout count is
 2, and GRT overflow is 39. Its 1,175.88 µm critical endpoint distance is under
 test with row-flex PE guidance in job `3023168`, which is currently optimizing
-global routing. The geometry-only jigsaw screen has produced an interim JSON
-result with zero feasible 15-region layouts in 1,000 trials; bounded
-backtracking packed at most 14. This rejects that screen's current geometry
-heuristic, not region placement or every possible rearrangement. The search
-job remains active, so confirm terminal status before treating this as final.
+global routing. The copied preflight geometry-only jigsaw artifact reports
+zero feasible 15-region layouts in 1,000 trials and, with its 50,000-node
+bound, at most 14 regions packed. Active job `3022084` is rerunning
+backtracking with a 1,000,000-node bound; its output has not been written yet.
+Treat the old result as a heuristic screen, not a rejection of region
+placement or every possible rearrangement.
 
 ## Deferred work
 

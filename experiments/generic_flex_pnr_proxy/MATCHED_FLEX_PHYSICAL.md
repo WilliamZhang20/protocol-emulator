@@ -225,15 +225,17 @@ separate geometry-only packing search and has not returned a candidate. A
 physical cell-function permutation remains to be evaluated after the current
 matched runs provide final constraints and locality data.
 
-The geometry-only screen artifact at
+The preflight geometry-only artifact copied into
 `/scratch/wzhang20/eda/jigsaw_shape_search_20261204/jigsaw_shape/jigsaw_shape_screen.json`
-reports zero feasible layouts in 1,000 randomized greedy trials and none in
-the bounded backtracking search (50,001 nodes); its best partial packing placed
-14 of 15 regions. This screen enforces 26 µm separation and estimated region
-capacity, but does not run GPL, routing, timing, or signoff. It is evidence that
-the current packing heuristic/box constraints need improvement, not a physical
-rejection of all block rearrangements. The Slurm job still appears active and
-must be checked for completion before closing the experiment.
+reports zero feasible layouts in 1,000 randomized greedy trials and none in its
+50,000-node bounded backtracking pass; the best partial packing placed 14 of
+15 regions. The active job `3022084` was launched to rerun backtracking with a
+1,000,000-node limit. At the latest check, the copied JSON still had its
+preflight timestamp and the active run had not written a replacement. The
+screen enforces 26 µm separation and estimated region capacity, but does not
+run GPL, routing, timing, or signoff. It is evidence that this heuristic and
+box constraint set need improvement, not a physical rejection of all block
+rearrangements.
 
 ## Matched no-region FLEX with SRAM M4 clearance
 
