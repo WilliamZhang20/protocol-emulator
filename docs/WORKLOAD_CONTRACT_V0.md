@@ -1,10 +1,10 @@
-# Workload contract draft v0
+# Workload contract v0
 
-**Status: draft, not product-ratified.** This is the reviewable starting
-contract for choosing a 3x5 spatial-fabric candidate. It does not claim that a
-mapped image is a supported protocol implementation. The 3x6 architecture is
-excluded. Hardware additions must remain protocol-agnostic; no I3C-specific
-RTL is in scope.
+**Status: frozen engineering comparison floor; product operating envelope is
+not ratified.** This contract governs candidate comparisons for the 3x5
+spatial-fabric objective. It does not claim that a mapped image is a supported
+protocol implementation. The 3x6 architecture is excluded. Hardware additions
+must remain protocol-agnostic; no I3C-specific RTL is in scope.
 
 ## Workload classes
 
@@ -22,11 +22,12 @@ and pass its applicable top-level pin-level RTL and gate-level checks:
 `uart_pair_rx`, `uart_pair_tx`, `uart_trio`, `usb`, `usb_device`,
 `usb_device_in`, `usb_device_rx`.
 
-I3C is proposed as a workload for generic capabilities, but its product
-requirement is not ratified. If required, minimum pin acceptance is full ENTDAA
-identity capture (8/8 bytes), address assignment, open-drain ownership and
-turnaround, and private read/write framing, then the same checks at gates. The
-static 4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
+I3C is included in the frozen comparison floor as a generic-fabric workload.
+Minimum pin acceptance is full ENTDAA identity capture (8/8 bytes),
+address assignment, open-drain ownership and turnaround, and private
+read/write framing, then the same checks at gates. This is an SDR workload
+floor, not complete I3C-standard coverage or a maximum rate claim. The static
+4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
 loses `spi`, `usb_device`, and `usb_device_in` to timer/counter capacity. The
 P10 generic flex-PE prototype passes three of four cases and fails the
 unrelated-address NACK, so it is not verified support. A
@@ -112,8 +113,8 @@ reproduction scripts are archived in
 [`matched_workload_screen_20261204.json`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
 Do not use the historical 33/34 figure as current compiler evidence.
 
-Open items before treating this as frozen are product approval of the named
-required protocols, whether I3C must meet the full sequence above, and the
-numeric rate/host-service/loss-tolerance contract. Until those inputs are
-confirmed, retain this as the explicit engineering baseline proposal, not a
-product claim.
+Open product-level inputs are formal ratification of the named protocol set,
+whether I3C must exceed the SDR floor above, and the numeric
+rate/host-service/loss-tolerance contract. Keep these separate from the frozen
+engineering comparison floor; do not claim product-level maxima until those
+inputs are set.

@@ -25,7 +25,7 @@ source of truth; this file is only the short execution queue.
    and obtain a complete applicable DRC/LVS/antenna/electrical/manufacturing
    report. Do not call the open IHP Preview flow production tapeout signoff.
 3. **Ratify the workload and operating contract.** Review
-   `docs/WORKLOAD_CONTRACT_DRAFT_V0.md`: required protocols/modes, concurrency,
+   `docs/WORKLOAD_CONTRACT_V0.md`: required protocols/modes, concurrency,
    pin assignments, rates, payload/burst lengths, host service, loss behavior,
    SRAM service, area margin, and timing/routing limits. Keep the 1,030
    generated cases labeled as stress data. I3C remains a generic-fabric

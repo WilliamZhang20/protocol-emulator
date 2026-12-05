@@ -464,20 +464,24 @@ The existing fixed-region-center Manhattan screen is a heuristic, not physical
 evidence. Promotion requires mapped placements plus routed timing, congestion,
 and signoff evidence.
 
-## Required inputs still missing
+## Frozen engineering workload floor; product operating envelope remains open
 
-The repository's 1,030-program set is generated stress data. The 34-case
-regression-derived screen is also explicitly not product-approved. Before a
-final architecture Pareto decision, freeze a versioned workload contract with:
+For candidate comparisons, preserve all 30 named standalone workloads and use
+the four current top-level I3C SDR pin sequences at 625 kHz as the minimum I3C
+floor. This follows the project direction to retain existing workloads and
+add protocol-agnostic fabric flexibility; it is not a claim of complete I3C
+standard coverage. Hardware additions remain generic. The 34-row concurrent
+screen and 1,000 generated programs are separate flexibility/stress evidence,
+not additional required product workloads. The contract and exact I3C floor
+are recorded in
+[`WORKLOAD_CONTRACT_V0.md`](WORKLOAD_CONTRACT_V0.md).
 
-- required protocols and exact modes/operations (including whether I3C is a
-  release requirement);
-- required combinations/concurrency and priority/preemption behavior;
-- line rate, clock mode, payload length, burst duration, and acceptable loss;
-- host polling/service schedule and simultaneous RX/TX expectations;
-- SRAM throughput/latency requirements, if any;
-- acceptable area margin and timing/routing margins from the project/foundry
-  constraints.
+The following product-level operating limits are still missing and must not
+be inferred from test points: required combinations/concurrency duration and
+priority/preemption behavior; line rate, clock mode, payload length, burst
+duration and acceptable loss; host polling/service schedule and simultaneous
+RX/TX expectations; SRAM throughput/latency requirements; acceptable area,
+timing, and routing margins beyond the fixed die/core limit.
 
 For the existing 1,030-case generated screen, candidate 4 maps 379 and leaves
 **651 resource failures** (`1,030 - 379`; prior mentions of 641 are incorrect).
@@ -493,18 +497,19 @@ evidence. Source and per-program details:
 [`RESOURCE_AND_SERVICE_STUDY.md`](../../protocol-emulator-compiler/experiments/arch_study/RESOURCE_AND_SERVICE_STUDY.md)
 and `resource_failure_classification.json` in the same compiler experiment.
 
-Until that contract exists, compiler coverage is descriptive, not a product
-objective. The current evidence shows zero SRAM wait/conflict cycles; do not
-change SRAM bandwidth without a required workload that demonstrates contention.
+The named comparison floor is frozen, but compiler coverage is not pin
+behavior or physical proof. The current evidence shows zero SRAM wait/conflict
+cycles; do not change SRAM bandwidth without a required workload that
+demonstrates contention.
 
-### Draft workload contract v0 (not product-ratified)
+### Engineering workload contract v0 (frozen comparison floor)
 
-The reviewable draft is [`WORKLOAD_CONTRACT_DRAFT_V0.md`](WORKLOAD_CONTRACT_DRAFT_V0.md).
-It separates 30 named standalone images (minimum required proposal), four
+The contract is [`WORKLOAD_CONTRACT_V0.md`](WORKLOAD_CONTRACT_V0.md).
+It separates 30 named standalone images (required comparison baseline), four
 synthetic concurrency mixes (flexibility score), and 1,000 generated cases
-(held-out fuzz score). It keeps I3C generic-only and requires full pin evidence
-if I3C is in the required baseline. Matched Verilator top-level pin testing of
-the current 4-logic/4-timer RTL and compiler contract passes all four I3C
+(held-out stress score). It keeps I3C generic-only and sets the four current
+SDR sequences as the minimum I3C pin floor. Matched Verilator top-level pin
+testing of the current 4-logic/4-timer RTL and compiler contract passes all four I3C
 sequences at 625 kHz. The earlier 5/8-then-NACK result came from a stale
 `sh4tc5` image against the different current resource map and is withdrawn.
 The passing 4L/4T mix still fails the named mapping screen for SPI and two USB
@@ -546,21 +551,22 @@ routing, or signoff is proven. Reproduction, source hashes, and implementation
 sketch are in
 [`role_switch_area_proxy.md`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/role_switch_area_proxy.md).
 
-Rates, host-service intervals, burst lengths, and loss tolerance remain
-unfrozen. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test points are not
-release limits; the tested 3x5 FIFO case overruns at 4.167 Mbaud. No approved
-area margin beyond the fixed die/core limit exists yet. Until product owners
-ratify the draft and these operating constraints, coverage remains descriptive
-engineering evidence, not a frozen product specification.
+Rates, host-service intervals, burst lengths, and loss tolerance remain open
+product-level limits. The observed 2.500, 3.125, 3.571, and 4.167 Mbaud test
+points are not release limits; the tested 3×5 FIFO case overruns at 4.167
+Mbaud. No approved area margin beyond the fixed die/core limit exists yet.
+Candidate comparisons use the frozen engineering floor; do not claim a
+product maximum until the numeric operating limits are set.
 
 ## Execution order
 
-1. Freeze the workload contract and acceptance limits; hash the input manifest.
-2. Determine whether I3C belongs in the frozen required capability set. If it
-   does, close its workload only through compiler/configuration use of generic
-   fabric resources; otherwise record it as a flexibility workload. Do not add
-   I3C-specific RTL. Keep shared cocotb tests gate-level safe and use top-level
-   pins for GL checks.
+1. Set the numeric operating limits (rates, concurrency, service, loss,
+   bandwidth, and margins) and hash the input manifest; the engineering
+   workload floor is already frozen.
+2. Close the I3C SDR floor using only compiler/configuration use of generic
+   fabric resources, and record whether broader I3C-standard behavior is
+   required. Do not add I3C-specific RTL. Keep shared cocotb tests gate-level
+   safe and use top-level pins for GL checks.
 3. Close P10 physical findings and missing electrical/manufacturing checks on
    one exact GDS. If P10 cannot pass, document the violated hard requirement
    before opening a replacement candidate.
