@@ -1114,9 +1114,13 @@ config-matched 0.22 µm CTS4/resizer run `3023831` has identical GRT metrics;
 at this stage the larger clearance adds no measured area or congestion cost.
 After GRT's 60 antenna net/pin findings, antenna repair inserted 32 diodes.
 The subsequent antenna check reports zero violating nets and zero pins. The
-flow has advanced to post-antenna design repair; detailed route and final
-signoff remain pending. No run without the post-extension checker can qualify
-the power-grid gate.
+flow advanced through post-antenna design repair and into stage 52, the
+post-GRT resizer. Its saved input state (before this repair) has slow-corner
+setup WNS −14.761 ns / TNS −7,495.707 ns with 882 setup violations; hold WNS
+is −4.180 ns / TNS −2,943.931 ns. It also records 9,259 max-slew and 1,367
+max-fanout violations. These are inputs to the enabled resizer, not terminal
+timing results. The stage-52 output and detailed route are pending. No run
+without the post-extension checker can qualify the power-grid gate.
 
 Fanout run `3022764` did stage the enhanced plugin from the preserved
 obstruction-split source. Its stage-22 log independently reports `PSM-0040`

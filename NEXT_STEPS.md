@@ -37,6 +37,10 @@ source of truth; this file is only the short execution queue.
    Post-GRT antenna repair inserted 32 diodes; the immediate antenna check is
    now zero nets and zero pins. Detailed route and final signoff remain
    pending. `3023916` was stopped before placement.
+   Before the post-GRT resizer, saved state shows slow setup WNS −14.761 ns
+   with 882 violations, hold WNS −4.180 ns, 9,259 max-slew findings, and
+   1,367 max-fanout findings. These are repair inputs, not terminal STA;
+   inspect stage 52's output to determine what remains.
    Fanout run `3022764` did use the post-extension checker; its stage-22 log
    reports all VPWR/VGND shapes connected. Its other signoff blockers remain.
    No candidate has a terminal zero-exception signoff result. P10 control
