@@ -164,6 +164,8 @@ FLEX-at-PE3 RTL and matched physical inputs, changing only
 `MESH_REGION_GUIDANCE` to enable the row-flex PE-region placement path used by
 the P10 region experiment. It records the full config and source hashes under
 `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-regions/`.
+Slurm job `3023168` was submitted from runner commit `7005896`; it is running
+and has not produced physical metrics yet.
 Compare GPL/DPL feasibility, post-route endpoint distances, congestion, area,
 and signoff reports against both the no-region FLEX run and the P10 region run.
 This candidate remains exploratory until all zero-exception physical gates
