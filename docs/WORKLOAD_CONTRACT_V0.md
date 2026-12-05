@@ -29,25 +29,30 @@ read/write framing, then the same checks at gates. This is an SDR workload
 floor, not complete I3C-standard coverage or a maximum rate claim. The static
 4L/4T RTL image passes these four I3C cases at 625 kHz, but that mix
 loses `spi`, `usb_device`, and `usb_device_in` to timer/counter capacity. The
-P10 generic flex-PE prototype passes three of four cases and fails the
-unrelated-address NACK, so it is not verified support. A
+first generic flex-PE prototype also failed the unrelated-address NACK, but
+it used a stale `word_network.v` snapshot. The corrected build on the current
+shared RTL passes all four I3C sequences at pins, and its exact mode-aware 3x5
+regression passes all 30 named images, including I3C (job `3022126`). This is
+RTL pin evidence, not gate-level or physical signoff. A
 fresh matched compiler screen on the exact P10 3L/5T/4-shifter kind map maps
 29/30 standalone programs and 3/4 concurrency stress designs; its only
 standalone miss is I3C, which needs four logic blocks when P10 has three. The
 only concurrency miss needs six timer/counter resources when P10 has five.
 The 4L/4T alternative maps 27/30 standalone and 3/4 concurrency designs: it
-maps I3C but loses those three timer-heavy programs. This is compiler mapping
-evidence; only the 4L/4T I3C image has the four-sequence RTL pin result, and no
-gate-level I3C result exists. The earlier 5/8 ENTDAA trace and subsequent NACK
-used an image whose resource map did not match the tested RTL, so that result
-is withdrawn. The exact matched map census is archived in
+maps I3C but loses those three timer-heavy programs. The generic FLEX PE3
+candidate instead reuses PE3 as logic for the I3C image and retains the
+3L/5T resource mix for other images. Its four-sequence pin result is recorded
+in [`i3c_pin_result.md`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/i3c_pin_result.md);
+no gate-level I3C result exists. The earlier 5/8 ENTDAA trace and subsequent
+NACK used an image whose resource map did not match the tested RTL, so that
+result is withdrawn. The exact matched map census is archived in
 [`matched_workload_screen_20261204.json`](../experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/matched_workload_screen_20261204.json).
 The two 3x5 maps differ only at PE 3 (P10 timer versus 4L/4T logic). Their
 per-workload mapping union covers all 30 named programs and 3/4 stress mixes.
-This is an ideal per-image role-switch upper bound, not an implemented hybrid
-PE. A generic timer/logic mode at PE 3 is a candidate to evaluate after the
-P10 physical baseline closes; area, timing, routing, pins, and signoff cost
-are unmeasured.
+This union is a compiler upper bound, not a single image that runs multiple
+roles concurrently. Generic timer/logic mode at PE 3 is implemented and has
+the RTL pin evidence above; area, timing, routing, and signoff cost remain
+unmeasured.
 No I3C-specific RTL is permitted.
 
 ### Flexibility score, not product use cases
