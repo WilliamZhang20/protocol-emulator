@@ -47,7 +47,7 @@ SRAM_BLACKBOX := src/RM_IHPSG13_1P_1024x8_c2_bm_bist.v
 # Every kept IHP cell the RTL instantiates under SYNTHESIS has a stub here.
 CELL_BLACKBOX := $(sort $(wildcard tools/blackbox/*.v))
 
-.PHONY: help precommit install-hooks verify lint dead-check synth-check chip-synth-check gds-config-check pdn-def-check pdn-extract-check sim gl-local memory-test stream-test formal clean
+.PHONY: help precommit sim-parallel install-hooks verify lint dead-check synth-check chip-synth-check gds-config-check pdn-def-check pdn-extract-check sim gl-local memory-test stream-test formal clean
 
 help:
 	@echo "make precommit         lint and the chip regression (the pre-commit hook)"
@@ -66,7 +66,16 @@ help:
 	@echo "make formal            every SymbiYosys proof (formal/)"
 	@echo "make install-hooks     install the pre-commit hook"
 
-precommit: lint sim
+# The commit gate: lint, then every compiled program at the chip's pins, one
+# Verilator process per program in parallel on one shared build (minutes
+# instead of the serial `sim`'s ~40). CI's test job still runs `sim`
+# serially, including the long Ethernet program the parallel run skips.
+precommit: lint sim-parallel
+
+sim-parallel:
+	$(MAKE) -C test clean
+	$(MAKE) -C test SIM=verilator sim_build/rtl/Vtop
+	$(PYTHON) tools/precommit_sim.py --sim verilator
 
 install-hooks:
 	git config core.hooksPath .githooks

@@ -26,7 +26,16 @@ COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
 
 def contract():
     text = (TEST / 'cocotb_tests/test_chip.py').read_text()
-    return re.search(r"^CONTRACT = '([^']+)'", text, re.M).group(1)
+    m = re.search(r"^CONTRACT = os\.environ\.get\('CHIP_CONTRACT', '([^']+)'\)", text, re.M) \
+        or re.search(r"^CONTRACT = '([^']+)'", text, re.M)
+    return os.environ.get('CHIP_CONTRACT', m.group(1))
+
+
+def experimental():
+    """test_chip.py's EXPERIMENTAL_PROGRAMS: out of the pass-required regression."""
+    text = (TEST / 'cocotb_tests/test_chip.py').read_text()
+    m = re.search(r"^EXPERIMENTAL_PROGRAMS = \{([^}]*)\}", text, re.M)
+    return set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
 
 
 def run(name, sim, logdir, cpu):
@@ -48,11 +57,11 @@ def run(name, sim, logdir, cpu):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--jobs', type=int, default=16)
+    ap.add_argument('--jobs', type=int, default=min(48, len(os.sched_getaffinity(0))))
     ap.add_argument('--sim', default='verilator')
     ap.add_argument('--skip', default='ethernet_tx_coded')
     a = ap.parse_args()
-    skip = set(filter(None, a.skip.split(',')))
+    skip = set(filter(None, a.skip.split(','))) | experimental()
     c = contract()
     names = sorted({p.name.split('.')[0] for p in COMPILED.glob(f'*.{c}.plan.json')})
     assert names, f'no compiled programs for {c}'
