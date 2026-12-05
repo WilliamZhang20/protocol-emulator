@@ -126,16 +126,16 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // members' context-0 track fields.
   parameter GROUP=0, GT=3, GSPLIT=1,
   // GROUP=2: overlapping group switches (protocol-emulator-compiler
-  // circt/fabric_overlap.py, whose docstring is the encoding): GNG groups,
-  // group g's cells at GCELLS[16 g + 4 m +: 4] (ascending, 15 none); the
-  // wire selectors follow the word network in cfg (5 bits each).
-  parameter [127:0] GCELLS=0, parameter GNG=0,
+  // backend/hardware/overlap.py): each member ID is five bits at
+  // GCELLS[20 g + 5 m +: 5] (ascending, 31 none); wire selectors follow the
+  // word network in cfg (5 bits each).
+  parameter GNG=0, parameter [5*4*GNG-1:0] GCELLS=0,
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
   input wire clk, rst_n, run_req,
   input wire [3:0] host_ev,
   output wire [4*ROWS*COLS-1:0] seen, input wire seen_clear,
-  input wire param_we, input wire [3:0] param_cell, input wire [2:0] param_addr, input wire [15:0] param_data,
+  input wire param_we, input wire [4:0] param_cell, input wire [2:0] param_addr, input wire [15:0] param_data,
   input wire [CFG_BITS-1:0] cfg,
   input wire [7:0] pins,                 // pad levels, from the bench
   output reg [7:0] pad_oe, output reg [7:0] pad_out,
@@ -207,7 +207,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   // sink and wire source lists as codes (4 x + k local k of cell x; 64 + w
   // wire w).
   function integer om(input integer gi, input integer m);     // member m of group gi, or -1
-    begin om = GCELLS[16*gi+4*m+:4]==4'd15 ? -1 : {28'd0, GCELLS[16*gi+4*m+:4]}; end
+    begin om = GCELLS[20*gi+5*m+:5]==5'd31 ? -1 : {27'd0, GCELLS[20*gi+5*m+:5]}; end
   endfunction
   function oin(input integer x, input integer gi);
     integer m; begin oin=0; for(m=0;m<4;m=m+1) if(om(gi,m)==x) oin=1; end
@@ -275,7 +275,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
           x=om(g,m);
           if(x>=0 && !oseen(c,g,x)) for(k=0;k<4;k=k+1) begin if(cnt<64) begin v=4*x+k; slist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
         end
-        for(h=0;h<GNG;h=h+1) if(od(h,g)>=0) for(t=0;t<GT;t=t+1) begin if(cnt<64) begin v=64+GT*opair(h,g)+t; slist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
+        for(h=0;h<GNG;h=h+1) if(od(h,g)>=0) for(t=0;t<GT;t=t+1) begin if(cnt<64) begin v=WIRE_BASE+GT*opair(h,g)+t; slist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
       end
     end
   endfunction
@@ -289,7 +289,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
         if(x>=0) for(k=0;k<4;k=k+1) begin if(cnt<32) begin v=4*x+k; wlist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
       end
       for(h=0;h<GNG;h=h+1)
-        if(h!=j && od(h,i)>=0 && opass(od(h,i),od(i,j),t)) begin if(cnt<32) begin v=64+GT*opair(h,i)+t; wlist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
+        if(h!=j && od(h,i)>=0 && opass(od(h,i),od(i,j),t)) begin if(cnt<32) begin v=WIRE_BASE+GT*opair(h,i)+t; wlist[8*cnt+:8]=v[7:0]; end cnt=cnt+1; end
     end
   endfunction
   function integer llen(input [8*64-1:0] l);                  // entries before the first 255
@@ -298,6 +298,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   function integer code(input [8*64-1:0] l, input integer n); // entry n, or -1
     begin code = n>=64 || l[8*n+:8]==8'hff ? -1 : {24'd0, l[8*n+:8]}; end
   endfunction
+  localparam WIRE_BASE=4*N;
   localparam ONW = GROUP==2 ? GT*npairs(0) : 1;               // wires (all pairs)
 
   // Configuration load: shifter registers 1..6 and CRC registers 0..7
@@ -521,7 +522,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
             assign wall[0]=1'b0;
             for(on=0;on<31;on=on+1) begin: e
               localparam integer CODE= code(WL,on);
-              if(CODE>=64) begin: w assign wall[1+on]=ow[CODE-64]; end
+              if(CODE>=WIRE_BASE) begin: w assign wall[1+on]=ow[CODE-WIRE_BASE]; end
               else if(CODE>=0) begin: l assign wall[1+on]=local_out[CODE/4][CODE%4]; end
               else begin: z assign wall[1+on]=1'b0; end
             end
@@ -541,7 +542,7 @@ module mesh #(parameter ROWS=3, COLS=5, WORD_PORT=6,
       assign sall[1:0]=2'b10;
       for(on=0;on<62;on=on+1) begin: e
         localparam integer CODE= code(SL,on);
-        if(CODE>=64) begin: w assign sall[2+on]=ow[CODE-64]; end
+        if(CODE>=WIRE_BASE) begin: w assign sall[2+on]=ow[CODE-WIRE_BASE]; end
         else if(CODE>=0) begin: l assign sall[2+on]=local_out[CODE/4][CODE%4]; end
         else begin: z assign sall[2+on]=1'b0; end
       end

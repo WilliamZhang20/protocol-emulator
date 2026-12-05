@@ -16,7 +16,7 @@
 //
 // Address map:
 //   0x0000-0x07FF  SRAM (bit 10 selects the bank), through mesh_soc's host port
-//   0x1000-0x13FF  configuration bytes (mesh_cfg: byte b = vector bits
+//   0x1000-0x17FF  configuration bytes (mesh_cfg: byte b = vector bits
 //                  [8b, 8b+8)); written only while the mesh is held; read 0
 //   0x2000-       control registers:
 //     00 CTRL      [0] run [1] hold (reset 1); writing [2]=1 clears the
@@ -29,16 +29,16 @@
 //     0D/0E bytes written so far [7:0]/[10:8] (read)
 //     07 packets (read): [2:0] descriptors queued, [6] overflow, [7] the
 //        oldest's error bit; write: remove the oldest
-//     1E/1F the oldest packet's end in the region [7:0]/[10:8] (read)
-//     10-17 sticky flags seen[8k +: 8] (read), 4 per cell
-//     18 parameter cell, 19 parameter register, 1A/1B parameter value;
-//        writing 1B writes the parameter (mesh param port) a clock later
-//     1C write: host events data[3:0]   1D write: clear the sticky flags
-//     20/21 holding registers full (read), one bit per cell: a host-fed
+//     29/2A oldest packet end [7:0]/[10:8] (read)
+//     10-18 sticky flags seen[8k +: 8] (read), 4 per cell
+//     19 parameter cell (5 bits), 1A parameter register, 1B/1C value;
+//        writing 1C writes the parameter (mesh param port) a clock later
+//     1D write: host events data[3:0]   1E write: clear sticky flags
+//     20-22 holding registers full (read), one bit per cell: a host-fed
 //        stream writes its next byte (parameter register 7) when clear
-//     22/23 receive registers full (read), one bit per cell: a byte from a
+//     23-25 receive registers full (read), one bit per cell: a byte from a
 //        shifter outside the word network waits there
-//     24/25 receive overrun (read): a byte came while the register was full
+//     26-28 receive overrun (read): a byte came while the register was full
 //        (dropped); cleared when the mesh stops
 //     30+c  cell c's received byte (read); the read empties the register
 module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
@@ -60,7 +60,7 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   output wire [3:0] host_ev, input wire [SEEN_BITS-1:0] seen, output wire seen_clear,
   input wire [CELLS-1:0] held_full,
   input wire [CELLS-1:0] rx_full, rx_over, input wire [8*CELLS-1:0] rx_hold, output wire [CELLS-1:0] rx_pop,
-  output reg param_we, output reg [3:0] param_cell, output reg [2:0] param_addr, output reg [15:0] param_data);
+  output reg param_we, output reg [4:0] param_cell, output reg [2:0] param_addr, output reg [15:0] param_data);
 
   reg s1, s2, s_prev;
   wire command = s2 && !s_prev;
@@ -88,21 +88,30 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
   assign rd_start = ctl_wr && reg_a == 8'h06;
   assign wr_start = ctl_wr && reg_a == 8'h0C;
   assign pk_pop = ctl_wr && reg_a == 8'h07;
-  assign host_ev = (go && c_op == 3'd4) ? c_data[3:0] : (ctl_wr && reg_a == 8'h1C) ? c_data[3:0] : 4'd0;
-  assign seen_clear = (go && c_op == 3'd5) || (ctl_wr && reg_a == 8'h1D);
+  assign host_ev = (go && c_op == 3'd4) ? c_data[3:0] : (ctl_wr && reg_a == 8'h1D) ? c_data[3:0] : 4'd0;
+  assign seen_clear = go && c_op == 3'd5 || (ctl_wr && reg_a == 8'h1E);
 
-  wire [63:0] seen64 = {{(64-SEEN_BITS){1'b0}}, seen};
-  wire [15:0] held16 = {{(16-CELLS){1'b0}}, held_full};
-  wire [15:0] rxf16 = {{(16-CELLS){1'b0}}, rx_full}, rxo16 = {{(16-CELLS){1'b0}}, rx_over};
-  // 0x30 + cell: that cell's received byte; the read pops it.
-  wire rx_sel = reg_a[7:4] == 4'h3 && reg_a[3:0] < CELLS;
+  localparam SEEN_BYTES=(SEEN_BITS+7)/8, CELL_BYTES=(CELLS+7)/8;
+  wire [8*SEEN_BYTES-1:0] seen_bytes=seen;
+  wire [8*CELL_BYTES-1:0] held_bytes=held_full;
+  wire [8*CELL_BYTES-1:0] rx_full_bytes=rx_full, rx_over_bytes=rx_over;
+  // 0x30 + cell: supports cells 0-17 (0x30-0x41); reads pop that cell.
+  wire rx_sel = reg_a >= 8'h30 && reg_a < (8'h30 + CELLS);
   genvar gc;
   generate for(gc=0; gc<CELLS; gc=gc+1) begin: pop
-    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && reg_a[3:0] == gc;
+    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && reg_a == (8'h30 + gc);
   end endgenerate
   reg [7:0] ctl_q;
   always @* begin
-    case(reg_a)
+    if(reg_a >= 8'h10 && reg_a < (8'h10 + SEEN_BYTES))
+      ctl_q = seen_bytes[8*(reg_a-8'h10)+:8];
+    else if(reg_a >= 8'h20 && reg_a < (8'h20 + CELL_BYTES))
+      ctl_q = held_bytes[8*(reg_a-8'h20)+:8];
+    else if(reg_a >= 8'h23 && reg_a < (8'h23 + CELL_BYTES))
+      ctl_q = rx_full_bytes[8*(reg_a-8'h23)+:8];
+    else if(reg_a >= 8'h26 && reg_a < (8'h26 + CELL_BYTES))
+      ctl_q = rx_over_bytes[8*(reg_a-8'h26)+:8];
+    else case(reg_a)
       8'h00: ctl_q = {6'b0, hold, run};
       8'h01: ctl_q = {ready, rd_active, rd_done_s, wr_active, wr_done_s, 3'b0};
       8'h02: ctl_q = rd_base[7:0];   8'h03: ctl_q = {5'b0, rd_base[10:8]};
@@ -111,17 +120,10 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
       8'h0A: ctl_q = wr_length[7:0]; 8'h0B: ctl_q = {5'b0, wr_length[10:8]};
       8'h0D: ctl_q = wr_count[7:0];  8'h0E: ctl_q = {5'b0, wr_count[10:8]};
       8'h07: ctl_q = {pk_err, pk_overflow, 3'b0, pk_count};
-      8'h1E: ctl_q = pk_end[7:0];    8'h1F: ctl_q = {5'b0, pk_end[10:8]};
-      8'h10: ctl_q = seen64[7:0];    8'h11: ctl_q = seen64[15:8];
-      8'h12: ctl_q = seen64[23:16];  8'h13: ctl_q = seen64[31:24];
-      8'h14: ctl_q = seen64[39:32];  8'h15: ctl_q = seen64[47:40];
-      8'h16: ctl_q = seen64[55:48];  8'h17: ctl_q = seen64[63:56];
-      8'h18: ctl_q = {4'b0, param_cell}; 8'h19: ctl_q = {5'b0, param_addr};
-      8'h1A: ctl_q = param_data[7:0];    8'h1B: ctl_q = param_data[15:8];
-      8'h20: ctl_q = held16[7:0];        8'h21: ctl_q = held16[15:8];
-      8'h22: ctl_q = rxf16[7:0];         8'h23: ctl_q = rxf16[15:8];
-      8'h24: ctl_q = rxo16[7:0];         8'h25: ctl_q = rxo16[15:8];
-      default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
+      8'h29: ctl_q = pk_end[7:0];    8'h2A: ctl_q = {5'b0, pk_end[10:8]};
+      8'h19: ctl_q = {3'b0, param_cell}; 8'h1A: ctl_q = {5'b0, param_addr};
+      8'h1B: ctl_q = param_data[7:0];    8'h1C: ctl_q = param_data[15:8];
+      default: ctl_q = rx_sel ? rx_hold[8*(reg_a-8'h30) +: 8] : 8'd0;
     endcase
   end
 
@@ -134,7 +136,7 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
       param_cell <= 0; param_addr <= 0; param_data <= 0; param_we <= 0;
     end else begin
       s1 <= strobe; s2 <= s1; s_prev <= s2;
-      param_we <= ctl_wr && reg_a == 8'h1B;     // the clock after the value's high byte lands
+      param_we <= ctl_wr && reg_a == 8'h1C;     // the clock after the value's high byte lands
       // SRAM: the access happens on the clock it is granted; read data
       // follows one clock later.
       if(mem_req && mem_ready) begin mem_req <= 0; mem_wait <= !mem_we; end
@@ -166,8 +168,8 @@ module mesh_host #(parameter CFG_ABITS=10, SEEN_BITS=60, CELLS=15)(
           8'h08: wr_base[7:0] <= c_data;   8'h09: wr_base[10:8] <= c_data[2:0];
           8'h0A: wr_length[7:0] <= c_data; 8'h0B: wr_length[10:8] <= c_data[2:0];
           8'h0C: wr_done_s <= 0;
-          8'h18: param_cell <= c_data[3:0]; 8'h19: param_addr <= c_data[2:0];
-          8'h1A: param_data[7:0] <= c_data; 8'h1B: param_data[15:8] <= c_data;
+          8'h19: param_cell <= c_data[4:0]; 8'h1A: param_addr <= c_data[2:0];
+          8'h1B: param_data[7:0] <= c_data; 8'h1C: param_data[15:8] <= c_data;
           default: ;
         endcase
       end

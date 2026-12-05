@@ -29,38 +29,39 @@ module tt_um_protocol_emulator (
     input wire [7:0] uio_in, output wire [7:0] uio_out,
     output wire [7:0] uio_oe, input wire ena, input wire clk, input wire rst_n
 );
-  localparam ROWS=3, COLS=5, N=ROWS*COLS, WORD_PORT=6;
-  // mesh_3x5_A3H: A3G's switch-only cells 0 and 8 hold a shifter and a
-  // timer, the two resources combined protocols run out of first (compiler
-  // circt/heldout/README.md, Family 3).
-  localparam [2*N-1:0] KINDS=30'd357677382;
-  localparam [N-1:0] CTX4=15'd0, CNT=15'd0, LOGIC=15'd4106, NONE=15'd0;
+  localparam ROWS=3, COLS=6, N=ROWS*COLS, WORD_PORT=7;
+  // 3x6 generic-resource experiment from the compiler's 1,030-program sweep:
+  // 4 shifters (kept below cell 15 for the current 4-bit word-port ABI),
+  // 7 timers, 3 IO, 3 logic and one CRC at cell 7. Cell 14/16 are swapped
+  // from the compiler-only arrangement so a shifter endpoint remains encodable.
+  localparam [2*N-1:0] KINDS=36'h12826d154;
+  localparam [N-1:0] CTX4=18'd0, CNT=18'd0, LOGIC=18'h28001, NONE=18'd0;
   localparam ACTOR=2;                 // registered actor outputs (mesh.v mesh_logic): no combinational path crosses a cell
   // PE_HELD: shifter and CRC settings live only in their PEs' registers; the
   // host writes them over the parameter port after releasing the hold
   // (ACTOR_FABRIC.md section 14).
   localparam PE_HELD=1;
-  // GROUP=2: overlapping switches, one per 2 x 2 window: {0,1,5,6}
-  // {1,2,6,7} {2,3,7,8} {3,4,8,9} {5,6,10,11} {6,7,11,12} {7,8,12,13}
-  // {8,9,13,14} (compiler circt/arch_study/README.md, variant windows_T2).
-  localparam GROUP=2, GT=2, GNG=8;
-  localparam [127:0] GCELLS=128'hed98dc87cb76ba659843873276216510;
+  // GROUP=2: ten overlapping 2x2 switches in the 3x6 mesh. Cell IDs are
+  // stored as five-bit entries, four cells per switch.
+  localparam GROUP=2, GT=2, GNG=10;
+  localparam [199:0] GCELLS=200'h8c16a83d497b928735076b0e65a8a4524834a06241c4139820;
   // Static switches: no contexts, so the split parameters are unused.
   localparam DSLOTS=0;
   localparam [3:0] CTX_TRACKS=4'b1111;
-  localparam CFG_BITS=N*512+128+5*32;   // + the 32 window wires' selectors
+  localparam CFG_ABITS=11;
+  localparam CFG_BITS=N*512+128+5*48;   // 24 directed links, two tracks each
   wire reset_n = rst_n && ena;
 
   wire mem_req, mem_we, mem_ready, mem_rvalid; wire [10:0] mem_addr; wire [7:0] mem_wdata, mem_rdata;
-  wire cfg_we, cfg_clear, cfg_busy; wire [9:0] cfg_addr; wire [7:0] cfg_data; wire [CFG_BITS-1:0] cfg;
+  wire cfg_we, cfg_clear, cfg_busy; wire [CFG_ABITS-1:0] cfg_addr; wire [7:0] cfg_data; wire [CFG_BITS-1:0] cfg;
   wire mesh_hold, run_req, ready;
   wire rd_start, rd_active, rd_done, wr_start, wr_active, wr_done; wire [10:0] rd_base, rd_length, wr_base, wr_length, wr_count;
   wire [2:0] pk_count; wire [10:0] pk_end; wire pk_err, pk_overflow, pk_pop;
   wire [3:0] host_ev; wire [4*N-1:0] seen; wire seen_clear; wire [N-1:0] held_full;
   wire [N-1:0] rx_pop, rx_full, rx_over; wire [8*N-1:0] rx_hold;
-  wire param_we; wire [3:0] param_cell; wire [2:0] param_addr; wire [15:0] param_data;
+  wire param_we; wire [4:0] param_cell; wire [2:0] param_addr; wire [15:0] param_data;
 
-  mesh_host #(.CFG_ABITS(10), .SEEN_BITS(4*N), .CELLS(N)) host(
+  mesh_host #(.CFG_ABITS(CFG_ABITS), .SEEN_BITS(4*N), .CELLS(N)) host(
     .clk(clk), .rst_n(reset_n), .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(uo_out),
     .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .mem_wdata(mem_wdata),
     .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
@@ -75,7 +76,7 @@ module tt_um_protocol_emulator (
 
   // CFG_LATCH: the configuration store's storage (mesh_cfg LATCH).
   localparam CFG_LATCH=1;
-  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .OVL(1), .CFG_BITS(CFG_BITS)) store(
+  mesh_cfg #(.ROWS(ROWS), .COLS(COLS), .KINDS(KINDS), .CTX4(CTX4), .CNT(CNT), .LOGIC(LOGIC), .DSLOTS(DSLOTS), .CTX_TRACKS(CTX_TRACKS), .LATCH(CFG_LATCH), .NONE(NONE), .ACTOR(ACTOR), .PE_HELD(PE_HELD), .OVL(1), .CFG_BITS(CFG_BITS), .ABITS(CFG_ABITS)) store(
     clk, reset_n, cfg_clear, cfg_we, cfg_addr, cfg_data, cfg_busy, cfg);
 
   // Pads 0-3 on uio 0, 5, 6, 7; unbonded pads read high (idle).

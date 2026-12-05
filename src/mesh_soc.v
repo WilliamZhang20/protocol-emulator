@@ -37,7 +37,7 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   parameter ACTOR=0,           // logic cells with the control-actor mode (mesh.v)
   parameter PE_HELD=0,         // shifter/CRC registers written only over the parameter port (mesh.v)
   parameter GROUP=0, GT=3, GSPLIT=1, // one switch per 2 x 2 group of cells (mesh.v)
-  parameter [127:0] GCELLS=0, parameter GNG=0, // GROUP=2: the overlapping groups (mesh.v)
+  parameter GNG=0, parameter [5*4*GNG-1:0] GCELLS=0, // GROUP=2: five-bit cell IDs in overlapping groups
   parameter USE_MACRO=0,       // 1: the SRAM macros (chip); 0: the behavioural banks
   parameter CELL_BITS=512, WNET_BITS=128,
   parameter CFG_BITS=ROWS*COLS*CELL_BITS+WNET_BITS)(
@@ -45,7 +45,7 @@ module mesh_soc #(parameter ROWS=3, COLS=5, WORD_PORT=6,
   input wire mesh_hold,        // the mesh (not the memory or streams) held in reset
   input wire [3:0] host_ev,
   output wire [4*ROWS*COLS-1:0] seen, input wire seen_clear,
-  input wire param_we, input wire [3:0] param_cell, input wire [2:0] param_addr, input wire [15:0] param_data,
+  input wire param_we, input wire [4:0] param_cell, input wire [2:0] param_addr, input wire [15:0] param_data,
   input wire [CFG_BITS-1:0] cfg,
   input wire [7:0] pins,
   output wire [7:0] pad_oe, pad_out,
