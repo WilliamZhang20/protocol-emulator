@@ -37,11 +37,14 @@ jobs:
           make
           # make will return success even if the test fails, so check for failure in the results.xml
           ! grep failure results.xml
+          # The same programs with every pin on the split pads (nibble-mode host link)
+          CHIP_COMPILED=$PWD/../experiments/grid_fabric/reorg/compiled_nibble COCOTB_RESULTS_FILE=results_nibble.xml make
+          ! grep failure results_nibble.xml
 
       - name: Test Summary
         uses: test-summary/action@v2.4
         with:
-          paths: "test/results.xml"
+          paths: "test/results.xml\ntest/results_nibble.xml"
         if: always()
 
       - name: upload waveform and test results

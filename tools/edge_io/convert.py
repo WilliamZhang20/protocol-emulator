@@ -16,7 +16,13 @@ rewritten:
 A pad sink that reads an io event, or a word-network capture of one, has no
 revision-A equivalent and refuses the program.
 
-Usage: convert.py OUT_DIR STEM... (STEM = path without .hex)
+Revision C (a third io unit, 11-bit configuration addresses, nibble
+mode) keeps revision A's layout for everything a converted program sets:
+the third unit's bits follow and stay 0, and the selector values of E0
+and E1 are unchanged. --to mesh_3x5_edgeio_c names a converted program
+for it (CFG_BITS covers the third unit).
+
+Usage: convert.py [--to CONTRACT] OUT_DIR STEM... (STEM = path without .hex)
 """
 import json
 import sys
@@ -173,11 +179,20 @@ def remap_flags(x):
     return x
 
 
+TOP_BITS = {'mesh_3x5_edgeio_a': 448, 'mesh_3x5_edgeio_c': 528}
+
+
 def main():
-    out = Path(sys.argv[1])
+    global NEW
+    args = sys.argv[1:]
+    if args[0] == '--to':
+        NEW = args[1]
+        assert NEW in TOP_BITS, NEW
+        args = args[2:]
+    out = Path(args[0])
     out.mkdir(parents=True, exist_ok=True)
     ok = 0
-    for stem in sys.argv[2:]:
+    for stem in args[1:]:
         stem = Path(stem)
         name = stem.name.split('.')[0]
         words = [int(x, 16) for x in Path(f'{stem}.hex').read_text().split()]
@@ -187,17 +202,17 @@ def main():
         except Refused as e:
             print(f'REFUSED {name}: {e}')
             continue
-        nwords = (TOP + 448 + 31) // 32
+        nwords = (TOP + TOP_BITS[NEW] + 31) // 32
         (out / f'{name}.{NEW}.hex').write_text(''.join(f'{new >> (32 * i) & 0xffffffff:08x}\n' for i in range(nwords)))
         mesh = remap_flags(json.loads(Path(f'{stem}.mesh.json').read_text()))
         mesh['contract'] = NEW
         if 'params' in mesh:
-            mesh['params']['CFG_BITS'] = TOP + 448
+            mesh['params']['CFG_BITS'] = TOP + TOP_BITS[NEW]
         (out / f'{name}.{NEW}.mesh.json').write_text(json.dumps(mesh, indent=1) + '\n')
         plan = remap_flags(json.loads(Path(f'{stem}.plan.json').read_text()))
         (out / f'{name}.{NEW}.plan.json').write_text(json.dumps(plan, indent=1) + '\n')
         ok += 1
-    print(f'{ok} of {len(sys.argv) - 2} programs converted to {NEW}')
+    print(f'{ok} of {len(args) - 1} programs converted to {NEW}')
 
 
 if __name__ == '__main__':

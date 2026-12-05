@@ -124,7 +124,7 @@ class Invariants:
         before, cycle = None, 0
         while True:
             await RisingEdge(self.dut.clk)
-            now = [(self.bus.level(p), self.bus.driven(p)) for p in range(8)]
+            now = [(self.bus.level(p), self.bus.driven(p)) for p in range(getattr(self.bus, 'npads', 8))]
             for invariant in self.invariants:
                 if before is not None and not self.holds(invariant['check'], now, before):
                     self.problems.append((invariant['name'], invariant['line'], cycle))

@@ -8,7 +8,11 @@ chip's host link (src/host_interface.v): ui = data, uio[4:2] = command, uio[1]
 = strobe, uo = the last read byte. Configuration bytes, SRAM, stream
 descriptors, flags, events and parameters are all addresses. The protocol
 pads are uio 0, 5, 6, 7 (mesh pads 0-3), wired-AND with the peers and
-pulled up.
+pulled up. A program compiled with split pads (mesh.json 'narrow') runs
+the link in nibble mode: ui[3:0]/uo[3:0] carry the link, and split pad
+k = 4-7 reads ui[k] and drives uo[k]. Its test plan names the two sides
+apart (compiler hardware/chip_pins.py): pin k is the input ui[k], which
+peers drive, and pin k + 4 the chip's output uo[k].
 """
 import os
 from pathlib import Path
@@ -20,7 +24,7 @@ from cocotb_tests.test_compiled import Failure
 from cocotb_tests.test_mesh_compiled import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled'))
 
 
 def pe_held_cells():
@@ -46,24 +50,33 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_a')
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_c')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
+NARROW = 0x08                   # CTRL[3]: nibble mode
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
 
 
 class ChipBus:
-    """The chip's protocol pads, addressed by logical pad (0-7; 4-7 are not
-    bonded and read high). uio_in carries both the pads and the host link."""
+    """The chip's protocol pads, addressed by logical pad: 0-3 the uio pads;
+    in nibble mode 4-7 the split pads' inputs ui[4:7] (peers drive them)
+    and 8-11 their outputs uo[4:7] (the chip drives them); otherwise 4-7 are
+    not bonded (read high). uio_in carries both the pads and the host link."""
 
     def __init__(self, dut, wires, link):
         self.dut, self.link = dut, link
         self.wires = {to: source for source, to in wires}
         self.drive = {}
+        self.npads = 12                     # logical pads (class notes)
 
     def _chip(self, pad):
         if pad >= len(PAD_PINS):
-            return 1, False
+            if not self.link.narrow or pad < 8:
+                return 1, False                    # unbonded, or a split pad's input side
+            out = str(self.dut.uo_out.value)[11 - pad]
+            if out not in '01':
+                raise Failure(f'split pad output {pad} (uo[{pad - 4}]) is driven with an unknown value')
+            return int(out), True
         bit = PAD_PINS[pad]
         oe, out = str(self.dut.uio_oe.value)[7 - bit], str(self.dut.uio_out.value)[7 - bit]
         if oe == '1':                       # an unknown enable (before reset) drives nothing
@@ -86,6 +99,11 @@ class ChipBus:
     def pads(self):
         return sum(self.level(p) << PAD_PINS[p] for p in range(len(PAD_PINS)))
 
+    def split_in(self):
+        """ui[7:4]: the split pads' inputs (logical pads 4-7), as the peers
+        and wires drive them."""
+        return sum(self.level(pad) << (pad - 4) for pad in range(4, 8))
+
     async def run(self):
         while True:
             await FallingEdge(self.dut.clk)
@@ -98,10 +116,16 @@ class Link:
 
     def __init__(self, dut):
         self.dut, self.op, self.strobe, self.bus = dut, 0, 0, None
+        self.data, self.narrow = 0, False
 
     def apply(self):
         pads = self.bus.pads() if self.bus else sum(1 << b for b in PAD_PINS)
         self.dut.uio_in.value = pads | self.op << 2 | self.strobe << 1
+        if self.narrow:
+            split = self.bus.split_in() if self.bus else 0xf
+            self.dut.ui_in.value = split << 4 | self.data & 0xf
+        else:
+            self.dut.ui_in.value = self.data
 
 
 class ChipPort:
@@ -145,9 +169,15 @@ class ChipPort:
                 raise Failure('a receive register overran: the host read too slowly for the line')
 
     async def command(self, op, data=0):
+        if self.link.narrow and data > 0xf:
+            await self._strobe(6, data >> 4)             # the high nibble first
+            data &= 0xf
+        await self._strobe(op, data)
+
+    async def _strobe(self, op, data):
         dut = self.dut
         await FallingEdge(dut.clk)
-        dut.ui_in.value = data; self.link.op = op; self.link.strobe = 1; self.link.apply()
+        self.link.data = data; self.link.op = op; self.link.strobe = 1; self.link.apply()
         await ClockCycles(dut.clk, STROBE_HIGH)
         await FallingEdge(dut.clk)
         self.link.strobe = 0; self.link.apply()
@@ -165,6 +195,8 @@ class ChipPort:
             await self._write(addr, value)
 
     async def _write(self, addr, value):
+        if addr == CTL and self.link.narrow:
+            value |= NARROW                               # CTRL writes keep nibble mode
         await self.at(addr)
         await self.command(2, value & 0xff)
         self.addr = addr + 1
@@ -175,16 +207,24 @@ class ChipPort:
             await self.command(3)
             self.addr = addr + 1
             await ClockCycles(self.dut.clk, READ_WAIT)
-            return int(self.dut.uo_out.value)
+            if not self.link.narrow:
+                return int(self.dut.uo_out.value)
+            lo = int(self.dut.uo_out.value) & 0xf
+            await self._strobe(6, 0)                      # the read view's high half
+            return (int(self.dut.uo_out.value) & 0xf) << 4 | lo
 
     async def start(self):
         dut = self.dut
         dut.ena.value = 1; dut.ui_in.value = 0; dut.rst_n.value = 0
+        self.link.narrow = False; self.link.data = 0
         self.link.apply()
         await ClockCycles(dut.clk, 4)
         await FallingEdge(dut.clk); dut.rst_n.value = 1
         await ClockCycles(dut.clk, 2)
         self.addr = None
+        if self.interface.get('narrow'):
+            await self.write(CTL + 0x00, NARROW | 0x02)     # nibble mode, still held
+            self.link.narrow = True
         nbytes = (self.vector.bit_length() + 7) // 8
         for b in range(nbytes):
             byte = self.vector >> (8 * b) & 0xff

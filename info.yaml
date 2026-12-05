@@ -49,25 +49,27 @@ project:
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
-  # Host command data (stable through strobe)
+  # Host command data (stable through strobe); in nibble mode (CTRL[3])
+  # ui[3:0] only, and ui[7:4] are protocol pad inputs
   ui[0]: "host data[0]"
   ui[1]: "host data[1]"
   ui[2]: "host data[2]"
   ui[3]: "host data[3]"
-  ui[4]: "host data[4]"
-  ui[5]: "host data[5]"
-  ui[6]: "host data[6]"
-  ui[7]: "host data[7]"
+  ui[4]: "host data[4] / nibble mode: pad 4 in"
+  ui[5]: "host data[5] / nibble mode: pad 5 in"
+  ui[6]: "host data[6] / nibble mode: pad 6 in"
+  ui[7]: "host data[7] / nibble mode: pad 7 in"
 
-  # Last SRAM read result
+  # Last SRAM read result; in nibble mode uo[3:0] carry it a half at a
+  # time, and uo[7:4] are protocol pad outputs
   uo[0]: "read data[0]"
   uo[1]: "read data[1]"
   uo[2]: "read data[2]"
   uo[3]: "read data[3]"
-  uo[4]: "read data[4]"
-  uo[5]: "read data[5]"
-  uo[6]: "read data[6]"
-  uo[7]: "read data[7]"
+  uo[4]: "read data[4] / nibble mode: pad 4 out"
+  uo[5]: "read data[5] / nibble mode: pad 5 out"
+  uo[6]: "read data[6] / nibble mode: pad 6 out"
+  uo[7]: "read data[7] / nibble mode: pad 7 out"
 
   # Protocol input and synchronous host command interface
   uio[0]: "protocol pad 0"

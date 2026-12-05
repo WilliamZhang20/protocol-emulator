@@ -15,8 +15,11 @@
 //   uo[7:0]    the last byte read
 //   uio[0], uio[5], uio[6], uio[7]
 //              protocol pads 0-3, each driven only while the mesh drives
-//              it (open drain or push-pull, as configured). The mesh's pads
-//              4-7 are not bonded and read high.
+//              it (open drain or push-pull, as configured).
+// Nibble mode (host_interface CTRL[3], off at reset): the host link uses
+// ui[3:0] and uo[3:0], and the mesh's pads 4-7 are split pads: pad k reads
+// ui[k] and drives uo[k] (push-pull; high while the mesh does not drive
+// it). Without nibble mode pads 4-7 read high and drive nothing.
 // =============================================================================
 module tt_um_protocol_emulator (
   input  wire [7:0] ui_in,
@@ -30,18 +33,23 @@ module tt_um_protocol_emulator (
 );
   wire reset_n = rst_n && ena;
 
+  // host link: the last read byte, and nibble mode (host_interface.v)
+  wire         narrow;
+  wire [7:0]   read_data;
+  wire [3:0]   read_nibble;
+
   // host <-> SRAM
   wire        mem_req, mem_we, mem_ready, mem_rvalid;
   wire [10:0] mem_addr;
   wire [7:0]  mem_wdata, mem_rdata;
   // host <-> configuration store
   wire          cfg_we, cfg_clear, cfg_busy;
-  wire [9:0]    cfg_addr;
+  wire [10:0]   cfg_addr;
   wire [7:0]    cfg_data;
   wire          cfg_strobe, cfg_rn;      // the store's staged write, to the tiles
-  wire [9:0]    cfg_addr_q;
+  wire [10:0]   cfg_addr_q;
   wire [7:0]    cfg_data_q;
-  wire [447:0]  cfg_top;
+  wire [527:0]  cfg_top;
   // host <-> mesh
   wire          mesh_hold, run_req, ready;
   wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
@@ -50,7 +58,7 @@ module tt_um_protocol_emulator (
   wire [10:0]   pk_end;
   wire          pk_err, pk_overflow, pk_pop;
   wire [3:0]    host_ev;
-  wire [67:0]   seen;
+  wire [71:0]   seen;
   wire          seen_clear;
   wire [14:0]   held_full, rx_pop, rx_full, rx_over;
   wire [119:0]  rx_hold;
@@ -61,7 +69,8 @@ module tt_um_protocol_emulator (
 
   host_interface host(
     .clk(clk), .rst_n(reset_n),
-    .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(uo_out),
+    .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(read_data),
+    .narrow(narrow), .read_nibble(read_nibble),
     .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .mem_wdata(mem_wdata),
     .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
     .cfg_we(cfg_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cfg_clear(cfg_clear), .cfg_busy(cfg_busy),
@@ -82,7 +91,8 @@ module tt_um_protocol_emulator (
 
   // Pads 0-3 on uio 0, 5, 6, 7.
   wire [7:0]   pad_oe, pad_out;
-  wire [7:0]   pins = {4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
+  wire [7:0]   pins = {narrow ? ui_in[7:4] : 4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
+  wire [3:0]   split_out = ~pad_oe[7:4] | pad_out[7:4];
   wire [14:0]  host_valid;
   wire [119:0] host_byte;
 
@@ -101,8 +111,9 @@ module tt_um_protocol_emulator (
     .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
     .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 
+  assign uo_out  = narrow ? {split_out, read_nibble} : read_data;
   assign uio_out = {pad_out[3], pad_out[2], pad_out[1], 4'b0, pad_out[0]};
   assign uio_oe  = {pad_oe[3],  pad_oe[2],  pad_oe[1],  4'b0, pad_oe[0]};
-  wire unused = &{1'b0, host_valid, host_byte, pad_oe[7:4], pad_out[7:4]};
+  wire unused = &{1'b0, host_valid, host_byte};
 endmodule
 `default_nettype wire
