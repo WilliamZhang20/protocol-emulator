@@ -16,10 +16,11 @@ source of truth; this file is only the short execution queue.
 1. **Finish matched placement experiments.** Active jobs at last check:
    `3022853` tests 0.22 µm SRAM M4 clearance without PE regions; `3022889`
    tests the same clearance with P10 PE-region guidance; `3021919` routes
-   generic FLEX at PE3 without guidance; `3023168` routes the same FLEX image
-   with row-flex region guidance. Compare final DRC/LVS/timing/area/congestion
-   and the identified long setup paths. The P10 control `3021918` is terminally
-   failed and is not a candidate.
+   generic FLEX at PE3 using the earlier splitter; `3023168` routes FLEX with
+   row-flex region guidance; and `3023242` is the corrected no-region FLEX run
+   using the same 0.22 µm clearance as `3022853`. Compare final
+   DRC/LVS/timing/area/congestion and the identified long setup paths. The P10
+   control `3021918` is terminally failed and is not a candidate.
 2. **Repair every physical blocker from the exact reports.** `3021918` has
    96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
    violations, and 23 GRT overflow units. The fanout-repair experiment is

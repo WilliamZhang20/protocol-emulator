@@ -221,6 +221,7 @@ runs use the obstruction-aware splitter (SHA-256
 repaired PDN inputs, `run_matched_pnr.sbatch flex-gap022` now stages the same
 FLEX-at-PE3 image with that splitter, explicit updated PDN plugin, and 0.22 µm
 config value, without PE-region guidance. Compare it directly with P10
-no-region clearance job `3022853`; this fills the missing matched point. The
-older FLEX run `3021919` remains useful for its route/timing comparison, but
-its Magic result does not test the M4-clearance repair.
+no-region clearance job `3022853`; this fills the missing matched point.
+Slurm job `3023242` was submitted from runner commit `89aee8c` and is pending
+allocation. The older FLEX run `3021919` remains useful for its route/timing
+comparison, but its Magic result does not test the M4-clearance repair.

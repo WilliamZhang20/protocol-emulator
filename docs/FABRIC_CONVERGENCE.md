@@ -1076,7 +1076,8 @@ PE-region comparison. All 96 Magic marker rectangles span y=119.845–126.445
 The initial matched P10/FLEX no-region pair (`3021918`/`3021919`) instead used
 the earlier stripe-splitter SHA `0f356f12…`; do not treat its Magic result as a
 test of the 0.22 µm clearance repair. The corrected FLEX no-region comparison
-is being added as `flex-gap022` so it can be measured against `3022853`.
+is job `3023242` (`flex-gap022`), submitted with the same 0.22 µm clearance as
+P10 no-region job `3022853`; it is pending allocation.
 
 #### Generic FLEX no-region post-route checkpoint: job 3021919 (in progress)
 
