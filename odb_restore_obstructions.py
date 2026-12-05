@@ -34,13 +34,23 @@ def restore(reader, obstructions, enabled, drop_regions):
             odb.dbRegion_destroy(r)
         print(f"[INFO] restore obstructions: {len(regions)} mesh cell regions removed ({members} instances freed) "
               "after global placement")
-    if list(block.getBlockages()):
-        print(f"[INFO] restore obstructions: {len(list(block.getBlockages()))} blockages present; nothing to do")
-        return
     boxes = json.loads(obstructions)
+    existing = {
+        (b.getBBox().xMin(), b.getBBox().yMin(), b.getBBox().xMax(), b.getBBox().yMax())
+        for b in block.getBlockages()
+    }
+    already_present = 0
+    restored = 0
     for x0, y0, x1, y1 in boxes:
-        odb.dbBlockage_create(block, *(int(round(v * dbu)) for v in (x0, y0, x1, y1)))
-    print(f"[INFO] restore obstructions: {len(boxes)} placement blockages restored")
+        rect = tuple(int(round(v * dbu)) for v in (x0, y0, x1, y1))
+        if rect in existing:
+            already_present += 1
+            continue
+        odb.dbBlockage_create(block, *rect)
+        existing.add(rect)
+        restored += 1
+    print(f"[INFO] restore obstructions: {restored} floorplan blockages restored; "
+          f"{already_present} already present ({len(existing)} total)")
 
 
 if __name__ == "__main__":

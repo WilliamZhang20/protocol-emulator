@@ -2,10 +2,6 @@ name: gds
 
 on:
   push:
-    # CI-only repair branches don't change RTL/GDS inputs; keep an already
-    # running candidate GDS job alive while checking workflow/build fixes.
-    branches-ignore:
-      - codex/candidate4-ci-repair
   workflow_dispatch:
 
 # A GDS build takes hours: a newer push to the same branch supersedes an
