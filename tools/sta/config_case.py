@@ -25,7 +25,27 @@ import re
 import sys
 from pathlib import Path
 
-LATCH = re.compile(r"\\store\.by\[(\d+)\]\.s\.bit_\[(\d+)\]\.in_range\.l\.q\.u ")
+# Configuration latch instance names -> vector bit. One store holding every
+# byte (A3 chips), or candidate 4's latches held in the tiles: cell c's byte b
+# is vector bits [512c + 8b, +8) (cell_config.v), the top block from vector
+# bit 7680 (config_store.v).
+LAYOUTS = [
+    (re.compile(r"\\(store\.by\[(\d+)\]\.s\.bit_\[(\d+)\]\.in_range\.l\.q\.u) "),
+     lambda b, k: 8 * int(b) + int(k)),
+    (re.compile(r"\\(\S*cells\[(\d+)\]\.\w+\.tile\.config_\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
+     lambda c, b, k: 512 * int(c) + 8 * int(b) + int(k)),
+    (re.compile(r"\\(store\.byte_\[(\d+)\]\.bit_\[(\d+)\]\.stored\.latch\.u) "),
+     lambda b, k: 7680 + 8 * int(b) + int(k)),
+]
+
+
+def find_latches(text: str) -> dict[str, int]:
+    """Latch instance name -> the vector bit it holds."""
+    found = {}
+    for pattern, bit in LAYOUTS:
+        for m in pattern.finditer(text):
+            found[m.group(1)] = bit(*m.groups()[1:])
+    return found
 
 
 def tcl_name(name: str) -> str:
@@ -36,18 +56,18 @@ def main() -> None:
     netlist, stem, out = sys.argv[1:4]
     words = [int(x, 16) for x in Path(stem + ".hex").read_text().split()]
     vector = sum(w << (32 * i) for i, w in enumerate(words))
-    latches = sorted({(int(b), int(k)) for b, k in LATCH.findall(Path(netlist).read_text())})
+    latches = find_latches(Path(netlist).read_text())
     if not latches:
         sys.exit(f"no configuration latches found in {netlist}")
     ones = 0
     lines = [f"# {Path(stem).name}: {len(latches)} configuration latches fixed to its image",
              "set_disable_timing -from A -to X [get_cells -hierarchical *actor_cut_buf] ;# (no-op if absent)",
              "unset_disable_timing -from A -to X [get_cells -hierarchical *actor_cut_buf]"]
-    for b, k in latches:
-        v = vector >> (8 * b + k) & 1
+    for name, i in sorted(latches.items(), key=lambda kv: kv[1]):
+        v = vector >> i & 1
         ones += v
-        lines.append(f"set_case_analysis {v} [get_pins {{{tcl_name(f'store.by[{b}].s.bit_[{k}].in_range.l.q.u')}/Q}}]")
-    stored = {8 * b + k for b, k in latches}
+        lines.append(f"set_case_analysis {v} [get_pins {{{tcl_name(name)}/Q}}]")
+    stored = set(latches.values())
     lost = [i for i in range(vector.bit_length()) if vector >> i & 1 and i not in stored]
     Path(out).write_text("\n".join(lines) + "\n")
     print(f"{Path(stem).name}: {len(latches)} latches, {ones} set to 1; "
