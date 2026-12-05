@@ -125,6 +125,9 @@ module fabric_shifter (
     input  wire [63:0] lines,
     output wire        pulls,       // auto pull: owns its TX FIFO channel
     output wire        tx_request,
+    // The TX source has a byte: a grant wherever tx_request is high.
+    // The shifter reads it only under conditions that imply its own
+    // request, so a source may drive either request && ready or ready.
     input  wire        tx_grant,
     input  wire [7:0]  tx_data,
     input  wire        tx_eop,
