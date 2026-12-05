@@ -261,12 +261,16 @@ comparison, but its Magic result does not test the M4-clearance repair.
 
 ## Updated 0.22 µm FLEX route checkpoint and retained-region follow-up
 
-The matched 0.22 µm FLEX run `3023242` has completed detailed routing and
-streamed out its GDS (`7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`);
-the flow has started its Magic DRC stage, with KLayout, LVS, and manufacturing
-checks still pending. Detailed-route DRC is zero after five routing iterations
-(46, 3, then 0 errors for the remaining iterations); antenna is zero after 45
-diodes. Routed wirelength is 2,141,342 µm with 301,412 vias, and post-route
+The matched 0.22 µm FLEX run `3023242` completed with exit 2 after physical
+checks and streamed out GDS
+(`7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`).
+Detailed-route DRC is zero after five routing iterations (46, 3, then 0 errors
+for the remaining iterations); antenna is zero after 45 diodes. KLayout DRC is
+zero and Netgen LVS reports no device, net, property, or unmatched differences.
+Full-GDS Magic reports 32 `M4.e` markers, all at SRAM power-stripe edges; its
+raw report is under
+`/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-gap022/src/runs/generic-flex-3x5-flex-gap022/71-magic-drc/reports/drc.magic.rpt`.
+Routed wirelength is 2,141,342 µm with 301,412 vias, and post-route
 standard-cell area is 580,044 µm² plus 98,838.5 µm² SRAM macros.
 
 The final STA checkpoint fails slow setup: WNS −1.057254 ns, TNS −8.773865 ns,
@@ -279,8 +283,23 @@ critical path is from PE3's generic logic state
 1,175.88 µm Manhattan separation. This identifies a concrete long-range
 logic-to-word-network path for the locality experiment. IR reports connected
 VPWR/VGND and small modeled drops, but remains unqualified because
-`VSRC_LOC_FILES` is unset. The source artifacts are under
+`VSRC_LOC_FILES` is unset. The final checker retains 834 power-grid
+connectivity findings from the initial pre-extension PSM run. The job staged
+the stale plugin (SHA-256
+`a266ab767fbd7f9dcb2a7ed102a90a80acacc6da074c6fff6e410c05d3ce99d2`) without
+the integrated post-extension check; external audit job `3024022` checked the
+exact stage-22 ODB SHA
+`ef04b3f6c4783c05b41910d77e1dca033058abd5bcd89abd267411151fb6f49a` and found
+both rails connected, and final IR analysis reports PSM-0040 for VPWR/VGND.
+This is a stale flow-metric defect, not a signoff exception. The source artifacts are under
 `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/flex-gap022/`.
+
+P10 run `3023947` tests 0.50 µm SRAM M4 clearance with the integrated
+post-extension checker. The matched FLEX runner now supports role
+`flex-gap050`: identical FLEX source and physical config, 0.50 µm clearance,
+and the corrected plugin. Submit it after committing this runner revision;
+compare Magic M4.e, post-extension PDN, area, timing, and routing against both
+`3023242` and `3023947`.
 
 The existing region FLEX run `3023168` uses
 `MESH_REGIONS_GPL_ONLY=true`; its stage-32 restore log removes all 15 mesh-cell

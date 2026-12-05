@@ -1169,14 +1169,28 @@ ODB only; it does not qualify IR/EM or resolve the run's other signoff blockers.
 
 #### FLEX 0.22 µm no-region checkpoint: job 3023242
 
-Job `3023242` has completed detailed routing and entered physical DRC. Its
-route checker reports zero detailed-route errors after five repair iterations;
-antenna repair inserted 45 diodes and the post-repair antenna check is zero.
-Routed wirelength is 2,141,342 µm with 301,412 vias. Post-route standard-cell
-area is 580,044 µm² plus 98,838.5 µm² macros. The exact KLayout-streamout GDS
-SHA-256 is `7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`.
-The run has started Magic `drc(full)`; final Magic, KLayout, LVS, and
-manufacturing results are pending.
+Job `3023242` completed with exit 2 after all configured checks. Its route
+checker reports zero detailed-route errors after five repair iterations;
+antenna repair inserted 45 diodes and post-repair antenna is zero. Routed
+wirelength is 2,141,342 µm with 301,412 vias. Post-route standard-cell area is
+580,044 µm² plus 98,838.5 µm² macros. The exact KLayout-streamout GDS SHA-256
+is `7824368447a3f72e134ce814c0268e4fc36f6d7e18b4ec445e0ab4b0c8f8df1c`.
+Magic full-GDS DRC reports 32 `M4.e` markers, all at SRAM power-stripe edges
+(coordinate boxes are in the run's `71-magic-drc/reports/drc.magic.rpt`).
+KLayout DRC reports zero; Netgen LVS has zero device, net, property, and
+unmatched differences. The configured flow fails on Magic and its retained
+834 PSM connectivity findings.
+
+The PSM count is stale pre-extension evidence: this run staged plugin SHA
+`a266ab767fbd7f9dcb2a7ed102a90a80acacc6da074c6fff6e410c05d3ce99d2`, which
+lacks the integrated post-extension check. Independent audit job `3024022`
+checked this exact stage-22 ODB SHA
+`ef04b3f6c4783c05b41910d77e1dca033058abd5bcd89abd267411151fb6f49a` and found
+VPWR/VGND connected; final IR analysis also reports PSM-0040 on both rails.
+This identifies a flow-accounting defect, not a signoff waiver. The corrected
+source plugin performs the check before clearing stale metrics; a matched
+0.50 µm FLEX run is being staged to pair with P10 job `3023947` and test the
+M4.e SRAM-edge cause.
 
 The route is not timing-feasible: slow-corner setup WNS is −1.057254 ns with
 15 violations (TNS −8.773865 ns). Hold is +0.879380 ns with zero violations;

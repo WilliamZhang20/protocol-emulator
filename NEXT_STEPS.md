@@ -15,10 +15,11 @@ source of truth; this file is only the short execution queue.
 
 1. **Finish matched placement experiments.** Current active jobs:
    `3022889` P10 region has advanced from GRT into antenna repair; FLEX-region
-   `3023168` is at GRT iteration 48/50 after congestion fallback. FLEX
-   no-region `3023242` completed detailed routing with zero route DRC and is
-   running full-GDS Magic DRC; its final STA already fails slow setup (−1.057254
-   ns, 15 paths) and has 2 max-fanout violations. P10 CTS4/resizer `3023831`
+   `3023168` remains in GRT congestion fallback. FLEX no-region `3023242`
+   completed its physical checks and failed: full-GDS Magic reports 32 M4.e
+   markers at SRAM edges, slow setup WNS is −1.057254 ns (15 paths), and
+   max-fanout has 2 violations. Detailed-route DRC, antenna, KLayout DRC, and
+   LVS pass. P10 CTS4/resizer `3023831`
    and corrected-clearance P10 `3023947` remain in detailed route with interim
    violations. Region-fenced FLEX follow-up `3024153` failed at post-GPL repair:
    DPL could not place instance `_31611_` with all 15 PE regions retained
@@ -33,7 +34,12 @@ source of truth; this file is only the short execution queue.
    `check_power_grid` against their five saved stage-22 ODBs; all five pass for
    VPWR and VGND. The exact ODB/checker hashes are in
    [`pdn_connectivity_posthoc_3024022.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/pdn_connectivity_posthoc_3024022.json).
-   `3023916` had no stage-22 ODB. Corrected integrated post-extension
+   `3023916` had no stage-22 ODB. FLEX `3023242` itself staged the old PDN
+   plugin: its final metrics retain 834 pre-extension PSM connectivity
+   findings, even though the exact stage-22 ODB passed the post-hoc audit and
+   final IR analysis reports all VPWR/VGND shapes connected. Treat the flow's
+   deferred PSM error as unresolved stale-flow evidence, not as a waiver.
+   Corrected integrated post-extension
    connectivity checking is back in the source plugin; job `3023947` reruns the 0.50 µm
    clearance with that gate enabled and has passed the stage-22 connectivity
    check (all VPWR/VGND shapes connected). It completed global route with
@@ -59,7 +65,9 @@ source of truth; this file is only the short execution queue.
    classify this as an unresolved checker/macro-qualification issue pending
    authoritative SRAM signoff basis. The PDK KLayout deck defaults to deep
    mode, so do not assume it simply ignores macro contents.
-   No candidate has a terminal zero-exception signoff result. P10 control
+   A matched FLEX 0.50 µm run is being prepared against P10 `3023947` to test
+   the SRAM-edge M4.e findings using the integrated checker. No candidate has
+   a terminal zero-exception signoff result. P10 control
    `3021918` and old-splitter FLEX `3021919` are terminal failures, not
    candidates.
 2. **Repair every physical blocker from the exact reports.** `3021918` has

@@ -5,10 +5,10 @@
 #SBATCH --job-name=flex3x5-matched
 #SBATCH --output=/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/slurm-%j.log
 set -euo pipefail
-ROLE=${1:?use flex, control, flex-gap022, flex-regions, or flex-regions-fenced}
+ROLE=${1:?use flex, control, flex-gap022, flex-gap050, flex-regions, or flex-regions-fenced}
 case "$ROLE" in
-  flex|control|flex-gap022|flex-regions|flex-regions-fenced) ;;
-  *) echo "invalid role: $ROLE (use flex, control, flex-gap022, flex-regions, or flex-regions-fenced)" >&2; exit 2 ;;
+  flex|control|flex-gap022|flex-gap050|flex-regions|flex-regions-fenced) ;;
+  *) echo "invalid role: $ROLE (use flex, control, flex-gap022, flex-gap050, flex-regions, or flex-regions-fenced)" >&2; exit 2 ;;
 esac
 BASE_RUN=/scratch/wzhang20/eda/p10_postant_fanout_repair_20261203
 SOURCE_RUN=/scratch/wzhang20/eda/candidate4_3x5_current_preflight3
@@ -22,7 +22,7 @@ rsync -a --exclude='runs/' "$SOURCE_RUN/src/" "$DEST_RUN/src/"
 rsync -a --exclude='config.json' "$ROOT/src/" "$DEST_RUN/src/"
 if [ "$ROLE" = control ]; then cp "$EXP/mesh_p10_control.v" "$DEST_RUN/src/mesh.v"; fi
 cp "$EXP/config_matched_bist_m3_ant3_overlapcheck.json" "$DEST_RUN/src/config.json"
-if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-regions ] || [ "$ROLE" = flex-regions-fenced ]; then
+if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-gap050 ] || [ "$ROLE" = flex-regions ] || [ "$ROLE" = flex-regions-fenced ]; then
   python3 - "$DEST_RUN/src/config.json" "$ROLE" <<'PY'
 import json
 import sys
@@ -30,7 +30,7 @@ import sys
 path, role = sys.argv[1:3]
 with open(path, encoding="utf-8") as stream:
     config = json.load(stream)
-config["SRAM_PDN_OBS_CLEARANCE_UM"] = 0.22
+config["SRAM_PDN_OBS_CLEARANCE_UM"] = 0.50 if role == "flex-gap050" else 0.22
 if role in ("flex-regions", "flex-regions-fenced"):
     config["MESH_REGION_GUIDANCE"] = True
 if role == "flex-regions-fenced":
@@ -41,7 +41,7 @@ with open(path, "w", encoding="utf-8") as stream:
 PY
 fi
 cp "$CONTROL_RUN"/librelane_plugin_*.py "$CONTROL_RUN"/odb_*.py "$DEST_RUN/"
-if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-regions ]; then
+if [ "$ROLE" = flex-gap022 ] || [ "$ROLE" = flex-gap050 ] || [ "$ROLE" = flex-regions ] || [ "$ROLE" = flex-regions-fenced ]; then
   cp "$ROOT/librelane_plugin_sram_pdn.py" "$DEST_RUN/"
 fi
 cp "$ROOT/odb_sram_stripes.py" "$DEST_RUN/odb_sram_stripes.py"
