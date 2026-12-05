@@ -1093,6 +1093,20 @@ job `3023831` is now running from the 0.22 µm no-region P10 baseline with
 clock-branch fanout, `uio_out[6]` slew, and full-streamout checks; no result is
 available yet.
 
+#### PDN gate provenance correction
+
+Source inspection after launching `3023831` and `3023916` found that these
+runners copied the enhanced PDN plugin from the control run and then overwrote
+it with the older repository version. The older version performs stripe
+extension but omits the post-extension `check_power_grid` verification and
+stale-metric reset. The same overwrite affects matched jobs `3022889`,
+`3023168`, and `3023242`. Treat their PDN outcome as unverified; their routing,
+timing, DRC, and locality reports remain diagnostic. I restored the connectivity
+checker and metric handling in the repository plugin while retaining the
+configurable obstruction clearance. Initial 0.50 µm job `3023916` was stopped
+before physical placement and will be rerun with the corrected plugin. No run
+without the post-extension checker can qualify the power-grid gate.
+
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
 Job `3021918` terminated with exit 2 after all configured physical checkers

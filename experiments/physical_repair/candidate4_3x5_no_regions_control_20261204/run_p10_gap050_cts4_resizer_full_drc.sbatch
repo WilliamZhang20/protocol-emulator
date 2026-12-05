@@ -5,13 +5,13 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --time=06:00:00
 #SBATCH --job-name=p10-gap050-repair
-#SBATCH --output=/scratch/wzhang20/eda/p10_gap050_cts4_resizer_full_20261204/slurm-%j.log
+#SBATCH --output=/scratch/wzhang20/eda/p10_gap050_cts4_resizer_pdngate_20261204/slurm-%j.log
 set -euo pipefail
 
 BASE_RUN=/scratch/wzhang20/eda/p10_postant_fanout_repair_20261203
 SOURCE_RUN=/scratch/wzhang20/eda/candidate4_3x5_current_preflight3
 CONTROL_RUN=/scratch/wzhang20/eda/candidate4_3x5_bist_m3_ant3_obssplit_20261204
-DEST_RUN=/scratch/wzhang20/eda/p10_gap050_cts4_resizer_full_20261204
+DEST_RUN=/scratch/wzhang20/eda/p10_gap050_cts4_resizer_pdngate_20261204
 ROOT=/home/wzhang20/Documents/protocol-emulator-flex-physical
 EXP="$ROOT/experiments/physical_repair/candidate4_3x5_no_regions_control_20261204"
 
@@ -42,7 +42,7 @@ cp "$ROOT/librelane_plugin_sram_pdn.py" "$ROOT/odb_sram_stripes.py" "$DEST_RUN/"
 cd "$DEST_RUN"
 cat > experiment.json <<'JSON'
 {
-  "name": "p10_gap050_cts4_resizer_full_drc",
+  "name": "p10_gap050_cts4_resizer_pdngate_full_drc",
   "baseline_job": 3022853,
   "purpose": "Test whether 0.50 um SRAM M4 obstruction clearance removes the residual M4.e errors (rule threshold 0.48 um), while retaining the targeted CTS, timing repair, full-GDS Magic DRC, XOR, and integrated PDN checks.",
   "changes": {
@@ -73,5 +73,5 @@ apptainer exec --cleanenv \
   --env PYTHONPATH=/home/runner/work/protocol-emulator/protocol-emulator \
   /scratch/wzhang20/eda/librelane-3.1.0.dev3 \
   librelane --manual-pdk --pdk-root /home/runner/pdk --pdk ihp-sg13cmos5l \
-  --scl sg13cmos5l_stdcell --run-tag p10_gap050_cts4_resizer_full_drc \
+  --scl sg13cmos5l_stdcell --run-tag p10_gap050_cts4_resizer_pdngate_full_drc \
   --overwrite src/config.json
