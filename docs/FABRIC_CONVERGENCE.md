@@ -988,7 +988,10 @@ are recorded in
 [`obssplit_signoff_3021146.json`](experiments/physical_repair/candidate4_3x5_no_regions_control_20261204/obssplit_signoff_3021146.json).
 The 3×5 source map remains a physical control, not a promoted candidate.
 
-Dependent job `3021220` measures 3×5 cell-region capacity on the saved pre-GPL
-ODB. Submission `3021124` failed before the flow because
+Dependent preflight job `3021220` failed before analysis with
+`ModuleNotFoundError: reader`; it produced no placement-capacity evidence.
+Retry `3022823` is queued with the pinned LibreLane image's `odbpy` directory
+on `PYTHONPATH`, writing to a separate retry artifact directory.
+Submission `3021124` failed before the flow because
 `/tmp/protocol-emulator-obssplit` was not visible from the compute node, so it
 produced no design data.
