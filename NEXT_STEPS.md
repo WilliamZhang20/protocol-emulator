@@ -13,17 +13,20 @@ source of truth; this file is only the short execution queue.
 
 ## Active work
 
-1. **Close the P10 SRAM power-grid overlap.** Job `3021146` reruns the matched
-   P10 BIST-blockage / three-iteration antenna configuration with the M4 SRAM
-   supply stripes split around every M4 obstruction in the SRAM LEF. The
-   overlap checker remains enabled. Its post-PDN connectivity check passed;
-   its first GRT checkpoint still showed 28 overflow units. Require the final
-   overlap check and exact-GDS reports before accepting the fix.
-2. **Close the remaining physical gates on that same source/GDS.** Repair the
-   fanout-13 net without bringing antenna violations back; reduce the 28 GRT
-   overflow units to the approved limit; qualify IR-drop with source locations;
-   and obtain a complete applicable DRC/LVS/antenna/electrical/manufacturing
-   report. Do not call the open IHP Preview flow production tapeout signoff.
+1. **Finish matched placement experiments.** Active jobs at last check:
+   `3022853` tests 0.22 µm SRAM M4 clearance without PE regions; `3022889`
+   tests the same clearance with P10 PE-region guidance; `3021919` routes
+   generic FLEX at PE3 without guidance; `3023168` routes the same FLEX image
+   with row-flex region guidance. Compare final DRC/LVS/timing/area/congestion
+   and the identified long setup paths. The P10 control `3021918` is terminally
+   failed and is not a candidate.
+2. **Repair every physical blocker from the exact reports.** `3021918` has
+   96 Magic M4.b markers, 2 slow-corner setup violations, 2 max-fanout
+   violations, and 23 GRT overflow units. The fanout-repair experiment is
+   `3022764`. Qualify IR with actual package/source locations; no source map is
+   present, so do not invent one. Require complete applicable DRC/LVS/antenna/
+   electrical/manufacturing evidence with no disabled gate or unexplained
+   exception. Do not call the open IHP Preview flow production tapeout signoff.
 3. **Ratify the workload and operating contract.** Review
    `docs/WORKLOAD_CONTRACT_V0.md`: required protocols/modes, concurrency,
    pin assignments, rates, payload/burst lengths, host service, loss behavior,
@@ -43,15 +46,17 @@ source of truth; this file is only the short execution queue.
 
 ## Current physical evidence
 
-The last matched P10 run (`3019951`) had zero detailed-route, Magic, KLayout,
-and LVS findings; zero antenna nets/pins; positive setup/hold slack; and no
-setup, hold, slew, or capacitance violations. It still failed the enabled
-overlap gate with 22 findings, had one max-fanout violation, 28 GRT overflow
-units, and unqualified IR-drop. Job `3021146` is testing the obstruction-aware
-PDN repair. Dependent job `3021220` will run the 3×5 saved-ODB region-capacity
-preflight after it finishes. The previous `3021124` submission failed before
-the flow because its `/tmp` working directory was not visible on the compute
-node; it produced no design result.
+Matched P10 control `3021918` failed after full flow execution: Magic reports
+96 M4.b markers and the slow corner has 2 setup violations (WNS −0.050834 ns).
+It also reports 2 fanout violations and 23 GRT overflow units. Detailed-route
+DRC, KLayout GDS DRC, antenna, disconnected-pin checks, overlap checks, and
+unique LVS all pass on its exact GDS; IR remains unqualified without
+`VSRC_LOC_FILES`. Magic DRC uses LEF/DEF mode and XOR checking is disabled.
+The 96 marker boxes sit at the SRAM M4 obstruction edge. Earlier `3021146`
+cleared the 22 overlap findings but retained 96 Magic markers; the 0.22 µm
+clearance reruns and matched FLEX/region runs are in progress. No candidate is
+tapeout-ready. See `docs/FABRIC_CONVERGENCE.md` for the exact GDS hash, reports,
+and path-locality measurements.
 
 ## Deferred work
 

@@ -1045,28 +1045,31 @@ at 60% completion, not a final count. The variable-shape jigsaw search
 yet. All these checkpoints are provisional until the jobs terminate and their
 final reports and exact artifacts are inspected.
 
-#### Matched P10 control checkpoint: job 3021918 (2026-12-04 19:38 EST)
+#### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 
-This control run has reached KLayout DRC; it is still active and has not
-finished DRC/LVS signoff. Its canonical Magic LEF/DEF report contains 96 M4.b
-spacing markers, so the control fails the Magic gate. The exact KLayout
-streamout GDS SHA-256 is
+Job `3021918` terminated with exit 2 after all configured physical checkers
+ran. The exact KLayout-streamout GDS SHA-256 is
 `15e7194136ca994f1a0068e96ed38543cfd0cd9715a94ed37e7f1fb3894a73a5`.
-Detailed-route DRC is 0 and antenna is 0 nets / 0 pins; disconnected pins are
-0. Final reported GRT overflow is 23 units (M2 4, M3 15, M4 4), while slow
-corner setup is −0.050834 ns with 2 violations and max fanout has 2 violations
-at every corner. Post-route hold, slew, and capacitance checks report zero
-violations. Standard-cell area is 545,699 µm², plus 98,838.5 µm² SRAM macros.
-IR reports a 0.000173 V worst drop, but remains unqualified because
-`VSRC_LOC_FILES` is null. These are run artifacts, not a promotable candidate;
-the pending KLayout DRC, LVS, and subsequent gates still need final inspection.
-The two slow-corner paths are `fabric.rd_active` →
+Detailed-route DRC is 0; KLayout GDS DRC is 0; antenna is 0 nets / 0 pins;
+disconnected pins are 0; Magic illegal-overlap findings are 0; and Netgen LVS
+reports a unique match. Magic LEF/DEF integration DRC reports 96 M4.b markers,
+and the final slow corner has 2 setup violations (WNS −0.050834 ns). The flow
+failed on those two hard gates. STA also reports 2 max-fanout violations at
+each corner, despite no separate max-fanout checker in this flow. Hold, slew,
+and capacitance violation counts are 0. Global-route overflow is 23 units
+(M2 4, M3 15, M4 4). Standard-cell area is 545,699 µm² plus 98,838.5 µm² SRAM
+macros. IR estimates 0.000173 V worst drop, but is unqualified because
+`VSRC_LOC_FILES` is null. `MAGIC_DRC_USE_GDS=0` (Magic checks LEF/DEF
+integration), and the KLayout-vs-Magic XOR check is disabled, so neither is
+evidence of an exception-free full-GDS signoff. This is a failed control, not a
+promotable candidate.
+
+The slow-corner paths are `fabric.rd_active` →
 `fabric.fabric.words.learned_cmp_value[5]` (−0.050834 ns) and
 `fabric.rd_active` → `fabric.fabric.words.learned_cmp_value[0]` (−0.027178 ns).
 Their placed endpoint-cell Manhattan distances are 234.42 µm and 274.68 µm,
-respectively, in this no-region control; these are concrete locality targets
-for the PE-region comparison.
-The 96 Magic marker rectangles span y=119.845–126.445 µm, matching the placed
-SRAM M4 obstruction edge already identified in job `3021146`; this confirms the
-0.22 µm obstruction-clearance experiment (`3022853`) is testing the relevant
-DRC cause.
+respectively, in this no-region control; these are locality targets for the
+PE-region comparison. All 96 Magic marker rectangles span y=119.845–126.445
+µm, matching the placed SRAM M4 obstruction edge previously identified in job
+`3021146`; the 0.22 µm obstruction-clearance jobs `3022853` (no PE regions) and
+`3022889` (PE regions) directly test that DRC cause and its locality tradeoff.

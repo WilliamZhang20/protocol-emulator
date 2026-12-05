@@ -147,14 +147,31 @@ match described above still applies.
 | Slow-corner max-fanout violations | 1,310 | 1,397 | +87 |
 | Slow-corner max-cap violations | 18 | 18 | 0 |
 
-Thus the generic resource shows a useful setup-slack improvement at this stage,
-with a measurable cost in area, routed wirelength, setup/fanout violation
-counts, and hold slack/count. Both candidates still have extensive unresolved
-pre-route electrical/timing violations. DRT is running on both; the current
-partial DRT optimizer counts are not comparable final results. Source metric
-files: `control/src/runs/generic-flex-3x5-control/46-openroad-globalrouting/state_out.json`
+At this stage, generic FLEX improves slow-corner setup slack but costs area,
+wirelength, setup/fanout violation counts, and hold slack/count. These are
+global-route metrics, not final signoff results. P10 control `3021918` has since
+finished the physical flow and failed Magic/slow-setup gates; FLEX `3021919`
+remains in detailed routing. Source metrics:
+`control/src/runs/generic-flex-3x5-control/46-openroad-globalrouting/state_out.json`
 and `flex/src/runs/generic-flex-3x5-flex/46-openroad-globalrouting/state_out.json`
 under `/scratch/wzhang20/eda/generic_flex_3x5_matched_20261204/`.
+
+## Matched P10 control final result (job 3021918)
+
+Job `3021918` terminated with exit 2 after the configured checkers ran. Its
+KLayout-streamout GDS SHA-256 is
+`15e7194136ca994f1a0068e96ed38543cfd0cd9715a94ed37e7f1fb3894a73a5`.
+Detailed-route DRC=0, KLayout GDS DRC=0, antenna nets/pins=0, disconnected
+pins=0, illegal-overlap=0, and Netgen LVS is a unique match. Magic LEF/DEF DRC
+has 96 M4.b markers. Slow-corner setup has 2 violations, WNS −0.050834 ns;
+STA reports 2 max-fanout violations at each corner. Hold, slew, and capacitance
+counts are zero. GRT overflow is 23 units (M2 4, M3 15, M4 4). Standard-cell
+area is 545,699 µm² plus 98,838.5 µm² SRAM macros. IR worst drop is reported
+as 0.000173 V but is unqualified because `VSRC_LOC_FILES` is null. This run
+uses `MAGIC_DRC_USE_GDS=0` and disables the KLayout-vs-Magic XOR check; it does
+not establish exception-free full-GDS signoff. Its exact paths, obstruction
+marker coordinates, and gate details are recorded in
+[`docs/FABRIC_CONVERGENCE.md`](../../docs/FABRIC_CONVERGENCE.md).
 
 ## FLEX with placement-region guidance
 
