@@ -1100,12 +1100,14 @@ runners copied the enhanced PDN plugin from the control run and then overwrote
 it with the older repository version. The older version performs stripe
 extension but omits the post-extension `check_power_grid` verification and
 stale-metric reset. The same overwrite affects matched jobs `3022889`,
-`3023168`, and `3023242`. Treat their PDN outcome as unverified; their routing,
-timing, DRC, and locality reports remain diagnostic. I restored the connectivity
-checker and metric handling in the repository plugin while retaining the
-configurable obstruction clearance. Initial 0.50 µm job `3023916` was stopped
-before physical placement and will be rerun with the corrected plugin. No run
-without the post-extension checker can qualify the power-grid gate.
+`3023168`, and `3023242`. Inspection of their staging scripts also confirms
+that `3022764` and `3022853` have the same issue. Treat all seven runs' PDN
+outcome as unverified; their routing, timing, DRC, and locality reports remain
+diagnostic. I restored the connectivity checker and metric handling in the
+repository plugin while retaining configurable obstruction clearance.
+Initial 0.50 µm job `3023916` was stopped before physical placement and replaced
+by corrected run `3023947`. No run without the post-extension checker can
+qualify the power-grid gate.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 

@@ -24,10 +24,12 @@ source of truth; this file is only the short execution queue.
    The detailed findings and exact GDS hash are in the convergence record.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
    the earlier 96 M4.b markers. Runs `3023831`, `3022889`, `3023168`,
-   `3023242`, and initial clearance run `3023916` were staged with a stale PDN
-   plugin that omits the mandatory post-extension connectivity check. Treat
-   them as diagnostic only. Corrected post-extension connectivity checking is
-   now back in the source plugin; rerun clearance with that gate enabled.
+   `3022764`, `3022853`, `3022889`, `3023168`, `3023242`, `3023831`, and
+   initial clearance run `3023916` were staged with a stale PDN plugin that
+   omits the mandatory post-extension connectivity check. Treat them as
+   diagnostic only for PDN signoff. Corrected post-extension connectivity
+   checking is back in the source plugin; job `3023947` reruns the 0.50 µm
+   clearance with that gate enabled. `3023916` was stopped before placement.
    No candidate has a terminal zero-exception signoff result. P10 control
    `3021918` and old-splitter FLEX `3021919` are terminal failures, not
    candidates.
