@@ -36,7 +36,8 @@
 //     07 packets (read): [2:0] descriptors queued, [6] overflow, [7] the
 //        oldest's error bit; write: remove the oldest
 //     1E/1F the oldest packet's end in the region [7:0]/[10:8] (read)
-//     10-17 sticky flags seen[8k +: 8] (read), 4 per cell
+//     10-17 sticky flags seen[8k +: 8] (read), 4 per cell; 26 seen[71:64]:
+//        the edge io units' (cells 15 and 16 in flag numbering)
 //     18 parameter cell, 19 parameter register, 1A/1B parameter value;
 //        writing 1B writes the parameter (mesh param port) a clock later
 //     1C write: host events data[3:0]   1D write: clear the sticky flags
@@ -94,7 +95,7 @@ module host_interface (
   output wire         pk_pop,
   // events, flags and per-cell registers
   output wire [3:0]   host_ev,
-  input  wire [59:0]  seen,
+  input  wire [67:0]  seen,
   output wire         seen_clear,
   input  wire [14:0]  held_full,
   input  wire [14:0]  rx_full,
@@ -151,7 +152,7 @@ module host_interface (
   end endgenerate
 
   // ---- control register reads -------------------------------------------------
-  wire [63:0] seen64 = {4'd0, seen};
+  wire [71:0] seen72 = {4'd0, seen};
   wire [15:0] held16 = {1'b0, held_full};
   wire [15:0] rxf16  = {1'b0, rx_full};
   wire [15:0] rxo16  = {1'b0, rx_over};
@@ -171,14 +172,14 @@ module host_interface (
       8'h0B: ctl_q = {5'b0, wr_length[10:8]};
       8'h0D: ctl_q = wr_count[7:0];
       8'h0E: ctl_q = {5'b0, wr_count[10:8]};
-      8'h10: ctl_q = seen64[7:0];
-      8'h11: ctl_q = seen64[15:8];
-      8'h12: ctl_q = seen64[23:16];
-      8'h13: ctl_q = seen64[31:24];
-      8'h14: ctl_q = seen64[39:32];
-      8'h15: ctl_q = seen64[47:40];
-      8'h16: ctl_q = seen64[55:48];
-      8'h17: ctl_q = seen64[63:56];
+      8'h10: ctl_q = seen72[7:0];
+      8'h11: ctl_q = seen72[15:8];
+      8'h12: ctl_q = seen72[23:16];
+      8'h13: ctl_q = seen72[31:24];
+      8'h14: ctl_q = seen72[39:32];
+      8'h15: ctl_q = seen72[47:40];
+      8'h16: ctl_q = seen72[55:48];
+      8'h17: ctl_q = seen72[63:56];
       8'h18: ctl_q = {4'b0, param_cell};
       8'h19: ctl_q = {5'b0, param_addr};
       8'h1A: ctl_q = param_data[7:0];
@@ -190,6 +191,7 @@ module host_interface (
       8'h22: ctl_q = rxf16[7:0];
       8'h23: ctl_q = rxf16[15:8];
       8'h24: ctl_q = rxo16[7:0];
+      8'h26: ctl_q = seen72[71:64];
       8'h25: ctl_q = rxo16[15:8];
       default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
     endcase

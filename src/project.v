@@ -41,7 +41,7 @@ module tt_um_protocol_emulator (
   wire          cfg_strobe, cfg_rn;      // the store's staged write, to the tiles
   wire [9:0]    cfg_addr_q;
   wire [7:0]    cfg_data_q;
-  wire [287:0]  cfg_top;
+  wire [447:0]  cfg_top;
   // host <-> mesh
   wire          mesh_hold, run_req, ready;
   wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
@@ -50,7 +50,7 @@ module tt_um_protocol_emulator (
   wire [10:0]   pk_end;
   wire          pk_err, pk_overflow, pk_pop;
   wire [3:0]    host_ev;
-  wire [59:0]   seen;
+  wire [67:0]   seen;
   wire          seen_clear;
   wire [14:0]   held_full, rx_pop, rx_full, rx_over;
   wire [119:0]  rx_hold;

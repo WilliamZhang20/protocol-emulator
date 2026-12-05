@@ -46,7 +46,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_sh4tc5_win')
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_a')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 STROBE_HIGH, STROBE_LOW, READ_WAIT = 4, 3, 6
@@ -252,7 +252,8 @@ class ChipPort:
         await self.write(CTL + 0x07, 0)
 
     async def flag(self, index):
-        return await self.read(CTL + 0x10 + index // 8) >> index % 8 & 1
+        reg = 0x10 + index // 8 if index < 64 else 0x26     # flags 64-71: the edge io units'
+        return await self.read(CTL + reg) >> index % 8 & 1
 
     async def clear(self):
         async with self.lock:

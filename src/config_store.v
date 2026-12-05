@@ -7,7 +7,8 @@
 // they are read, one reset latch each, and every unused bit reads 0:
 //   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
 //   - the word network (117 bits) and the window wires (160 bits) here,
-//     bytes [960, 996), output as cfg_top (vector bits [7680, 7968)).
+//     bytes [960, 996), and the edge io units (edge_io.v) at bytes
+//     [996, 1016), output as cfg_top (vector bits [7680, 8128)).
 //
 // A write is staged so each latch enable is glitch-free by construction:
 //   clock 0  address and data are registered (busy rises)
@@ -38,13 +39,15 @@ module config_store (
   output reg  [7:0]   data_q,
   output wire         latch_rn,
   // the bits held here
-  output wire [287:0] cfg_top
+  output wire [447:0] cfg_top
 );
   localparam TOP_BYTE = 960;                 // vector bit 7680
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
+  // [288, 448): the edge io units, 80 bits each, of which [76, 80) unused.
   function used(input integer i);
-    used = i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
+    used = i >= 288 ? (i - 288) % 80 < 76 :
+           i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
   endfunction
   function byte_used(input integer b);
     integer j;
@@ -87,7 +90,7 @@ module config_store (
   assign latch_rn = rst_n && !clear_q;
 
   genvar b, j;
-  generate for (b = 0; b < 36; b = b + 1) begin: byte_
+  generate for (b = 0; b < 56; b = b + 1) begin: byte_
     localparam USED = byte_used(b);              // constant: evaluated at elaboration
     localparam [9:0] ADDR = TOP_BYTE + b;
     wire en = USED && strobe && addr_q == ADDR;
