@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 21:05 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 21:20 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -22,6 +22,9 @@ source of truth; this file is only the short execution queue.
    P10 repair candidate `3023831` combines CTS sink-cluster size 4, post-GRT
    resizer repair, 0.22 µm SRAM clearance, Magic full-GDS DRC, and KLayout XOR.
    The detailed findings and exact GDS hash are in the convergence record.
+   P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
+   the earlier 96 M4.b markers; a targeted 0.50 µm clearance run is now queued
+   alongside full-GDS, CTS/resizer, FLEX, and region comparisons.
    No candidate has a terminal zero-exception signoff result. P10 control
    `3021918` and old-splitter FLEX `3021919` are terminal failures, not
    candidates.
