@@ -1101,13 +1101,21 @@ it with the older repository version. The older version performs stripe
 extension but omits the post-extension `check_power_grid` verification and
 stale-metric reset. The same overwrite affects matched jobs `3022889`,
 `3023168`, and `3023242`. Inspection of their staging scripts also confirms
-that `3022764` and `3022853` have the same issue. Treat all seven runs' PDN
+that `3022853` has the same issue. Treat these six runs' PDN
 outcome as unverified; their routing, timing, DRC, and locality reports remain
 diagnostic. I restored the connectivity checker and metric handling in the
 repository plugin while retaining configurable obstruction clearance.
 Initial 0.50 µm job `3023916` was stopped before physical placement and replaced
-by corrected run `3023947`. No run without the post-extension checker can
-qualify the power-grid gate.
+by corrected run `3023947`. Its stage-22 `post-extend-pdn-check.log` reports
+`PSM-0040` for both VPWR and VGND, and the flow passed its power-grid
+violations checker. The corrected run is now at mid-PnR timing analysis;
+placement, route, and all final signoff checks remain pending. No run without
+the post-extension checker can qualify the power-grid gate.
+
+Fanout run `3022764` did stage the enhanced plugin from the preserved
+obstruction-split source. Its stage-22 log independently reports `PSM-0040`
+for both VPWR and VGND. This proves connectivity for that saved post-extension
+ODB only; it does not qualify IR/EM or resolve the run's other signoff blockers.
 
 #### Matched P10 control result: job 3021918 (failed, 2026-12-04)
 

@@ -1,6 +1,6 @@
 # Fabric convergence: current next steps
 
-**Status (2026-12-04 21:20 EST):** active; no candidate is tapeout-ready or selected. The current
+**Status (2026-12-04 21:22 EST):** active; no candidate is tapeout-ready or selected. The current
 physical control is P10, the 3×5 fabric with 3 logic, 5 timer/counter, 4
 shifter, 2 IO, and CRC resources. The rejected 3×6 implementation stays crossed
 out unless a materially different design is justified by a ratified workload
@@ -23,13 +23,17 @@ source of truth; this file is only the short execution queue.
    resizer repair, 0.22 µm SRAM clearance, Magic full-GDS DRC, and KLayout XOR.
    The detailed findings and exact GDS hash are in the convergence record.
    P10 clearance job `3022853` terminated with 32 M4.e markers after reducing
-   the earlier 96 M4.b markers. Runs `3023831`, `3022889`, `3023168`,
-   `3022764`, `3022853`, `3022889`, `3023168`, `3023242`, `3023831`, and
-   initial clearance run `3023916` were staged with a stale PDN plugin that
+   the earlier 96 M4.b markers. Runs `3022853`, `3022889`, `3023168`,
+   `3023242`, `3023831`, and initial clearance run `3023916` were
+   staged with a stale PDN plugin that
    omits the mandatory post-extension connectivity check. Treat them as
    diagnostic only for PDN signoff. Corrected post-extension connectivity
    checking is back in the source plugin; job `3023947` reruns the 0.50 µm
-   clearance with that gate enabled. `3023916` was stopped before placement.
+   clearance with that gate enabled and has passed the stage-22 connectivity
+   check (all VPWR/VGND shapes connected). Routing and final signoff are
+   pending. `3023916` was stopped before placement.
+   Fanout run `3022764` did use the post-extension checker; its stage-22 log
+   reports all VPWR/VGND shapes connected. Its other signoff blockers remain.
    No candidate has a terminal zero-exception signoff result. P10 control
    `3021918` and old-splitter FLEX `3021919` are terminal failures, not
    candidates.
