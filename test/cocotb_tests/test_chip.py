@@ -14,6 +14,7 @@ k = 4-7 reads ui[k] and drives uo[k]. Its test plan names the two sides
 apart (compiler hardware/chip_pins.py): pin k is the input ui[k], which
 peers drive, and pin k + 4 the chip's output uo[k].
 """
+import json
 import os
 from pathlib import Path
 
@@ -363,3 +364,179 @@ async def chip_compiled_programs(dut):
         failures += await run_program(dut, stem, ChipPort,
                                       host_delay=not gl and Path(stem).name.split('.')[0] not in LONG_PROGRAMS)
     assert not failures, failures
+
+
+# ---- host bit-banging (host_interface command 7 and BB_* registers) ---------
+BB_OE, BB_OD, BB_VAL, BB_PINS = 0x28, 0x29, 0x2A, 0x2B
+BITBANG_PROGRAMS = ('uart', 'i2c_target')    # host stream traffic; wire-timed
+
+
+class BitBangPort(ChipPort):
+    """ChipPort that also runs a 1-Wire master by host bit-banging on a pad
+    the program leaves free, for as long as the program's test runs. The
+    pad's timing is the host's: each step is one command-7 strobe on the
+    link the program's own host traffic shares (the port's lock), held for
+    the timed part of a slot only."""
+
+    def __init__(self, dut, vector, interface, pad, log):
+        super().__init__(dut, vector, interface)
+        self.pad, self.log, self.device, self.done = pad, log, None, False
+
+    def bus(self, wires):
+        from peers.onewire import OneWireDevice
+        bus = super().bus(wires)
+        self.us = round(1e3 / CLOCK_NS)
+        self.device = OneWireDevice(bus, self.dut, 'onewire', self.pad, self.us)
+        return bus
+
+    def tasks(self):
+        return super().tasks() + self.device.tasks() + [self._master()]
+
+    async def settle(self):
+        """Hold the test open until this test's 1-Wire READ ROM finishes
+        (at most 5 ms)."""
+        for _ in range(5000):
+            if self.done:
+                return
+            await self._wait_us(1)
+        self.log['unfinished'] += 1
+
+    async def _bb(self, level):
+        """One command 7: pad <- level; returns the pads as sampled."""
+        await self._strobe(7, (1 << self.pad) << 4 | level << self.pad)
+        return int(self.dut.uo_out.value)
+
+    async def _wait_us(self, t):
+        await ClockCycles(self.dut.clk, max(1, round(t * self.us)))
+
+    def _now_us(self):
+        return cocotb.utils.get_sim_time('ns') / 1e3
+
+    async def _slot(self, low_us, sample=False):
+        async with self.lock:
+            t0 = self._now_us()
+            await self._bb(0)
+            await self._wait_us(low_us)
+            await self._bb(1)
+            got = None
+            if sample:
+                got = await self._bb(1) >> self.pad & 1
+                if self._now_us() - t0 > 2.0 + STROBE_HIGH * CLOCK_NS / 1e3:
+                    self.log['late'] += 1
+        # The slot (6-16 us at overdrive) and recovery: a device's 0 holds
+        # the line 4 us from the edge.
+        await self._wait_us(max(1, 8 - (self._now_us() - t0)))
+        return got
+
+    async def _master(self):
+        from peers.onewire import crc8
+        await self.write(CTL + BB_OD, 1 << self.pad)
+        await self.write(CTL + BB_OE, 1 << self.pad)
+        while True:
+            async with self.lock:
+                await self._bb(0)
+            await self._wait_us(60)
+            async with self.lock:
+                await self._bb(1)
+                await self._wait_us(7)
+                present = not (await self._bb(1) >> self.pad & 1)
+            await self._wait_us(30)
+            if not present:
+                self.log['absent'] += 1
+                continue
+            for i in range(8):
+                await self._slot(0.4 if 0x33 >> i & 1 else 8)
+            bits = [await self._slot(0.4, sample=True) for _ in range(64)]
+            rom = [sum(bits[8 * b + i] << i for i in range(8)) for b in range(8)]
+            if rom == self.device.rom and crc8(rom[:7]) == rom[7]:
+                self.log['ok'] += 1
+            else:
+                self.log['bad'].append(rom)
+            self.done = True
+
+
+CLOCK_NS = 20
+
+
+@cocotb.test()
+async def chip_host_bitbang(dut):
+    """Host bit-banging at the pins: the host runs a 1-Wire master (a
+    protocol no fabric program maps) on a free pad with command 7 while the
+    mesh runs a program on its own pads: uart (host stream traffic on the
+    same link) and i2c_target (wire-timed, autonomous). The programs' tests
+    must pass unchanged, and each test's 1-Wire READ ROM must return the
+    device's ROM with its CRC, with the slot timing the device referees."""
+    global CLOCK_NS
+    only = os.environ.get('CHIP_PROGRAM')
+    failures = []
+    gl = os.environ.get('GATES') == 'yes'
+    for program in BITBANG_PROGRAMS[:1] if gl else BITBANG_PROGRAMS:     # gate level: uart only
+        if only and only != program:
+            continue
+        stem = str(COMPILED / f'{program}.{CONTRACT}.plan.json')[:-len('.plan.json')]
+        plan = json.loads(Path(stem + '.plan.json').read_text())
+        CLOCK_NS = 1e9 / plan['clock_hz']
+        used = set(plan['pins'].values()) | {p for t in plan['tests'] for w in t['wires'] for p in w}
+        pad = min(set(range(len(PAD_PINS))) - used)
+        log = {'ok': 0, 'bad': [], 'absent': 0, 'late': 0, 'unfinished': 0}
+        ports = []
+
+        def make(dut, vector, interface):
+            ports.append(BitBangPort(dut, vector, interface, pad, log))
+            return ports[-1]
+        failures += await run_program(dut, stem, make, host_delay=False)
+        problems = [p for port in ports for p in port.device.problems]
+        dut._log.info('bit-bang 1-Wire on pad %d beside %s: %d of %d tests read the ROM, problems %s, log %s',
+                      pad, program, log['ok'], len(ports), problems[:3], log)
+        if problems or log['bad'] or log['absent'] or log['late'] or log['unfinished'] or log['ok'] < len(ports):
+            failures.append(f'1-Wire beside {program}: {problems[:3]} {log}')
+    assert not failures, failures
+
+
+@cocotb.test()
+async def chip_bitbang_registers(dut):
+    """The bit-bang registers at the pins, in nibble mode: a claimed pad is
+    the host's (push-pull and open drain, uio pads and a split pad's
+    output), PINS and command 7 read the pads, and releasing the claim
+    returns the pad to the mesh (held: not driven)."""
+    from cocotb.clock import Clock
+    clock = cocotb.start_soon(Clock(dut.clk, 20, unit='ns').start())
+    port = ChipPort(dut, 0, {'streams': {}})
+    bus = port.bus([])
+    runner = cocotb.start_soon(bus.run())
+    try:
+        dut.ena.value = 1; dut.rst_n.value = 0
+        port.link.apply()
+        await ClockCycles(dut.clk, 4)
+        await FallingEdge(dut.clk); dut.rst_n.value = 1
+        await ClockCycles(dut.clk, 2)
+        await port.write(CTL + 0x00, NARROW | 0x02)
+        port.link.narrow = True
+        idle = lambda: not any(bus.chip_driven(p) for p in range(4)) and all(bus.level(p) for p in range(8, 12))
+        assert idle(), 'a held mesh drives a pad'
+        # pad 1 push-pull low, pad 3 open drain released, split pad 5's output high then low
+        await port.write(CTL + BB_OD, 0x08)
+        await port.write(CTL + BB_VAL, 0xFF)
+        await port.write(CTL + BB_OE, 0x2A)
+        assert bus.chip_driven(1) and bus.level(1) == 1 and not bus.chip_driven(3) and bus.level(9) == 1
+        await port.command(7, 0x0)                          # mask 0: all claimed pads 0-3 to 0
+        assert bus.level(1) == 0 and bus.chip_driven(3) and bus.level(3) == 0
+        await port.command(6, 0x8); await port.command(7, 0x8)    # mask pad 3 only: release it
+        assert bus.level(1) == 0 and not bus.chip_driven(3)
+        await port.write(CTL + BB_VAL, 0xD7)                # split pad 5 (uo[5]) low; pad 1 high, pad 3 low
+        assert bus.level(9) == 0 and bus.level(1) == 1 and bus.level(3) == 0
+        await port.write(CTL + BB_VAL, 0xDF)                # pad 3 released
+        bus.drive[(2, 'peer')] = 0; bus.drive[(6, 'peer')] = 0   # a peer pulls pad 2 and split input 6
+        await ClockCycles(dut.clk, 4)
+        pins = await port.read(CTL + BB_PINS)
+        assert pins == 0b10111011, f'PINS read {pins:08b}'
+        await port.command(6, 0x2); await port.command(7, 0x0)    # pad 1 low; samples the pads before it
+        assert bus.level(1) == 0 and int(dut.uo_out.value) & 0xF == 0b1011, f'{int(dut.uo_out.value):08b}'
+        await port.command(6, 0)                            # the high half: pads 4-7
+        assert int(dut.uo_out.value) & 0xF == 0b1011
+        await port.write(CTL + BB_OE, 0)                    # back to the mesh
+        bus.drive.clear()
+        assert idle(), 'a released pad stays driven'
+        assert await port.read(CTL + BB_OE) == 0 and await port.read(CTL + BB_OD) == 0x08
+    finally:
+        runner.cancel(); clock.cancel()

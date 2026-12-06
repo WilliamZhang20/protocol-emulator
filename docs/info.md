@@ -51,11 +51,28 @@ and `uio[4:2]` (command). Read data appears on `uo_out[7:0]`.
 | 3 | read address onto `uo_out`, then address + 1 |
 | 4 | host events: data[3:0] for one clock |
 | 5 | clear the sticky flags |
+| 6 | nibble mode: data[3:0] is the next command's high nibble; `uo_out[3:0]` shows read data[7:4] |
+| 7 | bit-bang: claimed pads 0-3 under mask data[7:4] (0: all) take data[3:0]; read data = the eight pads, sampled |
 
 Address map: `0x0000-0x07FF` SRAM (bit 10 selects the bank),
 `0x1000-0x13E3` configuration bytes (written while the fabric is held),
 `0x2000-` control registers (run/hold, stream start, packet queue, PE
-parameters, flags). `src/mesh_host.v` lists every register.
+parameters, flags, bit-bang). `src/host_interface.v` lists every
+register.
+
+Nibble mode (CTRL[3]) moves the host link to `ui_in[3:0]` and
+`uo_out[3:0]`, and the freed pins become pads 4-7: pad k reads `ui_in[k]`
+and drives `uo_out[k]`.
+
+Host bit-banging covers protocols no fabric program maps, beside a
+running program: the host claims pads in BB_OE (`0x2028`), sets each one
+push-pull or open drain in BB_OD (`0x2029`), and drives them from
+BB_VAL (`0x202A`) or with command 7, which also samples all eight pads in
+the same strobe; PINS (`0x202B`) reads them live. Pads the host does not
+claim stay with the fabric and keep its cycle timing. The chip takes a
+command every ~8 clocks (two for the strobe synchronizer), so the host's
+own loop sets the bit-bang rate; the regression runs 1-Wire at overdrive
+speed this way beside fabric programs.
 
 To run a protocol: hold the fabric (reset state), write its configuration
 bytes, write the PE parameters, release the hold, set run, then move data

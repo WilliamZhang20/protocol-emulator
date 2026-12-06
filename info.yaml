@@ -71,7 +71,8 @@ pinout:
   uo[6]: "read data[6] / nibble mode: pad 6 out"
   uo[7]: "read data[7] / nibble mode: pad 7 out"
 
-  # Protocol input and synchronous host command interface
+  # Protocol pads and the synchronous host command interface; the host
+  # can also claim any pad and bit-bang it (command 7, BB_* registers)
   uio[0]: "protocol pad 0"
   uio[1]: "host strobe"
   uio[2]: "host command[0]"

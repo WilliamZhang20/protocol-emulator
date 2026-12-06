@@ -20,6 +20,8 @@
 // ui[3:0] and uo[3:0], and the mesh's pads 4-7 are split pads: pad k reads
 // ui[k] and drives uo[k] (push-pull; high while the mesh does not drive
 // it). Without nibble mode pads 4-7 read high and drive nothing.
+// The host can claim any pad and bit-bang it (host_interface BB_* and
+// command 7); unclaimed pads are the mesh's.
 // =============================================================================
 module tt_um_protocol_emulator (
   input  wire [7:0] ui_in,
@@ -37,6 +39,7 @@ module tt_um_protocol_emulator (
   wire         narrow;
   wire [7:0]   read_data;
   wire [3:0]   read_nibble;
+  wire [7:0]   bb_oe, bb_od, bb_val;      // host bit-banging (host_interface.v)
 
   // host <-> SRAM
   wire        mem_req, mem_we, mem_ready, mem_rvalid;
@@ -67,10 +70,14 @@ module tt_um_protocol_emulator (
   wire [2:0]    param_addr;
   wire [15:0]   param_data;
 
+  // Pads 0-3 on uio 0, 5, 6, 7.
+  wire [7:0]   pins = {narrow ? ui_in[7:4] : 4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
+
   host_interface host(
     .clk(clk), .rst_n(reset_n),
     .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(read_data),
     .narrow(narrow), .read_nibble(read_nibble),
+    .pins(pins), .bb_oe(bb_oe), .bb_od(bb_od), .bb_val(bb_val),
     .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .mem_wdata(mem_wdata),
     .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
     .cfg_we(cfg_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cfg_clear(cfg_clear), .cfg_busy(cfg_busy),
@@ -89,10 +96,12 @@ module tt_um_protocol_emulator (
     .strobe(cfg_strobe), .addr_q(cfg_addr_q), .data_q(cfg_data_q), .latch_rn(cfg_rn),
     .cfg_top(cfg_top));
 
-  // Pads 0-3 on uio 0, 5, 6, 7.
+  // A pad the host claims is driven from its value (push-pull, or open
+  // drain: low for 0, released for 1); the others are the mesh's.
   wire [7:0]   pad_oe, pad_out;
-  wire [7:0]   pins = {narrow ? ui_in[7:4] : 4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
-  wire [3:0]   split_out = ~pad_oe[7:4] | pad_out[7:4];
+  wire [7:0]   chip_oe  = (bb_oe & (~bb_od | ~bb_val)) | (~bb_oe & pad_oe);
+  wire [7:0]   chip_out = (bb_oe & bb_val) | (~bb_oe & pad_out);
+  wire [3:0]   split_out = ~chip_oe[7:4] | chip_out[7:4];
   wire [14:0]  host_valid;
   wire [119:0] host_byte;
 
@@ -112,8 +121,8 @@ module tt_um_protocol_emulator (
     .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 
   assign uo_out  = narrow ? {split_out, read_nibble} : read_data;
-  assign uio_out = {pad_out[3], pad_out[2], pad_out[1], 4'b0, pad_out[0]};
-  assign uio_oe  = {pad_oe[3],  pad_oe[2],  pad_oe[1],  4'b0, pad_oe[0]};
+  assign uio_out = {chip_out[3], chip_out[2], chip_out[1], 4'b0, chip_out[0]};
+  assign uio_oe  = {chip_oe[3],  chip_oe[2],  chip_oe[1],  4'b0, chip_oe[0]};
   wire unused = &{1'b0, host_valid, host_byte};
 endmodule
 `default_nettype wire

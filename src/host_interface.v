@@ -13,7 +13,18 @@
 //   5  clear the sticky flags (seen)
 //   6  nibble: data[3:0] is the high nibble of the next command's data,
 //      and the read view (below) shows read_data[7:4]
-//   7  nothing
+//   7  bit-bang: data = {mask[3:0], value[3:0]}. Each host-claimed pad
+//      k = 0-3 (BB_OE[k]) whose mask bit is set takes value[k]; mask 0
+//      means all four. In the same command read_data takes the chip's
+//      eight pads as they are now (synchronized, pad k on bit k), so one
+//      strobe both sets and samples. In nibble mode the mask is the high
+//      nibble (a command 6 before it), so one strobe sets all claimed pads
+//      0-3 and the read view shows pads 0-3 (a command 6 then shows 4-7).
+//
+// Host bit-banging (R2): a pad the host claims (BB_OE) is driven from
+// BB_VAL, push-pull or open drain (BB_OD), and whatever the mesh would
+// drive on it is ignored; the mesh still reads it. Pads the host does not
+// claim stay with the mesh, unchanged and with no added clock of delay.
 //
 // Nibble mode (CTRL[3], default off): the host link uses data[3:0] only,
 // and the chip's ui[7:4] and uo[7:4] become protocol pins (project.v,
@@ -59,6 +70,11 @@
 //        shifter outside the word network waits there
 //     24/25 receive overrun (read): a byte came while the register was full
 //        (dropped); cleared when the mesh stops
+//     28 BB_OE   pads the host claims, bit k = pad k (reset 0: the mesh's)
+//     29 BB_OD   claimed pad k is open drain (1: driven low for 0,
+//                released for 1) or push-pull (0)
+//     2A BB_VAL  claimed pads' values (pads 4-7 are set only here)
+//     2B PINS    (read) the eight pads now, synchronized
 //     30+c  cell c's received byte (read); the read empties the register
 // =============================================================================
 module host_interface (
@@ -71,6 +87,11 @@ module host_interface (
   output reg  [7:0]   read_data,
   output reg          narrow,           // nibble mode (CTRL[3])
   output wire [3:0]   read_nibble,      // the read view in nibble mode
+  // host bit-banging: the pads as they are, and the host's claim on them
+  input  wire [7:0]   pins,
+  output reg  [7:0]   bb_oe,
+  output reg  [7:0]   bb_od,
+  output reg  [7:0]   bb_val,
   // SRAM, through mesh_soc's host port (mem_ready is combinational)
   output reg          mem_req,
   output reg          mem_we,
@@ -175,6 +196,8 @@ module host_interface (
   wire [15:0] rxf16  = {1'b0, rx_full};
   wire [15:0] rxo16  = {1'b0, rx_over};
   reg  [7:0]  ctl_q;
+  reg  [7:0]  pin_s1, pin_s2;           // the pads, synchronized for the host
+  wire [3:0]  bb_mask = c_data[7:4] == 4'd0 ? 4'hF : c_data[7:4];
   always @(*) begin
     case (reg_a)
       8'h00: ctl_q = {4'b0, narrow, 1'b0, hold, run};
@@ -211,6 +234,10 @@ module host_interface (
       8'h24: ctl_q = rxo16[7:0];
       8'h26: ctl_q = seen72[71:64];
       8'h25: ctl_q = rxo16[15:8];
+      8'h28: ctl_q = bb_oe;
+      8'h29: ctl_q = bb_od;
+      8'h2A: ctl_q = bb_val;
+      8'h2B: ctl_q = pin_s2;
       default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
     endcase
   end
@@ -238,6 +265,11 @@ module host_interface (
       view_hi    <= 0;
       rd_done_s  <= 0;
       wr_done_s  <= 0;
+      pin_s1     <= 8'hFF;
+      pin_s2     <= 8'hFF;
+      bb_oe      <= 0;
+      bb_od      <= 0;
+      bb_val     <= 8'hFF;
       rd_base    <= 0;
       rd_length  <= 0;
       wr_base    <= 0;
@@ -250,6 +282,8 @@ module host_interface (
       s1     <= strobe;
       s2     <= s1;
       s_prev <= s2;
+      pin_s1 <= pins;
+      pin_s2 <= pin_s1;
       // The clock after the parameter value's high byte lands.
       param_we <= ctl_wr && reg_a == 8'h1B;
 
@@ -290,6 +324,10 @@ module host_interface (
             end else if (c_op == 3'd3)
               read_data <= region == 4'd2 ? ctl_q : 8'd0;
           end
+          3'd7: begin
+            bb_val[3:0] <= (bb_val[3:0] & ~bb_mask) | (c_data[3:0] & bb_mask);
+            read_data   <= pin_s2;
+          end
           default: ;
         endcase
       end
@@ -315,6 +353,9 @@ module host_interface (
           8'h19: param_addr       <= c_data[2:0];
           8'h1A: param_data[7:0]  <= c_data;
           8'h1B: param_data[15:8] <= c_data;
+          8'h28: bb_oe            <= c_data;
+          8'h29: bb_od            <= c_data;
+          8'h2A: bb_val           <= c_data;
           default: ;
         endcase
       end
