@@ -20,7 +20,8 @@ Revision C (a third io unit, 11-bit configuration addresses, nibble
 mode) keeps revision A's layout for everything a converted program sets:
 the third unit's bits follow and stay 0, and the selector values of E0
 and E1 are unchanged. --to mesh_3x5_edgeio_c names a converted program
-for it (CFG_BITS covers the third unit).
+for it (CFG_BITS covers the third unit). Revision D (C with timers in
+cells 8 and 11, unconfigured here) has C's layout: --to mesh_3x5_edgeio_d.
 
 Usage: convert.py [--to CONTRACT] OUT_DIR STEM... (STEM = path without .hex)
 """
@@ -179,7 +180,7 @@ def remap_flags(x):
     return x
 
 
-TOP_BITS = {'mesh_3x5_edgeio_a': 448, 'mesh_3x5_edgeio_c': 528}
+TOP_BITS = {'mesh_3x5_edgeio_a': 448, 'mesh_3x5_edgeio_c': 528, 'mesh_3x5_edgeio_d': 528}
 
 
 def main():

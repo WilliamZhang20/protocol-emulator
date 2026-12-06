@@ -6,12 +6,12 @@
 //
 //            col 0      col 1     col 2     col 3     col 4
 //   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
-//   row 1    5 timer   6 crc*    7 shifter 8 -       9 shifter
-//   row 2   10 shifter 11 -      12 timer  13 shifter 14 timer
+//   row 1    5 timer   6 crc*    7 shifter 8 timer+  9 shifter
+//   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
 //
 //   * cell 6 is also the word port: the PE beside the word network.
-//   - cells 8 and 11 are empty (edge-io revision A): their io functions
-//     are io units of edge_io.v, at the edge beside the pins. Revision C
+//   + cells 8 and 11 are timers (edge-io revision D; empty in A and C):
+//     their io functions are io units of edge_io.v, at the edge beside the pins. Revision C
 //     has three units (the third for the split pads 4-7, project.v). Each
 //     unit's four pin events are appended to the cells' source lists
 //     (items E0-E2; E2 only where it keeps the selector width: not in the
@@ -119,8 +119,7 @@ module mesh (
 
   function integer kind(input integer c);
     case (c)
-      8, 11:                kind = NONE;      // the io functions moved to edge_io
-      3, 4, 5, 12, 14:      kind = TIMER;
+      3, 4, 5, 8, 11, 12, 14: kind = TIMER;  // 8, 11: revision D (io in edge_io)
       7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
       default:              kind = LOGIC;     // 0, 1, 2

@@ -50,7 +50,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_c')
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 NARROW = 0x08                   # CTRL[3]: nibble mode

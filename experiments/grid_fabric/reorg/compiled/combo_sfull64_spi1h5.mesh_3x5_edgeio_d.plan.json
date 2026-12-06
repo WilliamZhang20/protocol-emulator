@@ -1,0 +1,174 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [
+  {
+   "check": {
+    "a": {
+     "edge": "changed",
+     "pin": 10
+    },
+    "b": {
+     "a": {
+      "pin": 8
+     },
+     "b": {
+      "const": 0
+     },
+     "op": "=="
+    },
+    "op": "implies"
+   },
+   "line": 51,
+   "name": "SCK only moves while CS is low"
+  }
+ ],
+ "tests": [
+  {
+   "line": 53,
+   "name": "u0_ both ways",
+   "peers": [
+    {
+     "args": {
+      "bit": 64,
+      "bits": 8,
+      "from_chip": {
+       "pin": 11
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 5
+      }
+     },
+     "kind": "serial_device",
+     "line": 54,
+     "name": "u0_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      114,
+      216
+     ],
+     "line": 55,
+     "op": "write",
+     "target": {
+      "stream": "u0_send"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      114,
+      216
+     ],
+     "line": 56,
+     "op": "read",
+     "target": {
+      "peer": "u0_dev"
+     }
+    },
+    {
+     "bytes": [
+      216,
+      114
+     ],
+     "line": 57,
+     "op": "write",
+     "target": {
+      "peer": "u0_dev"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      216,
+      114
+     ],
+     "line": 58,
+     "op": "read",
+     "target": {
+      "stream": "u0_recv"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 61,
+   "name": "exchanges bytes with a mode 1 device",
+   "peers": [
+    {
+     "args": {
+      "cs": {
+       "pin": 8
+      },
+      "miso": {
+       "pin": 4
+      },
+      "mode": 1,
+      "mosi": {
+       "pin": 9
+      },
+      "replies": [
+       1,
+       96
+      ],
+      "sck": {
+       "pin": 10
+      }
+     },
+     "kind": "spi_device",
+     "line": 62,
+     "name": "device"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "args": {
+      "data": [
+       120,
+       79
+      ]
+     },
+     "expect": [
+      1,
+      96
+     ],
+     "function": "transfer",
+     "line": 63,
+     "op": "call"
+    },
+    {
+     "count": 2,
+     "expect": [
+      120,
+      79
+     ],
+     "line": 64,
+     "op": "read",
+     "target": {
+      "peer": "device"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {
+  "u0_tx": 11,
+  "u0_rx": 5,
+  "cs": 8,
+  "sck": 10,
+  "mosi": 9,
+  "miso": 4
+ }
+}
