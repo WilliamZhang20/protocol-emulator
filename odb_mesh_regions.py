@@ -63,6 +63,11 @@ def fixed(inst):
 @click.option("--cell-bits", default=512, type=int)
 @click.option("--margin", default=4.0, type=float, help="channel half-width, um")
 @click.option("--target", default=0.85, type=float, help="outside logic utilization limit (placer accounting)")
+@click.option("--cell-limit", default=0.85, type=float,
+              help="a cell region's logic utilization limit (placer accounting; GPL-0301 at 1.0)")
+@click.option("--charge-gpl-blockages", default=1, type=int,
+              help="1: charge every region the whole GPL blockage area (the placer's accounting seen in run "
+                   "45963905292); 0: charge only a region's own overlap")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -75,7 +80,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -315,7 +320,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
             for k, b in boxes.items()
         }
         avail = {k: max(1.0, boxa[k] - union_area(blockages, b)
-                 - gpl_blockage_area - fixed_overlap[k])
+                 - (gpl_blockage_area if charge_gpl_blockages else union_area(gpl_rects, b))
+                 - fixed_overlap[k])
                  for k, b in boxes.items()}
         util = {k: INFLATE_IN * area[k] / avail[k] for k in boxes}
         # Empty PE slots have no placement group/region below, so their boxes
@@ -327,10 +333,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
         outside = core_area - blocked - gpl_blockage_area - fenced_area - fixed_outside
         return boxes, avail, util, outside, fixed_overlap
 
-    limit = 0.85                                 # a cell region, on the placer's accounting (GPL-0301 at 1.0)
+    limit = cell_limit                           # a cell region, on the placer's accounting (GPL-0301 at 1.0)
     # Seed dimensions from cell demand; exact local blockage overlap is
     # accounted by layout() for each candidate geometry.
-    fixed_share = (fixed_total_area + gpl_blockage_area *
+    fixed_share = (fixed_total_area + gpl_blockage_area * bool(charge_gpl_blockages) *
                    sum(bool(members[k]) for k in range(n))) / max(
                        1, sum(bool(members[k]) for k in range(n)))
     demand = {k: fixed_share + INFLATE_IN * area[k] / limit for k in range(n)}
