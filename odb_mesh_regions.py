@@ -68,6 +68,14 @@ def fixed(inst):
 @click.option("--charge-gpl-blockages", default=1, type=int,
               help="1: charge every region the whole GPL blockage area (the placer's accounting seen in run "
                    "45963905292); 0: charge only a region's own overlap")
+@click.option("--reserve-top", default=0.0, type=float,
+              help="um along the core's top edge left out of the grid, for the logic no cell owns "
+                   "(host interface, configuration store, stream engines)")
+@click.option("--assign", type=click.Choice(["first", "vote"]), default="first",
+              help="first: an instance takes the first cell that reaches it (seed net order, then BFS). "
+                   "vote: an instance on nets of several cells is shared (unconstrained); propagation "
+                   "runs in waves and takes a cell only with --vote-share of the neighbours' votes")
+@click.option("--vote-share", default=0.75, type=float)
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -80,7 +88,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -161,8 +169,60 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 direct_kind[inst.getName()] = kind
                 direct_net[inst.getName()] = net.getName()
                 frontier.append(inst)
-    seeded = len(label)
-    while frontier:
+    if assign == "vote":
+        # Seeds by construction: an instance whose nets name more than one
+        # owner is shared, not the first owner's.
+        owners = collections.defaultdict(set)
+        for net in block.getNets():
+            if net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                continue
+            s_ = seed(net)
+            if s_ is None:
+                continue
+            pins = net.getITerms()
+            if CELL.search(net.getName().replace("\\", "")) and len(pins) > max_fanout:
+                continue
+            for it in pins:
+                if not fixed(it.getInst()):
+                    owners[it.getInst().getName()].add(s_)
+        shared = set()
+        for name, os_ in owners.items():
+            if len(os_) > 1:
+                shared.add(name)
+                label.pop(name, None)
+                direct.discard(name)
+        inst_by_name = {i.getName(): i for i in insts}
+        frontier = collections.deque()
+        seeded = len(label)
+        wave = [inst_by_name[n] for n in label if n in inst_by_name]
+        while wave:
+            votes = collections.defaultdict(collections.Counter)
+            for inst in wave:
+                s_ = label[inst.getName()]
+                for it in inst.getITerms():
+                    net = it.getNet()
+                    if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                        continue
+                    pins = net.getITerms()
+                    if len(pins) > max_fanout:
+                        continue
+                    for other in pins:
+                        o = other.getInst()
+                        if fixed(o) or o.getName() in label or o.getName() in shared:
+                            continue
+                        votes[o.getName()][s_] += 1
+            wave = []
+            for name, c in votes.items():
+                top, k = c.most_common(1)[0]
+                if k >= vote_share * sum(c.values()):
+                    label[name] = top
+                    if name in inst_by_name:
+                        wave.append(inst_by_name[name])
+                else:
+                    shared.add(name)
+        print(f"[INFO] mesh regions: vote assignment: {len(shared)} shared instances left unconstrained")
+    seeded = len(label) if assign != "vote" else seeded
+    while assign != "vote" and frontier:
         inst = frontier.popleft()
         s = label[inst.getName()]
         for it in inst.getITerms():
@@ -302,9 +362,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
           f"cells {sum(area.values()):.0f} um2, outside {free_area:.0f} um2")
 
     def layout(m, cw, rh):
-        ys = [cy1]
+        gy1 = cy1 - reserve_top                  # the grid's top; above it, the reserved strip
+        ys = [gy1]
         for h in rh:
-            ys.append(ys[-1] - (cy1 - cy0) * h / sum(rh))
+            ys.append(ys[-1] - (gy1 - cy0) * h / sum(rh))
         boxes = {}
         for r in range(rows):
             row_widths = cw[r] if row_flex else cw
