@@ -270,12 +270,24 @@ module word_network (
   // A program may learn a value from any selected tap handshake by driving
   // cmp_capture from a fabric signal. This primitive has no protocol state:
   // the program chooses the event, width, mask and subsequent response.
+  // The capture is registered first (cap_q, cap_byte) and learned a clock
+  // later: cmp_capture comes from any fabric local and t_take from the
+  // handshake of a shifter anywhere on the chip, and together they do not
+  // also fit the learned value's enable in one slow-corner cycle (7cda0c3:
+  // -0.84 ns). The learned value is in place two clocks after the
+  // captured word's handshake, before the tap's next word.
+  reg       cap_q;
+  reg [7:0] cap_byte;
+  always @(posedge clk) begin
+    cap_q    <= rst_n && cmp_dynamic && cmp_capture && t_take;
+    cap_byte <= sd[tap_sel][7:0];
+  end
   always @(posedge clk) begin
     if (!rst_n) begin
       learned_cmp_value <= 16'd0;
       learned_cmp_valid <= 1'b0;
-    end else if (cmp_dynamic && cmp_capture && t_take) begin
-      learned_cmp_value <= {8'd0, sd[tap_sel][7:0]};
+    end else if (cap_q) begin
+      learned_cmp_value <= {8'd0, cap_byte};
       learned_cmp_valid <= 1'b1;
     end
   end

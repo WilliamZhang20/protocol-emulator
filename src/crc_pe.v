@@ -70,6 +70,7 @@ module crc_pe (
   reg [11:0] gate_cfg;
   reg [31:0] crc;
   reg        ok_r;
+  reg        out_r;
 
   // The width mask and top-bit select depend only on the shape register, so
   // they are registered alongside it rather than decoded every cycle.
@@ -140,8 +141,25 @@ module crc_pe (
   // second 32-bit fold).
   wire        folded_next0 = add_next[0] ^ carry_next;
 
+  // ---- next state (the registers below load exactly these)
+  wire [31:0] crc_d   = additive   ? add_next :
+                        init_now   ? (shape[5] ? mask : 32'd0) :
+                        absorb_now ? (shifted ^ (feedback ? poly : 32'd0)) & mask :
+                        emit_now   ? shifted & mask :
+                                     crc;
+  wire        carry_d = additive && carry_next;
+  // ... and the mode and top bit after a shape write at this edge
+  wire        additive_d = shape_we ? cfg_data[8] : additive;
+  wire [31:0] top_d      = 32'd1 << width_next;
+
   // ---- outputs
-  assign out      = additive ? !folded[0] : !msb;
+  // `out` is registered: out_r loads what `additive ? !folded[0] : !msb`
+  // will be after this edge (folded[0] = crc[0] ^ carry: mask[0] is always
+  // set), so it equals that combinational function of the state on every
+  // cycle, while the local it drives starts at a flop instead of the CRC
+  // state and mode registers (the slow-corner setup paths through
+  // cells[6] local 1, 55caa67).
+  assign out      = out_r;
   assign tail_out = !linked  ? out :
                     additive ? !folded_next0 : !next_msb;
   assign ok       = ok_r;
@@ -176,27 +194,26 @@ module crc_pe (
       ok_r <= (((additive ? folded : crc) ^ check) & mask) == 32'd0;
   end
 
+  always @(posedge clk)
+    if (!rst_n) out_r <= 1'b1;                  // crc 0, not additive: !msb
+    else        out_r <= additive_d ? !(crc_d[0] ^ carry_d) : !(|(crc_d & top_d));
+
   always @(posedge clk) begin
     if (!rst_n) begin
       crc     <= 32'd0;
       carry   <= 1'b0;
       bit_pos <= 5'd0;
     end else if (additive) begin
-      crc   <= add_next;
-      carry <= carry_next;
+      crc   <= crc_d;
+      carry <= carry_d;
       if (init_now)
         bit_pos <= 5'd0;
       else if (absorb_now)
         bit_pos <= word_last ? 5'd0 : bit_pos + 5'd1;
     end else begin
-      carry   <= 1'b0;
+      carry   <= carry_d;                     // 0
       bit_pos <= 5'd0;
-      if (init_now)
-        crc <= shape[5] ? mask : 32'd0;
-      else if (absorb_now)
-        crc <= (shifted ^ (feedback ? poly : 32'd0)) & mask;
-      else if (emit_now)
-        crc <= shifted & mask;
+      crc     <= crc_d;
     end
   end
 endmodule
