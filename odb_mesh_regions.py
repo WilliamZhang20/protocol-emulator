@@ -76,6 +76,18 @@ def fixed(inst):
                    "vote: an instance on nets of several cells is shared (unconstrained); propagation "
                    "runs in waves and takes a cell only with --vote-share of the neighbours' votes")
 @click.option("--vote-share", default=0.75, type=float)
+@click.option("--clusters-out", default="",
+              help="write one OpenROAD placement_cluster command per cell to this Tcl file and create "
+                   "no regions (soft grouping for global placement instead of fences)")
+@click.option("--cluster-size", default=0, type=int,
+              help="with --clusters-out: split each cell into connected chunks of at most this many "
+                   "instances (0: one cluster per cell)")
+@click.option("--seed", default=0, type=int,
+              help="1: create no regions; give every assigned instance a start position inside its "
+                   "cell's slot of a uniform grid (jittered), and every other instance the mean of its "
+                   "seeded neighbours, for global placement without initial placement")
+@click.option("--seed-spread", default=0.8, type=float,
+              help="fraction of its slot (centred) a seeded instance may start in")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -88,7 +100,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -255,6 +267,94 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 direct_area_by_kind[s][direct_kind[inst.getName()]] += inst_area
                 direct_area_by_net[s][direct_net[inst.getName()]] += inst_area
             members[s].append(inst)
+    if seed:
+        rng = random.Random(20261206)
+        core = block.getCoreArea()
+        cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
+        sw, sh = (cx1 - cx0) / cols, (cy1 - cy0) / rows
+        pos = {}
+        for cell in range(n):
+            r, c = divmod(cell, cols)
+            x0, y1 = cx0 + c * sw, cy1 - r * sh
+            for inst in members[cell]:
+                lo, hi = 0.5 - seed_spread / 2, 0.5 + seed_spread / 2
+                pos[inst.getName()] = (x0 + rng.uniform(lo, hi) * sw, y1 - rng.uniform(lo, hi) * sh)
+        # Unassigned logic: the mean of its seeded neighbours, a few passes
+        # outward; whatever no pass reaches starts at the core centre.
+        rest = [i for i in insts if i.getName() not in pos]
+        for _ in range(4):
+            new = {}
+            for inst in rest:
+                if inst.getName() in pos:
+                    continue
+                xs = []
+                for it in inst.getITerms():
+                    net = it.getNet()
+                    if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                        continue
+                    pins = net.getITerms()
+                    if len(pins) > max_fanout:
+                        continue
+                    xs += [pos[o.getInst().getName()] for o in pins if o.getInst().getName() in pos]
+                if xs:
+                    new[inst.getName()] = (sum(x for x, _ in xs) / len(xs) + rng.uniform(-5, 5),
+                                           sum(y for _, y in xs) / len(xs) + rng.uniform(-5, 5))
+            pos.update(new)
+        centre = ((cx0 + cx1) / 2, (cy0 + cy1) / 2)
+        placed = 0
+        for inst in insts:
+            x, y = pos.get(inst.getName(), (centre[0] + rng.uniform(-50, 50), centre[1] + rng.uniform(-50, 50)))
+            x = min(max(x, cx0), cx1 - inst.getMaster().getWidth() / dbu)
+            y = min(max(y, cy0), cy1 - inst.getMaster().getHeight() / dbu)
+            inst.setLocation(int(x * dbu), int(y * dbu))
+            inst.setPlacementStatus("PLACED")
+            placed += 1
+        print(f"[INFO] mesh regions: seeded {placed} instances ({sum(len(members[c]) for c in range(n))} in "
+              f"cell slots, {len(pos) - sum(len(members[c]) for c in range(n))} by neighbours); no regions created")
+        return
+    if clusters_out:
+        def tcl_name(name):
+            return "{" + name + "}"
+        def chunks(cell):
+            """Connected chunks of a cell's instances (BFS over the cell's
+            low-fanout nets), each at most cluster_size instances."""
+            if cluster_size <= 0:
+                return [members[cell]]
+            mine = {i.getName() for i in members[cell]}
+            seen, out = set(), []
+            for start in members[cell]:
+                if start.getName() in seen:
+                    continue
+                seen.add(start.getName())
+                chunk, queue = [start], collections.deque([start])
+                while queue and len(chunk) < cluster_size:
+                    inst = queue.popleft()
+                    for it in inst.getITerms():
+                        net = it.getNet()
+                        if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                            continue
+                        pins = net.getITerms()
+                        if len(pins) > max_fanout:
+                            continue
+                        for other in pins:
+                            o = other.getInst()
+                            if o.getName() in mine and o.getName() not in seen and len(chunk) < cluster_size:
+                                seen.add(o.getName())
+                                chunk.append(o)
+                                queue.append(o)
+                out.append(chunk)
+            return [c for c in out if len(c) > 1]
+        made = covered = 0
+        with open(clusters_out, "w") as f:
+            f.write("# placement clusters per mesh cell (odb_mesh_regions.py --clusters-out)\n")
+            for cell in range(n):
+                for chunk in chunks(cell):
+                    f.write("placement_cluster [list " + " ".join(tcl_name(i.getName()) for i in chunk) + "]\n")
+                    made += 1
+                    covered += len(chunk)
+        print(f"[INFO] mesh regions: {made} placement clusters (size limit {cluster_size or 'none'}) written to "
+              f"{clusters_out} ({covered} instances); no regions created")
+        return
     free = sum(1 for i in insts if not isinstance(label.get(i.getName()), int))
     total = sum(m.getWidth() * m.getHeight() for m in (i.getMaster() for i in insts)) / dbu / dbu
     print(f"[INFO] mesh regions: {len(insts)} movable instances, {seeded} seeded, "
