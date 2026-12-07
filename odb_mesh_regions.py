@@ -88,6 +88,8 @@ def fixed(inst):
                    "seeded neighbours, for global placement without initial placement")
 @click.option("--seed-spread", default=0.8, type=float,
               help="fraction of its slot (centred) a seeded instance may start in")
+@click.option("--seed-area-slots", default=0, type=int,
+              help="1: seed slots sized by cell area (row heights by row area, widths by cell area)")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -100,7 +102,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, seed_area_slots, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -273,9 +275,22 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
         sw, sh = (cx1 - cx0) / cols, (cy1 - cy0) / rows
         pos = {}
+        # Slot boxes: uniform, or sized by area (a minimum share keeps
+        # near-empty cells from vanishing).
+        cell_area = [max(area[k], 0.25 * sum(area.values()) / n) for k in range(n)]
+        slot = {}
+        y_top = cy1
+        for r in range(rows):
+            row_cells = [r * cols + c for c in range(cols)]
+            h = sh if not seed_area_slots else (cy1 - cy0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
+            x = cx0
+            for k in row_cells:
+                w = sw if not seed_area_slots else (cx1 - cx0) * cell_area[k] / sum(cell_area[j] for j in row_cells)
+                slot[k] = (x, y_top, w, h)
+                x += w
+            y_top -= h
         for cell in range(n):
-            r, c = divmod(cell, cols)
-            x0, y1 = cx0 + c * sw, cy1 - r * sh
+            x0, y1, sw, sh = slot[cell]
             for inst in members[cell]:
                 lo, hi = 0.5 - seed_spread / 2, 0.5 + seed_spread / 2
                 pos[inst.getName()] = (x0 + rng.uniform(lo, hi) * sw, y1 - rng.uniform(lo, hi) * sh)
