@@ -1,6 +1,6 @@
 import random, collections, decode as D, route2x2 as R
 from pathlib import Path
-root = Path('/home/wzhang20/Documents/pe-edgeio-c/experiments/grid_fabric/reorg')
+root = Path(__file__).resolve().parents[1] / 'grid_fabric/reorg'
 stems = [str(p)[:-4] for d in ('compiled','compiled_nibble') for p in (root/d).glob('usb.mesh_3x5_edgeio_d.hex')]
 kinds = collections.defaultdict(list)
 for c in range(15): kinds[D.KIND[c]].append(c)

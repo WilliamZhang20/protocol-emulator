@@ -1,18 +1,27 @@
 # Switches at grid intersections, strict 2 x 2: assessment (2026-12-07)
 
-The proposal: a configurable switch R at every grid intersection, each PE (A)
-in the cell between four switches. A PE connects **only** to its four corner
-switches: it has no direct path to any neighbour PE. Switches connect to
-their neighbouring switches, so every signal between PEs crosses at least
-one switch.
+The proposal keeps today's 8 switch positions: the interior intersections of
+the 3 x 5 grid, where the 2 x 2 windows are. The changes are:
+
+- a PE connects **only** to the switches at its own corners: corner PEs 1,
+  edge PEs 2, PEs 6-8 four. There is no direct path to a neighbour PE;
+- switches link to their neighbouring switches.
 
 ```
-R──────R──────R──────R──────R──────R
-│ \  / │ \  / │ \  / │ \  / │ \  / │
-│  A   │  A   │  A   │  A   │  A   │      3 x 5 PEs -> 4 x 6 = 24 switches
-│ /  \ │ /  \ │ /  \ │ /  \ │ /  \ │
-R──────R──────R──────R──────R──────R
+  A ──── A ──── A ──── A ──── A
+  │  \ / │  \ / │  \ / │  \ / │
+  │   R──┼───R──┼───R──┼───R  │        8 switches (R) at the interior
+  │  / \ │  / \ │  / \ │  / \ │        intersections, linked E/W and N/S;
+  A ──── A ──── A ──── A ──── A        each PE (A) wired only to the R's
+  │  \ / │  \ / │  \ / │  \ / │        at its corners
+  │   R──┼───R──┼───R──┼───R  │
+  │  / \ │  / \ │  / \ │  / \ │
+  A ──── A ──── A ──── A ──── A
 ```
+
+(The lines between the A's are only the grid; PEs have no links to each other.)
+A 24-switch version, with switches on the boundary too, is assessed at the
+end for comparison.
 
 ## How routing works today (exp/edge-io-c, mesh.v): a 3 x 3 neighbourhood
 
@@ -29,7 +38,48 @@ R──────R──────R──────R──────R─
 - Edge io pin events are in every sink's list; the edge io pad sinks select
   from all 60 grid locals.
 
-## The strict 2 x 2 model
+## 8 switches: results
+
+Model (experiments/switch_grid/switch8.py):
+
+- Each switch drives T_h tracks on each horizontal link and T_v on each
+  vertical link.
+- Turns go X then Y only, with no U-turns, so the track graph is acyclic.
+- Each switch has P PE-facing outputs, read only by its own PEs. Their
+  inputs are the PEs' locals and every arriving track.
+- Sinks read every output of their switches. Edge io events stay direct.
+
+Nets are routed with negotiated congestion at today's placement. Area uses
+the same mux model as below (today's fabric = 67k µm²).
+
+| T_h | T_v | P | Routes | Max hops | Routing area | vs today |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 2 | 74/82 | 4 | 48k | -29% |
+| 1 | 1 | 4 | 76/82 | 4 | 59k | -13% |
+| 2 | 1 | 3 | 80/82 | 4 | 62k | -8% |
+| 2 | 1 | 4 | 80/82 | 4 | 67k | 0% |
+| **2** | **2** | **4** | **80/82; 82/82 with usb re-placed** | **4** | **73k** | **+9%** |
+| 3 | 2 | 4 | 81/82; 82/82 with usb re-placed | 4 | 82k | +23% |
+
+usb is the one program that does not route at its window-fabric placement:
+
+- 15 nets among cells 0-8 cross the top row.
+- Corner logic cell 0 has a single switch.
+- At T_h = 2, T_v = 2, P = 4 it routes after a same-kind re-placement of
+  its timers and shifters (experiments/switch_grid/usb8.py: trial 22 and 17
+  of 150). The 2-1-3 variant does not route it with any of 150.
+- The permutation ignores the word-port and shifter-link constraints, so a
+  compiler placer has to confirm the result.
+
+The recommended point is **T_h = 2, T_v = 2, P = 4**:
+
+- 28 track muxes plus 32 PE-facing outputs;
+- sink muxes of 22-54 inputs, 6 bits, as today;
+- +6k µm² of routing, under 1% of the die;
+- every program routes with at most 4 track hops, provided placement is
+  routing-aware.
+
+## The 24-switch model (switches on the boundary too)
 
 - 24 switches. A switch sees only the locals of the up-to-4 PEs around it.
 - Each switch drives directional tracks E/W/N/S to its neighbour switches
@@ -122,11 +172,14 @@ Configuration:
 
 ## Recommendation
 
-The strict 2 x 2 grid is viable at T_h = 2, T_v = 1:
+The 8-switch strict 2 x 2 fabric is viable at T_h = 2, T_v = 2, P = 4:
 
-- every compiled program routes at today's placement;
-- the routing area is +23% (about +2.4% of the die);
+- every compiled program routes (usb only after re-placement);
+- the routing area is +9% (under 1% of the die);
 - no combinational loops by construction.
+
+The 24-switch grid needs T_h = 2 to route usb at all and costs +23%; the
+boundary switches mostly add reach no program uses.
 
 Next step: implement it as a selectable mesh variant (`ROUTING` parameter,
 the window fabric stays the default) with the translator. Then run the

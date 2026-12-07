@@ -116,7 +116,7 @@ def depth(tree, src):
     return best
 
 if __name__ == '__main__':
-    root = Path('/home/wzhang20/Documents/pe-edgeio-c/experiments/grid_fabric/reorg')
+    root = Path(__file__).resolve().parents[1] / 'grid_fabric/reorg'
     stems = sorted(str(p)[:-4] for d in ('compiled', 'compiled_nibble') for p in (root / d).glob('*.mesh_3x5_edgeio_d.hex'))
     out = {}
     for T in (1, 2, 3):
