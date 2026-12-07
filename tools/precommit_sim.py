@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
 REORG = ROOT / 'experiments/grid_fabric/reorg'
 DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') else \
-    [REORG / 'compiled', REORG / 'compiled_nibble']
+    [REORG / 'compiled_sw', REORG / 'compiled_nibble_sw']
 
 
 def contract():

@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
+// exp/switch-grid: the switch grid is this branch's fabric; define
+// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
+`ifndef WINDOW_FABRIC
+`define SWITCH_GRID
+`endif
 // =============================================================================
 // tt_um_protocol_emulator: the chip top.
 //
@@ -52,7 +57,11 @@ module tt_um_protocol_emulator (
   wire          cfg_strobe, cfg_rn;      // the store's staged write, to the tiles
   wire [10:0]   cfg_addr_q;
   wire [7:0]    cfg_data_q;
+`ifdef SWITCH_GRID
+  wire [1167:0] cfg_top;
+`else
   wire [527:0]  cfg_top;
+`endif
   // host <-> mesh
   wire          mesh_hold, run_req, ready;
   wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;

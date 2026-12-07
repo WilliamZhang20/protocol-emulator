@@ -1,4 +1,9 @@
 `default_nettype none
+// exp/switch-grid: the switch grid is this branch's fabric; define
+// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
+`ifndef WINDOW_FABRIC
+`define SWITCH_GRID
+`endif
 // =============================================================================
 // mesh: the chip's fabric of 15 processing elements (PEs).
 //
@@ -92,7 +97,11 @@ module mesh (
   input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
+`ifdef SWITCH_GRID
+  input  wire [1167:0] cfg_top,         // vector bits [7680, 8848): + switches
+`else
   input  wire [527:0]  cfg_top,         // vector bits [7680, 8208)
+`endif
   input  wire [7:0]    pins,            // pad levels
   output reg  [7:0]    pad_oe,
   output reg  [7:0]    pad_out,
@@ -200,6 +209,74 @@ module mesh (
     sink_bits = 2 + sink_count(c) > 32 ? 6 : 5;
   endfunction
 
+`ifdef SWITCH_GRID
+  // ----------------------------------------------- switch grid (variant)
+  // SWITCH_GRID replaces the windows' direct 3 x 3 reach and window wires
+  // with 8 switches at the same interior intersections (switch g = window
+  // g). A PE connects only to the switches at its corners; switches link to
+  // their neighbours, 3 tracks each way on a horizontal link and 2 on a
+  // vertical one. As in an FPGA, each switch is a switch block (its track
+  // muxes) and a connection block (6 PE-output muxes); a PE sink reads only
+  // the connection-block outputs of its corner switches (and the edge io
+  // events). Switch g drives 16 output slots, 5 configuration bits each at
+  // cfg_top [528 + 80g + 5s):
+  //   s 0-2   E tracks to switch g + 1      (columns 0-2)
+  //   s 3-5   W tracks to switch g - 1      (columns 1-3)
+  //   s 6-7   N tracks to switch g - 4      (row 1)
+  //   s 8-9   S tracks to switch g + 4      (row 0)
+  //   s 10-15 connection-block outputs, read by the switch's own PEs only
+  // Selector v: 0 none; 1-16 local v - 1 of the switch's cells (as a window
+  // wire: v - 1 = 4m + k, cell m ascending); v >= 17 an arriving track:
+  //   17-19 E tracks from switch g - 1, 20-22 W tracks from switch g + 1
+  //         (E/W slots: only their own direction; N/S and CB slots: both)
+  //   23-24 CB slots only: the vertical tracks arriving (row 0: N from
+  //         g + 4; row 1: S from g - 4)
+  // Tracks run straight or turn from E/W to N/S, never back, and CB slots
+  // feed no switch: no configuration closes a combinational loop.
+  // A sink's list: the CB outputs of each of its cell's switches, in
+  // ascending switch and slot order, then E0, E1, E2.
+  function slot_exists(input integer g, input integer s);
+    slot_exists = s >= 16 ? 1'b0 :
+                  s >= 10 ? 1'b1 :
+                  s < 3   ? (g % 4) < 3 :
+                  s < 6   ? (g % 4) > 0 :
+                  s < 8   ? (g / 4) == 1 : (g / 4) == 0;
+  endfunction
+  function cell_has(input integer c, input integer g);           // switch g at a corner of cell c
+    integer m;
+    begin
+      cell_has = 1'b0;
+      for (m = 0; m < 4; m = m + 1)
+        if (win_cell(g, m) == c) cell_has = 1'b1;
+    end
+  endfunction
+  // Entry n of cell c's list: 256 + 16g + s for slot s of switch g,
+  // 4x + k for local k of edge io unit x - 15, -1 past the end.
+  function integer sw_entry(input integer c, input integer n);
+    integer g, s, i;
+    begin
+      sw_entry = -1;
+      i = 0;
+      for (g = 0; g < 8; g = g + 1)
+        for (s = 10; s < 16; s = s + 1)
+          if (cell_has(c, g)) begin
+            if (i == n) sw_entry = 256 + 16 * g + s;
+            i = i + 1;
+          end
+      if (n >= i && n < i + 4 * EDGE) sw_entry = 4 * 15 + (n - i);
+    end
+  endfunction
+  function integer sw_bits(input integer c);
+    integer n, count;
+    begin
+      count = 0;
+      for (n = 0; n < 60; n = n + 1)
+        if (sw_entry(c, n) >= 0) count = n + 1;
+      sw_bits = 2 + count > 32 ? 6 : 5;
+    end
+  endfunction
+`endif
+
   // --------------------------------------------------------- load and run
   // The PEs take their settings over the first eight clocks after reset;
   // `ready` then rises and the fabric runs while run_req is high.
@@ -219,6 +296,9 @@ module mesh (
   // ---------------------------------------------------------- shared nets
   wire [3:0]   local_out [0:N+EDGE-1];      // cells, then the edge io units
   wire [31:0]  window_wire;
+`ifdef SWITCH_GRID
+  wire [127:0] sw_out;                       // slot s of switch g at 16g + s
+`endif
   wire         gate_open;                    // the word port's gate sink
 
   // Shifter FIFO handshakes and the CRC <-> shifter link.
@@ -246,7 +326,11 @@ module mesh (
     localparam COL  = c % COLS;
     localparam EAST = COL < COLS-1 ? c + 1 : c;      // neighbours (itself at an edge)
     localparam WEST = COL > 0      ? c - 1 : c;
+`ifdef SWITCH_GRID
+    localparam [0:0] NARROW = sw_bits(c) == 5;
+`else
     localparam [0:0] NARROW = sink_bits(c) == 5;
+`endif
     localparam [3:0] C4 = c;
 
     wire cfg_sel    = cfg_addr[10:6] == {1'b0, C4};
@@ -256,8 +340,13 @@ module mesh (
     // windows or a window wire entering one of them (sink_items).
     wire [59:0] source;
     for (n = 0; n < 60; n = n + 1) begin: src
+`ifdef SWITCH_GRID
+      localparam integer ENTRY = sw_entry(c, n);
+      if (ENTRY >= 256)    begin: w assign source[n] = sw_out[ENTRY-256]; end
+`else
       localparam integer ENTRY = sink_entry(c, n);
       if (ENTRY >= 128)    begin: w assign source[n] = window_wire[ENTRY-128]; end
+`endif
       else if (ENTRY >= 0) begin: l assign source[n] = local_out[ENTRY/4][ENTRY%4]; end
       else                 begin: z assign source[n] = 1'b0; end
     end
@@ -367,6 +456,41 @@ module mesh (
       assign window_wire[4*h+k] = v != 5'd0 && v <= 5'd16 ? locals[i] : 1'b0;
     end
   end endgenerate
+
+`ifdef SWITCH_GRID
+  // ------------------------------------------------- switches (variant)
+  // The window wires above are unconfigured here (cfg_top [128, 288) holds
+  // no latches) and nothing reads them; see the switch grid note above.
+  genvar sg, ss;
+  generate for (sg = 0; sg < 8; sg = sg + 1) begin: switch_
+    localparam ROW = sg / 4, COL = sg % 4;
+    wire [15:0] locals;
+    for (m = 0; m < 4; m = m + 1) begin: member
+      assign locals[4*m +: 4] = local_out[win_cell(sg, m)];
+    end
+    wire [2:0] e_in, w_in;            // E tracks from the west, W from the east
+    wire [1:0] v_in;                  // vertical tracks arriving
+    if (COL > 0) begin: from_w assign e_in = sw_out[16*(sg-1) + 0 +: 3]; end
+    else         begin: no_w   assign e_in = 3'b000; end
+    if (COL < 3) begin: from_e assign w_in = sw_out[16*(sg+1) + 3 +: 3]; end
+    else         begin: no_e   assign w_in = 3'b000; end
+    if (ROW == 0) begin: from_s assign v_in = sw_out[16*(sg+4) + 6 +: 2]; end
+    else          begin: from_n assign v_in = sw_out[16*(sg-4) + 8 +: 2]; end
+    for (ss = 0; ss < 16; ss = ss + 1) begin: slot
+      if (slot_exists(sg, ss)) begin: on
+        wire [4:0]  v = cfg_top[528 + 80*sg + 5*ss +: 5];
+        wire [7:0]  arrive = ss < 3  ? {5'd0, e_in} :
+                             ss < 6  ? {2'd0, w_in, 3'd0} :
+                             ss < 10 ? {2'd0, w_in, e_in} :
+                                       {v_in, w_in, e_in};
+        wire [24:0] in = {arrive, locals, 1'b0};
+        assign sw_out[16*sg + ss] = v <= 5'd24 ? in[v] : 1'b0;
+      end else begin: off
+        assign sw_out[16*sg + ss] = 1'b0;
+      end
+    end
+  end endgenerate
+`endif
 
   // ------------------------------------------------------- edge io units
   // The io functions at the edge (edge_io.v): configuration in cfg_top

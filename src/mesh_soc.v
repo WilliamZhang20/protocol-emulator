@@ -1,4 +1,9 @@
 `default_nettype none
+// exp/switch-grid: the switch grid is this branch's fabric; define
+// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
+`ifndef WINDOW_FABRIC
+`define SWITCH_GRID
+`endif
 // =============================================================================
 // mesh_soc: the mesh with its SRAM streams.
 //
@@ -41,7 +46,11 @@ module mesh_soc (
   input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
+`ifdef SWITCH_GRID
+  input  wire [1167:0] cfg_top,
+`else
   input  wire [527:0]  cfg_top,
+`endif
   input  wire [7:0]    pins,
   output wire [7:0]    pad_oe,
   output wire [7:0]    pad_out,

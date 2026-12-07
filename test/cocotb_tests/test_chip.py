@@ -25,7 +25,7 @@ from cocotb_tests.test_compiled import Failure
 from cocotb_tests.test_mesh_compiled import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled'))
+COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled_sw'))
 
 
 def pe_held_cells():
@@ -51,7 +51,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d')
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 NARROW = 0x08                   # CTRL[3]: nibble mode

@@ -29,6 +29,15 @@ VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilo
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 endif
 
+# The switch grid (mesh.v SWITCH_GRID) is this branch's fabric, run on the
+# programs translated by experiments/switch_grid/translate.py.
+# WINDOW_FABRIC=1: the window fabric instead, in its own build directory
+# (CHIP_CONTRACT=mesh_3x5_edgeio_d CHIP_COMPILED=.../reorg/compiled).
+ifeq ($(WINDOW_FABRIC),1)
+COMPILE_ARGS += -DWINDOW_FABRIC
+SIM_BUILD := $(SIM_BUILD)_win
+endif
+
 VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPSG13_1P_1024x8_c2_bm_bist.v
 COMPILE_ARGS += -I$(SRC_DIR)
 VERILOG_SOURCES += $(CURDIR)/tb.v

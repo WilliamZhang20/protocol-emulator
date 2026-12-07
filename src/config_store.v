@@ -1,4 +1,9 @@
 `default_nettype none
+// exp/switch-grid: the switch grid is this branch's fabric; define
+// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
+`ifndef WINDOW_FABRIC
+`define SWITCH_GRID
+`endif
 // =============================================================================
 // config_store: the configuration store's write path.
 //
@@ -40,16 +45,34 @@ module config_store (
   output reg  [7:0]   data_q,
   output wire         latch_rn,
   // the bits held here
+`ifdef SWITCH_GRID
+  output wire [1167:0] cfg_top          // + the switches at [528, 1168) (mesh.v)
+`else
   output wire [527:0] cfg_top
+`endif
 );
   localparam TOP_BYTE = 960;                 // vector bit 7680
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
   // [288, 528): the edge io units, 80 bits each, of which [76, 80) unused.
+  function sw_slot(input integer g, input integer s);   // mesh.v slot_exists
+    sw_slot = s >= 16 ? 1'b0 : s >= 10 ? 1'b1 : s < 3 ? (g % 4) < 3 :
+              s < 6 ? (g % 4) > 0 : s < 8 ? (g / 4) == 1 : (g / 4) == 0;
+  endfunction
+`ifdef SWITCH_GRID
+  // [128, 288): the window wires, unused with the switch grid;
+  // [528, 1168): switch g's slot s at 528 + 80g + 5s
+  function used(input integer i);
+    used = i >= 528 ? sw_slot((i - 528) / 80, ((i - 528) % 80) / 5) :
+           i >= 288 ? (i - 288) % 80 < 76 :
+           i >= 128 ? 1'b0 : i < 117 || (i >= 117 && i <= 122) || i == 127;
+  endfunction
+`else
   function used(input integer i);
     used = i >= 288 ? (i - 288) % 80 < 76 :
            i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
   endfunction
+`endif
   function byte_used(input integer b);
     integer j;
     begin
@@ -91,7 +114,12 @@ module config_store (
   assign latch_rn = rst_n && !clear_q;
 
   genvar b, j;
-  generate for (b = 0; b < 66; b = b + 1) begin: byte_
+`ifdef SWITCH_GRID
+  localparam TOP_BYTES = 146;
+`else
+  localparam TOP_BYTES = 66;
+`endif
+  generate for (b = 0; b < TOP_BYTES; b = b + 1) begin: byte_
     localparam USED = byte_used(b);              // constant: evaluated at elaboration
     localparam [10:0] ADDR = TOP_BYTE + b;
     wire en = USED && strobe && addr_q == ADDR;

@@ -1,0 +1,29 @@
+{
+ "contract": "mesh_3x5_edgeio_d_sw",
+ "params": {
+  "ROWS": 3,
+  "COLS": 5,
+  "WORD_PORT": 6,
+  "KINDS": "30'd426358101",
+  "CTX4": "15'd0",
+  "LOGIC": "15'd7",
+  "ACTOR": 2,
+  "GROUP": 2,
+  "GT": 2,
+  "GSPLIT": 1,
+  "GCELLS": "128'd315820737012406088945624054412624356624",
+  "GNG": 8,
+  "CFG_BITS": 8208
+ },
+ "streams": {
+  "recv0": {
+   "port": "writer"
+  },
+  "recv1": {
+   "port": "host",
+   "cell": 13
+  }
+ },
+ "clock_hz": 50000000,
+ "narrow": true
+}
