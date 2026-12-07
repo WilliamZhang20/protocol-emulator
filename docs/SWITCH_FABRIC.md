@@ -8,18 +8,17 @@ the 3 x 5 grid, where the 2 x 2 windows are. The changes are:
 - switches link to their neighbouring switches.
 
 ```
-  A ──── A ──── A ──── A ──── A
-  │  \ / │  \ / │  \ / │  \ / │
-  │   R──┼───R──┼───R──┼───R  │        8 switches (R) at the interior
-  │  / \ │  / \ │  / \ │  / \ │        intersections, linked E/W and N/S;
-  A ──── A ──── A ──── A ──── A        each PE (A) wired only to the R's
-  │  \ / │  \ / │  \ / │  \ / │        at its corners
-  │   R──┼───R──┼───R──┼───R  │
-  │  / \ │  / \ │  / \ │  / \ │
-  A ──── A ──── A ──── A ──── A
+A       A       A       A       A      A = PE, R = switch (8, at the interior
+  \   /   \   /   \   /   \   /        intersections). R──R and R│R are
+    R ───── R ───── R ───── R          switch-to-switch links (horizontal and
+  / │ \   / │ \   / │ \   / │ \        vertical); each A is wired only to the
+A   │   A   │   A   │   A   │   A      R's at its corners (the diagonals).
+  \ │ /   \ │ /   \ │ /   \ │ /        No PE-to-PE link in any direction.
+    R ───── R ───── R ───── R
+  /   \   /   \   /   \   /   \
+A       A       A       A       A
 ```
 
-(The lines between the A's are only the grid; PEs have no links to each other.)
 A 24-switch version, with switches on the boundary too, is assessed at the
 end for comparison.
 
