@@ -120,8 +120,10 @@ module mesh_soc (
   wire [7:0]  rd_byte;
   wire [1:0]  rd_queued, rd_outstanding;
   // the register slice below (reader -> word network)
-  reg       sk_valid, sk_full;          // output slot, skid slot
-  reg [8:0] sk_data, sk_skid;
+  reg [8:0] sk_buf0, sk_buf1;          // two entries
+  reg       sk_wp, sk_rp;               // write and read pointers
+  reg [1:0] sk_count;                   // entries held (0-2)
+  wire      sk_full = sk_count[1];
   wire      rd_push = rd_valid && !sk_full;   // the reader's consume
   stream_reader #(.DEPTH(2)) reader(
     .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd_start), .base(rd_base), .length(rd_length),
@@ -136,36 +138,41 @@ module mesh_soc (
     else if (rd_push && rd_left != 0) rd_left <= rd_left - 11'd1;
 
   // Register slice between the reader and the word network: a two-entry
-  // skid buffer, so the word network sees the reader's bytes from flops
+  // FIFO, so the word network sees the reader's bytes from flops
   // (m_rd_valid, m_rd_data) and the reader's consume is a flop's output
   // (!sk_full), at one byte per clock. Without it the reader's state ran
   // through the word port's `avail` local and a shifter's handshake back
   // into the reader in one cycle (7cda0c3: -1.86 ns at the slow corner).
   // The first byte of a region reaches the network a clock later; the
   // reader prefetches, so a stream's later bytes are not delayed.
-  wire      sk_pop  = sk_valid && m_rd_ready;
-  wire [8:0] rd_word = {rd_left == 11'd1, rd_byte};
+  //
+  // The word network's take (m_rd_ready) can be a long configured path
+  // (an actor output through a window switch and a shifter's handshake);
+  // a pop therefore moves only the read pointer and the count. The data
+  // registers are written on a push alone, so no data bit waits for the
+  // take (exp/edge-io-c 18cbe4b: -0.49 ns at the slow corner on the
+  // earlier output-slot/skid-slot form, whose 18 data flops all did).
+  wire       sk_valid = sk_count != 2'd0;
+  wire       sk_pop   = sk_valid && m_rd_ready;
+  wire [8:0] rd_word  = {rd_left == 11'd1, rd_byte};
   always @(posedge clk)
     if (!rst_n) begin
-      sk_valid <= 1'b0;
-      sk_full  <= 1'b0;
-      sk_data  <= 9'd0;
-      sk_skid  <= 9'd0;
-    end else if (!sk_valid || sk_pop) begin    // the output slot frees
-      if (sk_full) begin
-        sk_valid <= 1'b1;                      // (no push: the skid was full)
-        sk_data  <= sk_skid;
-        sk_full  <= 1'b0;
-      end else begin
-        sk_valid <= rd_push;
-        sk_data  <= rd_word;
+      sk_wp    <= 1'b0;
+      sk_rp    <= 1'b0;
+      sk_count <= 2'd0;
+      sk_buf0  <= 9'd0;
+      sk_buf1  <= 9'd0;
+    end else begin
+      if (rd_push) begin
+        if (sk_wp) sk_buf1 <= rd_word;
+        else       sk_buf0 <= rd_word;
+        sk_wp <= !sk_wp;
       end
-    end else if (rd_push) begin                // output held: into the skid
-      sk_full <= 1'b1;
-      sk_skid <= rd_word;
+      if (sk_pop) sk_rp <= !sk_rp;
+      sk_count <= sk_count + {1'b0, rd_push} - {1'b0, sk_pop};
     end
   assign m_rd_valid = sk_valid;
-  assign m_rd_data  = {7'd0, sk_data};
+  assign m_rd_data  = {7'd0, sk_rp ? sk_buf1 : sk_buf0};
 
   // Writer: word network -> SRAM.
   wire        wr_req, wr_err;
