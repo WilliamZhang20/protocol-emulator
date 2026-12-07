@@ -1,9 +1,10 @@
-# Switches at grid intersections: assessment (2026-12-07)
+# Switches at grid intersections, strict 2 x 2: assessment (2026-12-07)
 
 The proposal: a configurable switch R at every grid intersection, each PE (A)
-in the space between four switches, PEs attached to their four corner
-switches and switches linked to their neighbours, so a signal can be routed
-anywhere on the grid.
+in the cell between four switches. A PE connects **only** to its four corner
+switches: it has no direct path to any neighbour PE. Switches connect to
+their neighbouring switches, so every signal between PEs crosses at least
+one switch.
 
 ```
 R──────R──────R──────R──────R──────R
@@ -13,118 +14,121 @@ R──────R──────R──────R──────R─
 R──────R──────R──────R──────R──────R
 ```
 
-## How routing works today (exp/edge-io-c, mesh.v)
+## How routing works today (exp/edge-io-c, mesh.v): a 3 x 3 neighbourhood
 
 - Every PE has 4 one-bit outputs ("locals", all registered) and 3-8 one-bit
-  inputs ("sinks": logic 8, shifter 6, CRC 6, timer 3; 75 sinks in all).
-- The 8 **interior** intersections are "2 x 2 windows". A sink selects, by a
-  6-bit selector in its cell's 512 configuration bits (5 bits in corner
-  cells), any local of any cell in a window it belongs to (its 3 x 3
-  neighbourhood, diagonals included), any window wire entering those
-  windows, or an edge io unit's pin events (in every cell's list).
-- Each window drives 4 window wires (5 configuration bits each, at
-  cfg_top[128 + 5w]) to the window two columns over (col XOR 2). A wire
-  carries only a local, never another wire: one hop at most. There are no
-  switches on the boundary and no switch-to-switch links.
-- Edge io pad sinks select from all 60 grid locals.
-- Every local is a register, so no configuration can close a
-  combinational loop.
+  inputs ("sinks"); there are 75 sinks.
+- The 8 interior intersections are "2 x 2 windows", but a window is not a
+  switch a signal passes through. Each sink has one wide selector (6 bits,
+  5 in corner cells) over the locals of every cell in every window its cell
+  belongs to. **A PE therefore reads its whole 3 x 3 neighbourhood,
+  diagonals included, directly**: the sink mux spans up to 9 cells.
+- Each window also drives 4 window wires (5 bits each) to the window two
+  columns over (col XOR 2), for one hop further. There are no switches on
+  the boundary and no switch-to-switch links.
+- Edge io pin events are in every sink's list; the edge io pad sinks select
+  from all 60 grid locals.
 
-So today's windows are switches at the interior intersections, without the
-R──R links that would make the grid routable end to end.
+## The strict 2 x 2 model
 
-## The proposal as a routing model
-
-Assumptions, inferred from the sketch and the RTL:
-
-- Signals stay 1 bit (locals and sinks are 1 bit).
-- 24 switches; a switch is linked to its up-to-4 neighbours by W
-  unidirectional tracks each way (W = 1 or 2 compared below), and sees the
-  locals of the up-to-4 PEs around it.
-- A switch output track is a configured mux. Its inputs are the track
-  continuing straight, the up-to-16 surrounding PE locals and, for vertical
-  outputs only, the horizontal tracks turning into it (dimension order: X
-  then Y). A route therefore turns at most once. Routes can cross (separate
-  tracks) and fan out (any number of muxes may select the same input), but
-  a track carries one signal.
-- A PE sink keeps today's direct choice of neighbour locals and edge events.
-  In place of the window wires, it can read the incoming tracks at its 4
-  corner switches (4 switches x 4 directions x W).
-- **No combinational loop by construction.** Straight tracks only continue
-  in their own direction, and turns are X to Y only, so no track path
-  returns to where it started. PE outputs stay registered.
-
-One switch with its four PEs (W = 1 shown; each arrow is one track):
+- 24 switches. A switch sees only the locals of the up-to-4 PEs around it.
+- Each switch drives directional tracks E/W/N/S to its neighbour switches
+  (none off the grid): T_h tracks on each horizontal link, T_v on each
+  vertical link.
+- Track mux inputs: the surrounding PE locals, the tracks arriving in the
+  same direction (straight), and for N/S tracks only, the E/W tracks
+  arriving (a turn, X then Y). There are no U-turns.
+- A PE sink reads any output track of its four corner switches. As today it
+  also reads the edge io pin events and constants. Edge io pad sinks keep
+  their own select of any grid local; they belong to the edge block, not the
+  PE grid.
+- **No combinational loop by construction.** The track graph is acyclic
+  (checked: a topological sort covers every track), and PE locals are
+  registered.
 
 ```
-                 N in   N out
-                  │       ▲
-        ┌──────┐  ▼       │  ┌──────┐
-        │ PE a ├──locals──┐  │ PE b │
-        └──────┘          │  └──┬───┘
-  W in ──────────►┌───────┴────┐◄─── locals of a, b, c, d (16)
-  W out ◄─────────┤   switch   ├────────────► E out   X out: straight + 16 locals
-                  │  (config:  │◄──────────── E in    Y out: straight + X turns + 16 locals
-        ┌──────┐  │  1 sel per │  ┌──────┐
-        │ PE c ├──┤  out track)├──┤ PE d │   sinks of a-d may read every
-        └──────┘  └──┬──────▲──┘  └──────┘   track entering this switch
-                     ▼      │
-                   S out   S in
+            N out ▲   ▼ N in
+   ┌────┐         │   │         ┌────┐
+   │ PE ├─locals─►┌───┴───┐◄─locals─┤ PE │      each output track = 1 mux:
+   └─▲──┘   W in ►│switch │► E out  └──▲─┘        E/W: locals + straight
+     │     W out ◄│ (4x6) │◄ E in      │          N/S: locals + straight + E/W turns
+   sinks read     └───┬───┘        sinks read
+   the switch's   S in ▲   ▼ S out the switch's
+   output tracks                   output tracks
 ```
 
-## Viability against the current fabric
+A neighbour connection (today one sink mux) is now local -> one track mux at
+a shared corner switch -> sink mux. Orthogonal neighbours share 2 switches,
+diagonal neighbours 1.
 
-Measured on the 82 compiled rev D programs (configurations decoded with a
-Python copy of mesh.v's source lists) and the 1,029-program mapping census:
+## Viability: routing every compiled program
 
-| | Today | Switch grid W = 1 | Switch grid W = 2 |
-|---|---|---|---|
-| Reach | 3 x 3 neighbourhood + one fixed col XOR 2 hop | any PE to any PE (one turn) | same, two signals per link |
-| Routing area (synth, IHP liberty) | 73.4k µm² | 101.2k (+38%) | 139.5k (+90%) |
-| Die impact (post-PnR, vs D 642k µm²) | | about +34k (+5%) | about +82k (+13%) |
-| Combinational path per route | local -> 16:1 -> 64:1 -> PE | local -> up to 7 hops of 17-22:1 -> 64-128:1 -> PE | same |
-| Loops | none (registered locals) | none (dimension order) | none |
+Method (experiments/switch_grid: decode.py, route2x2.py, routeP.py, turns.py, usb_t1.py):
 
-Workload demand:
+- Decode each of the 82 compiled rev D programs into nets: one PE local to
+  the sinks that read it, with today's placement unchanged.
+- Route the nets as trees with negotiated congestion (PathFinder), with
+  capacity T per track.
 
-- Of 1,151 decoded connections, 694 are neighbour locals (distance <= 1),
-  372 edge pin events and 85 window wires (distance 2-3). 24 of 82 programs
-  use a window wire.
-- **The census has no routing-limited programs.** All 343 failures of 1,029
-  on rev D are resource counts (224 need an 8th timer, 61 a 5th or 6th
-  shifter, 58 both). More reach recovers none of them.
+The placement was made for the window fabric, so the test is conservative.
 
-Timing: the slow corner already sits within half a nanosecond on configured
-paths of about 20 ns that cross one window (18cbe4b: logic actor ->
-window -> shifter -> word network). A seven-hop combinational route adds
-roughly 4-6 ns at the slow corner, an estimate from the mux depth not a
-measurement. Long routes would need a register per hop or every few hops,
-and a routed signal would then arrive a configurable number of clocks late.
-That changes the wire-timed contract the compiler relies on (pad_to_sample
-and the event timing of every program).
+| Variant | Routes | Max hops (programs) | Routing area* | vs today |
+|---|---|---|---|---|
+| Today (3 x 3 direct + window wires) | 82/82 | 1 extra mux on window wires | 67k | |
+| 2 x 2, T = 1 | 80/82 (usb fails) | 5 (1) | 61k | -10% |
+| 2 x 2, T = 1 + 1-2 PE-facing outputs per switch | 80/82 | 5 | 72-85k | +7 to +27% |
+| 2 x 2, T = 1, west-first turns | 80/82 | 9 (2) | 61k | -10% |
+| **2 x 2, T_h = 2, T_v = 1** | **82/82** | **5 (2), 4 (5)** | **82k** | **+23%** |
+| 2 x 2, T = 2 | 82/82 | 4 (8) | 102k | +52% |
 
-Software: the compiler's router (mapping/router.py, overlap.py) targets the
-window topology. A switch grid needs a new router, or a translator from
-today's configurations, before any program runs on it.
+\* Area comes from a mux model fitted to IHP synthesis: 12.5 µm² per input
+plus 30.84 µm² per configuration latch. The model gives 67k for today's
+fabric, where synthesis measured 73.4k. +15k µm² is about 2.4% of the
+rev D die (642k).
 
-Physical regularity: switches between PEs suit a regular floorplan. But
-goal 3 is about where the placer puts the PEs, and seeded placement
-(exp/goal3-regions) already gets grid order 0.48 with no routing cost; the
-switch grid does not by itself place anything.
+Why usb fails at T = 1:
+
+- 15 nets among cells 0-8 cross the top band westward.
+- A row-0 PE reaches only switch rows 0-2, so each vertical cut offers three
+  westbound tracks.
+- No re-placement fixes this: 300 random same-kind permutations all fail.
+  Neither do PE-facing outputs or a freer turn model. One more horizontal
+  track does fix it.
+
+Configuration:
+
+- The T_h = 2 / T_v = 1 grid has 116 track muxes (5 bits each, in cfg_top
+  where the 160 window-wire bits are now) and sink muxes of 32-38 inputs
+  (6 bits each, as today).
+- That is 930 routing bits against 590 today.
+
+## Costs and risks
+
+- **Timing.** Every PE-to-PE connection gains at least one track mux
+  (about 22:1, roughly 1 ns at the slow corner, estimated), and long routes
+  gain up to 5.
+  - The slow corner is within 0.5 ns on today's longest configured paths
+    (logic -> window -> shifter -> word network).
+  - So a 2 x 2 fabric needs either per-program configured STA to reject slow
+    routes (tools/sta does this today), or a register on long hops. A
+    register changes the event timing the compiler relies on.
+- **Compiler.** It needs a switch router. Until then, a translator
+  (decode -> route -> encode, the code above) can run today's compiled
+  programs on it.
+- **Workloads.** The 1,029-program census has no routing-limited failures:
+  all 343 are timer or shifter counts. The 2 x 2 grid does not recover
+  programs; it changes what the fabric is: regular, local, routable end to
+  end, and reach is no longer capped at 3 x 3 plus one hop.
 
 ## Recommendation
 
-Not for this tapeout. The design is sound: it is reachable everywhere and
-free of loops by construction. But:
+The strict 2 x 2 grid is viable at T_h = 2, T_v = 1:
 
-- it buys reach that no current or held-out workload is short of;
-- it costs 5-13 % of the die, where a timer edge unit (+3 %) recovers
-  224 programs;
-- it puts multi-hop combinational paths on a slow corner that has no margin,
-  or else changes route latency semantics;
-- it needs a new compiler router before it runs anything.
+- every compiled program routes at today's placement;
+- the routing area is +23% (about +2.4% of the die);
+- no combinational loops by construction.
 
-Revisit it for the next chip, where it is worth it if workloads become
-routing-limited (for example larger grids, where the 3 x 3 neighbourhood
-covers a smaller fraction of the die), together with registered hops and a
-router that accounts for their latency.
+Next step: implement it as a selectable mesh variant (`ROUTING` parameter,
+the window fabric stays the default) with the translator. Then run the
+compiled program tests on the translated configurations, and per-program
+configured STA, to measure the hop cost rather than estimate it.
