@@ -1,0 +1,445 @@
+{
+ "format": "spatial.load.v1",
+ "contract": "mesh_3x5_edgeio_d_sw",
+ "narrow": true,
+ "config_bits": 8848,
+ "pe_held": [
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 1,
+   "value": 36871
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 2,
+   "value": 2
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 3,
+   "value": 2049
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 4,
+   "value": 418
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 1,
+   "value": 4103
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 2,
+   "value": 130
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 3,
+   "value": 4161
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 4,
+   "value": 8226
+  }
+ ],
+ "load": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 14,
+   "what": "hold the mesh and clear its configuration",
+   "link": "nibble"
+  },
+  {
+   "op": "write",
+   "addr": 4184,
+   "value": 18,
+   "what": "configuration bytes (zero bytes skipped)"
+  },
+  {
+   "op": "write",
+   "addr": 4206,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4208,
+   "value": 64
+  },
+  {
+   "op": "write",
+   "addr": 4209,
+   "value": 74
+  },
+  {
+   "op": "write",
+   "addr": 4210,
+   "value": 9
+  },
+  {
+   "op": "write",
+   "addr": 4568,
+   "value": 218
+  },
+  {
+   "op": "write",
+   "addr": 4569,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 4570,
+   "value": 120
+  },
+  {
+   "op": "write",
+   "addr": 4571,
+   "value": 128
+  },
+  {
+   "op": "write",
+   "addr": 4572,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 4590,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 4591,
+   "value": 144
+  },
+  {
+   "op": "write",
+   "addr": 4592,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 4594,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4595,
+   "value": 8
+  },
+  {
+   "op": "write",
+   "addr": 4596,
+   "value": 162
+  },
+  {
+   "op": "write",
+   "addr": 4597,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4696,
+   "value": 142
+  },
+  {
+   "op": "write",
+   "addr": 4697,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 4698,
+   "value": 96
+  },
+  {
+   "op": "write",
+   "addr": 4699,
+   "value": 37
+  },
+  {
+   "op": "write",
+   "addr": 4718,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 4719,
+   "value": 16
+  },
+  {
+   "op": "write",
+   "addr": 4720,
+   "value": 130
+  },
+  {
+   "op": "write",
+   "addr": 4722,
+   "value": 65
+  },
+  {
+   "op": "write",
+   "addr": 4723,
+   "value": 16
+  },
+  {
+   "op": "write",
+   "addr": 4724,
+   "value": 34
+  },
+  {
+   "op": "write",
+   "addr": 4725,
+   "value": 32
+  },
+  {
+   "op": "write",
+   "addr": 5056,
+   "value": 18
+  },
+  {
+   "op": "write",
+   "addr": 5069,
+   "value": 32
+  },
+  {
+   "op": "write",
+   "addr": 5070,
+   "value": 15
+  },
+  {
+   "op": "write",
+   "addr": 5092,
+   "value": 20
+  },
+  {
+   "op": "write",
+   "addr": 5102,
+   "value": 4
+  },
+  {
+   "op": "write",
+   "addr": 5103,
+   "value": 88
+  },
+  {
+   "op": "write",
+   "addr": 5104,
+   "value": 224
+  },
+  {
+   "op": "write",
+   "addr": 5112,
+   "value": 5
+  },
+  {
+   "op": "write",
+   "addr": 5117,
+   "value": 17
+  },
+  {
+   "op": "write",
+   "addr": 5119,
+   "value": 26
+  },
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 8,
+   "what": "release the hold: the mesh loads its tiles"
+  },
+  {
+   "op": "poll",
+   "addr": 8193,
+   "mask": 128,
+   "tries": 16,
+   "what": "wait until the mesh reports loaded"
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 7,
+   "what": "shifter cell 7 register 1 = 0x9007"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 144
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 7,
+   "what": "shifter cell 7 register 2 = 0x0002"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 0
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 7,
+   "what": "shifter cell 7 register 3 = 0x0801"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 3
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 8
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 7,
+   "what": "shifter cell 7 register 4 = 0x01a2"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 4
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 162
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 1 = 0x1007"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 7
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 16
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 2 = 0x0082"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 130
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 0
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 3 = 0x1041"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 3
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 65
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 16
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 4 = 0x2022"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 4
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 34
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 32
+  }
+ ],
+ "run": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 9,
+   "what": "run"
+  }
+ ]
+}

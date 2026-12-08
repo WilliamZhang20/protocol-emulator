@@ -1,0 +1,88 @@
+{
+ "format": "spatial.load.v1",
+ "contract": "mesh_3x5_edgeio_d_sw",
+ "narrow": true,
+ "config_bits": 8848,
+ "pe_held": [],
+ "load": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 14,
+   "what": "hold the mesh and clear its configuration",
+   "link": "nibble"
+  },
+  {
+   "op": "write",
+   "addr": 4440,
+   "value": 8,
+   "what": "configuration bytes (zero bytes skipped)"
+  },
+  {
+   "op": "write",
+   "addr": 4462,
+   "value": 4
+  },
+  {
+   "op": "write",
+   "addr": 4464,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4466,
+   "value": 4
+  },
+  {
+   "op": "write",
+   "addr": 4824,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4846,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 4848,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 5069,
+   "value": 224
+  },
+  {
+   "op": "write",
+   "addr": 5070,
+   "value": 31
+  },
+  {
+   "op": "write",
+   "addr": 5168,
+   "value": 52
+  },
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 8,
+   "what": "release the hold: the mesh loads its tiles"
+  },
+  {
+   "op": "poll",
+   "addr": 8193,
+   "mask": 128,
+   "tries": 16,
+   "what": "wait until the mesh reports loaded"
+  }
+ ],
+ "run": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 9,
+   "what": "run"
+  }
+ ]
+}

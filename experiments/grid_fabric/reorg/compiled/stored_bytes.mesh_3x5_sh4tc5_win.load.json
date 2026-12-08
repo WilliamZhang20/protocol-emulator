@@ -1,0 +1,189 @@
+{
+ "format": "spatial.load.v1",
+ "contract": "mesh_3x5_sh4tc5_win",
+ "narrow": false,
+ "config_bits": 7968,
+ "pe_held": [
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 1,
+   "value": 33431
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 2,
+   "value": 2
+  },
+  {
+   "cell": 9,
+   "kind": "shifter",
+   "reg": 3,
+   "value": 2048
+  }
+ ],
+ "load": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 6,
+   "what": "hold the mesh and clear its configuration"
+  },
+  {
+   "op": "write",
+   "addr": 4312,
+   "value": 221,
+   "what": "configuration bytes (zero bytes skipped)"
+  },
+  {
+   "op": "write",
+   "addr": 4313,
+   "value": 6
+  },
+  {
+   "op": "write",
+   "addr": 4334,
+   "value": 62
+  },
+  {
+   "op": "write",
+   "addr": 4336,
+   "value": 64
+  },
+  {
+   "op": "write",
+   "addr": 4632,
+   "value": 92
+  },
+  {
+   "op": "write",
+   "addr": 4659,
+   "value": 17
+  },
+  {
+   "op": "write",
+   "addr": 4696,
+   "value": 128
+  },
+  {
+   "op": "write",
+   "addr": 4718,
+   "value": 151
+  },
+  {
+   "op": "write",
+   "addr": 4719,
+   "value": 130
+  },
+  {
+   "op": "write",
+   "addr": 4720,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 4723,
+   "value": 8
+  },
+  {
+   "op": "write",
+   "addr": 5056,
+   "value": 16
+  },
+  {
+   "op": "write",
+   "addr": 5069,
+   "value": 224
+  },
+  {
+   "op": "write",
+   "addr": 5070,
+   "value": 19
+  },
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 0,
+   "what": "release the hold: the mesh loads its tiles"
+  },
+  {
+   "op": "poll",
+   "addr": 8193,
+   "mask": 128,
+   "tries": 16,
+   "what": "wait until the mesh reports loaded"
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 1 = 0x8297"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 1
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 151
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 130
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 2 = 0x0002"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 2
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 0
+  },
+  {
+   "op": "write",
+   "addr": 8216,
+   "value": 9,
+   "what": "shifter cell 9 register 3 = 0x0800"
+  },
+  {
+   "op": "write",
+   "addr": 8217,
+   "value": 3
+  },
+  {
+   "op": "write",
+   "addr": 8218,
+   "value": 0
+  },
+  {
+   "op": "write",
+   "addr": 8219,
+   "value": 8
+  }
+ ],
+ "run": [
+  {
+   "op": "write",
+   "addr": 8192,
+   "value": 1,
+   "what": "run"
+  }
+ ]
+}

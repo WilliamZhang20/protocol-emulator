@@ -52,6 +52,66 @@ def pe_held_cells():
 
 PE_HELD = pe_held_cells()
 CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
+LOAD_FORMAT = 'spatial.load.v1'
+REGENERATE = ('python3 <compiler>/backend/hardware/load_sequence.py STEM '
+              '(STEM.hex + STEM.mesh.json -> STEM.load.json)')
+
+
+def load_sequence(stem, vector, interface):
+    """The program's load sequence (STEM.load.json, written by the compiler:
+    backend/hardware/load_sequence.py), checked here against the vector and
+    mesh.v's PE-held cells, independently of the compiler: the same
+    configuration bytes, the same parameter writes, the documented framing.
+    Every host (this test, the FPGA package, the board firmware) replays the
+    same file, so a wrong or stale one must fail here, not on a board."""
+    path = Path(stem + '.load.json')
+    if not path.exists():
+        raise Failure(f'{path.name} missing: {REGENERATE}')
+    seq = json.loads(path.read_text())
+    where = f'{path.name} (stale or wrong: {REGENERATE})'
+    if seq.get('format') != LOAD_FORMAT:
+        raise Failure(f'{where}: format {seq.get("format")!r}, not {LOAD_FORMAT}')
+    narrow = bool(interface.get('narrow'))
+    mode = NARROW if narrow else 0
+    if seq['narrow'] != narrow:
+        raise Failure(f'{where}: narrow {seq["narrow"]}, mesh.json says {narrow}')
+    load = seq['load']
+    if (load[0]['op'], load[0]['addr'], load[0]['value']) != ('write', CTL, mode | 0x06):
+        raise Failure(f'{where}: does not start by holding and clearing the mesh')
+    cfg = [(st['addr'] - CFG, st['value']) for st in load if st['op'] == 'write' and CFG <= st['addr'] < CTL]
+    want = [(b, vector >> (8 * b) & 0xff) for b in range((vector.bit_length() + 7) // 8) if vector >> (8 * b) & 0xff]
+    if cfg != want:
+        raise Failure(f'{where}: configuration bytes differ from the vector')
+    release = next((i for i, st in enumerate(load) if st['op'] == 'write' and st['addr'] == CTL and i), None)
+    if release is None or load[release]['value'] != mode or load[release + 1]['op'] != 'poll':
+        raise Failure(f'{where}: no release and loaded poll after the configuration')
+    params, writes = [], [st for st in load[release + 2:]]
+    if len(writes) % 4 or any(st['op'] != 'write' for st in writes):
+        raise Failure(f'{where}: after the poll only parameter writes may follow')
+    for i in range(0, len(writes), 4):
+        group = writes[i:i + 4]
+        if [st['addr'] for st in group] != [CTL + 0x18 + k for k in range(4)]:
+            raise Failure(f'{where}: a parameter write is not CTL 0x18-0x1B in order')
+        params.append((group[0]['value'], group[1]['value'], group[2]['value'] | group[3]['value'] << 8))
+    held = sorted((cell, first + w, vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
+                  for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 6)
+                  if vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
+    if sorted(params) != held:
+        raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
+    if seq['run'] != [{'op': 'write', 'addr': CTL, 'value': mode | 0x01, 'what': 'run'}]:
+        raise Failure(f'{where}: run is not CTRL = run')
+    return seq
+
+
+def port_for(cls, stem, *extra):
+    """run_program's port factory: a port that loads through STEM.load.json."""
+    def make(dut, vector, interface):
+        port = cls(dut, vector, interface, *extra)
+        port.load_seq = load_sequence(stem, vector, interface)
+        return port
+    return make
+
+
 PAD_PINS = [0, 5, 6, 7]         # uio bit of mesh pads 0-3
 CFG, CTL = 0x1000, 0x2000
 NARROW = 0x08                   # CTRL[3]: nibble mode
@@ -223,28 +283,22 @@ class ChipPort:
         await FallingEdge(dut.clk); dut.rst_n.value = 1
         await ClockCycles(dut.clk, 2)
         self.addr = None
-        if self.interface.get('narrow'):
-            await self.write(CTL + 0x00, NARROW | 0x02)     # nibble mode, still held
-            self.link.narrow = True
-        nbytes = (self.vector.bit_length() + 7) // 8
-        for b in range(nbytes):
-            byte = self.vector >> (8 * b) & 0xff
-            if byte:
-                await self.write(CFG + b, byte)
-        await self.write(CTL + 0x00, 0)                  # release the hold: the mesh loads its tiles
-        for _ in range(16):
-            if await self.read(CTL + 0x01) & 0x80:
-                break
-        else:
-            raise Failure('the mesh did not finish loading its configuration')
-        # PE-held settings: a shifter's and a CRC's tile words go to their
-        # registers over the parameter port, now the mesh has loaded and
-        # before it runs (cleared by the release: zero words are skipped).
-        for cell, first in PE_HELD.items():
-            for w in range(8 if first == 0 else 6):
-                word = self.vector >> (cell * 512 + 368 + 16 * w) & 0xffff
-                if word:
-                    await self.param(cell, first + w, word)
+        # The compiler's load sequence (load_sequence() checked it against
+        # the vector): hold and clear, configuration bytes, release, wait for
+        # loaded, the PE-held registers over the parameter port.
+        for st in self.load_seq['load']:
+            if st['op'] == 'write':
+                await self.write(st['addr'], st['value'])
+                if st.get('link') == 'nibble':
+                    self.link.narrow = True               # this CTRL write set nibble mode
+            elif st['op'] == 'poll':
+                for _ in range(st['tries']):
+                    if await self.read(st['addr']) & st['mask']:
+                        break
+                else:
+                    raise Failure('the mesh did not finish loading its configuration')
+            else:
+                raise Failure(f'unknown load step {st["op"]!r}')
 
     async def mem(self, addr, data=None):
         if data is None:
@@ -260,7 +314,8 @@ class ChipPort:
         await self.write(CTL + 0x0C, 0)
 
     async def run(self):
-        await self.write(CTL + 0x00, 1)
+        for st in self.load_seq['run']:
+            await self.write(st['addr'], st['value'])
 
     async def send(self, base, length):
         await self._pair(0x02, base); await self._pair(0x04, length)
@@ -361,7 +416,7 @@ async def chip_compiled_programs(dut):
     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
     failures = []
     for stem in stems:
-        failures += await run_program(dut, stem, ChipPort,
+        failures += await run_program(dut, stem, port_for(ChipPort, stem),
                                       host_delay=not gl and Path(stem).name.split('.')[0] not in LONG_PROGRAMS)
     assert not failures, failures
 
@@ -482,7 +537,7 @@ async def chip_host_bitbang(dut):
         ports = []
 
         def make(dut, vector, interface):
-            ports.append(BitBangPort(dut, vector, interface, pad, log))
+            ports.append(port_for(BitBangPort, stem, pad, log)(dut, vector, interface))
             return ports[-1]
         failures += await run_program(dut, stem, make, host_delay=False)
         problems = [p for port in ports for p in port.device.problems]
