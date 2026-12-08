@@ -298,6 +298,9 @@ module mesh (
   wire [31:0]  window_wire;
 `ifdef SWITCH_GRID
   wire [127:0] sw_out;                       // slot s of switch g at 16g + s
+  // Every local the switch grid reads passes one kept cell (fabric_tap.v),
+  // a named node of the routing graph for per-edge timing.
+  wire [3:0]   local_tap [0:N+EDGE-1];
 `endif
   wire         gate_open;                    // the word port's gate sink
 
@@ -343,12 +346,14 @@ module mesh (
 `ifdef SWITCH_GRID
       localparam integer ENTRY = sw_entry(c, n);
       if (ENTRY >= 256)    begin: w assign source[n] = sw_out[ENTRY-256]; end
+      else if (ENTRY >= 0) begin: l assign source[n] = local_tap[ENTRY/4][ENTRY%4]; end
+      else                 begin: z assign source[n] = 1'b0; end
 `else
       localparam integer ENTRY = sink_entry(c, n);
       if (ENTRY >= 128)    begin: w assign source[n] = window_wire[ENTRY-128]; end
-`endif
       else if (ENTRY >= 0) begin: l assign source[n] = local_out[ENTRY/4][ENTRY%4]; end
       else                 begin: z assign source[n] = 1'b0; end
+`endif
     end
 
     if (kind(c) == NONE) begin: empty
@@ -461,12 +466,15 @@ module mesh (
   // ------------------------------------------------- switches (variant)
   // The window wires above are unconfigured here (cfg_top [128, 288) holds
   // no latches) and nothing reads them; see the switch grid note above.
-  genvar sg, ss;
+  genvar sg, ss, lt;
+  generate for (lt = 0; lt < 4 * (N + EDGE); lt = lt + 1) begin: local_tap_
+    fabric_tap tap(.a(local_out[lt / 4][lt % 4]), .x(local_tap[lt / 4][lt % 4]));
+  end endgenerate
   generate for (sg = 0; sg < 8; sg = sg + 1) begin: switch_
     localparam ROW = sg / 4, COL = sg % 4;
     wire [15:0] locals;
     for (m = 0; m < 4; m = m + 1) begin: member
-      assign locals[4*m +: 4] = local_out[win_cell(sg, m)];
+      assign locals[4*m +: 4] = local_tap[win_cell(sg, m)];
     end
     wire [2:0] e_in, w_in;            // E tracks from the west, W from the east
     wire [1:0] v_in;                  // vertical tracks arriving
@@ -484,7 +492,12 @@ module mesh (
                              ss < 10 ? {2'd0, w_in, e_in} :
                                        {v_in, w_in, e_in};
         wire [24:0] in = {arrive, locals, 1'b0};
-        assign sw_out[16*sg + ss] = v <= 5'd24 ? in[v] : 1'b0;
+        wire mux = v <= 5'd24 ? in[v] : 1'b0;
+        if (ss < 10) begin: track      // a kept cell per track (switch_track_buf.v)
+          switch_track_buf tb(.a(mux), .x(sw_out[16*sg + ss]));
+        end else begin: cb             // a named graph node (fabric_tap.v)
+          fabric_tap tap(.a(mux), .x(sw_out[16*sg + ss]));
+        end
       end else begin: off
         assign sw_out[16*sg + ss] = 1'b0;
       end

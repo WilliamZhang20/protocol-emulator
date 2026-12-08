@@ -117,3 +117,38 @@ All jobs passed: gds, precheck and gl_test.
 
 cb_study.py compares the connection-block choices; translate.py is the
 translator.
+
+## Signoff, as FPGA fabrics do it (2026-12-08)
+
+5ea169b's layout run (48018259241) had 0 max-slew violations, because the
+merged packet-queue fix removed them. Its unconfigured slow setup was still
+-2.84 ns, on chains of track muxes that no program builds. FPGA fabrics
+are not signed off through every configuration. Their silicon is timed per
+routing segment, and each design is then timed with its own configuration
+by a timing-driven router and STA. Canal (Stanford) does the same with
+delays on the edges of its routing graph. This branch now works the same
+way:
+
+1. **Signoff per hop.** Each track has a kept cell (`switch_track_buf.v`),
+   and `mesh_chip.sdc` disables its A->X arc, so signoff times one switch
+   hop at a time. Placement and routing (`mesh_chip_pnr.sdc`) still see the
+   whole chains.
+2. **Every program timed with its configuration, as a CI gate.** The gds
+   workflow's `program_sta` job runs `tools/sta/sweep.sh` with
+   `STA_GATE=1`. The cut alone would leave long routes untimed, as the old
+   actor cut did (-12.5 ns found later). So this job must pass for every
+   compiled program: setup and hold at all corners. It keeps the chains
+   whole (`STA_SWITCH_CHAINS=full`).
+3. **Exhaustive edge check and per-edge delays.** Every node of the
+   routing graph has a kept cell (`fabric_tap.v` on the locals the switches
+   read, on connection-block outputs and on each sink a tile reads; the
+   track cells). The edge list comes from the compiler's `fabric_graph/`,
+   the interconnect's single source, copied to `tools/sta/edges_sw.json`.
+   `tools/sta/edges.sh` sets each edge's selector by case analysis and
+   requires the path between the two cells. The edge exists in the layout
+   if and only if that path does. It writes `delays.json` (ns per edge per
+   corner) for a timing-driven router. 36 rounds cover 3,880 edges.
+   36 sinks no tile reads have no cell: timers read 3 of 6, CRC 5 of 6.
+
+Cost: about 250 buf_1 cells, and one or two buffer delays on each configured
+route.

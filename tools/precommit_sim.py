@@ -16,6 +16,7 @@ contract. CHIP_COMPILED (one directory) replaces both.
 Usage: precommit_sim.py [--jobs N] [--sim verilator] [--skip a,b]
 """
 import argparse
+import itertools
 import concurrent.futures as cf
 import os
 import re
@@ -83,7 +84,13 @@ def main():
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         cpus = sorted(os.sched_getaffinity(0))
         jobs = [(n, cpus[i % len(cpus)]) for i, n in enumerate(names)]
-        for name, ok, dt, log in ex.map(lambda j: run(j[0], a.sim, logdir, j[1]), jobs):
+        # The first program alone: it builds the simulator (sim_build), which
+        # the others then share. Building it from every job at once races on
+        # Verilator's precompiled header (Vtop__pch.h: "PCH files were found,
+        # but they were invalid") and fails them all.
+        first = [run(jobs[0][0], a.sim, logdir, jobs[0][1])]
+        rest = ex.map(lambda j: run(j[0], a.sim, logdir, j[1]), jobs[1:])
+        for name, ok, dt, log in itertools.chain(first, rest):
             print(f'  {"PASS" if ok else "FAIL"} {name} ({dt:.0f} s)', flush=True)
             if not ok:
                 failed.append((name, log))

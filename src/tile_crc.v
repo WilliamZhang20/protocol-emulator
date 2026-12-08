@@ -54,7 +54,7 @@ module tile_crc (
   assign crc_link = pe_cfg[16*6+6 +: 2];
 
   wire [5:0] s;
-  sink_mux #(.SINKS(6)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
+  sink_mux #(.SINKS(6), .USED(5)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
   assign gate_open = s[5];
 
   // Fabric lines: 1 init, 2 absorb, 3 emit; levels 33 data, 34 level.

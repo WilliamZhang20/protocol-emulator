@@ -9,7 +9,7 @@ set sta_report_default_digits 4
 foreach lib $::env(LIBS) { read_liberty $lib }
 read_verilog $::env(NETLIST)
 link_design tt_um_protocol_emulator
-read_spef $::env(SPEF)
+if { [file exists $::env(SPEF)] } { read_spef $::env(SPEF) } else { puts "corner.tcl: no parasitics ($::env(SPEF)): wire load free" }
 read_sdc $::env(SDC)
 if { [info exists ::env(EXTRA_TCL)] && $::env(EXTRA_TCL) ne "" } { source $::env(EXTRA_TCL) }
 

@@ -9,7 +9,8 @@
 // the end tied 0, so every selector value outside the list reads 0.
 // =============================================================================
 module sink_mux #(
-  parameter SINKS = 6
+  parameter SINKS = 6,
+  parameter USED  = SINKS     // sinks the tile reads: each passes a kept cell
 ) (
   input  wire [47:0]      sel,     // configuration bits [192, 240)
   input  wire             narrow,
@@ -23,7 +24,11 @@ module sink_mux #(
     wire [5:0] wide  = sel[6*k +: 6];
     wire [5:0] five  = {1'b0, sel[5*k +: 5]};
     wire [5:0] v     = narrow ? five : wide;
-    assign sinks[k] = value[v];
+    if (k < USED) begin: used        // a named routing-graph node (fabric_tap.v)
+      fabric_tap tap(.a(value[v]), .x(sinks[k]));
+    end else begin: unused
+      assign sinks[k] = value[v];
+    end
   end endgenerate
 endmodule
 `default_nettype wire

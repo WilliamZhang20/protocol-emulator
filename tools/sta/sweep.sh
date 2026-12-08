@@ -7,7 +7,11 @@
 set -euo pipefail
 RUN=$(realpath "$1"); OUT=$(realpath -m "$2"); CONTRACT=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
-COMPILED=$REPO/experiments/grid_fabric/reorg/compiled
+COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/compiled}
+case $CONTRACT in *_sw) COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/compiled_sw} ;; esac
+# A configured program's routes are timed whole: keep the switch chains
+# (mesh_chip.sdc cuts them for unconfigured signoff only).
+export STA_SWITCH_CHAINS=full
 NETLIST=$RUN/final/nl/tt_um_protocol_emulator.nl.v
 mkdir -p "$OUT"
 progs=("$@")
@@ -46,9 +50,10 @@ TCL
   "$HERE/run.sh" "$RUN" "$d" "$d/extra.tcl" > "$d/run.txt" 2>&1 || echo "$p: STA failed (see $d)"
 done
 python3 - "$OUT" "${progs[@]}" <<'PY'
-import sys, re
+import os, sys, re
 from pathlib import Path
 out = Path(sys.argv[1])
+bad, worst = [], []
 corners = ["nom_slow_1p08V_125C", "nom_typ_1p20V_25C", "nom_fast_1p32V_m40C"]
 print(f"{'program':40s} {'setup slow':>10s} {'hold fast':>10s} {'hold slow':>10s}  actor outputs timed (worst slow slack)")
 for p in sys.argv[2:]:
@@ -61,4 +66,14 @@ for p in sys.argv[2:]:
     actor = f"{len(acts)} ({min(float(s) for _, s in acts):.3f})" if acts else "0"
     g = lambda c, k: row[c].get(k, "FAIL")
     print(f"{p:40s} {g(corners[0],'setup_ws'):>10s} {g(corners[2],'hold_ws'):>10s} {g(corners[0],'hold_ws'):>10s}  {actor}")
+    vals = [g(corners[0], 'setup_ws'), g(corners[2], 'hold_ws'), g(corners[0], 'hold_ws')]
+    if any(v == "FAIL" or float(v) < 0 for v in vals) or (acts and min(float(s) for _, s in acts) < 0):
+        bad.append(p)
+    else:
+        worst.append((float(vals[0]), p))
+worst.sort()
+print(f"{len(sys.argv) - 2} programs; {len(bad)} failing {bad}; worst setup slow "
+      f"{worst[0][0] if worst else 'n/a'} ({worst[0][1] if worst else ''})")
+# STA_GATE=1 (CI): every compiled program must meet timing configured.
+sys.exit(1 if bad and os.environ.get("STA_GATE") == "1" else 0)
 PY

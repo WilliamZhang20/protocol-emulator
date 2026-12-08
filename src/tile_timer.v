@@ -37,7 +37,7 @@ module tile_timer (
   wire [143:0] pe_cfg = cc[368 +: 144];
 
   wire [5:0] s;
-  sink_mux #(.SINKS(6)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
+  sink_mux #(.SINKS(6), .USED(3)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
 
   wire        tick, running, configured, level, rise, fall;
   wire [15:0] captured;

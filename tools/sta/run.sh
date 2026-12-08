@@ -6,9 +6,15 @@
 # Setup (once): STA_SIF=<librelane .sif> and PDK_ROOT=<IHP-Open-PDK checkout at
 # the revision tt-gds-action's install_sg13cmos5l.sh pins>.
 # STA_SDC (optional): a constraint file in place of src/mesh_chip.sdc.
+# STA_NETLIST (optional): another netlist (e.g. a synthesis check; no
+# parasitics are read when RUN has none).
 set -euo pipefail
 RUN=$(realpath "$1"); OUT=$(realpath -m "$2"); EXTRA=${3:+$(realpath "$3")}
-SIF=${STA_SIF:?set STA_SIF to the librelane container image}
+# STA_DOCKER (CI): a librelane docker image to run in instead of STA_SIF
+# (apptainer), e.g. ghcr.io/librelane/librelane:3.1.0.dev3; every path must
+# be under $HOME.
+SIF=${STA_SIF:-}
+[ -n "${STA_DOCKER:-}" ] || SIF=${STA_SIF:?set STA_SIF to the librelane container image (or STA_DOCKER)}
 PDK=${PDK_ROOT:?set PDK_ROOT to the IHP-Open-PDK checkout}
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 SC=$PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib
@@ -22,12 +28,18 @@ declare -A CORNER_LIBS=(
 pids=()
 for c in "${!CORNER_LIBS[@]}"; do
   mkdir -p "$OUT/$c"
-  ( export CORNER=$c LIBS="${CORNER_LIBS[$c]}" NETLIST="$RUN/final/nl/tt_um_protocol_emulator.nl.v" \
+  ( export CORNER=$c LIBS="${CORNER_LIBS[$c]}" NETLIST="${STA_NETLIST:-$RUN/final/nl/tt_um_protocol_emulator.nl.v}" \
       SPEF="$RUN/final/spef/nom/tt_um_protocol_emulator.nom.spef" SDC="${STA_SDC:-$REPO/src/mesh_chip.sdc}" \
       OUT="$OUT/$c" EXTRA_TCL="$EXTRA"
     log="$OUT/sta.log"
     for try in 1 2 3; do   # apptainer can fail to start when several start at once
-      apptainer exec --bind /scratch,/home,/tmp "$SIF" sta -no_splash -exit "$HERE/corner.tcl" > "$log" 2>&1 && exit 0
+      if [ -n "${STA_DOCKER:-}" ]; then
+        docker run --rm --user "$(id -u):$(id -g)" -v "$HOME:$HOME" \
+          -e CORNER -e LIBS -e NETLIST -e SPEF -e SDC -e OUT -e EXTRA_TCL -e STA_SWITCH_CHAINS \
+          "$STA_DOCKER" sta -no_splash -exit "$HERE/corner.tcl" > "$log" 2>&1 && exit 0
+      else
+        apptainer exec --bind /scratch,/home,/tmp "$SIF" sta -no_splash -exit "$HERE/corner.tcl" > "$log" 2>&1 && exit 0
+      fi
       grep -q "container creation failed" "$log" || exit 1
       sleep $((try * 3))
     done; exit 1 ) &
