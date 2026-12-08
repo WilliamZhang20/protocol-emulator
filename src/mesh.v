@@ -97,11 +97,8 @@ module mesh (
   input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-`ifdef SWITCH_GRID
-  input  wire [1167:0] cfg_top,         // vector bits [7680, 8848): + switches
-`else
-  input  wire [527:0]  cfg_top,         // vector bits [7680, 8208)
-`endif
+  input  wire [527:0]  cfg_top,         // vector bits [7680, 8208); the switch grid's
+                                        // selectors (bytes [1026, 1106)) are held at the switches
   input  wire [7:0]    pins,            // pad levels
   output reg  [7:0]    pad_oe,
   output reg  [7:0]    pad_out,
@@ -241,6 +238,14 @@ module mesh (
                   s < 3   ? (g % 4) < 3 :
                   s < 6   ? (g % 4) > 0 :
                   s < 8   ? (g / 4) == 1 : (g / 4) == 0;
+  endfunction
+  function [79:0] sw_mask(input integer g);                    // the slots switch g has
+    integer s;
+    begin
+      sw_mask = 80'd0;
+      for (s = 0; s < 16; s = s + 1)
+        if (slot_exists(g, s)) sw_mask[5*s +: 5] = 5'b11111;
+    end
   endfunction
   function cell_has(input integer c, input integer g);           // switch g at a corner of cell c
     integer m;
@@ -484,9 +489,15 @@ module mesh (
     else         begin: no_e   assign w_in = 3'b000; end
     if (ROW == 0) begin: from_s assign v_in = sw_out[16*(sg+4) + 6 +: 2]; end
     else          begin: from_n assign v_in = sw_out[16*(sg-4) + 8 +: 2]; end
+    // The switch's selectors, held here (config_block.v, docs/CONFIG_BUS.md):
+    // configuration bytes 1026 + 10g (vector bits 7680 + 528 + 80g), slot s
+    // at bits [5s, 5s + 5); short select nets instead of wires from the store.
+    wire [79:0] sel;
+    config_block #(.BASE(1026 + 10*sg), .BYTES(10), .MASK(sw_mask(sg))) cfg(
+      .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(sel));
     for (ss = 0; ss < 16; ss = ss + 1) begin: slot
       if (slot_exists(sg, ss)) begin: on
-        wire [4:0]  v = cfg_top[528 + 80*sg + 5*ss +: 5];
+        wire [4:0]  v = sel[5*ss +: 5];
         wire [7:0]  arrive = ss < 3  ? {5'd0, e_in} :
                              ss < 6  ? {2'd0, w_in, 3'd0} :
                              ss < 10 ? {2'd0, w_in, e_in} :

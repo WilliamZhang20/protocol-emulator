@@ -90,7 +90,9 @@ Today's map is kept, so compiled images do not change:
 
 1. Introduce `config_block` and use it in `cell_config.v`. This is a
    refactor; the PE latches stay where they are.
-2. **Switch latches move to the switches.** Each `switch_[g]` generate
+2. **Switch latches move to the switches.** *Done on exp/switch-grid
+   (2026-12-08): `config_block.v`, one per `switch_[g]`; `cfg_top` is 528
+   bits again; same images; 78/78 programs pass in simulation.* Each `switch_[g]` generate
    block in `mesh.v` instantiates its own `config_block` (10 bytes), and
    `cfg_top` loses bits [528, 1168). This is the step that pays: short
    select nets, a smaller central block.

@@ -45,25 +45,17 @@ module config_store (
   output reg  [7:0]   data_q,
   output wire         latch_rn,
   // the bits held here
-`ifdef SWITCH_GRID
-  output wire [1167:0] cfg_top          // + the switches at [528, 1168) (mesh.v)
-`else
-  output wire [527:0] cfg_top
-`endif
+  output wire [527:0] cfg_top         // the switch grid's selectors are held at the switches (mesh.v)
 );
   localparam TOP_BYTE = 960;                 // vector bit 7680
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
   // [288, 528): the edge io units, 80 bits each, of which [76, 80) unused.
-  function sw_slot(input integer g, input integer s);   // mesh.v slot_exists
-    sw_slot = s >= 16 ? 1'b0 : s >= 10 ? 1'b1 : s < 3 ? (g % 4) < 3 :
-              s < 6 ? (g % 4) > 0 : s < 8 ? (g / 4) == 1 : (g / 4) == 0;
-  endfunction
 `ifdef SWITCH_GRID
   // [128, 288): the window wires, unused with the switch grid;
-  // [528, 1168): switch g's slot s at 528 + 80g + 5s
+  // [528, 1168): the switches' selectors, held at each switch (mesh.v, config_block.v)
   function used(input integer i);
-    used = i >= 528 ? sw_slot((i - 528) / 80, ((i - 528) % 80) / 5) :
+    used = i >= 528 ? 1'b0 :                      // switches: held at each switch (mesh.v)
            i >= 288 ? (i - 288) % 80 < 76 :
            i >= 128 ? 1'b0 : i < 117 || (i >= 117 && i <= 122) || i == 127;
   endfunction
@@ -114,11 +106,7 @@ module config_store (
   assign latch_rn = rst_n && !clear_q;
 
   genvar b, j;
-`ifdef SWITCH_GRID
-  localparam TOP_BYTES = 146;
-`else
-  localparam TOP_BYTES = 66;
-`endif
+  localparam TOP_BYTES = 66;     // with the switch grid, bytes [1026, 1106) are held at the switches
   generate for (b = 0; b < TOP_BYTES; b = b + 1) begin: byte_
     localparam USED = byte_used(b);              // constant: evaluated at elaboration
     localparam [10:0] ADDR = TOP_BYTE + b;

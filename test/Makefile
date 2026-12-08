@@ -12,7 +12,7 @@ export PYTHONPATH := $(CURDIR):$(PYTHONPATH)
 ifeq ($(SIM),verilator)
 COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
 endif
-PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v edge_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v switch_track_buf.v fabric_tap.v
+PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v edge_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v switch_track_buf.v fabric_tap.v config_block.v
 
 ifneq ($(GATES),yes)
 SIM_BUILD = sim_build/rtl

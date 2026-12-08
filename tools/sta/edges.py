@@ -48,13 +48,24 @@ def tcl(netlist: str, cases: str, out: str) -> None:
              "if {![info exists ::env(STA_SWITCH_CHAINS)] || $::env(STA_SWITCH_CHAINS) ne \"full\"} {",
              "  error \"edges.py needs STA_SWITCH_CHAINS=full (the track cells' arcs)\"", "}",
              PROC.replace("sta::unescape $a", "string map {\\\\ {}} $a").replace("sta::unescape $b", "string map {\\\\ {}} $b")]
-    lines.append("set anchors_x [list]")
-    missing = []
     for a in anchors:
-        lines.append(f"set c [get_cells -quiet {{{tcl_name(a)}}}]")
-        lines.append(f"if {{[llength $c]}} {{ lappend anchors_x [get_pins -of_objects $c -filter \"direction == output\"] }}"
-                     f" else {{ puts \"ANCHOR_MISSING {a}\" }}")
-    lines.append("set_max_delay 1000 -to $anchors_x")
+        lines.append(f"if {{![llength [get_cells -quiet {{{tcl_name(a)}}}]]}} {{ puts \"ANCHOR_MISSING {a}\" }}")
+    # An internal path endpoint (set_max_delay -to) ends the paths through
+    # it, so only the destinations of one batch are endpoints at a time,
+    # and a batch holds edges whose destinations are all at one graph depth:
+    # no source, and nothing upstream of it, is an endpoint then.
+    preds = {}
+    for r in data['rounds']:
+        for _, _, key in r['edges']:
+            src, dst = key.split('|')
+            preds.setdefault(dst, set()).add(src)
+    depth = {}
+
+    def d(n):
+        if n not in depth:
+            depth[n] = 0
+            depth[n] = 1 + max((d(m) for m in preds.get(n, ())), default=-1)
+        return depth[n]
     lines.append("sta::redirect_file_begin $::env(OUT)/edges.txt")
     unlatched = set()
     for i, r in enumerate(data['rounds']):
@@ -66,8 +77,18 @@ def tcl(netlist: str, cases: str, out: str) -> None:
                     unlatched.add(lo + k)
                     continue
                 lines.append(f"set_case_analysis {code >> k & 1} [get_pins {{{tcl_name(name)}/Q}}]")
+        batches = {}
         for a, b, key in r['edges']:
-            lines.append(f"edge_check {{{tcl_name(a)}}} {{{tcl_name(b)}}} {{{key}}}")
+            batches.setdefault(d(key.split('|')[1]), []).append((a, b, key))
+        for lvl in sorted(batches):
+            dsts = sorted({b for _, b, _ in batches[lvl]})
+            lines.append("set ends {}")
+            for b in dsts:
+                lines.append(f"lappend ends {{*}}[get_pins {{{tcl_name(b)}/X}}]")
+            lines.append("set_max_delay 1000 -to $ends")
+            for a, b, key in batches[lvl]:
+                lines.append(f"edge_check {{{tcl_name(a)}}} {{{tcl_name(b)}}} {{{key}}}")
+            lines.append("unset_path_exceptions -to $ends")
     lines.append("sta::redirect_file_end")
     Path(out).write_text("\n".join(lines) + "\n")
     n = sum(len(r['edges']) for r in data['rounds'])

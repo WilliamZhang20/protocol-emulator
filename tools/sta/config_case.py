@@ -36,6 +36,10 @@ LAYOUTS = [
      lambda c, b, k: 512 * int(c) + 8 * int(b) + int(k)),
     (re.compile(r"\\(store\.byte_\[(\d+)\]\.bit_\[(\d+)\]\.stored\.latch\.u) "),
      lambda b, k: 7680 + 8 * int(b) + int(k)),
+    # switch grid: switch g's selectors at the switch (mesh.v config_block),
+    # bytes 1026 + 10g
+    (re.compile(r"\\(\S*switch_\[(\d+)\]\.cfg\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
+     lambda g, b, k: 7680 + 528 + 80 * int(g) + 8 * int(b) + int(k)),
 ]
 
 

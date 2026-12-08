@@ -46,11 +46,7 @@ module mesh_soc (
   input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-`ifdef SWITCH_GRID
-  input  wire [1167:0] cfg_top,
-`else
   input  wire [527:0]  cfg_top,
-`endif
   input  wire [7:0]    pins,
   output wire [7:0]    pad_oe,
   output wire [7:0]    pad_out,

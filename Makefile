@@ -39,7 +39,8 @@ RTL_SOURCES := \
 	src/sram_pin_dly.v \
 	src/sram_pin_buf.v \
 	src/switch_track_buf.v \
-	src/fabric_tap.v
+	src/fabric_tap.v \
+	src/config_block.v
 
 SRAM_MODELS := \
 	test/models/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
