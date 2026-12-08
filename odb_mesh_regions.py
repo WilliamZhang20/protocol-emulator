@@ -63,6 +63,33 @@ def fixed(inst):
 @click.option("--cell-bits", default=512, type=int)
 @click.option("--margin", default=4.0, type=float, help="channel half-width, um")
 @click.option("--target", default=0.85, type=float, help="outside logic utilization limit (placer accounting)")
+@click.option("--cell-limit", default=0.85, type=float,
+              help="a cell region's logic utilization limit (placer accounting; GPL-0301 at 1.0)")
+@click.option("--charge-gpl-blockages", default=1, type=int,
+              help="1: charge every region the whole GPL blockage area (the placer's accounting seen in run "
+                   "45963905292); 0: charge only a region's own overlap")
+@click.option("--reserve-top", default=0.0, type=float,
+              help="um along the core's top edge left out of the grid, for the logic no cell owns "
+                   "(host interface, configuration store, stream engines)")
+@click.option("--assign", type=click.Choice(["first", "vote"]), default="first",
+              help="first: an instance takes the first cell that reaches it (seed net order, then BFS). "
+                   "vote: an instance on nets of several cells is shared (unconstrained); propagation "
+                   "runs in waves and takes a cell only with --vote-share of the neighbours' votes")
+@click.option("--vote-share", default=0.75, type=float)
+@click.option("--clusters-out", default="",
+              help="write one OpenROAD placement_cluster command per cell to this Tcl file and create "
+                   "no regions (soft grouping for global placement instead of fences)")
+@click.option("--cluster-size", default=0, type=int,
+              help="with --clusters-out: split each cell into connected chunks of at most this many "
+                   "instances (0: one cluster per cell)")
+@click.option("--seed", default=0, type=int,
+              help="1: create no regions; give every assigned instance a start position inside its "
+                   "cell's slot of a uniform grid (jittered), and every other instance the mean of its "
+                   "seeded neighbours, for global placement without initial placement")
+@click.option("--seed-spread", default=0.8, type=float,
+              help="fraction of its slot (centred) a seeded instance may start in")
+@click.option("--seed-area-slots", default=0, type=int,
+              help="1: seed slots sized by cell area (row heights by row area, widths by cell area)")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -75,7 +102,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, seed_area_slots, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -156,8 +183,60 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
                 direct_kind[inst.getName()] = kind
                 direct_net[inst.getName()] = net.getName()
                 frontier.append(inst)
-    seeded = len(label)
-    while frontier:
+    if assign == "vote":
+        # Seeds by construction: an instance whose nets name more than one
+        # owner is shared, not the first owner's.
+        owners = collections.defaultdict(set)
+        for net in block.getNets():
+            if net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                continue
+            s_ = seed(net)
+            if s_ is None:
+                continue
+            pins = net.getITerms()
+            if CELL.search(net.getName().replace("\\", "")) and len(pins) > max_fanout:
+                continue
+            for it in pins:
+                if not fixed(it.getInst()):
+                    owners[it.getInst().getName()].add(s_)
+        shared = set()
+        for name, os_ in owners.items():
+            if len(os_) > 1:
+                shared.add(name)
+                label.pop(name, None)
+                direct.discard(name)
+        inst_by_name = {i.getName(): i for i in insts}
+        frontier = collections.deque()
+        seeded = len(label)
+        wave = [inst_by_name[n] for n in label if n in inst_by_name]
+        while wave:
+            votes = collections.defaultdict(collections.Counter)
+            for inst in wave:
+                s_ = label[inst.getName()]
+                for it in inst.getITerms():
+                    net = it.getNet()
+                    if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                        continue
+                    pins = net.getITerms()
+                    if len(pins) > max_fanout:
+                        continue
+                    for other in pins:
+                        o = other.getInst()
+                        if fixed(o) or o.getName() in label or o.getName() in shared:
+                            continue
+                        votes[o.getName()][s_] += 1
+            wave = []
+            for name, c in votes.items():
+                top, k = c.most_common(1)[0]
+                if k >= vote_share * sum(c.values()):
+                    label[name] = top
+                    if name in inst_by_name:
+                        wave.append(inst_by_name[name])
+                else:
+                    shared.add(name)
+        print(f"[INFO] mesh regions: vote assignment: {len(shared)} shared instances left unconstrained")
+    seeded = len(label) if assign != "vote" else seeded
+    while assign != "vote" and frontier:
         inst = frontier.popleft()
         s = label[inst.getName()]
         for it in inst.getITerms():
@@ -190,6 +269,107 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
                 direct_area_by_kind[s][direct_kind[inst.getName()]] += inst_area
                 direct_area_by_net[s][direct_net[inst.getName()]] += inst_area
             members[s].append(inst)
+    if seed:
+        rng = random.Random(20261206)
+        core = block.getCoreArea()
+        cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
+        sw, sh = (cx1 - cx0) / cols, (cy1 - cy0) / rows
+        pos = {}
+        # Slot boxes: uniform, or sized by area (a minimum share keeps
+        # near-empty cells from vanishing).
+        cell_area = [max(area[k], 0.25 * sum(area.values()) / n) for k in range(n)]
+        slot = {}
+        y_top = cy1
+        for r in range(rows):
+            row_cells = [r * cols + c for c in range(cols)]
+            h = sh if not seed_area_slots else (cy1 - cy0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
+            x = cx0
+            for k in row_cells:
+                w = sw if not seed_area_slots else (cx1 - cx0) * cell_area[k] / sum(cell_area[j] for j in row_cells)
+                slot[k] = (x, y_top, w, h)
+                x += w
+            y_top -= h
+        for cell in range(n):
+            x0, y1, sw, sh = slot[cell]
+            for inst in members[cell]:
+                lo, hi = 0.5 - seed_spread / 2, 0.5 + seed_spread / 2
+                pos[inst.getName()] = (x0 + rng.uniform(lo, hi) * sw, y1 - rng.uniform(lo, hi) * sh)
+        # Unassigned logic: the mean of its seeded neighbours, a few passes
+        # outward; whatever no pass reaches starts at the core centre.
+        rest = [i for i in insts if i.getName() not in pos]
+        for _ in range(4):
+            new = {}
+            for inst in rest:
+                if inst.getName() in pos:
+                    continue
+                xs = []
+                for it in inst.getITerms():
+                    net = it.getNet()
+                    if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                        continue
+                    pins = net.getITerms()
+                    if len(pins) > max_fanout:
+                        continue
+                    xs += [pos[o.getInst().getName()] for o in pins if o.getInst().getName() in pos]
+                if xs:
+                    new[inst.getName()] = (sum(x for x, _ in xs) / len(xs) + rng.uniform(-5, 5),
+                                           sum(y for _, y in xs) / len(xs) + rng.uniform(-5, 5))
+            pos.update(new)
+        centre = ((cx0 + cx1) / 2, (cy0 + cy1) / 2)
+        placed = 0
+        for inst in insts:
+            x, y = pos.get(inst.getName(), (centre[0] + rng.uniform(-50, 50), centre[1] + rng.uniform(-50, 50)))
+            x = min(max(x, cx0), cx1 - inst.getMaster().getWidth() / dbu)
+            y = min(max(y, cy0), cy1 - inst.getMaster().getHeight() / dbu)
+            inst.setLocation(int(x * dbu), int(y * dbu))
+            inst.setPlacementStatus("PLACED")
+            placed += 1
+        print(f"[INFO] mesh regions: seeded {placed} instances ({sum(len(members[c]) for c in range(n))} in "
+              f"cell slots, {len(pos) - sum(len(members[c]) for c in range(n))} by neighbours); no regions created")
+        return
+    if clusters_out:
+        def tcl_name(name):
+            return "{" + name + "}"
+        def chunks(cell):
+            """Connected chunks of a cell's instances (BFS over the cell's
+            low-fanout nets), each at most cluster_size instances."""
+            if cluster_size <= 0:
+                return [members[cell]]
+            mine = {i.getName() for i in members[cell]}
+            seen, out = set(), []
+            for start in members[cell]:
+                if start.getName() in seen:
+                    continue
+                seen.add(start.getName())
+                chunk, queue = [start], collections.deque([start])
+                while queue and len(chunk) < cluster_size:
+                    inst = queue.popleft()
+                    for it in inst.getITerms():
+                        net = it.getNet()
+                        if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
+                            continue
+                        pins = net.getITerms()
+                        if len(pins) > max_fanout:
+                            continue
+                        for other in pins:
+                            o = other.getInst()
+                            if o.getName() in mine and o.getName() not in seen and len(chunk) < cluster_size:
+                                seen.add(o.getName())
+                                chunk.append(o)
+                                queue.append(o)
+                out.append(chunk)
+            return [c for c in out if len(c) > 1]
+        made = covered = 0
+        with open(clusters_out, "w") as f:
+            f.write("# placement clusters per mesh cell (odb_mesh_regions.py --clusters-out)\n")
+            for cell in range(n):
+                for chunk in chunks(cell):
+                    f.write("placement_cluster [list " + " ".join(tcl_name(i.getName()) for i in chunk) + "]\n")
+                    made += 1
+                    covered += len(chunk)
+        print(f"[INFO] mesh regions: {made} placement clusters (size limit {cluster_size or 'none'}) written to "
+              f"{clusters_out} ({covered} instances); no regions created")
+        return
     free = sum(1 for i in insts if not isinstance(label.get(i.getName()), int))
     total = sum(m.getWidth() * m.getHeight() for m in (i.getMaster() for i in insts)) / dbu / dbu
     print(f"[INFO] mesh regions: {len(insts)} movable instances, {seeded} seeded, "
@@ -297,9 +477,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
           f"cells {sum(area.values()):.0f} um2, outside {free_area:.0f} um2")
 
     def layout(m, cw, rh):
-        ys = [cy1]
+        gy1 = cy1 - reserve_top                  # the grid's top; above it, the reserved strip
+        ys = [gy1]
         for h in rh:
-            ys.append(ys[-1] - (cy1 - cy0) * h / sum(rh))
+            ys.append(ys[-1] - (gy1 - cy0) * h / sum(rh))
         boxes = {}
         for r in range(rows):
             row_widths = cw[r] if row_flex else cw
@@ -315,7 +496,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
             for k, b in boxes.items()
         }
         avail = {k: max(1.0, boxa[k] - union_area(blockages, b)
-                 - gpl_blockage_area - fixed_overlap[k])
+                 - (gpl_blockage_area if charge_gpl_blockages else union_area(gpl_rects, b))
+                 - fixed_overlap[k])
                  for k, b in boxes.items()}
         util = {k: INFLATE_IN * area[k] / avail[k] for k in boxes}
         # Empty PE slots have no placement group/region below, so their boxes
@@ -327,10 +509,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, max_fanout, gpl_block
         outside = core_area - blocked - gpl_blockage_area - fenced_area - fixed_outside
         return boxes, avail, util, outside, fixed_overlap
 
-    limit = 0.85                                 # a cell region, on the placer's accounting (GPL-0301 at 1.0)
+    limit = cell_limit                           # a cell region, on the placer's accounting (GPL-0301 at 1.0)
     # Seed dimensions from cell demand; exact local blockage overlap is
     # accounted by layout() for each candidate geometry.
-    fixed_share = (fixed_total_area + gpl_blockage_area *
+    fixed_share = (fixed_total_area + gpl_blockage_area * bool(charge_gpl_blockages) *
                    sum(bool(members[k]) for k in range(n))) / max(
                        1, sum(bool(members[k]) for k in range(n)))
     demand = {k: fixed_share + INFLATE_IN * area[k] / limit for k in range(n)}

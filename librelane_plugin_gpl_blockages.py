@@ -24,16 +24,21 @@ _RECTS = Variable("GPL_BLOCKAGES", list, "Placement blockages for global placeme
                   "[[x0, y0, x1, y1], ...] in um.", default=[])
 
 
+_AS_CELLS = Variable("GPL_BLOCKAGES_AS_CELLS", bool, "Cover the rectangles with fixed placeholder instances "
+                     "instead of blockages (the placer charges a blockage to every region).", default=False)
+
+
 class _GplBlockages(OdbpyStep):
     mode = ""
-    config_vars = [_RECTS]
+    config_vars = [_RECTS, _AS_CELLS]
 
     def get_script_path(self):
         return os.path.join(HERE, "odb_gpl_blockages.py")
 
     def get_command(self):
         rects = [[float(v) for v in r] for r in (self.config.get("GPL_BLOCKAGES") or [])]
-        return super().get_command() + ["--mode", self.mode, "--rects", json.dumps(rects)]
+        return super().get_command() + ["--mode", self.mode, "--rects", json.dumps(rects),
+                                         "--as-cells", "1" if self.config.get("GPL_BLOCKAGES_AS_CELLS") else "0"]
 
 
 @Step.factory.register()

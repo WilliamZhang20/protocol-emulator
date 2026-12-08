@@ -6,6 +6,7 @@ the step before global placement when MESH_REGIONS is set:
     "meta": {"substituting_steps": {"+Odb.AddRoutingObstructions": "Project.MeshRegions"}}
 """
 import os
+from typing import Optional
 
 from librelane.config import Variable
 from librelane.steps import Step
@@ -27,6 +28,16 @@ class MeshRegions(OdbpyStep):
         Variable("MESH_ROWS", int, "Mesh grid row count for physical cell regions.", default=3),
         Variable("MESH_COLS", int, "Mesh grid column count for physical cell regions.", default=5),
         Variable("MESH_REGION_MARGIN", float, "Channel half-width between cell regions (um).", default=4.0),
+        Variable("MESH_REGION_CELL_LIMIT", float, "A cell region's logic utilization limit (placer accounting).", default=0.85),
+        Variable("MESH_REGION_CHARGE_GPL_BLOCKAGES", bool, "Charge every region the whole GPL blockage area.", default=True),
+        Variable("MESH_REGION_RESERVE_TOP", float, "Core strip (um, top edge) left out of the grid for logic no cell owns.", default=0.0),
+        Variable("MESH_REGION_ASSIGN", str, "Cell assignment: first (first owner wins) or vote (shared logic unconstrained).", default="first"),
+        Variable("MESH_REGION_VOTE_SHARE", float, "Vote assignment: the neighbours' share a cell needs.", default=0.75),
+        Variable("MESH_CLUSTERS_FILE", Optional[str], "If set, write per-cell placement clusters here and create no regions.", default=None),
+        Variable("MESH_CLUSTER_SIZE", int, "Split each cell's placement cluster into connected chunks of at most this many instances (0: whole cell).", default=0),
+        Variable("MESH_SEED_PLACEMENT", bool, "Seed start positions by cell slot (no regions); use with PL_SKIP_INITIAL_PLACEMENT.", default=False),
+        Variable("MESH_SEED_SPREAD", float, "Fraction of its slot a seeded instance may start in.", default=0.8),
+        Variable("MESH_SEED_AREA_SLOTS", bool, "Size seed slots by cell area.", default=False),
         Variable("MESH_REGION_MAX_FANOUT", int, "Largest net the cell assignment walks through.", default=24),
         Variable("MESH_WORD_PORT_CELL", int, "Mesh PE cell hosting the CRC/word network.", default=6),
         Variable("MESH_REGION_GEOMETRY_SEARCH", bool, "Use deterministic multi-start area-aware channel geometry search.", default=False),
@@ -49,6 +60,16 @@ class MeshRegions(OdbpyStep):
             "--rows", str(self.config["MESH_ROWS"]),
             "--cols", str(self.config["MESH_COLS"]),
             "--margin", str(self.config["MESH_REGION_MARGIN"]),
+            "--cell-limit", str(self.config["MESH_REGION_CELL_LIMIT"]),
+            "--charge-gpl-blockages", "1" if self.config["MESH_REGION_CHARGE_GPL_BLOCKAGES"] else "0",
+            "--reserve-top", str(self.config["MESH_REGION_RESERVE_TOP"]),
+            "--assign", self.config["MESH_REGION_ASSIGN"],
+            "--vote-share", str(self.config["MESH_REGION_VOTE_SHARE"]),
+            "--clusters-out", self.config["MESH_CLUSTERS_FILE"] or "",
+            "--cluster-size", str(self.config["MESH_CLUSTER_SIZE"]),
+            "--seed", "1" if self.config["MESH_SEED_PLACEMENT"] else "0",
+            "--seed-spread", str(self.config["MESH_SEED_SPREAD"]),
+            "--seed-area-slots", "1" if self.config["MESH_SEED_AREA_SLOTS"] else "0",
             "--max-fanout", str(self.config["MESH_REGION_MAX_FANOUT"]),
             "--word-port-cell", str(self.config["MESH_WORD_PORT_CELL"]),
             "--gpl-blockages", json.dumps(gpl_blockages),
@@ -109,3 +130,21 @@ class FirmManualPlacements(OdbpyStep):
         return super().get_command() + [
             "--placements", json.dumps(sorted(self.config.get("MANUAL_GLOBAL_PLACEMENTS") or {})),
         ]
+
+
+from librelane.steps.openroad import GlobalPlacement as _OpenRoadGlobalPlacement
+
+
+@Step.factory.register()
+class ClusteredGlobalPlacement(_OpenRoadGlobalPlacement):
+    """OpenROAD.GlobalPlacement with the mesh cells' placement clusters
+    (MESH_CLUSTERS_FILE, written by Project.MeshRegions) declared first:
+    gpl_clusters.tcl is LibreLane's gpl.tcl plus that one source line."""
+    id = "Project.ClusteredGlobalPlacement"
+    name = "Global Placement (mesh cell clusters)"
+    config_vars = _OpenRoadGlobalPlacement.config_vars + [
+        Variable("MESH_CLUSTERS_FILE", Optional[str], "Placement clusters to declare before global placement.", default=None),
+    ]
+
+    def get_script_path(self):
+        return os.path.join(HERE, "gpl_clusters.tcl")

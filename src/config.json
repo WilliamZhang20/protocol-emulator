@@ -3014,10 +3014,19 @@
   "MESH_WORD_PORT_CELL": 6,
   "MESH_REGIONS_GPL_ONLY": true,
   "MESH_REGION_GEOMETRY_SEARCH": true,
-  "MESH_REGION_ROW_FLEX_GEOMETRY": true,
+  "MESH_REGION_ROW_FLEX_GEOMETRY": false,
   "MESH_FP_OBSTRUCTIONS": [
     [149.76, 78.5, 152.76, 417.5],
     [1571.4, 78.5, 1574.4, 417.5]
   ],
-  "MESH_REGION_GUIDANCE": false
+  "MESH_REGION_GUIDANCE": true,
+
+  "// MESH_SEED_PLACEMENT": "Goal 3: the mesh cells seed global placement. Project.MeshRegions assigns instances to cells (vote: logic several cells share stays free), creates no regions (fences cost routing; placement_cluster diverges), and starts each cell's instances in an area-sized slot of the 3 x 5 grid; global placement skips its initial placement. Replays of the 2a67fd2 build (3 RNG seeds): grid Spearman 0.066 -> 0.665-0.671, HPWL 1.84 -> 1.86-1.89 m, GPL overflow 8.5% -> 8.7-8.9%, GRT overflow 101 -> 126-318. On 39193f4 the same gave 0.009 -> 0.48. Region geometry: one column partition for all rows (ROW_FLEX false), no blockage charge (no regions are created).",
+  "MESH_SEED_PLACEMENT": true,
+  "MESH_SEED_AREA_SLOTS": true,
+  "MESH_SEED_SPREAD": 0.8,
+  "MESH_REGION_ASSIGN": "vote",
+  "MESH_REGION_VOTE_SHARE": 0.9,
+  "PL_SKIP_INITIAL_PLACEMENT": true,
+  "MESH_REGION_CHARGE_GPL_BLOCKAGES": false
 }

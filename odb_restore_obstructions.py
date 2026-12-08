@@ -25,6 +25,16 @@ def restore(reader, obstructions, enabled, drop_regions):
     block = reader.block
     dbu = block.getDefUnits()
     if drop_regions:
+        # Groups first (odb_mesh_regions.py puts each cell's instances in a
+        # group on its region), then the regions; then check nothing is left.
+        groups = [g for g in block.getGroups() if g.getName().startswith("mesh_cell_")]
+        grouped = 0
+        for g in groups:
+            for inst in list(g.getInsts()):
+                g.removeInst(inst)
+                grouped += 1
+            odb.dbGroup_destroy(g)
+        print(f"[INFO] restore obstructions: {len(groups)} mesh cell groups removed ({grouped} instances)")
         regions = [r for r in block.getRegions() if r.getName().startswith("mesh_cell_")]
         members = 0
         for r in regions:
@@ -34,6 +44,13 @@ def restore(reader, obstructions, enabled, drop_regions):
             odb.dbRegion_destroy(r)
         print(f"[INFO] restore obstructions: {len(regions)} mesh cell regions removed ({members} instances freed) "
               "after global placement")
+        left_regions = [r.getName() for r in block.getRegions() if r.getName().startswith("mesh_cell_")]
+        left_groups = [g.getName() for g in block.getGroups() if g.getName().startswith("mesh_cell_")]
+        left_insts = sum(1 for i in block.getInsts() if i.getRegion() is not None or i.getGroup() is not None)
+        if left_regions or left_groups or left_insts:
+            raise SystemExit(f"[ERROR] restore obstructions: regions {left_regions[:3]}, groups {left_groups[:3]} "
+                             f"or {left_insts} instance memberships remain after removal")
+        print("[INFO] restore obstructions: verified no mesh regions, groups or memberships remain")
     boxes = json.loads(obstructions)
     existing = {
         (b.getBBox().xMin(), b.getBBox().yMin(), b.getBBox().xMax(), b.getBBox().yMax())
