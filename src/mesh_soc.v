@@ -219,9 +219,18 @@ module mesh_soc (
   reg [11:0] pk_q [0:3];
   reg [1:0]  pk_rd, pk_wr;
   reg [2:0]  pk_n;
+  reg [11:0] pk_head;          // the oldest entry, 0 while the queue is empty
   wire accept = m_wr_valid && m_wr_ready;
   wire pk_in  = accept && m_wr_data[8] && pk_n != 3'd4;
   wire pk_out = pk_pop && pk_n != 3'd0;
+  // The head is a register holding next cycle's head, so the host's read
+  // mux sees flop outputs, not the count decode (a decode of pk_n gating 12
+  // read bits was a slow-corner slew violation, 47d4602).
+  wire [11:0] pk_new  = {pk_bad || m_wr_data[9], accepted + 11'd1};
+  wire [2:0]  pk_n_nx  = pk_n + {2'b0, pk_in} - {2'b0, pk_out};
+  wire [1:0]  pk_rd_nx = pk_rd + {1'b0, pk_out};
+  wire [11:0] pk_head_nx = pk_n_nx == 3'd0                ? 12'd0 :
+                           pk_in && pk_wr == pk_rd_nx     ? pk_new : pk_q[pk_rd_nx];
   always @(posedge clk)
     if (!rst_n || wr_start) begin
       accepted    <= 11'd0;
@@ -229,6 +238,7 @@ module mesh_soc (
       pk_rd       <= 2'd0;
       pk_wr       <= 2'd0;
       pk_n        <= 3'd0;
+      pk_head     <= 12'd0;
       pk_overflow <= 1'b0;
     end else begin
       if (accept) begin
@@ -236,16 +246,16 @@ module mesh_soc (
         pk_bad   <= m_wr_data[8] ? 1'b0 : pk_bad || m_wr_data[9];
       end
       if (pk_in) begin
-        pk_q[pk_wr] <= {pk_bad || m_wr_data[9], accepted + 11'd1};
+        pk_q[pk_wr] <= pk_new;
         pk_wr       <= pk_wr + 2'd1;
       end
       if (accept && m_wr_data[8] && pk_n == 3'd4 && !pk_out) pk_overflow <= 1'b1;
       if (pk_out) pk_rd <= pk_rd + 2'd1;
-      pk_n <= pk_n + {2'b0, pk_in} - {2'b0, pk_out};
+      pk_n    <= pk_n_nx;
+      pk_head <= pk_head_nx;
     end
   assign pk_count = pk_n;
-  // The head reads 0 while the queue is empty (entries are not reset).
-  assign pk_end = pk_n != 3'd0 ? pk_q[pk_rd][10:0] : 11'd0;
-  assign pk_err = pk_n != 3'd0 && pk_q[pk_rd][11];
+  assign pk_end = pk_head[10:0];
+  assign pk_err = pk_head[11];
 endmodule
 `default_nettype wire
