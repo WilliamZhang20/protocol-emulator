@@ -74,8 +74,36 @@ Synthesis used the same flow for both: yosys with the CI liberty, mesh plus
 config_store. The smaller sink muxes almost exactly pay for the switch
 muxes; what remains is the extra configuration latches.
 
-Timing is measured by the GDS run and by the configured STA sweep per
-program, not estimated here.
+### First GDS (CI run 47871071008, 3ce99dd; window fabric 47d4602 for reference)
+
+All jobs passed: gds, precheck and gl_test.
+
+| | Window fabric (47d4602) | Switch grid (3ce99dd) |
+|---|---|---|
+| Standard-cell area | 643,370 µm² | 649,218 µm² (+0.9%) |
+| Utilization | 0.614 | 0.619 |
+| DRC / LVS / antenna | 0 / 0 / 0 | 0 / 0 / 0 |
+| Setup, slow corner (unconfigured signoff) | +1.042 ns | **-5.421 ns** |
+| Hold, fast corner | +0.255 ns | +0.245 ns |
+| Max-slew violations | 9 (fixed in 2a67fd2) | 12 |
+| **Configured STA, 53 programs, worst setup slow** | +4.396 ns (+3.384 at 2a67fd2) | **+2.921 ns (usb)** |
+| Configured STA, worst hold fast | +0.255 ns | +0.245 ns |
+
+- **Unconfigured setup is a false path.** The -5.4 ns path is unconfigured:
+  it chains track muxes through several switches, a route no program's
+  configuration selects. With each program's configuration applied
+  (tools/sta/sweep.sh, configuration-store latches as constants), every one
+  of the 53 programs meets timing.
+  - The cost of the switch hops is about 1.5 ns at the worst program
+    against the window fabric.
+  - The unconfigured number still fails signoff as CI reports it. A release
+    on this fabric needs either signoff constraints or a structure that
+    bounds route length, such as a register every N hops.
+- **The slew violations are long switch-mux nets.** The selectors of those
+  muxes are configuration latches in config_store (bytes 102, 126 and
+  others), which the placer puts near the host, away from the switches.
+  Holding each switch's selectors near it, for example in a neighbouring
+  PE tile, would shorten them.
 
 ## Design choices tried (experiments/switch_grid)
 
