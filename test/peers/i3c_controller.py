@@ -80,8 +80,13 @@ class I3cController:
     async def _read_byte(self, ack):
         value = 0
         for _ in range(8):
+            # SCL low for `half` clocks with SDA released `hold` in, as _bit
+            # does: releasing SDA in the clock SCL rises gives the target no
+            # setup and, after an acknowledge, reads as SDA rising with SCL
+            # high (a STOP).
             await ClockCycles(self.dut.clk, self.hold)
             self._drive(self.sda, 1)
+            await ClockCycles(self.dut.clk, self.half - self.hold)
             await self._high()
             await ClockCycles(self.dut.clk, self.half // 2)
             value = (value << 1) | self.bus.level(self.sda)

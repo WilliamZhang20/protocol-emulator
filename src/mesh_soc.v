@@ -31,17 +31,17 @@ module mesh_soc (
   input  wire          run_req,
   input  wire          mesh_hold,
   input  wire [3:0]    host_ev,
-  output wire [59:0]   seen,
+  output wire [71:0]   seen,
   input  wire          seen_clear,
   input  wire          param_we,
   input  wire [3:0]    param_cell,
   input  wire [2:0]    param_addr,
   input  wire [15:0]   param_data,
   input  wire          cfg_strobe,      // configuration: the store's staged write
-  input  wire [9:0]    cfg_addr,
+  input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-  input  wire [287:0]  cfg_top,
+  input  wire [527:0]  cfg_top,
   input  wire [7:0]    pins,
   output wire [7:0]    pad_oe,
   output wire [7:0]    pad_out,
@@ -120,8 +120,10 @@ module mesh_soc (
   wire [7:0]  rd_byte;
   wire [1:0]  rd_queued, rd_outstanding;
   // the register slice below (reader -> word network)
-  reg       sk_valid, sk_full;          // output slot, skid slot
-  reg [8:0] sk_data, sk_skid;
+  reg [8:0] sk_buf0, sk_buf1;          // two entries
+  reg       sk_wp, sk_rp;               // write and read pointers
+  reg [1:0] sk_count;                   // entries held (0-2)
+  wire      sk_full = sk_count[1];
   wire      rd_push = rd_valid && !sk_full;   // the reader's consume
   stream_reader #(.DEPTH(2)) reader(
     .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd_start), .base(rd_base), .length(rd_length),
@@ -136,36 +138,41 @@ module mesh_soc (
     else if (rd_push && rd_left != 0) rd_left <= rd_left - 11'd1;
 
   // Register slice between the reader and the word network: a two-entry
-  // skid buffer, so the word network sees the reader's bytes from flops
+  // FIFO, so the word network sees the reader's bytes from flops
   // (m_rd_valid, m_rd_data) and the reader's consume is a flop's output
   // (!sk_full), at one byte per clock. Without it the reader's state ran
   // through the word port's `avail` local and a shifter's handshake back
   // into the reader in one cycle (7cda0c3: -1.86 ns at the slow corner).
   // The first byte of a region reaches the network a clock later; the
   // reader prefetches, so a stream's later bytes are not delayed.
-  wire      sk_pop  = sk_valid && m_rd_ready;
-  wire [8:0] rd_word = {rd_left == 11'd1, rd_byte};
+  //
+  // The word network's take (m_rd_ready) can be a long configured path
+  // (an actor output through a window switch and a shifter's handshake);
+  // a pop therefore moves only the read pointer and the count. The data
+  // registers are written on a push alone, so no data bit waits for the
+  // take (exp/edge-io-c 18cbe4b: -0.49 ns at the slow corner on the
+  // earlier output-slot/skid-slot form, whose 18 data flops all did).
+  wire       sk_valid = sk_count != 2'd0;
+  wire       sk_pop   = sk_valid && m_rd_ready;
+  wire [8:0] rd_word  = {rd_left == 11'd1, rd_byte};
   always @(posedge clk)
     if (!rst_n) begin
-      sk_valid <= 1'b0;
-      sk_full  <= 1'b0;
-      sk_data  <= 9'd0;
-      sk_skid  <= 9'd0;
-    end else if (!sk_valid || sk_pop) begin    // the output slot frees
-      if (sk_full) begin
-        sk_valid <= 1'b1;                      // (no push: the skid was full)
-        sk_data  <= sk_skid;
-        sk_full  <= 1'b0;
-      end else begin
-        sk_valid <= rd_push;
-        sk_data  <= rd_word;
+      sk_wp    <= 1'b0;
+      sk_rp    <= 1'b0;
+      sk_count <= 2'd0;
+      sk_buf0  <= 9'd0;
+      sk_buf1  <= 9'd0;
+    end else begin
+      if (rd_push) begin
+        if (sk_wp) sk_buf1 <= rd_word;
+        else       sk_buf0 <= rd_word;
+        sk_wp <= !sk_wp;
       end
-    end else if (rd_push) begin                // output held: into the skid
-      sk_full <= 1'b1;
-      sk_skid <= rd_word;
+      if (sk_pop) sk_rp <= !sk_rp;
+      sk_count <= sk_count + {1'b0, rd_push} - {1'b0, sk_pop};
     end
   assign m_rd_valid = sk_valid;
-  assign m_rd_data  = {7'd0, sk_data};
+  assign m_rd_data  = {7'd0, sk_rp ? sk_buf1 : sk_buf0};
 
   // Writer: word network -> SRAM.
   wire        wr_req, wr_err;
@@ -203,9 +210,18 @@ module mesh_soc (
   reg [11:0] pk_q [0:3];
   reg [1:0]  pk_rd, pk_wr;
   reg [2:0]  pk_n;
+  reg [11:0] pk_head;          // the oldest entry, 0 while the queue is empty
   wire accept = m_wr_valid && m_wr_ready;
   wire pk_in  = accept && m_wr_data[8] && pk_n != 3'd4;
   wire pk_out = pk_pop && pk_n != 3'd0;
+  // The head is a register holding next cycle's head, so the host's read
+  // mux sees flop outputs, not the count decode (a decode of pk_n gating 12
+  // read bits was a slow-corner slew violation, 47d4602).
+  wire [11:0] pk_new  = {pk_bad || m_wr_data[9], accepted + 11'd1};
+  wire [2:0]  pk_n_nx  = pk_n + {2'b0, pk_in} - {2'b0, pk_out};
+  wire [1:0]  pk_rd_nx = pk_rd + {1'b0, pk_out};
+  wire [11:0] pk_head_nx = pk_n_nx == 3'd0                ? 12'd0 :
+                           pk_in && pk_wr == pk_rd_nx     ? pk_new : pk_q[pk_rd_nx];
   always @(posedge clk)
     if (!rst_n || wr_start) begin
       accepted    <= 11'd0;
@@ -213,6 +229,7 @@ module mesh_soc (
       pk_rd       <= 2'd0;
       pk_wr       <= 2'd0;
       pk_n        <= 3'd0;
+      pk_head     <= 12'd0;
       pk_overflow <= 1'b0;
     end else begin
       if (accept) begin
@@ -220,16 +237,16 @@ module mesh_soc (
         pk_bad   <= m_wr_data[8] ? 1'b0 : pk_bad || m_wr_data[9];
       end
       if (pk_in) begin
-        pk_q[pk_wr] <= {pk_bad || m_wr_data[9], accepted + 11'd1};
+        pk_q[pk_wr] <= pk_new;
         pk_wr       <= pk_wr + 2'd1;
       end
       if (accept && m_wr_data[8] && pk_n == 3'd4 && !pk_out) pk_overflow <= 1'b1;
       if (pk_out) pk_rd <= pk_rd + 2'd1;
-      pk_n <= pk_n + {2'b0, pk_in} - {2'b0, pk_out};
+      pk_n    <= pk_n_nx;
+      pk_head <= pk_head_nx;
     end
   assign pk_count = pk_n;
-  // The head reads 0 while the queue is empty (entries are not reset).
-  assign pk_end = pk_n != 3'd0 ? pk_q[pk_rd][10:0] : 11'd0;
-  assign pk_err = pk_n != 3'd0 && pk_q[pk_rd][11];
+  assign pk_end = pk_head[10:0];
+  assign pk_err = pk_head[11];
 endmodule
 `default_nettype wire

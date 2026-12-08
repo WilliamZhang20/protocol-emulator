@@ -8,6 +8,11 @@ one process): --skip programs, by default ethernet_tx_coded, whose source
 test runs three real 16 ms 10BASE-T link sessions (78% of the serial run's
 simulated time).
 
+Also run, in the same pool: experiments/grid_fabric/reorg/compiled_nibble,
+the programs compiled with every pin on the split pads (nibble-mode host
+link; compiler SPATIAL_FORCE_SPLIT=1), when it holds programs of the
+contract. CHIP_COMPILED (one directory) replaces both.
+
 Usage: precommit_sim.py [--jobs N] [--sim verilator] [--skip a,b]
 """
 import argparse
@@ -21,7 +26,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
-COMPILED = ROOT / 'experiments/grid_fabric/reorg/compiled'
+REORG = ROOT / 'experiments/grid_fabric/reorg'
+DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') else \
+    [REORG / 'compiled', REORG / 'compiled_nibble']
 
 
 def contract():
@@ -38,11 +45,13 @@ def experimental():
     return set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
 
 
-def run(name, sim, logdir, cpu):
-    results = logdir / f'{name}.xml'
-    log = logdir / f'{name}.log'
+def run(job, sim, logdir, cpu):
+    d, name = job
+    tag = name if d == DIRS[0] else f'{name}.{d.name}'
+    results = logdir / f'{tag}.xml'
+    log = logdir / f'{tag}.log'
     results.unlink(missing_ok=True)
-    env = dict(os.environ, CHIP_PROGRAM=name)
+    env = dict(os.environ, CHIP_PROGRAM=name, CHIP_COMPILED=str(d))
     t0 = time.time()
     with open(log, 'w') as f:
         # One CPU each: Verilator's runtime sizes its (here idle) thread pool
@@ -52,7 +61,7 @@ def run(name, sim, logdir, cpu):
                             f'SIM_CMD_PREFIX=taskset -c {cpu}'],
                            env=env, stdout=f, stderr=subprocess.STDOUT)
     ok = p.returncode == 0 and results.exists() and 'failure' not in results.read_text()
-    return name, ok, time.time() - t0, log
+    return tag, ok, time.time() - t0, log
 
 
 def main():
@@ -63,12 +72,12 @@ def main():
     a = ap.parse_args()
     skip = set(filter(None, a.skip.split(','))) | experimental()
     c = contract()
-    names = sorted({p.name.split('.')[0] for p in COMPILED.glob(f'*.{c}.plan.json')})
+    names = [(d, n) for d in DIRS for n in sorted({p.name.split('.')[0] for p in d.glob(f'*.{c}.plan.json')})]
     assert names, f'no compiled programs for {c}'
-    names = [n for n in names if n not in skip]
+    names = [(d, n) for d, n in names if n not in skip]
     logdir = TEST / 'sim_build/precommit'
     logdir.mkdir(parents=True, exist_ok=True)
-    print(f'{len(names)} programs of {c} in parallel ({a.jobs} jobs); skipped: {", ".join(sorted(skip)) or "none"}',
+    print(f'{len(names)} programs of {c} ({", ".join(sorted({d.name for d, _ in names}))}) in parallel ({a.jobs} jobs); skipped: {", ".join(sorted(skip)) or "none"}',
           flush=True)
     failed = []
     with cf.ThreadPoolExecutor(a.jobs) as ex:

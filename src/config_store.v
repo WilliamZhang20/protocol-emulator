@@ -7,7 +7,9 @@
 // they are read, one reset latch each, and every unused bit reads 0:
 //   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
 //   - the word network (117 bits) and the window wires (160 bits) here,
-//     bytes [960, 996), output as cfg_top (vector bits [7680, 7968)).
+//     bytes [960, 996), and the edge io units (edge_io.v) at bytes
+//     [996, 1026), output as cfg_top (vector bits [7680, 8208)). The
+//     address is 11 bits: the third unit's bytes pass 1023.
 //
 // A write is staged so each latch enable is glitch-free by construction:
 //   clock 0  address and data are registered (busy rises)
@@ -29,22 +31,24 @@ module config_store (
   input  wire         rst_n,
   input  wire         clear,
   input  wire         we,
-  input  wire [9:0]   addr,
+  input  wire [10:0]  addr,
   input  wire [7:0]   data,
   output wire         busy,
   // the staged write, for the tiles' latches
   output wire         strobe,
-  output reg  [9:0]   addr_q,
+  output reg  [10:0]  addr_q,
   output reg  [7:0]   data_q,
   output wire         latch_rn,
   // the bits held here
-  output wire [287:0] cfg_top
+  output wire [527:0] cfg_top
 );
   localparam TOP_BYTE = 960;                 // vector bit 7680
 
   // Is bit i of cfg_top (vector bit 7680 + i) read by the mesh?
+  // [288, 528): the edge io units, 80 bits each, of which [76, 80) unused.
   function used(input integer i);
-    used = i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
+    used = i >= 288 ? (i - 288) % 80 < 76 :
+           i >= 128 || i < 117 || (i >= 117 && i <= 122) || i == 127;
   endfunction
   function byte_used(input integer b);
     integer j;
@@ -58,7 +62,7 @@ module config_store (
   reg staged, settle, clear_q;
   always @(posedge clk)
     if (!rst_n) begin
-      addr_q  <= 10'd0;
+      addr_q  <= 11'd0;
       data_q  <= 8'd0;
       staged  <= 1'b0;
       settle  <= 1'b0;
@@ -87,9 +91,9 @@ module config_store (
   assign latch_rn = rst_n && !clear_q;
 
   genvar b, j;
-  generate for (b = 0; b < 36; b = b + 1) begin: byte_
+  generate for (b = 0; b < 66; b = b + 1) begin: byte_
     localparam USED = byte_used(b);              // constant: evaluated at elaboration
-    localparam [9:0] ADDR = TOP_BYTE + b;
+    localparam [10:0] ADDR = TOP_BYTE + b;
     wire en = USED && strobe && addr_q == ADDR;
     for (j = 0; j < 8; j = j + 1) begin: bit_
       localparam BIT = used(8*b + j);

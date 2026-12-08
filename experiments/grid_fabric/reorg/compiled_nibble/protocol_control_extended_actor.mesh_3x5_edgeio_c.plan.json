@@ -1,0 +1,56 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [],
+ "tests": [
+  {
+   "line": 30,
+   "name": "extended actor advances a five-state protocol and starts the shifter",
+   "peers": [
+    {
+     "args": {
+      "bit": 64,
+      "from_chip": {
+       "pin": 8
+      },
+      "to_chip": {
+       "pin": 0
+      }
+     },
+     "kind": "uart_device",
+     "line": 31,
+     "name": "terminal"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      165
+     ],
+     "line": 32,
+     "op": "write",
+     "target": {
+      "stream": "send"
+     }
+    },
+    {
+     "count": 1,
+     "expect": [
+      165
+     ],
+     "line": 33,
+     "op": "read",
+     "target": {
+      "peer": "terminal"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {
+  "tx": 8,
+  "rx": 0
+ }
+}

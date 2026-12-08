@@ -488,6 +488,11 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             else:
                 raise Failure(f"line {line}: step `{step['op']}` is not lowered yet (step 4 L3)")
         await ClockCycles(dut.clk, 20)
+        # A port with work of its own beside the program (test_chip's host
+        # bit-banging) keeps the test open until it finishes, with the
+        # peers and invariants still refereeing the mesh.
+        if hasattr(port, 'settle'):
+            await port.settle()
         check_rules(test['line'])
         if hasattr(port, 'summary'):
             dut._log.info('%s', port.summary())

@@ -6,10 +6,16 @@
 //
 //            col 0      col 1     col 2     col 3     col 4
 //   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
-//   row 1    5 timer   6 crc*    7 shifter 8 io      9 shifter
-//   row 2   10 shifter 11 io     12 timer  13 shifter 14 timer
+//   row 1    5 timer   6 crc*    7 shifter 8 timer+  9 shifter
+//   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
 //
 //   * cell 6 is also the word port: the PE beside the word network.
+//   + cells 8 and 11 are timers (edge-io revision D; empty in A and C):
+//     their io functions are io units of edge_io.v, at the edge beside the pins. Revision C
+//     has three units (the third for the split pads 4-7, project.v). Each
+//     unit's four pin events are appended to the cells' source lists
+//     (items E0-E2; E2 only where it keeps the selector width: not in the
+//     corner cells or cells 6-8); its pad sinks select any grid local.
 //
 // Every PE has four 1-bit outputs ("locals") and up to eight 1-bit inputs
 // ("sinks"). Routing uses eight overlapping 2 x 2 windows:
@@ -33,8 +39,6 @@
 //     [ 192, 312)  sink selectors, sink_bits(c) bits each
 //     [ 312, 368)  logic cells: LUT field, part 3
 //     [ 368, 512)  the PE's own field ("tile"):
-//                    io     {pad B [51:46], pad A [45:40], outputs [39:0]},
-//                           a pad field {invert, push-pull, pad[2:0], used}
 //                    timer  {phase, mode, period, first}, 16 bits each
 //                    crc    word-port select [106], shifter link [103:102]
 //                    logic  LUT field, part 1
@@ -44,11 +48,12 @@
 //   word network at [7680, 7808): see the word_network instance below
 //   window wire w at [7808 + 5w, +5): 0 none, v = 1..16 local v - 1 of the
 //   source window (v - 1 = 4m + k: local k of the window's cell m)
+//   edge io unit u at [7968 + 80u, +80), u = 0-2: see edge_io.v
 //
 // PE locals and sinks:
-//   io       locals: 4 conditioned pin events (io_pe)
+//   edge io locals: 4 conditioned pin events (io_pe), in every source list
 //            sinks:  0 pad A value, 1 pad A enable, 2 pad B value,
-//                    3 pad B enable
+//                    3 pad B enable (edge_io.v)
 //   timer    locals: tick, level, rise, fall (counter mode: level, tick)
 //            sinks:  0 start, 1 stop, 2 aux
 //   shifter  locals: word, stop, out, active
@@ -75,7 +80,7 @@ module mesh (
   input  wire          rst_n,
   input  wire          run_req,
   input  wire [3:0]    host_ev,
-  output wire [59:0]   seen,
+  output wire [71:0]   seen,            // 4 per cell, then 4 per edge io unit
   input  wire          seen_clear,
   input  wire          param_we,
   input  wire [3:0]    param_cell,
@@ -84,10 +89,10 @@ module mesh (
   // configuration: the staged byte write (config_store) for the tiles'
   // own bits, and the word-network and window-wire bits held by the store
   input  wire          cfg_strobe,
-  input  wire [9:0]    cfg_addr,
+  input  wire [10:0]   cfg_addr,
   input  wire [7:0]    cfg_data,
   input  wire          cfg_rn,
-  input  wire [287:0]  cfg_top,         // vector bits [7680, 7968)
+  input  wire [527:0]  cfg_top,         // vector bits [7680, 8208)
   input  wire [7:0]    pins,            // pad levels
   output reg  [7:0]    pad_oe,
   output reg  [7:0]    pad_out,
@@ -109,12 +114,12 @@ module mesh (
   output wire [119:0]  rx_hold
 );
   localparam N = 15, COLS = 5;
-  localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
+  localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4, NONE = 5;
+  localparam EDGE = 3;                        // io units at the edge (edge_io.v)
 
   function integer kind(input integer c);
     case (c)
-      8, 11:                kind = IO;
-      3, 4, 5, 12, 14:      kind = TIMER;
+      3, 4, 5, 8, 11, 12, 14: kind = TIMER;  // 8, 11: revision D (io in edge_io)
       7, 9, 10, 13:         kind = SHIFTER;
       6:                    kind = CRC;
       default:              kind = LOGIC;     // 0, 1, 2
@@ -132,55 +137,61 @@ module mesh (
   // window wires entering window g (from the source window in row 0, then
   // in row 1; wire t of each). For each window holding the cell, in
   // ascending order, the list names the cells not listed yet, then the
-  // window's incoming wires.
+  // window's incoming wires. Every list ends with E0, E1 and, where it
+  // keeps the cell's selector width (no corner cell's 5-bit selectors
+  // widened, no list past 60 entries), E2: the four events of each edge io
+  // unit (edge_io.v), after the window entries so the window entries keep
+  // their selector values. E2 is in cells 1-3, 5, 9 and 11-13.
   localparam [4:0] C0 = 0,  C1 = 1,  C2 = 2,  C3 = 3,  C4 = 4,
                    C5 = 5,  C6 = 6,  C7 = 7,  C8 = 8,  C9 = 9,
                    C10 = 10, C11 = 11, C12 = 12, C13 = 13, C14 = 14,
-                   W0 = 16, W1 = 17, W2 = 18, W3 = 19, W4 = 20, W5 = 21, W6 = 22, W7 = 23;
-  localparam [24:0] END5 = {5{5'd31}};
+                   W0 = 16, W1 = 17, W2 = 18, W3 = 19, W4 = 20, W5 = 21, W6 = 22, W7 = 23,
+                   E0 = 24, E1 = 25, E2 = 26;
+  localparam [19:0] END4 = {4{5'd31}};
   localparam [39:0] END8 = {8{5'd31}};
-  function [64:0] sink_items(input integer c);     // 13 items, the first in the top bits
+  function [74:0] sink_items(input integer c);     // 15 items, the first in the top bits
     case (c)
-      0:  sink_items = {C0, C1, C5, C6, W0, END8};
-      1:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, END5};
-      2:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, END5};
-      3:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, END5};
-      4:  sink_items = {C3, C4, C8, C9, W3, END8};
-      5:  sink_items = {C0, C1, C5, C6, W0, C10, C11, W4, END5};
-      6:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, C10, C11, W4, C12, W5};
-      7:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, C11, C12, W5, C13, W6};
-      8:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, C12, C13, W6, C14, W7};
-      9:  sink_items = {C3, C4, C8, C9, W3, C13, C14, W7, END5};
-      10: sink_items = {C5, C6, C10, C11, W4, END8};
-      11: sink_items = {C5, C6, C10, C11, W4, C7, C12, W5, END5};
-      12: sink_items = {C6, C7, C11, C12, W5, C8, C13, W6, END5};
-      13: sink_items = {C7, C8, C12, C13, W6, C9, C14, W7, END5};
-      14: sink_items = {C8, C9, C13, C14, W7, END8};
-      default: sink_items = {13{5'd31}};
+      0:  sink_items = {C0, C1, C5, C6, W0, E0, E1, END8};
+      1:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, E0, E1, E2, END4};
+      2:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, E0, E1, E2, END4};
+      3:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, E0, E1, E2, END4};
+      4:  sink_items = {C3, C4, C8, C9, W3, E0, E1, END8};
+      5:  sink_items = {C0, C1, C5, C6, W0, C10, C11, W4, E0, E1, E2, END4};
+      6:  sink_items = {C0, C1, C5, C6, W0, C2, C7, W1, C10, C11, W4, C12, W5, E0, E1};
+      7:  sink_items = {C1, C2, C6, C7, W1, C3, C8, W2, C11, C12, W5, C13, W6, E0, E1};
+      8:  sink_items = {C2, C3, C7, C8, W2, C4, C9, W3, C12, C13, W6, C14, W7, E0, E1};
+      9:  sink_items = {C3, C4, C8, C9, W3, C13, C14, W7, E0, E1, E2, END4};
+      10: sink_items = {C5, C6, C10, C11, W4, E0, E1, END8};
+      11: sink_items = {C5, C6, C10, C11, W4, C7, C12, W5, E0, E1, E2, END4};
+      12: sink_items = {C6, C7, C11, C12, W5, C8, C13, W6, E0, E1, E2, END4};
+      13: sink_items = {C7, C8, C12, C13, W6, C9, C14, W7, E0, E1, E2, END4};
+      14: sink_items = {C8, C9, C13, C14, W7, E0, E1, END8};
+      default: sink_items = {15{5'd31}};
     endcase
   endfunction
-  // Entry n of cell c's list: 4x + k for local k of cell x, 64 + w for
-  // window wire w, or -1 past the end.
+  // Entry n of cell c's list: 4x + k for local k of cell x (x = 15 + u for
+  // edge io unit u), 128 + w for window wire w, or -1 past the end.
   function integer sink_entry(input integer c, input integer n);
-    reg [64:0] items;
+    reg [74:0] items;
     reg [4:0]  item;
     integer    k, g, src;
     begin
       items = sink_items(c);
-      item  = items[5 * (12 - n / 4) +: 5];
+      item  = items[5 * (14 - n / 4) +: 5];
       k     = n % 4;
       g     = {27'd0, item} - 16;
       src   = 4 * (k / 2) + ((g % 4) ^ 2);           // the source window in row k / 2
-      if (n >= 52 || item == 5'd31) sink_entry = -1;
+      if (n >= 60 || item == 5'd31) sink_entry = -1;
       else if (item < 16)           sink_entry = 4 * item + k;
-      else                          sink_entry = 64 + 4 * src + 2 * (g / 4) + k % 2;
+      else if (item >= 24)          sink_entry = 4 * ({27'd0, item} - 9) + k;   // E0-E2: cells 15-17
+      else                          sink_entry = 128 + 4 * src + 2 * (g / 4) + k % 2;
     end
   endfunction
   function integer sink_count(input integer c);
     integer n;
     begin
       sink_count = 0;
-      for (n = 0; n < 52; n = n + 1)
+      for (n = 0; n < 60; n = n + 1)
         if (sink_entry(c, n) >= 0) sink_count = n + 1;
     end
   endfunction
@@ -206,8 +217,7 @@ module mesh (
   wire run = run_req && loaded;
 
   // ---------------------------------------------------------- shared nets
-  wire [3:0]   local_out [0:N-1];
-  wire [7:0]   oe [0:N-1], ov [0:N-1];      // pad requests of the io cells
+  wire [3:0]   local_out [0:N+EDGE-1];      // cells, then the edge io units
   wire [31:0]  window_wire;
   wire         gate_open;                    // the word port's gate sink
 
@@ -239,30 +249,22 @@ module mesh (
     localparam [0:0] NARROW = sink_bits(c) == 5;
     localparam [3:0] C4 = c;
 
-    wire cfg_sel    = cfg_addr[9:6] == C4;
+    wire cfg_sel    = cfg_addr[10:6] == {1'b0, C4};
     wire param_here = param_we && param_cell == C4;
 
     // The cell's source list: entry n is a local of a cell in one of its
     // windows or a window wire entering one of them (sink_items).
-    wire [51:0] source;
-    for (n = 0; n < 52; n = n + 1) begin: src
+    wire [59:0] source;
+    for (n = 0; n < 60; n = n + 1) begin: src
       localparam integer ENTRY = sink_entry(c, n);
-      if (ENTRY >= 64)     begin: w assign source[n] = window_wire[ENTRY-64]; end
+      if (ENTRY >= 128)    begin: w assign source[n] = window_wire[ENTRY-128]; end
       else if (ENTRY >= 0) begin: l assign source[n] = local_out[ENTRY/4][ENTRY%4]; end
       else                 begin: z assign source[n] = 1'b0; end
     end
 
-    if (kind(c) == IO) begin: io
-      tile_io tile(
-        .clk(clk), .run(run),
-        .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
-        .cfg_data(cfg_data), .cfg_rn(cfg_rn),
-        .source(source), .narrow(NARROW), .locals(local_out[c]),
-        .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .pins(pins), .host_ev(host_ev), .pad_oe(oe[c]), .pad_out(ov[c]));
-    end else begin: no_pads
-      assign oe[c] = 8'd0;
-      assign ov[c] = 8'd0;
+    if (kind(c) == NONE) begin: empty
+      assign local_out[c]    = 4'd0;
+      assign seen[4*c +: 4]  = 4'd0;
     end
 
     if (kind(c) == TIMER) begin: timer
@@ -366,15 +368,29 @@ module mesh (
     end
   end endgenerate
 
-  // ------------------------------------------------------------------ pads
-  integer p;
+  // ------------------------------------------------------- edge io units
+  // The io functions at the edge (edge_io.v): configuration in cfg_top
+  // [288, 528), their events appended to every cell's source list, their pad
+  // sinks selecting from all grid locals.
+  wire [59:0] grid_locals;
+  genvar gl;
+  generate for (gl = 0; gl < N; gl = gl + 1) begin: grid_local
+    assign grid_locals[4*gl +: 4] = local_out[gl];
+  end endgenerate
+  wire [4*EDGE-1:0] edge_locals;
+  genvar ge;
+  generate for (ge = 0; ge < EDGE; ge = ge + 1) begin: edge_local
+    assign local_out[N + ge] = edge_locals[4*ge +: 4];
+  end endgenerate
+  wire [7:0] edge_oe, edge_out;
+  edge_io #(.UNITS(EDGE)) edge_(
+    .clk(clk), .run(run), .cfg(cfg_top[288 +: 80*EDGE]),
+    .grid_locals(grid_locals), .locals(edge_locals),
+    .seen_clear(seen_clear), .seen(seen[60 +: 4*EDGE]),
+    .pins(pins), .host_ev(host_ev), .pad_oe(edge_oe), .pad_out(edge_out));
   always @* begin
-    pad_oe  = 8'd0;
-    pad_out = 8'd0;
-    for (p = 0; p < N; p = p + 1) begin
-      pad_oe  = pad_oe  | oe[p];
-      pad_out = pad_out | ov[p];
-    end
+    pad_oe  = edge_oe;
+    pad_out = edge_out;
   end
 
   // ---------------------------------------------------------- word network
