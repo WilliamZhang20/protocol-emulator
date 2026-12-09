@@ -3029,5 +3029,9 @@
   "MESH_REGION_ASSIGN": "vote",
   "MESH_REGION_VOTE_SHARE": 0.9,
   "PL_SKIP_INITIAL_PLACEMENT": true,
-  "MESH_REGION_CHARGE_GPL_BLOCKAGES": false
+  "MESH_REGION_CHARGE_GPL_BLOCKAGES": false,
+  "// MESH_SEED_SWITCHES": "Seeded alone, the 8 switches end in one block mid-die (CI run 48172167251: mean 295 um, max 582 um from the centre of their four PEs): they are densely wired to each other, so global placement pulls the switch network together whatever its start. Holding each switch's sequential cells (its configuration latches) FIRM on a lattice at its junction through global placement only (Project.RestoreObstructions frees them) puts every switch at its junction. Local replay from Project.MeshRegions to global routing on 48172167251's netlist (2026-12-09): switch offset mean 305 -> 78 um (max 586 -> 131), GRT 52 -> 55 s, overflow 88 -> 106, usage 52% -> 54%, grid Spearman 0.704 -> 0.658. Anchoring every switch cell (all) was unroutable: GRT 39-45 min, overflow 11,140-11,343. Seeds without anchors changed nothing (offset 315 um).",
+  "MESH_SEED_SWITCHES": true,
+  "MESH_SEED_SWITCH_UTIL": 0.6,
+  "MESH_SEED_SWITCH_ANCHOR": "seq"
 }

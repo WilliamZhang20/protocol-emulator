@@ -37,6 +37,7 @@ from reader import click_odb
 CELL = re.compile(r"(?:^|[./])cells\[(\d+)\]\.")
 CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
 STORE = re.compile(r"^store\.byte_\[(\d+)\]\.")           # configuration byte b's storage
+SWITCH = re.compile(r"(?:^|[./])switch_\[(\d+)\]\.")      # switch-grid switch g (mesh.v SWITCH_GRID)
 OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
 
 
@@ -90,6 +91,16 @@ def fixed(inst):
               help="fraction of its slot (centred) a seeded instance may start in")
 @click.option("--seed-area-slots", default=0, type=int,
               help="1: seed slots sized by cell area (row heights by row area, widths by cell area)")
+@click.option("--seed-switches", default=0, type=int,
+              help="1 (with --seed): label switch-grid switch g's logic (switch_[g]) as its own group and "
+                   "start it in a box centred on interior junction g (row g // (cols - 1), column "
+                   "g % (cols - 1)) instead of at the mean of its neighbours")
+@click.option("--seed-switch-util", default=0.6, type=float,
+              help="utilization that sizes a switch's seed box (box area = switch area / this)")
+@click.option("--seed-switch-anchor", type=click.Choice(["none", "seq", "all"]), default="none",
+              help="with --seed-switches: hold switch g's sequential cells (seq) or all its cells (all) FIRM "
+                   "on a lattice over its junction box through global placement; Project.RestoreObstructions "
+                   "frees them (property mesh_anchor) right after")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -102,7 +113,7 @@ def fixed(inst):
 @click.option("--guidance", default=1, type=int,
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
-def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, seed_area_slots, max_fanout, gpl_blockages,
+def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, seed_area_slots, seed_switches, seed_switch_util, seed_switch_anchor, max_fanout, gpl_blockages,
             word_port_cell, geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
@@ -135,6 +146,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
 
     def seed(net):
         name = net.getName().replace("\\", "")     # OpenROAD escapes [ ] in names
+        if seed_switches:
+            m = SWITCH.search(name)
+            if m:
+                return n + int(m.group(1))      # groups n .. n + switches - 1
         m = CELL.search(name)
         if m:
             return int(m.group(1))
@@ -158,7 +173,9 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         s = seed(net)
         if s is None:
             continue
-        if CELL.search(net.getName().replace("\\", "")):
+        if seed_switches and SWITCH.search(net.getName().replace("\\", "")):
+            kind = "switch_scope"
+        elif CELL.search(net.getName().replace("\\", "")):
             kind = "cell_scope"
         elif CFG.match(net.getName().replace("\\", "")):
             kind = "config_bit"
@@ -171,7 +188,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         # alias (for example cells[0].*.latch.d on the shared config-data
         # bus). Do not use that alias as a region seed: the fanout is exactly
         # the case excluded from the connectivity walk below.
-        if kind == "cell_scope" and len(pins) > max_fanout:
+        if kind in ("cell_scope", "switch_scope") and len(pins) > max_fanout:
             continue
         for it in pins:
             inst = it.getInst()
@@ -194,7 +211,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             if s_ is None:
                 continue
             pins = net.getITerms()
-            if CELL.search(net.getName().replace("\\", "")) and len(pins) > max_fanout:
+            if (CELL.search(net.getName().replace("\\", "")) or
+                    (seed_switches and SWITCH.search(net.getName().replace("\\", "")))) and len(pins) > max_fanout:
                 continue
             for it in pins:
                 if not fixed(it.getInst()):
@@ -277,7 +295,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         pos = {}
         # Slot boxes: uniform, or sized by area (a minimum share keeps
         # near-empty cells from vanishing).
-        cell_area = [max(area[k], 0.25 * sum(area.values()) / n) for k in range(n)]
+        cell_area = [max(area[k], 0.25 * sum(area[j] for j in range(n)) / n) for k in range(n)]
         slot = {}
         y_top = cy1
         for r in range(rows):
@@ -294,6 +312,42 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             for inst in members[cell]:
                 lo, hi = 0.5 - seed_spread / 2, 0.5 + seed_spread / 2
                 pos[inst.getName()] = (x0 + rng.uniform(lo, hi) * sw, y1 - rng.uniform(lo, hi) * sh)
+        # Switch g at interior junction g: the corner its four PEs' slots
+        # share (mean of the column boundary in the two rows it joins).
+        sw_ids = sorted(k for k in members if isinstance(k, int) and k >= n)
+        anchored = []
+        for k in sw_ids:
+            g = k - n
+            r, c = divmod(g, cols - 1)
+            if r >= rows - 1:
+                raise click.BadParameter(f"switch {g} is outside the {rows - 1} x {cols - 1} junctions")
+            up, dn = slot[r * cols + c], slot[(r + 1) * cols + c]
+            jx = (up[0] + up[2] + dn[0] + dn[2]) / 2
+            jy = up[1] - up[3]
+            sa = sum(i.getMaster().getWidth() * i.getMaster().getHeight() for i in members[k]) / dbu / dbu
+            side = math.sqrt(sa / seed_switch_util)
+            for inst in members[k]:
+                pos[inst.getName()] = (jx + rng.uniform(-0.5, 0.5) * side, jy + rng.uniform(-0.5, 0.5) * side)
+            if seed_switch_anchor != "none":
+                def seq(inst):
+                    m = inst.getMaster()
+                    if hasattr(m, "isSequential"):
+                        return m.isSequential()
+                    return any(t in m.getName().lower() for t in ("dff", "dfr", "dlh", "dll", "latch", "sdf"))
+                held = [i for i in members[k] if seed_switch_anchor == "all" or seq(i)]
+                rng.shuffle(held)
+                nc = max(1, math.ceil(math.sqrt(len(held))))
+                nr = max(1, math.ceil(len(held) / nc))
+                for j, inst in enumerate(held):
+                    rr, q = divmod(j, nc)
+                    x = jx - side / 2 + side * (q + 0.5) / nc
+                    y = jy + side / 2 - side * (rr + 0.5) / nr
+                    x = min(max(x, cx0), cx1 - inst.getMaster().getWidth() / dbu)
+                    y = min(max(y, cy0), cy1 - inst.getMaster().getHeight() / dbu)
+                    pos[inst.getName()] = (x, y)
+                    anchored.append(inst)
+            print(f"[INFO] mesh regions: switch {g} seeded at junction ({jx:.0f}, {jy:.0f}) um, "
+                  f"{len(members[k])} instances, {sa:.0f} um2, box {side:.0f} um")
         # Unassigned logic: the mean of its seeded neighbours, a few passes
         # outward; whatever no pass reaches starts at the core centre.
         rest = [i for i in insts if i.getName() not in pos]
@@ -324,6 +378,12 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             inst.setLocation(int(x * dbu), int(y * dbu))
             inst.setPlacementStatus("PLACED")
             placed += 1
+        for inst in anchored:
+            inst.setPlacementStatus("FIRM")
+            odb.dbBoolProperty_create(inst, "mesh_anchor", True)
+        if anchored:
+            print(f"[INFO] mesh regions: {len(anchored)} switch instances anchored FIRM for global placement "
+                  f"({seed_switch_anchor})")
         print(f"[INFO] mesh regions: seeded {placed} instances ({sum(len(members[c]) for c in range(n))} in "
               f"cell slots, {len(pos) - sum(len(members[c]) for c in range(n))} by neighbours); no regions created")
         return

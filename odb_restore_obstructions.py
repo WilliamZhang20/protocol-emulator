@@ -24,6 +24,18 @@ def restore(reader, obstructions, enabled, drop_regions):
         return
     block = reader.block
     dbu = block.getDefUnits()
+    # Switch anchors (odb_mesh_regions.py --seed-switch-anchor) hold their
+    # cells FIRM through global placement only: free them here, before
+    # detailed placement and repair.
+    freed = 0
+    for inst in block.getInsts():
+        prop = odb.dbBoolProperty_find(inst, "mesh_anchor")
+        if prop is not None:
+            inst.setPlacementStatus("PLACED")
+            odb.dbProperty_destroy(prop)
+            freed += 1
+    if freed:
+        print(f"[INFO] restore obstructions: {freed} switch anchors freed after global placement")
     if drop_regions:
         # Groups first (odb_mesh_regions.py puts each cell's instances in a
         # group on its region), then the regions; then check nothing is left.
