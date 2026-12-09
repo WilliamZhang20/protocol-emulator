@@ -28,6 +28,9 @@ class UartDevice:
         self.outbox.extend(data)
 
     async def _listen(self):
+        if self.bit == 1:
+            await self._listen_one()
+            return
         while True:
             await RisingEdge(self.dut.clk)
             if self.bus.level(self.rx_pad) == 0:
@@ -37,6 +40,29 @@ class UartDevice:
                 # the start while awaiting the next rising edge.
                 while self.bus.level(self.rx_pad) == 0:
                     await self._receive_frame()
+
+    async def _listen_one(self):
+        """One cycle per bit: read the line at every falling edge (mid-cycle,
+        settled), never right after a rising edge, where a level the chip
+        drives from that edge may not be visible yet; a frame is the falling
+        edge that sees a start bit and the next nine."""
+        while True:
+            await FallingEdge(self.dut.clk)
+            if self.bus.level(self.rx_pad) != 0:
+                continue
+            byte = 0
+            for i in range(8):
+                await FallingEdge(self.dut.clk)
+                byte |= self.bus.level(self.rx_pad) << i
+            if self.parity != "none":
+                await FallingEdge(self.dut.clk)
+                expected = (byte.bit_count() & 1) ^ (self.parity == "odd")
+                if self.bus.level(self.rx_pad) != expected:
+                    self.problems.append(f"wrong {self.parity} parity after 0x{byte:02X}")
+            await FallingEdge(self.dut.clk)
+            if self.bus.level(self.rx_pad) != 1:
+                self.problems.append(f"the stop bit after 0x{byte:02X} was 0")
+            self.received.append(byte)
 
     async def _sample_bit(self, label):
         """Sample the bit near its midpoint and check stability when the bit
