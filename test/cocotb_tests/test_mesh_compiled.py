@@ -353,7 +353,6 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 interface['streams'].get(first['target']['stream'], {}).get('port') == 'reader':
             for i, b in enumerate(first['bytes']):
                 await port.mem(TX_BASE + i, b)
-            await port.send(TX_BASE, len(first['bytes']))
             staged = first
         await port.run()
         attached = {}
@@ -363,6 +362,14 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 raise Failure(f"line {spec['line']}: {peer}")
             attached[spec['name']] = peer
             tasks += [cocotb.start_soon(t) for t in peer.tasks()]
+        # The staged stream's reader starts only now, with every peer
+        # watching: started before `run` (as before), its first frame went
+        # out while the peers were still being attached, and at short bit
+        # times (a UART at 3-8 cycles per bit) a peer missed the first start
+        # bit and misframed what followed. Peers cannot attach before `run`:
+        # the pads settle to the program's idle levels then.
+        if staged:
+            await port.send(TX_BASE, len(staged['bytes']))
         invariants = Invariants(dut, bus, plan['invariants'])
         tasks.append(cocotb.start_soon(invariants.run()))
         timeout = test.get('step_timeout_cycles') or STEP_TIMEOUT_CYCLES
