@@ -55,11 +55,14 @@ jobs:
           name: GDS_logs
           path: ${{ github.workspace }}/gds_logs
 
+      # sg13cmos5l_sram is a symlink to ../../ihp-sg13g2/libs.ref/sg13g2_sram
+      # upstream: check out the target, or the SRAM liberty is missing and
+      # every program's STA stops at read_liberty (48247438981).
       - name: IHP timing libraries (the PDK revision the GDS flow uses)
         run: |
           git clone --quiet --filter=blob:none --sparse --no-checkout https://github.com/IHP-GmbH/IHP-Open-PDK.git "$HOME/pdk"
           cd "$HOME/pdk"
-          git sparse-checkout set ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib
+          git sparse-checkout set ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib ihp-sg13g2/libs.ref/sg13g2_sram/lib
           git checkout --quiet 2bbec755dc67ca3db0261c3d6163e15735d66710
 
       # pipefail: the gate's exit status must survive the tee (48172167251
