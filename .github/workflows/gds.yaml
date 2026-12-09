@@ -62,14 +62,26 @@ jobs:
           git sparse-checkout set ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/lib ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib
           git checkout --quiet 2bbec755dc67ca3db0261c3d6163e15735d66710
 
+      # pipefail: the gate's exit status must survive the tee (48172167251
+      # passed with every program failing). The container is checked first and
+      # the first failing log is printed, so a tooling failure is visible.
       - name: Per-program configured STA
         run: |
+          set -o pipefail
           docker pull --quiet ghcr.io/librelane/librelane:3.1.0.dev3
+          docker run --rm --user "$(id -u):$(id -g)" -v "$HOME:$HOME" ghcr.io/librelane/librelane:3.1.0.dev3 sta -version
+          ls "$HOME/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib" gds_logs/runs/wokwi/final/nl gds_logs/runs/wokwi/final/spef/nom
           STA_DOCKER=ghcr.io/librelane/librelane:3.1.0.dev3 PDK_ROOT="$HOME/pdk" STA_GATE=1 \
-            tools/sta/sweep.sh gds_logs/runs/wokwi "$HOME/sta_out" mesh_3x5_edgeio_d_sw | tee "$HOME/sta_out.txt"
+            tools/sta/sweep.sh gds_logs/runs/wokwi "$HOME/sta_out" mesh_3x5_edgeio_d_sw | tee "$HOME/sta_out.txt" || {
+              f=$(ls -d "$HOME"/sta_out/*/ | head -1)
+              echo "--- $f run.txt"; cat "$f/run.txt"
+              for c in "$f"/nom_*; do echo "--- $c/sta.log"; tail -40 "$c/sta.log"; done
+              exit 1; }
 
       - name: Exhaustive routing-graph edge check and per-edge delays
+        if: always()
         run: |
+          set -o pipefail
           STA_DOCKER=ghcr.io/librelane/librelane:3.1.0.dev3 PDK_ROOT="$HOME/pdk" \
             tools/sta/edges.sh gds_logs/runs/wokwi "$HOME/edges_out" | tee "$HOME/edges_out.txt"
 
@@ -80,8 +92,11 @@ jobs:
           name: program_sta
           path: |
             ~/sta_out.txt
-            ~/sta_out/*/nom_slow_1p08V_125C/summary.txt
-            ~/sta_out/*/nom_fast_1p32V_m40C/summary.txt
+            ~/sta_out/*/run.txt
+            ~/sta_out/*/nom_*/summary.txt
+            ~/sta_out/*/nom_*/sta.log
+            ~/edges_out/run.txt
+            ~/edges_out/nom_*/sta.log
             ~/edges_out.txt
             ~/edges_out/delays.json
 
