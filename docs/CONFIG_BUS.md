@@ -112,3 +112,20 @@ generated clock in the placement-and-routing constraints, CTS built a tree
 per gated enable and hung (0c5527c). Placement and routing therefore omit
 it (`mesh_chip_pnr.sdc`). Step 2 adds 8 enable groups, one per switch, so
 this has to be checked on the first GDS run.
+
+### Second DMA channel pair on the switch grid
+
+Word configuration bit 125 opts into the second pair. When set, bits
+120:117 select its RX shifter and bits 124:121 select its TX shifter
+(15 disconnects an endpoint). These selectors share the compare-capture
+field, so the compiler rejects programs that need both features. Legacy
+images leave the opt-in bit clear. The second writer stores bytes and
+reports its count, while packet descriptors stay on the first writer.
+
+To build the `dma2_rx` and `dma2_tx` fixtures, compile the compiler repo's
+`experiments/arch_study/programs/streams_rx2.spt` and `streams_tx2.spt`
+against `mesh_3x5_edgeio_d` with its `host.streams2` flag set. Translate
+the window images with `experiments/switch_grid/translate.py` and
+regenerate the host load sequences with the compiler's
+`backend/hardware/load_sequence.py`. The pin-level runner uses both DMA
+channels through the ordinary host link.

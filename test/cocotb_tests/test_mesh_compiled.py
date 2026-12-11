@@ -340,9 +340,16 @@ async def run_test(dut, port, interface, plan, test, delay=0):
     try:
         await port.start()
         tasks += [cocotb.start_soon(t) for t in port.tasks()]
+        ports = {s['port'] for s in interface['streams'].values()}
+        writer2 = 'writer2' in ports
+        tx2_base = min(RX_BASE, 1024) // 2
+        tx_capacity = tx2_base if 'reader2' in ports else 2047
+        rx_capacity = RX_CAPACITY // 2 if writer2 else RX_CAPACITY
+        if writer2:
+            await port.open_writer2(RX_BASE + rx_capacity, rx_capacity)
         if any(s['port'] == 'writer' for s in interface['streams'].values()) or \
                 any(f.get('returns') == 'writer' for f in interface.get('functions', {}).values()):
-            await port.open_writer(RX_BASE, RX_CAPACITY)
+            await port.open_writer(RX_BASE, rx_capacity)
         # A stream write at the test's start is in place at time 0 in the
         # source's model: stage it (SRAM and the reader started) while the
         # mesh is still stopped, so a fabric event soon after `run` cannot
@@ -351,6 +358,8 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         first = test['steps'][0] if test['steps'] else None
         if first and first['op'] in ('write', 'write_packet') and 'stream' in first['target'] and \
                 interface['streams'].get(first['target']['stream'], {}).get('port') == 'reader':
+            if len(first['bytes']) > tx_capacity:
+                raise Failure('the first reader region is too small')
             for i, b in enumerate(first['bytes']):
                 await port.mem(TX_BASE + i, b)
             staged = first
@@ -398,11 +407,23 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                     port.held(name, s['cell'], step['bytes'])
                     check_rules(line)
                     continue
+                if s.get('port') == 'reader2':
+                    if not await until(dut, clock_ns, port.reader2_finished, timeout):
+                        raise Failure(f'line {line}: stream {name}: the previous write never left')
+                    if len(step['bytes']) > tx2_base:
+                        raise Failure(f'line {line}: stream {name}: reader 2 region is too small')
+                    for i, b in enumerate(step['bytes']):
+                        await port.mem(tx2_base + i, b)
+                    await port.send2(tx2_base, len(step['bytes']))
+                    check_rules(line)
+                    continue
                 if s.get('port') != 'reader':
                     raise Failure(f'line {line}: stream {name} is not a host -> mesh stream')
                 if step is not staged:
                     if not await until(dut, clock_ns, port.reader_finished, timeout):
                         raise Failure(f'line {line}: stream {name}: the previous write never left')
+                    if len(step['bytes']) > tx_capacity:
+                        raise Failure(f'line {line}: stream {name}: reader region is too small')
                     for i, b in enumerate(step['bytes']):
                         await port.mem(TX_BASE + i, b)
                     await port.send(TX_BASE, len(step['bytes']))
@@ -410,9 +431,13 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             elif step['op'] == 'read' and 'stream' in step['target']:
                 name = step['target']['stream']
                 start = consumed.get(name, 0)
-                via_sram = interface['streams'][name]['port'] == 'writer'
+                stream_port = interface['streams'][name]['port']
+                via_sram = stream_port in ('writer', 'writer2')
+                base = RX_BASE + rx_capacity if stream_port == 'writer2' else RX_BASE
 
                 async def have():
+                    if stream_port == 'writer2':
+                        return await port.written2()
                     return await port.written() if via_sram else len(port.got[name])
 
                 async def enough():
@@ -420,7 +445,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 if not await until(dut, clock_ns, enough, timeout):
                     raise Failure(f"line {line}: stream {name} received {await have() - start} of {step['count']} bytes")
                 if via_sram:
-                    got = [await port.mem(RX_BASE + start + i) for i in range(step['count'])]
+                    got = [await port.mem(base + start + i) for i in range(step['count'])]
                 else:
                     got = port.got[name][start:start + step['count']]
                 consumed[name] = start + step['count']

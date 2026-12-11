@@ -60,6 +60,8 @@ module tt_um_protocol_emulator (
   wire [527:0]  cfg_top;
   // host <-> mesh
   wire          mesh_hold, run_req, ready;
+  wire rd2_start, wr2_start, rd2_active, rd2_done, wr2_active, wr2_done;
+  wire [10:0] rd2_base, rd2_length, wr2_base, wr2_length, wr2_count;
   wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
   wire [10:0]   rd_base, rd_length, wr_base, wr_length, wr_count;
   wire [2:0]    pk_count;
@@ -90,6 +92,10 @@ module tt_um_protocol_emulator (
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count),
+    .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length),
+    .rd2_active(rd2_active), .rd2_done(rd2_done),
+    .wr2_start(wr2_start), .wr2_base(wr2_base), .wr2_length(wr2_length),
+    .wr2_active(wr2_active), .wr2_done(wr2_done), .wr2_count(wr2_count),
     .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow), .pk_pop(pk_pop),
     .host_ev(host_ev), .seen(seen), .seen_clear(seen_clear), .held_full(held_full),
     .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold), .rx_pop(rx_pop),
@@ -121,6 +127,10 @@ module tt_um_protocol_emulator (
     .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count),
+    .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length),
+    .rd2_active(rd2_active), .rd2_done(rd2_done),
+    .wr2_start(wr2_start), .wr2_base(wr2_base), .wr2_length(wr2_length),
+    .wr2_active(wr2_active), .wr2_done(wr2_done), .wr2_count(wr2_count),
     .pk_count(pk_count), .pk_end(pk_end), .pk_err(pk_err), .pk_overflow(pk_overflow), .pk_pop(pk_pop),
     .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
     .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));

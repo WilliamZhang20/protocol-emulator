@@ -77,6 +77,9 @@
 //     2B PINS    (read) the eight pads now, synchronized
 //     30+c  cell c's received byte (read); the read empties the register
 // =============================================================================
+// Second DMA pair control offsets: 40/41 TX base, 42/43 TX length,
+// 44 TX start, 45 status (same stream bits as 01), 48/49 RX base,
+// 4A/4B RX length, 4C RX start, 4D/4E RX byte count.
 module host_interface (
   input  wire         clk,
   input  wire         rst_n,
@@ -123,6 +126,11 @@ module host_interface (
   input  wire         wr_active,
   input  wire         wr_done,
   input  wire [10:0]  wr_count,
+  output wire          rd2_start, wr2_start,
+  output reg  [10:0]  rd2_base, rd2_length, wr2_base, wr2_length,
+  input  wire          rd2_active, rd2_done, wr2_active, wr2_done,
+  input  wire [10:0]   wr2_count,
+
   input  wire [2:0]   pk_count,
   input  wire [10:0]  pk_end,
   input  wire         pk_err,
@@ -178,6 +186,31 @@ module host_interface (
   assign run_req    = run && !hold;
   assign rd_start   = ctl_wr && reg_a == 8'h06;
   assign wr_start   = ctl_wr && reg_a == 8'h0C;
+  reg rd2_done_s, wr2_done_s;
+  assign rd2_start = ctl_wr && reg_a == 8'h44;
+  assign wr2_start = ctl_wr && reg_a == 8'h4C;
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      rd2_base <= 0; rd2_length <= 0; rd2_done_s <= 0;
+      wr2_base <= 0; wr2_length <= 0; wr2_done_s <= 0;
+    end else begin
+      if (rd2_done) rd2_done_s <= 1;
+      if (wr2_done) wr2_done_s <= 1;
+      if (ctl_wr) case (reg_a)
+        8'h40: rd2_base[7:0] <= c_data;
+        8'h41: rd2_base[10:8] <= c_data[2:0];
+        8'h42: rd2_length[7:0] <= c_data;
+        8'h43: rd2_length[10:8] <= c_data[2:0];
+        8'h44: rd2_done_s <= 0;
+        8'h48: wr2_base[7:0] <= c_data;
+        8'h49: wr2_base[10:8] <= c_data[2:0];
+        8'h4A: wr2_length[7:0] <= c_data;
+        8'h4B: wr2_length[10:8] <= c_data[2:0];
+        8'h4C: wr2_done_s <= 0;
+        default: begin end
+      endcase
+    end
+  end
   assign pk_pop     = ctl_wr && reg_a == 8'h07;
   assign host_ev    = (go && c_op == 3'd4)      ? c_data[3:0] :
                       (ctl_wr && reg_a == 8'h1C) ? c_data[3:0] : 4'd0;
@@ -238,6 +271,17 @@ module host_interface (
       8'h29: ctl_q = bb_od;
       8'h2A: ctl_q = bb_val;
       8'h2B: ctl_q = pin_s2;
+      8'h40: ctl_q = rd2_base[7:0];
+      8'h41: ctl_q = {5'b0, rd2_base[10:8]};
+      8'h42: ctl_q = rd2_length[7:0];
+      8'h43: ctl_q = {5'b0, rd2_length[10:8]};
+      8'h45: ctl_q = {1'b0, rd2_active, rd2_done_s, wr2_active, wr2_done_s, 3'b0};
+      8'h48: ctl_q = wr2_base[7:0];
+      8'h49: ctl_q = {5'b0, wr2_base[10:8]};
+      8'h4A: ctl_q = wr2_length[7:0];
+      8'h4B: ctl_q = {5'b0, wr2_length[10:8]};
+      8'h4D: ctl_q = wr2_count[7:0];
+      8'h4E: ctl_q = {5'b0, wr2_count[10:8]};
       default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
     endcase
   end

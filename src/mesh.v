@@ -110,6 +110,12 @@ module mesh (
   output wire [15:0]   wr_data,
   output wire          wr_valid,
   input  wire          wr_ready,
+  input  wire [8:0]    rd2_data,
+  input  wire          rd2_valid,
+  output wire          rd2_ready,
+  output wire [7:0]    wr2_data,
+  output wire          wr2_valid,
+  input  wire          wr2_ready,
   // shifter bytes for the host
   output wire [14:0]   host_valid,
   output wire [119:0]  host_byte,
@@ -319,19 +325,25 @@ module mesh (
   // Word network configuration and its shifter endpoints.
 `ifdef SWITCH_GRID
   // Held beside the word network (config_block.v, docs/CONFIG_BUS.md step
-  // 3): configuration bytes [960, 976), vector bits 7680 + [0, 128), the
-  // used bits [0, 123) and 127; the store keeps only the write path.
+  // 3): configuration bytes [960, 976), vector bits 7680 + [0, 128).
   wire [127:0] wc;
   // With the slim word network (SLIM below) the escape settings [71:32]
   // and split order [104] have no logic, so no latches either.
   config_block #(.BASE(960), .BYTES(16),
-                 .MASK({1'b1, 4'b0000, {18{1'b1}}, 1'b0, {32{1'b1}}, {40{1'b0}}, {32{1'b1}}})) word_cfg(
+                 .MASK({1'b1, 1'b0, {21{1'b1}}, 1'b0, {32{1'b1}}, {40{1'b0}}, {32{1'b1}}})) word_cfg(
     .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(wc));
 `else
   wire [127:0] wc      = cfg_top[127:0];
 `endif
   wire [3:0]   rx_cell = wc[112:109];                // shifter feeding the network (15: none)
   wire [3:0]   tx_cell = wc[116:113];                // shifter fed by the network (15: none)
+`ifdef SWITCH_GRID
+  // Bit 125 opts in. Existing images leave it clear.
+  wire [3:0] rx2_cell = wc[125] && wc[120:117] != rx_cell ? wc[120:117] : 4'd15;
+  wire [3:0] tx2_cell = wc[125] && wc[124:121] != tx_cell ? wc[124:121] : 4'd15;
+`else
+  wire [3:0] rx2_cell = 4'd15, tx2_cell = 4'd15;
+`endif
   wire         tap_match, tap_mismatch, wn_rx_ready, wn_tx_valid;
   wire [5:0]   cmp_capture_sel = wc[122:117]; // cell*4 + local, 63 disables
   wire         cmp_capture;
@@ -413,8 +425,10 @@ module mesh (
         .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
         .source(source), .narrow(NARROW), .locals(local_out[c]),
         .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .is_tx(tx_cell == C4), .is_rx(rx_cell == C4),
-        .wn_tx_valid(wn_tx_valid), .wn_tx(wn_tx[8:0]), .wn_rx_ready(wn_rx_ready),
+        .is_tx(tx_cell == C4 || tx2_cell == C4), .is_rx(rx_cell == C4 || rx2_cell == C4),
+        .wn_tx_valid(tx2_cell == C4 ? rd2_valid : wn_tx_valid),
+        .wn_tx(tx2_cell == C4 ? rd2_data : wn_tx[8:0]),
+        .wn_rx_ready(rx2_cell == C4 ? wr2_ready : wn_rx_ready),
         .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
         .held_full(held_full[c]), .host_valid(host_valid[c]), .rx_pop(rx_pop[c]),
@@ -577,6 +591,11 @@ module mesh (
   wire [3:0] rx_from = rx_on ? rx_cell : 4'd0;
   wire       tx_on   = tx_cell < N;
   wire [3:0] tx_to   = tx_on ? tx_cell : 4'd0;
+  wire [3:0] rx2_from = rx2_cell < N ? rx2_cell : 4'd0;
+  wire [3:0] tx2_to = tx2_cell < N ? tx2_cell : 4'd0;
+  assign wr2_valid = rx2_cell < N && rx_req[rx2_from];
+  assign wr2_data = rx_byte[rx2_from];
+  assign rd2_ready = tx2_cell < N && tx_req[tx2_to];
   wire [1:0] rx_tag  = rx_on ? {rx_err[rx_from], rx_eop[rx_from]} : 2'b00;
   genvar cc;
   wire [N-1:0] cmp_capture_cell;

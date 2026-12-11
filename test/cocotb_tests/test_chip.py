@@ -332,6 +332,26 @@ class ChipPort:
             if await self.read(CTL + 0x0E) == hi:
                 return hi << 8 | lo
 
+    async def open_writer2(self, base, capacity):
+        await self._pair(0x48, base)
+        await self._pair(0x4A, capacity)
+        await self.write(CTL + 0x4C, 0)
+
+    async def send2(self, base, length):
+        await self._pair(0x40, base)
+        await self._pair(0x42, length)
+        await self.write(CTL + 0x44, 0)
+
+    async def reader2_finished(self):
+        return not (await self.read(CTL + 0x45) & 0x40)
+
+    async def written2(self):
+        while True:
+            hi = await self.read(CTL + 0x4E)
+            lo = await self.read(CTL + 0x4D)
+            if await self.read(CTL + 0x4E) == hi:
+                return hi << 8 | lo
+
     async def packet_head(self):
         """(end, err) of the oldest received packet (host_interface register 07,
         1E/1F), or None."""
@@ -391,7 +411,7 @@ class ChipPort:
 # three shifters at once (uart_trio: A3H's shifter in cell 0), and three
 # UART receivers at once, which A3H's switches cannot route (compiler
 # circt/arch_study/README.md).
-GL_PROGRAMS = ('i2c_target', 'spi', 'uart', 'usb', 'uart_pair_tx', 'uart_pair_rx', 'uart_trio', 'combo_srx23_srx64_srx37')
+GL_PROGRAMS = ('dma2_rx', 'dma2_tx', 'i2c_target', 'spi', 'uart', 'usb', 'uart_pair_tx', 'uart_pair_rx', 'uart_trio', 'combo_srx23_srx64_srx37')
 # Keep explicit experiments selectable with CHIP_PROGRAM, but out of the
 # pass-required product regression: I3C pin support is incomplete, and fast12
 # is the characterized 4.167-Mbaud overrun point (above the tested service

@@ -221,10 +221,13 @@ def main():
         new, sinks = r
         bad = check(new, sinks)
         assert not bad, (name, bad[:5])
+        mesh = json.loads(Path(str(stem) + '.mesh.json').read_text())
+        if any(s['port'] in ('reader2', 'writer2') for s in mesh['streams'].values()):
+            assert mesh['params'].get('STREAMS2'), f'{stem}: missing second-stream selectors'
+            new |= 1 << (TOP + 125)
         words = (NEW_BITS + 31) // 32
         base = out_dir / f'{name}.{NEW}'
         Path(str(base) + '.hex').write_text(''.join(f'{new >> (32 * i) & 0xffffffff:08x}\n' for i in range(words)))
-        mesh = json.loads(Path(str(stem) + '.mesh.json').read_text())
         mesh['contract'] = NEW
         mesh['params']['CFG_BITS'] = NEW_BITS        # the switch grid's bits follow the window fabric's
         Path(str(base) + '.mesh.json').write_text(json.dumps(mesh, indent=1))

@@ -71,6 +71,11 @@ module mesh_soc (
   output wire          wr_active,
   output wire          wr_done,
   output wire [10:0]   wr_count,
+  input  wire          rd2_start, wr2_start,
+  input  wire [10:0]  rd2_base, rd2_length, wr2_base, wr2_length,
+  output wire          rd2_active, rd2_done, wr2_active, wr2_done,
+  output wire [10:0]   wr2_count,
+
   // packet descriptors
   output wire [2:0]    pk_count,
   output wire [10:0]   pk_end,
@@ -90,6 +95,9 @@ module mesh_soc (
   wire [15:0] m_rd_data, m_wr_data;
   wire        m_rd_valid, m_rd_ready, m_wr_valid, m_wr_ready;
 
+  wire [8:0] m_rd2_data;
+  wire [7:0] m_wr2_data;
+  wire m_rd2_valid, m_rd2_ready, m_wr2_valid, m_wr2_ready;
   mesh fabric(
     .clk(clk), .rst_n(rst_n && !mesh_hold), .run_req(run_req), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
@@ -98,6 +106,8 @@ module mesh_soc (
     .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
     .rd_data(m_rd_data), .rd_valid(m_rd_valid), .rd_ready(m_rd_ready),
     .wr_data(m_wr_data), .wr_valid(m_wr_valid), .wr_ready(m_wr_ready),
+    .rd2_data(m_rd2_data), .rd2_valid(m_rd2_valid), .rd2_ready(m_rd2_ready),
+    .wr2_data(m_wr2_data), .wr2_valid(m_wr2_valid), .wr2_ready(m_wr2_ready),
     .host_valid(host_valid), .host_byte(host_byte), .held_full(held_full),
     .rx_pop(rx_pop), .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold));
 
@@ -115,9 +125,9 @@ module mesh_soc (
     end else
       mem_off <= 1'b0;
 
-  // Memory ports: 0 host, 1 reader, 2 writer.
-  wire [2:0]  m_ready, m_rvalid;
-  wire [23:0] m_rdata;
+  // Memory ports: host, reader, writer, reader 2, writer 2.
+  wire [4:0]  m_ready, m_rvalid;
+  wire [39:0] m_rdata;
 
   // Reader: SRAM -> word network.
   wire        rd_req, rd_err, rd_valid;
@@ -190,13 +200,39 @@ module mesh_soc (
     .req(wr_req), .ready(m_ready[2]), .addr(wr_addr), .wdata(wr_byte),
     .active(wr_active), .done(wr_done), .error(wr_err), .queued(wr_queued));
 
-  stream_memory memory(
+  wire rd2_req, wr2_req;
+  wire [10:0] rd2_addr, wr2_addr;
+  wire [7:0] rd2_byte, wr2_byte;
+  wire rd2_take = m_rd2_valid && m_rd2_ready;
+  reg [10:0] rd2_left, written2;
+  always @(posedge clk) begin
+    if (!rst_n) rd2_left <= 0;
+    else if (rd2_start && !rd2_active) rd2_left <= rd2_length;
+    else if (rd2_take && rd2_left != 0) rd2_left <= rd2_left - 1'b1;
+    if (!rst_n || (wr2_start && !wr2_active)) written2 <= 0;
+    else if (wr2_req && m_ready[4]) written2 <= written2 + 1'b1;
+  end
+  assign m_rd2_data = {rd2_left == 11'd1, rd2_byte};
+  assign wr2_count = written2;
+
+  stream_reader #(.DEPTH(2)) reader2(
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd2_start), .base(rd2_base), .length(rd2_length),
+    .req(rd2_req), .ready(m_ready[3]), .addr(rd2_addr), .rvalid(m_rvalid[3]), .rdata(m_rdata[31:24]),
+    .valid(m_rd2_valid), .consume(rd2_take), .data(rd2_byte),
+    .active(rd2_active), .done(rd2_done), .error(), .queued(), .outstanding());
+  stream_writer #(.DEPTH(2)) writer2(
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(wr2_start), .base(wr2_base), .length(wr2_length),
+    .valid(m_wr2_valid), .accept_ready(m_wr2_ready), .data(m_wr2_data),
+    .req(wr2_req), .ready(m_ready[4]), .addr(wr2_addr), .wdata(wr2_byte),
+    .active(wr2_active), .done(wr2_done), .error(), .queued());
+
+  stream_memory #(.CLIENTS(5)) memory(
     .clk(clk), .rst_n(rst_n), .enable(!mem_off), .cfg_we(mem_off),
-    .cfg_routes({host_bank, host_bank, host_bank}), .stream_banks({wr_addr[10], rd_addr[10]}),
-    .req({wr_req, rd_req, host_req && !mem_off && host_addr[10] == host_bank}),
-    .we({1'b1, 1'b0, host_we}),
-    .addr({wr_addr[9:0], rd_addr[9:0], host_addr[9:0]}),
-    .wdata({wr_byte, 8'b0, host_wdata}),
+    .cfg_routes({host_bank, host_bank, host_bank}), .stream_banks({wr2_addr[10], rd2_addr[10], wr_addr[10], rd_addr[10]}),
+    .req({wr2_req, rd2_req, wr_req, rd_req, host_req && !mem_off && host_addr[10] == host_bank}),
+    .we({1'b1, 1'b0, 1'b1, 1'b0, host_we}),
+    .addr({wr2_addr[9:0], rd2_addr[9:0], wr_addr[9:0], rd_addr[9:0], host_addr[9:0]}),
+    .wdata({wr2_byte, 8'b0, wr_byte, 8'b0, host_wdata}),
     .ready(m_ready), .rvalid(m_rvalid), .rdata(m_rdata));
   assign host_ready  = m_ready[0];
   assign host_rvalid = m_rvalid[0];
