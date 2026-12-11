@@ -3033,5 +3033,8 @@
   "// MESH_SEED_SWITCHES": "Seeded alone, the 8 switches end in one block mid-die (CI run 48172167251: mean 295 um, max 582 um from the centre of their four PEs): they are densely wired to each other, so global placement pulls the switch network together whatever its start. Holding each switch's sequential cells (its configuration latches) FIRM on a lattice at its junction through global placement only (Project.RestoreObstructions frees them) puts every switch at its junction. Local replay from Project.MeshRegions to global routing on 48172167251's netlist (2026-12-09): switch offset mean 305 -> 78 um (max 586 -> 131), GRT 52 -> 55 s, overflow 88 -> 106, usage 52% -> 54%, grid Spearman 0.704 -> 0.658. Anchoring every switch cell (all) was unroutable: GRT 39-45 min, overflow 11,140-11,343. Seeds without anchors changed nothing (offset 315 um).",
   "MESH_SEED_SWITCHES": true,
   "MESH_SEED_SWITCH_UTIL": 0.6,
-  "MESH_SEED_SWITCH_ANCHOR": "seq"
+  "MESH_SEED_SWITCH_ANCHOR": "seq",
+  "// MESH_SEED_ZONES": "Reserve room for support logic outside the PE grid. The zpinw replay seeded memory and stream logic in the bottom strip and anchored only pin-side sequential cells through global placement.",
+  "MESH_SEED_ZONES": "[{\"name\": \"pins\", \"match\": \"^(host\\\\.|store\\\\.|fabric\\\\.fabric\\\\.edge_)\", \"box\": [3, 560, 300, 707], \"anchor\": \"seq\"}, {\"name\": \"mem0\", \"match\": \"^fabric\\\\.memory\\\\.bank0\\\\.\", \"box\": [153, 4, 420, 124], \"anchor\": \"none\"}, {\"name\": \"mem1\", \"match\": \"^fabric\\\\.memory\\\\.bank1\\\\.\", \"box\": [1320, 4, 1571, 124], \"anchor\": \"none\"}, {\"name\": \"service\", \"match\": \"^fabric\\\\.(memory\\\\.(?!bank)|reader\\\\.|writer\\\\.|rd_|wr_|pk_|accepted|sk_buf|host_addr|host_wdata|fabric\\\\.word)\", \"box\": [420, 4, 1320, 124], \"anchor\": \"none\"}]",
+  "MESH_SEED_PE_INSET": "{\"bottom\": 124, \"left0\": 300}"
 }
