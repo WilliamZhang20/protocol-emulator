@@ -317,7 +317,19 @@ module mesh (
   wire [1:0]   crc_link [0:N-1];                     // {east, linked}
 
   // Word network configuration and its shifter endpoints.
+`ifdef SWITCH_GRID
+  // Held beside the word network (config_block.v, docs/CONFIG_BUS.md step
+  // 3): configuration bytes [960, 976), vector bits 7680 + [0, 128), the
+  // used bits [0, 123) and 127; the store keeps only the write path.
+  wire [127:0] wc;
+  // With the slim word network (SLIM below) the escape settings [71:32]
+  // and split order [104] have no logic, so no latches either.
+  config_block #(.BASE(960), .BYTES(16),
+                 .MASK({1'b1, 4'b0000, {18{1'b1}}, 1'b0, {32{1'b1}}, {40{1'b0}}, {32{1'b1}}})) word_cfg(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(wc));
+`else
   wire [127:0] wc      = cfg_top[127:0];
+`endif
   wire [3:0]   rx_cell = wc[112:109];                // shifter feeding the network (15: none)
   wire [3:0]   tx_cell = wc[116:113];                // shifter fed by the network (15: none)
   wire         tap_match, tap_mismatch, wn_rx_ready, wn_tx_valid;
@@ -531,8 +543,24 @@ module mesh (
     assign local_out[N + ge] = edge_locals[4*ge +: 4];
   end endgenerate
   wire [7:0] edge_oe, edge_out;
+`ifdef SWITCH_GRID
+  // Held beside the edge io units (docs/CONFIG_BUS.md step 3): bytes
+  // [996, 996 + 10*EDGE), vector bits 7680 + 288 + 80u, 76 used per unit.
+  function [80*EDGE-1:0] edge_mask(input integer dummy);
+    integer u;
+    begin
+      edge_mask = {80*EDGE{1'b0}};
+      for (u = 0; u < EDGE; u = u + 1) edge_mask[80*u +: 76] = {76{1'b1}};
+    end
+  endfunction
+  wire [80*EDGE-1:0] edge_cfg_q;
+  config_block #(.BASE(996), .BYTES(10*EDGE), .MASK(edge_mask(0))) edge_cfg(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(edge_cfg_q));
+`else
+  wire [80*EDGE-1:0] edge_cfg_q = cfg_top[288 +: 80*EDGE];
+`endif
   edge_io #(.UNITS(EDGE)) edge_(
-    .clk(clk), .run(run), .cfg(cfg_top[288 +: 80*EDGE]),
+    .clk(clk), .run(run), .cfg(edge_cfg_q),
     .grid_locals(grid_locals), .locals(edge_locals),
     .seen_clear(seen_clear), .seen(seen[60 +: 4*EDGE]),
     .pins(pins), .host_ev(host_ev), .pad_oe(edge_oe), .pad_out(edge_out));
@@ -558,7 +586,11 @@ module mesh (
   end endgenerate
   assign cmp_capture = |cmp_capture_cell;
   wire       cmp_match, st_ready, cap_ready, valid_config;
+`ifdef SWITCH_GRID
+  word_network #(.SLIM(1)) words(      // only the routes the compiler emits (word_network.v)
+`else
   word_network words(
+`endif
     .clk(clk), .rst_n(rst_n), .sel(wc[31:0]),
     .esc_match0(wc[39:32]), .esc_match1(wc[47:40]), .esc_byte(wc[55:48]),
     .esc_repl0(wc[63:56]), .esc_repl1(wc[71:64]),

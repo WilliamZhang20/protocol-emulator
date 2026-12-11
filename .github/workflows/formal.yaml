@@ -12,7 +12,8 @@ jobs:
   grid-formal:
     # Proofs of RTL the chip uses (mesh.v: timer_pe, shifter_pe,
     # fabric_counter, crc_pe; stream_memory: sram_wrapper), plus
-    # the lane controller against its ISA reference model, and the mutation
+    # the word network's reachability and ready/valid contract, the lane
+    # controller against its ISA reference model, and the mutation
     # check (each proof must reject representative RTL defects). The
     # pre-mesh core and its proofs were deleted on 2026-11-30.
     name: grid formal (${{ matrix.target }})
@@ -21,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations]
+        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations, word_network]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

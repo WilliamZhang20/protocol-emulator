@@ -54,10 +54,11 @@ module config_store (
 `ifdef SWITCH_GRID
   // [128, 288): the window wires, unused with the switch grid;
   // [528, 1168): the switches' selectors, held at each switch (mesh.v, config_block.v)
+  // [0, 128) the word network and [288, 528) the edge io units: held beside
+  // them (mesh.v word_cfg, edge_cfg; docs/CONFIG_BUS.md step 3). The store
+  // is only the write path: it holds no bits.
   function used(input integer i);
-    used = i >= 528 ? 1'b0 :                      // switches: held at each switch (mesh.v)
-           i >= 288 ? (i - 288) % 80 < 76 :
-           i >= 128 ? 1'b0 : i < 117 || (i >= 117 && i <= 122) || i == 127;
+    used = 1'b0;
   endfunction
 `else
   function used(input integer i);

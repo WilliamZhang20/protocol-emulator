@@ -5,11 +5,12 @@ PYTHON ?= $(if $(wildcard $(PROJECT_ROOT)/.venv/bin/python),$(PROJECT_ROOT)/.ven
 SBY ?= $(if $(wildcard $(EDA_BIN)/sby),$(EDA_BIN)/sby,sby)
 YOSYS ?= $(if $(wildcard $(EDA_BIN)/yosys),$(EDA_BIN)/yosys,yosys)
 BUILD_DIR ?= $(PROJECT_ROOT)/build/formal
-TARGETS := sram_wrapper shifter_pe crc_pe timer_pe
+TARGETS := sram_wrapper shifter_pe crc_pe timer_pe word_network
 sram_wrapper_TASKS := bmc prove cover
 shifter_pe_TASKS := bmc cover coder_bmc coder_cover manch_bmc manch_cover link_bmc link_cover
 crc_pe_TASKS := bmc prove cover add_prove add_cover
 timer_pe_TASKS := prove cover counter_prove counter_cover
+word_network_TASKS := prove cover slim_prove slim_cover
 
 .PHONY: all modules timer_pe-mutations crc_pe-mutations shifter_pe-mutations $(TARGETS) mutation-check clean list
 

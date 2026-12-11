@@ -40,6 +40,12 @@ LAYOUTS = [
     # bytes 1026 + 10g
     (re.compile(r"\\(\S*switch_\[(\d+)\]\.cfg\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
      lambda g, b, k: 7680 + 528 + 80 * int(g) + 8 * int(b) + int(k)),
+    # switch grid, config bus step 3: the word network's bytes 960.. and the
+    # edge io units' bytes 996.., each held beside its logic (mesh.v)
+    (re.compile(r"\\(\S*word_cfg\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
+     lambda b, k: 7680 + 8 * int(b) + int(k)),
+    (re.compile(r"\\(\S*edge_cfg\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
+     lambda b, k: 7680 + 288 + 8 * int(b) + int(k)),
 ]
 
 

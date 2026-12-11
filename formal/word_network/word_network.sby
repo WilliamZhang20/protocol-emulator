@@ -1,0 +1,27 @@
+[tasks]
+prove full
+cover full
+slim_prove slim
+slim_cover slim
+
+[options]
+prove: mode prove
+slim_prove: mode prove
+prove: depth 12
+slim_prove: depth 12
+cover: mode cover
+slim_cover: mode cover
+cover: depth 24
+slim_cover: depth 24
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal -sv word_network.v word_network_properties.sv
+slim: chparam -set SLIM 1 word_network_properties
+prep -top word_network_properties
+
+[files]
+../../src/word_network.v
+word_network_properties.sv

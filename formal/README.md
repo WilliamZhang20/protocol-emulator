@@ -29,8 +29,10 @@ of N checks every input sequence of N cycles from reset.
 | `shifter_pe` (coder) | BMC (30 cycles), cover | Bit coder, sending: the harness counts the bits on the line itself (no access to the tile's run counter); for any stuff length 1-7, either run kind, word length, bit order, FIFO data and timing, and a 0-3 bit CRC tail, no run is longer than N, across burst words, back-to-back frames and the tail. |
 | `shifter_pe` (manch) | BMC (30 cycles), cover | Bit coder, Manchester sending: counting ticks from the start from idle (no access to the tile's half-bit state), every odd tick is mid-bit and flips the line, for any word length, bit order, idle level, FIFO data and timing, 0-3 bit CRC tail and stuffing, across burst words and back-to-back frames. |
 | `crc_pe` | BMC, proof, cover | The 32-bit configuration against the mirror-image reflected LFSR used by software on every absorb and emit (each with or without its gate level), init, output bit, linked-tail lookahead bit and (registered) residue match. |
+| `word_network` | proof, cover | Full and slim modes: route legality against independently stated reach masks and stable writer/TX output beats while stalled, under static-per-run configuration and compliant ready/valid source assumptions. Cover traces exercise both output handshakes in each mode. |
 
-The proofs are unbounded (`abc pdr`). PDR did not converge on the shifter
+Unbounded proofs use `abc pdr` or, for the word network, SMT k-induction.
+PDR did not converge on the shifter
 within 30 minutes, nor did k-induction (its reference model counts
 differently from the RTL, and without hierarchical references a harness
 cannot state the linking invariant), so it is bounded.
