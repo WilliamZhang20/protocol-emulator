@@ -37,6 +37,27 @@ module logic_pe (
     if (!rst_n || !run) h <= 4'd0;
     else if (hw)        h <= (h & ~hmask) | (hdata & hmask);
 
+  // COMPACT_LOGIC packs four distinct 15-source banks plus zero.
+  // Pin i omits sources 3i..3i+2. The compiler permutes LUT arguments
+  // and truth bits together (experiments/switch_grid/compact_logic).
+  // LUT k uses 36 bits: truth, four 4-bit selects, enable, initial q.
+`ifdef COMPACT_LOGIC
+  wire [17:0] pool = {h, q, in[5:0]};
+  wire [15:0] bank0 = {1'b0, pool[17:3]};
+  wire [15:0] bank1 = {1'b0, pool[17:6], pool[2:0]};
+  wire [15:0] bank2 = {1'b0, pool[17:9], pool[5:0]};
+  wire [15:0] bank3 = {1'b0, pool[17:12], pool[8:0]};
+  wire [7:0] enables = {1'b0, in[5:0], 1'b1};
+  genvar k;
+  generate for (k = 0; k < 8; k = k + 1) begin: lut
+    wire [35:0] f = cfg[36*k +: 36];
+    wire [15:0] truth = f[15:0];
+    wire [3:0] idx = {bank3[f[31:28]], bank2[f[27:24]], bank1[f[23:20]], bank0[f[19:16]]};
+    always @(posedge clk)
+      if (!rst_n || !run)         q[k] <= f[35];
+      else if (enables[f[34:32]]) q[k] <= truth[idx];
+  end endgenerate
+`else
   wire [31:0] pool    = {12'b0, 1'b1, 1'b0, h, q, in[5:0]};
   wire [7:0]  enables = {1'b0, in[5:0], 1'b1};
 
@@ -49,6 +70,7 @@ module logic_pe (
       if (!rst_n || !run)         q[k] <= f[39];
       else if (enables[f[38:36]]) q[k] <= truth[idx];
   end endgenerate
+`endif
 
   // Control actor.
   reg  [1:0]  state;

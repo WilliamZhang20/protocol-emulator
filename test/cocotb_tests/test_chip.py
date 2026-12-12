@@ -64,6 +64,9 @@ def load_sequence(stem, vector, interface):
     configuration bytes, the same parameter writes, the documented framing.
     Every host (this test, the FPGA package, the board firmware) replays the
     same file, so a wrong or stale one must fail here, not on a board."""
+    expected = "lut36-v1" if os.environ.get("COMPACT_LOGIC") == "1" else None
+    if interface.get("logic_format") != expected:
+        raise Failure(f"{stem}: logic format mismatch, expected {expected or 'legacy'}")
     path = Path(stem + '.load.json')
     if not path.exists():
         raise Failure(f'{path.name} missing: {REGENERATE}')

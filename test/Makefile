@@ -33,6 +33,11 @@ endif
 # programs translated by experiments/switch_grid/translate.py.
 # WINDOW_FABRIC=1: the window fabric instead, in its own build directory
 # (CHIP_CONTRACT=mesh_3x5_edgeio_d CHIP_COMPILED=.../reorg/compiled).
+ifeq ($(COMPACT_LOGIC),1)
+export COMPACT_LOGIC
+COMPILE_ARGS += -DCOMPACT_LOGIC
+SIM_BUILD := $(SIM_BUILD)_compact
+endif
 ifeq ($(WINDOW_FABRIC),1)
 COMPILE_ARGS += -DWINDOW_FABRIC
 SIM_BUILD := $(SIM_BUILD)_win
