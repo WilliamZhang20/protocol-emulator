@@ -54,7 +54,7 @@ def main(yosys):
     with tempfile.TemporaryDirectory() as tmp:
         log = Path(tmp) / 'check.log'
         subprocess.run([yosys, '-q', '-l', str(log), '-p', script], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       stdout=subprocess.DEVNULL)
         text = log.read_text()
     loops, other = [], []
     blocks = re.split(r'\n(?=Warning: )', text)

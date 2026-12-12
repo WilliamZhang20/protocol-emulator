@@ -30,7 +30,7 @@ module stream_bank #(parameter CLIENTS = 3) (
     choice = '0;
     found  = 1'b0;
     for (k = 0; k < CLIENTS; k = k + 1) begin
-      candidate = integer'(next_priority) + k;
+      candidate = 32'(next_priority) + k;
       if (candidate >= CLIENTS) candidate = candidate - CLIENTS;
       if (!found && req[candidate] && enable && rst_n) begin
         ready[candidate] = 1'b1;
