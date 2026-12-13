@@ -1,0 +1,10 @@
+--- a/odb_mesh_regions.py
++++ b/odb_mesh_regions.py
+@@ -386,6 +386,7 @@
+             mode = zone.get("anchor", "none")
+             held = [i for i in members.get(k, []) if mode == "all" or (mode == "seq" and seq(i))]
+             rng.shuffle(held)
++            held = held[:zone.get("cap")]
+             if held:
+                 bw, bh = bx1 - bx0, by1 - by0
+                 nc = max(1, round(math.sqrt(len(held) * bw / bh)))

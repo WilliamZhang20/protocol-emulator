@@ -1,0 +1,28 @@
+--- a/odb_mesh_regions.py
++++ b/odb_mesh_regions.py
+@@ -398,6 +398,25 @@
+             print(f"[INFO] mesh regions: zone {zone['name']}: {len(members.get(k, []))} instances, {za:.0f} um2, "
+                   f"box ({bx0:.0f}, {by0:.0f})-({bx1:.0f}, {by1:.0f}), utilization {za / ((bx1 - bx0) * (by1 - by0)):.2f}, "
+                   f"{len(held)} anchored ({mode})")
++        # Optional sparse PE placement anchors during global placement.
++        count = inset.get("anchors", 0)
++        if count:
++            pick = random.Random(20261206)
++            for cell in range(n):
++                x0, y1, w, h = slot[cell]
++                cells = [i for i in members[cell] if seq(i)]
++                pick.shuffle(cells)
++                held = cells[:count]
++                nc = math.ceil(math.sqrt(count * w / h))
++                nr = math.ceil(count / nc)
++                for j, inst in enumerate(held):
++                    r, c = divmod(j, nc)
++                    x = x0 + w * (.25 + .5 * (c + .5) / nc)
++                    y = y1 - h * (.25 + .5 * (r + .5) / nr)
++                    if cell >= 10:
++                        x = min(1560, max(164, x))
++                    pos[inst.getName()] = (x, y)
++                    anchored.append(inst)
+         # Unassigned logic: the mean of its seeded neighbours, a few passes
+         # outward; whatever no pass reaches starts at the core centre.
+         rest = [i for i in insts if i.getName() not in pos]

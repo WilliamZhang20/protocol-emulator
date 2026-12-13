@@ -120,7 +120,9 @@ module tt_um_protocol_emulator (
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
-    .cfg_strobe(cfg_strobe), .cfg_addr(cfg_addr_q), .cfg_data(cfg_data_q), .cfg_rn(cfg_rn),
+    // store still owns strobe_ff and reset. In the switch grid its duplicate
+    // payload flops have no consumers and synthesis can remove them.
+    .cfg_strobe(cfg_strobe), .cfg_addr(mem_addr), .cfg_data(mem_wdata), .cfg_rn(cfg_rn),
     .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
     .host_req(mem_req), .host_we(mem_we), .host_addr(mem_addr), .host_wdata(mem_wdata),
     .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
@@ -138,6 +140,6 @@ module tt_um_protocol_emulator (
   assign uo_out  = narrow ? {split_out, read_nibble} : read_data;
   assign uio_out = {chip_out[3], chip_out[2], chip_out[1], 4'b0, chip_out[0]};
   assign uio_oe  = {chip_oe[3],  chip_oe[2],  chip_oe[1],  4'b0, chip_oe[0]};
-  wire unused = &{1'b0, host_valid, host_byte};
+  wire unused = &{1'b0, host_valid, host_byte, cfg_addr_q, cfg_data_q};
 endmodule
 `default_nettype wire

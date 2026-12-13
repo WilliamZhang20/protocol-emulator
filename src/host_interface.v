@@ -217,10 +217,19 @@ module host_interface (
   assign seen_clear = (go && c_op == 3'd5) || (ctl_wr && reg_a == 8'h1D);
 
   // 0x30 + cell: that cell's received byte; the read pops it.
-  wire rx_sel = reg_a[7:4] == 4'h3 && reg_a[3:0] < CELLS;
+  // One decode per byte drives both the read mux and the destructive read.
+  wire [CELLS-1:0] rx_sel;
+  integer r;
+  reg [7:0] rx_byte;
+  always @* begin
+    rx_byte = 0;
+    for (r = 0; r < CELLS; r = r + 1)
+      rx_byte = rx_byte | ({8{rx_sel[r]}} & rx_hold[8*r +: 8]);
+  end
   genvar gc;
   generate for (gc = 0; gc < CELLS; gc = gc + 1) begin : pop
-    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel && reg_a[3:0] == gc;
+    assign rx_sel[gc] = reg_a == (8'h30 + gc[7:0]);
+    assign rx_pop[gc] = rd && region == 4'd2 && rx_sel[gc];
   end endgenerate
 
   // ---- control register reads -------------------------------------------------
@@ -282,7 +291,7 @@ module host_interface (
       8'h4B: ctl_q = {5'b0, wr2_length[10:8]};
       8'h4D: ctl_q = wr2_count[7:0];
       8'h4E: ctl_q = {5'b0, wr2_count[10:8]};
-      default: ctl_q = rx_sel ? rx_hold[8*reg_a[3:0] +: 8] : 8'd0;
+      default: ctl_q = rx_byte;
     endcase
   end
 
@@ -352,6 +361,13 @@ module host_interface (
       if (rd_done) rd_done_s <= 1;
       if (wr_done) wr_done_s <= 1;
 
+      // Reuse the memory payload flops for the staged configuration bus.
+      // Both commands sample addr before incrementing. Busy prevents either
+      // command from overwriting a stalled request or an open latch.
+      if (cfg_we) begin
+        mem_addr  <= cfg_addr;
+        mem_wdata <= cfg_data;
+      end
       if (go) begin
         hi      <= c_op == 3'd6 ? c_data[3:0] : 4'd0;
         view_hi <= c_op == 3'd6;

@@ -44,17 +44,27 @@ module edge_io #(
 
     wire [3:0] s;
     for (k = 0; k < 4; k = k + 1) begin: sink
-      assign s[k] = value[c[52 + 6*k +: 6]];
+      // Select one of four 16-bit banks, then one bit within that bank.
+      localparam LO = 4;
+      localparam WIDTH = 1 << LO;
+      wire [5:0] sel = c[52 + 6*k +: 6];
+      reg [WIDTH-1:0] word;
+      integer i;
+      always @* begin
+        word = 0;
+        for (i = 0; i < 64/WIDTH; i = i + 1)
+          word = word | ({WIDTH{sel[5:LO] == i[5-LO:0]}} & value[i*WIDTH +: WIDTH]);
+      end
+      assign s[k] = word[sel[LO-1:0]];
     end
 
     wire [5:0] fa = c[45:40], fb = c[51:46];
     wire va = s[0] ^ fa[5];
     wire vb = s[2] ^ fb[5];
-    wire ea = run && fa[0] && s[1] && (fa[4] || !va);
-    wire eb = run && fb[0] && s[3] && (fb[4] || !vb);
-    assign oe[u] = (ea ? 8'd1 << fa[3:1] : 8'd0) | (eb ? 8'd1 << fb[3:1] : 8'd0);
-    assign ov[u] = (ea && fa[4] && va ? 8'd1 << fa[3:1] : 8'd0)
-                 | (eb && fb[4] && vb ? 8'd1 << fb[3:1] : 8'd0);
+    wire [7:0] pa = (run && fa[0] && s[1]) ? 8'd1 << fa[3:1] : 8'd0;
+    wire [7:0] pb = (run && fb[0] && s[3]) ? 8'd1 << fb[3:1] : 8'd0;
+    assign oe[u] = (pa & {8{fa[4] || !va}}) | (pb & {8{fb[4] || !vb}});
+    assign ov[u] = (pa & {8{fa[4] && va}}) | (pb & {8{fb[4] && vb}});
   end endgenerate
 
   integer p;
