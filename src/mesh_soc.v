@@ -170,11 +170,24 @@ module mesh_soc (
   wire       sk_valid = sk_count != 2'd0;
   wire       sk_pop   = sk_valid && m_rd_ready;
   wire [8:0] rd_word  = {rd_left == 11'd1, rd_byte};
+
+  // Run 49153573932 missed fast-corner hold by 19 ps on the short
+  // sk_count[1] feedback path. Delay only that flop's D input, leaving
+  // the full flag and the reader's combinational consume path untouched.
+  wire [1:0] sk_next = !rst_n ? 2'd0 :
+                       sk_count + {1'b0, rd_push} - {1'b0, sk_pop};
+  wire sk_next_full;
+`ifdef SYNTHESIS
+  (* keep *) sg13cmos5l_dlygate4sd3_1 sk_full_hold(.A(sk_next[1]), .X(sk_next_full));
+`else
+  assign sk_next_full = sk_next[1];
+`endif
+  always @(posedge clk) sk_count <= {sk_next_full, sk_next[0]};
+
   always @(posedge clk)
     if (!rst_n) begin
       sk_wp    <= 1'b0;
       sk_rp    <= 1'b0;
-      sk_count <= 2'd0;
       sk_buf0  <= 9'd0;
       sk_buf1  <= 9'd0;
     end else begin
@@ -184,7 +197,6 @@ module mesh_soc (
         sk_wp <= !sk_wp;
       end
       if (sk_pop) sk_rp <= !sk_rp;
-      sk_count <= sk_count + {1'b0, rd_push} - {1'b0, sk_pop};
     end
   assign m_rd_valid = sk_valid;
   assign m_rd_data  = {7'd0, sk_rp ? sk_buf1 : sk_buf0};
