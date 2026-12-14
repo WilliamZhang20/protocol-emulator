@@ -107,7 +107,7 @@ def fixed(inst):
                    "started in `box` (anchored like the switches); groups n + 100 + z")
 @click.option("--seed-pe-inset", default="{}",
               help="with --seed: JSON {bottom: um, left0: um}: PE slots leave a band of this height at the "
-                   "bottom of the core and this width at the left of row 0 (for --seed-zones)")
+                   "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um.")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -314,6 +314,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         core = block.getCoreArea()
         cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
         inset = json.loads(seed_pe_inset)
+        if "junctions" in inset and len(inset["junctions"]) != (rows - 1) * (cols - 1):
+            raise click.BadParameter("provide one junction per interior switch in row-major order")
         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band
         left0 = inset.get("left0", 0.0)
         sw, sh = (cx1 - px0) / cols, (cy1 - py0) / rows
@@ -355,6 +357,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             up, dn = slot[r * cols + c], slot[(r + 1) * cols + c]
             jx = (up[0] + up[2] + dn[0] + dn[2]) / 2
             jy = up[1] - up[3]
+            if "junctions" in inset:
+                jx, jy = inset["junctions"][g]
             sa = sum(i.getMaster().getWidth() * i.getMaster().getHeight() for i in members[k]) / dbu / dbu
             side = math.sqrt(sa / seed_switch_util)
             for inst in members[k]:
@@ -398,6 +402,26 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             print(f"[INFO] mesh regions: zone {zone['name']}: {len(members.get(k, []))} instances, {za:.0f} um2, "
                   f"box ({bx0:.0f}, {by0:.0f})-({bx1:.0f}, {by1:.0f}), utilization {za / ((bx1 - bx0) * (by1 - by0)):.2f}, "
                   f"{len(held)} anchored ({mode})")
+        # Optional sparse PE placement anchors during global placement.
+        count = inset.get("anchors", 0)
+        if count:
+            pick = random.Random(20261206)
+            for cell in range(n):
+                x0, y1, w, h = slot[cell]
+                cells = [i for i in members[cell] if seq(i)]
+                pick.shuffle(cells)
+                held = cells[:count]
+                nc = math.ceil(math.sqrt(count * w / h))
+                nr = math.ceil(count / nc)
+                for j, inst in enumerate(held):
+                    r, c = divmod(j, nc)
+                    x = x0 + w * (.25 + .5 * (c + .5) / nc)
+                    y = y1 - h * (.25 + .5 * (r + .5) / nr)
+                    if cell // cols == rows - 1 and "bottom_x" in inset:
+                        lo, hi = inset["bottom_x"]
+                        x = min(hi, max(lo, x))
+                    pos[inst.getName()] = (x, y)
+                    anchored.append(inst)
         # Unassigned logic: the mean of its seeded neighbours, a few passes
         # outward; whatever no pass reaches starts at the core centre.
         rest = [i for i in insts if i.getName() not in pos]
