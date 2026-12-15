@@ -2,10 +2,10 @@
 """Verify SRAM power topology in a final DEF (paired column-aligned).
 
 Usage:
-  python3 test/check_pdn_def.py path/to/tt_um_protocol_emulator.def
+  python3 test/check_pdn_def.py path/to/tt_um_protocol_emulator.def [--lef SRAM.lef]
 
 Asserts:
-  - program_memory.sram/{VSS!,VDD!,VDDARRAY!} sit on VGND / VPWR / VPWR
+  - both SRAMs connect VSS!, VDD! and VDDARRAY! to VGND, VPWR and VPWR
   - each declared LEF power PIN has a matching full-height Metal4 stripe
   - through-SRAM VPWR/VGND stripes only sit on legal OBS-corridor columns
   - every through-SRAM VPWR stripe has a VGND partner within pair_gap
@@ -14,8 +14,9 @@ Asserts:
 
 from __future__ import annotations
 
+import argparse
+import os
 import re
-import sys
 from pathlib import Path
 
 
@@ -30,17 +31,11 @@ PIN_NET = {
     "VDDARRAY!": "VPWR",
 }
 
-# Declared LEF PIN boxes in master coordinates (um).
-LEF_PINS_UM = {
-    "VSS!": (21.12, 0.0, 23.93, 336.46),
-    "VDD!": (69.46, 0.0, 72.27, 336.46),
-    "VDDARRAY!": (117.33, 45.465, 120.14, 336.46),
-}
 MACRO_SIZE_UM = (146.88, 336.46)
 PAIR_PITCH_UM = 5.62
 PAIR_GAP_UM = 6.5
 X_TOL_NM = 50
-EDGE_TOL_NM = 2000
+EDGE_TOL_NM = 1000
 
 
 def fail(msg: str) -> None:
@@ -120,14 +115,22 @@ def parse_ports(text: str) -> dict[str, list[tuple[int, int, int, int]]]:
             continue
         name = part[2:].split(None, 1)[0]
         boxes: list[tuple[int, int, int, int]] = []
-        for mm in re.finditer(
-            r"LAYER\s+Metal4\s*;\s*"
-            r"\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+"
-            r"\(\s*(-?\d+)\s+(-?\d+)\s*\)",
-            part,
-        ):
-            x1, y1, x2, y2 = map(int, mm.groups())
-            boxes.append((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
+        for port in re.split(r"\+\s+PORT\b", part):
+            placement = re.search(r"(?:FIXED|PLACED)\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+(\w+)", port)
+            dx = dy = 0
+            if placement:
+                if name in PIN_NET.values() and placement[3] != "N":
+                    fail(f"Unsupported {name} port orientation {placement[3]}")
+                dx, dy = int(placement[1]), int(placement[2])
+            for mm in re.finditer(
+                r"LAYER\s+Metal4\s*;?\s*"
+                r"\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+"
+                r"\(\s*(-?\d+)\s+(-?\d+)\s*\)",
+                port,
+            ):
+                x1, y1, x2, y2 = map(int, mm.groups())
+                boxes.append((dx + min(x1, x2), dy + min(y1, y2),
+                              dx + max(x1, x2), dy + max(y1, y2)))
         if boxes:
             ports[name] = boxes
     return ports
@@ -146,7 +149,7 @@ def find_sram_origin(text: str) -> tuple[int, int]:
 
 
 def pin_on_net(conns: list[str], pin: str) -> bool:
-    return any(c.strip().endswith(pin) for c in conns)
+    return any(c.split() in ([INSTANCE, pin], ["*", pin]) for c in conns)
 
 
 def is_vertical(r: tuple[int, int, int, int]) -> bool:
@@ -154,9 +157,9 @@ def is_vertical(r: tuple[int, int, int, int]) -> bool:
 
 
 def is_full_height(
-    r: tuple[int, int, int, int], die: tuple[int, int, int, int]
+    r: tuple[int, int, int, int], core: tuple[int, int, int, int]
 ) -> bool:
-    return r[1] <= die[1] + EDGE_TOL_NM and r[3] >= die[3] - EDGE_TOL_NM
+    return r[1] <= core[1] + EDGE_TOL_NM and r[3] >= core[3] - EDGE_TOL_NM
 
 
 def centre_x(r: tuple[int, int, int, int]) -> float:
@@ -171,11 +174,29 @@ def column_match(
     return pin_die[0] - X_TOL_NM <= cx <= pin_die[2] + X_TOL_NM
 
 
-def legal_corridors_um() -> dict[str, list[tuple[float, float]]]:
+def supply_pins(lef: str) -> list[tuple[str, float, float, float, float]]:
+    """Read all Metal4 rectangles, including multi-port SRAM abstracts."""
+    pins = []
+    for name in PIN_NET:
+        match = re.search(rf"\bPIN\s+{re.escape(name)}\s+(.*?)\bEND\s+{re.escape(name)}\s", lef, re.S)
+        if not match:
+            fail(f"Missing LEF supply pin {name}")
+        layer = None
+        before = len(pins)
+        for line in match[1].splitlines():
+            fields = line.split()
+            if fields[:1] == ["LAYER"]:
+                layer = fields[1]
+            elif fields[:1] == ["RECT"] and layer == "Metal4":
+                x0, y0, x1, y1 = map(float, fields[1:5])
+                pins.append((name, x0, y0, x1, y1))
+        if len(pins) == before:
+            fail(f"No Metal4 supply rectangles for {name}")
+    return pins
+
+
+def legal_corridors_um(lef, pins) -> dict[str, list[tuple[float, float]]]:
     """Master-frame corridors by polarity (LEF OBS gaps + PINs)."""
-    if not LEF_PATH.is_file():
-        fail(f"LEF not found: {LEF_PATH}")
-    lef = LEF_PATH.read_text(encoding="utf-8", errors="replace")
     obs_m = re.search(
         r"LAYER Metal4 SPACING.*?(?=\n\s*END)", lef, re.S
     )
@@ -197,21 +218,14 @@ def legal_corridors_um() -> dict[str, list[tuple[float, float]]]:
             cx = (g0 + g1) / 2.0
             half = pin_w / 2.0
             gaps.append((max(g0 + 0.05, cx - half), min(g1 - 0.05, cx + half)))
-    for pin, (x0, _y0, x1, _y1) in LEF_PINS_UM.items():
+    for pin, x0, _y0, x1, _y1 in pins:
         gaps.append((x0, x1))
     # unique by centre
     by_cx: dict[float, tuple[float, float]] = {}
     for x0, x1 in gaps:
         by_cx[round((x0 + x1) / 2.0, 3)] = (x0, x1)
 
-    known = {
-        (LEF_PINS_UM["VSS!"][0] + LEF_PINS_UM["VSS!"][2]) / 2.0: "VGND",
-        (LEF_PINS_UM["VDD!"][0] + LEF_PINS_UM["VDD!"][2]) / 2.0: "VPWR",
-        (
-            LEF_PINS_UM["VDDARRAY!"][0] + LEF_PINS_UM["VDDARRAY!"][2]
-        )
-        / 2.0: "VPWR",
-    }
+    known = {(x0 + x1) / 2: PIN_NET[pin] for pin, x0, _, x1, _ in pins}
 
     def polarity(cx: float) -> str:
         for kx, nn in known.items():
@@ -230,16 +244,26 @@ def legal_corridors_um() -> dict[str, list[tuple[float, float]]]:
     return out
 
 
-def main(argv: list[str]) -> None:
-    if len(argv) != 2:
-        fail("usage: check_pdn_def.py <design.def>")
-    path = Path(argv[1])
+def main(path: Path, lef_path: Path) -> None:
+    if not lef_path.is_file():
+        fail(f"LEF not found: {lef_path}")
+    lef = lef_path.read_text()
+    pins = supply_pins(lef)
     if not path.is_file():
         fail(f"DEF not found: {path}")
 
     text = path.read_text(encoding="utf-8", errors="replace")
     units = parse_units(text)
+    # The stripe generator spans the placement core, between the first
+    # row origin and the upper edge of the last row. Rows can be split.
+    rows = sorted(set(map(int, re.findall(r"^ROW\s+\S+\s+\S+\s+\d+\s+(\d+)", text, re.M))))
+    if len(rows) < 2:
+        fail("Need at least two row origins to determine core height")
+    pitch = rows[1] - rows[0]
     die = parse_die(text)
+    core = (die[0], rows[0], die[2], rows[-1] + pitch)
+    if core[1] < die[1] or core[3] > die[3]:
+        fail("Placement rows extend outside the die")
     ox, oy = find_sram_origin(text)
     macro = (
         ox,
@@ -249,22 +273,13 @@ def main(argv: list[str]) -> None:
     )
     nets = parse_specialnets(text)
     ports = parse_ports(text)
-    corridors = legal_corridors_um()
+    corridors = legal_corridors_um(lef, pins)
     corridors_die = {
         nn: [
             (ox + x0 * units, ox + x1 * units) for (x0, x1) in boxes
         ]
         for nn, boxes in corridors.items()
     }
-
-    pin_die: dict[str, tuple[float, float, float, float]] = {}
-    for pin, (lx0, ly0, lx1, ly1) in LEF_PINS_UM.items():
-        pin_die[pin] = (
-            ox + lx0 * units,
-            oy + ly0 * units,
-            ox + lx1 * units,
-            oy + ly1 * units,
-        )
 
     for pin, net_name in PIN_NET.items():
         if net_name not in nets:
@@ -277,13 +292,14 @@ def main(argv: list[str]) -> None:
         print(f"  {INSTANCE}/{pin} ∈ {net_name}")
 
     # Declared PIN columns must keep a full-height stripe (LVS abstract hooks).
-    for pin, net_name in PIN_NET.items():
-        pd = pin_die[pin]
+    for pin, lx0, ly0, lx1, ly1 in pins:
+        net_name = PIN_NET[pin]
+        pd = (ox + lx0 * units, oy + ly0 * units, ox + lx1 * units, oy + ly1 * units)
         rects = [
             r for r in nets[net_name]["rects"]
             if is_vertical(r) and column_match(pd, r)
         ]
-        full = [r for r in rects if is_full_height(r, die)]
+        full = [r for r in rects if is_full_height(r, core)]
         if not full:
             fail(
                 f"{pin}: no full-height Metal4 {net_name} stripe on LEF "
@@ -298,7 +314,7 @@ def main(argv: list[str]) -> None:
             p for p in ports.get(net_name, [])
             if is_vertical(p)
             and column_match(pd, p)
-            and is_full_height(p, die)
+            and is_full_height(p, core)
         ]
         if not matching_pins:
             fail(
@@ -330,7 +346,7 @@ def main(argv: list[str]) -> None:
                     f"x={centre_x(r)/units:.3f} um "
                     f"(not on a legal {net_name} OBS corridor)"
                 )
-            if not is_full_height(r, die):
+            if not is_full_height(r, core):
                 fail(
                     f"{net_name}: non-full-height stripe remains through "
                     f"SRAM at x={centre_x(r)/units:.3f} um"
@@ -375,6 +391,14 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("design", type=Path)
+    default_lef = LEF_PATH
+    if os.environ.get("PDK_ROOT"):
+        default_lef = (Path(os.environ["PDK_ROOT"]) / "ihp-sg13cmos5l/libs.ref"
+                       / "sg13cmos5l_sram/lef" / f"{MACRO_NAME}.lef")
+    parser.add_argument("--lef", type=Path, default=default_lef, help="SRAM LEF used during floorplanning")
+    args = parser.parse_args()
     for INSTANCE in ("fabric.memory.bank0.ram.sram",
                      "fabric.memory.bank1.ram.sram"):
-        main(sys.argv)
+        main(args.design, args.lef)

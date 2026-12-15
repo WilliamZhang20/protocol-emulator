@@ -2841,6 +2841,10 @@
   "// MAX_FANOUT_CONSTRAINT": "8, the IHP library default_max_fanout that signoff STA applies; at 10 the resizer left a 9-load net (6 configuration latches + 3 antenna diodes) that STA flags.",
   "MAX_FANOUT_CONSTRAINT": 8,
 
+  "// ROOT_CLK": "Keep nominal width and triple spacing on the root clock during detailed routing. The nine-guide layout otherwise left two Metal2 shorts at the clock delay buffer. Leave the clock branches under CTS control.",
+  "NON_DEFAULT_RULES": {"ROOT_CLK": {"spacing": ["*3"], "width": ["*1"], "via": null}},
+  "DRT_ASSIGN_NDR": {"^clk$": "ROOT_CLK"},
+
   "// DRT_OPT_ITERS": "Fail fast when detailed routing cannot converge. Good runs (d628e18 and earlier) finish detailed routing with 0 violations by iteration 2-3; every run since 7193f31 sat at ~540 violations through iteration 55 and hit the 6 h CI limit with no artifacts. 20 iterations ends a non-converging run in about 2 h with its logs and reports.",
   "// DRT_OPT_ITERS 24": "3b1d1f9 reached 5 violations at iteration 20 (then ran out of time in the antenna reroute); the time saved above buys a few more iterations, still failing fast on a non-converging route.",
   "DRT_OPT_ITERS": 24,
@@ -3036,5 +3040,5 @@
   "MESH_SEED_SWITCH_ANCHOR": "seq",
   "// MESH_SEED_ZONES": "Seed edge, host and store above the fabric and separate the DMA FIFOs below. Keep guides clear of the SRAMs, including bank 0 ending at x=149.76 um. Release anchors after global placement.",
   "MESH_SEED_ZONES": "[{\"name\": \"edge\", \"match\": \"^fabric\\\\.fabric\\\\.edge_\", \"box\": [160, 620, 440, 707], \"anchor\": \"seq\"}, {\"name\": \"host\", \"match\": \"^host\\\\.\", \"box\": [440, 620, 645, 707], \"anchor\": \"seq\"}, {\"name\": \"store\", \"match\": \"^store\\\\.\", \"box\": [645, 620, 700, 707], \"anchor\": \"seq\"}, {\"name\": \"mem0\", \"match\": \"^fabric\\\\.memory\\\\.bank0\\\\.\", \"box\": [153, 4, 420, 124], \"anchor\": \"none\"}, {\"name\": \"mem1\", \"match\": \"^fabric\\\\.memory\\\\.bank1\\\\.\", \"box\": [1320, 4, 1571, 124], \"anchor\": \"none\"}, {\"name\": \"dma1\", \"match\": \"^fabric\\\\.(reader|writer)\\\\.fifo\", \"box\": [420, 4, 710, 124], \"anchor\": \"seq\"}, {\"name\": \"dma2\", \"match\": \"^fabric\\\\.(reader|writer)2\\\\.fifo\", \"box\": [1030, 4, 1320, 124], \"anchor\": \"seq\"}, {\"name\": \"service\", \"match\": \"^fabric\\\\.(memory\\\\.(?!bank)|reader2?\\\\.|writer2?\\\\.|(?:m_)?(?:rd|wr)2_|written2|rd_|wr_|pk_|accepted|sk_buf|host_addr|host_wdata|fabric\\\\.word)\", \"box\": [420, 4, 1320, 124], \"anchor\": \"none\"}]",
-  "MESH_SEED_PE_INSET": "{\"junctions\": [[332, 470], [731, 470], [1162, 470], [1410, 470], [343, 219], [680, 219], [1050, 219], [1392, 219]], \"anchors\": 8, \"bottom\": 0, \"bottom_x\": [164, 1560]}"
+  "MESH_SEED_PE_INSET": "{\"junctions\": [[332, 470], [731, 470], [1162, 470], [1410, 470], [343, 219], [680, 219], [1050, 219], [1392, 219]], \"anchors\": 9, \"bottom\": 0, \"bottom_x\": [164, 1560]}"
 }

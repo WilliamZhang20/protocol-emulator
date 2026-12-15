@@ -15,30 +15,18 @@ module stream_bank #(parameter CLIENTS = 3) (
   input  wire [CLIENTS-1:0]  we,
   input  wire [10*CLIENTS-1:0] addr,     // client k at [10k +: 10]
   input  wire [8*CLIENTS-1:0] wdata,    // client k at [8k +: 8]
-  output reg  [CLIENTS-1:0]  ready,    // the accepted client (one-hot or zero)
+  output wire [CLIENTS-1:0]  ready,    // the accepted client (one-hot or zero)
   output reg  [CLIENTS-1:0]  rvalid,
   output wire [7:0]  rdata
 );
-  // Round-robin choice: the first requester at or after next_priority.
-  localparam INDEX = $clog2(CLIENTS);
-  reg [INDEX-1:0] next_priority;
-  reg [INDEX-1:0] choice;
-  reg       found;
-  integer   k, candidate;
-  always @* begin
-    ready  = '0;
-    choice = '0;
-    found  = 1'b0;
-    for (k = 0; k < CLIENTS; k = k + 1) begin
-      candidate = 32'(next_priority) + k;
-      if (candidate >= CLIENTS) candidate = candidate - CLIENTS;
-      if (!found && req[candidate] && enable && rst_n) begin
-        ready[candidate] = 1'b1;
-        choice = candidate[INDEX-1:0];
-        found  = 1'b1;
-      end
-    end
-  end
+  // A thermometer mask marks clients strictly above the last grant.
+  // Fall back to the whole vector on wrap. Both priority encoders use
+  // fixed bit positions, including for non-power-of-two client counts.
+  reg [CLIENTS-1:0] after_grant;
+  wire [CLIENTS-1:0] upper = req & after_grant;
+  wire [CLIENTS-1:0] first = req & -req;
+  wire [CLIENTS-1:0] next_upper = upper & -upper;
+  assign ready = (enable && rst_n) ? (|upper ? next_upper : first) : '0;
 
   reg [9:0] sel_addr;
   reg [7:0] sel_wdata;
@@ -59,13 +47,15 @@ module stream_bank #(parameter CLIENTS = 3) (
   reg [CLIENTS-1:0] issued;    // reads accepted last clock
   always @(posedge clk)
     if (!rst_n) begin
-      next_priority <= '0;
+      after_grant <= '0;
       rvalid        <= '0;
       issued        <= '0;
     end else begin
       issued <= ready & ~we;
       rvalid <= issued;
-      if (|ready) next_priority <= choice == INDEX'(CLIENTS-1) ? '0 : choice + 1'b1;
+      if (|ready)
+        for (integer k = 0; k < CLIENTS; k = k + 1)
+          after_grant[k] <= |(ready & ((CLIENTS'(1) << k) - 1'b1));
     end
 endmodule
 `default_nettype wire
