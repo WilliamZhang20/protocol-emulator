@@ -22,10 +22,65 @@ jobs:
       - name: Check two-bank placement and power configuration
         run: python3 test/check_gds_config.py
 
+      # The upstream composite renders a PNG after uploading both artifacts.
+      # Keep its build and signoff steps intact, then render in a fresh job.
+      - name: Checkout Tiny Tapeout GDS action
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-gds-action
+          ref: 3412659307918422f3f0727917cf9b499aaca588
+          path: .tt-gds
+          persist-credentials: false
+
+      - name: Separate the preview from the six-hour build budget
+        run: |
+          grep -q '^    - name: Render PNG from GDS$' .tt-gds/action.yml
+          sed -i '/^    - name: Render PNG from GDS$/,$d' .tt-gds/action.yml
+          grep -q '^        name: tt_submission$' .tt-gds/action.yml
+
       - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ihp-cmos5l
+        uses: ./.tt-gds
         with:
           pdk: ihp-sg13cmos5l
+          tools-ref: d66cf179e7bc4d296362ab7e2e3b344dc3c4f665
+
+  preview:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: d66cf179e7bc4d296362ab7e2e3b344dc3c4f665
+          path: tt
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install preview dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin pngquant
+          python -m pip install -r tt/requirements.txt
+      - name: Render the submitted GDS
+        env:
+          PDK: ihp-sg13cmos5l
+        run: |
+          files=(submission/tt_submission/*.gds)
+          test "${#files[@]}" -eq 1
+          test -s "${files[0]}"
+          GDS_PATH="$PWD/${files[0]}" ./tt/tt_tool.py --create-png --ihp
+          test -s gds_render.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gds_render
+          path: gds_render.png
+          if-no-files-found: error
 
   precheck:
     needs: gds
@@ -76,7 +131,8 @@ jobs:
           ls "$HOME/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib" gds_logs/runs/wokwi/final/nl gds_logs/runs/wokwi/final/spef/nom
           STA_DOCKER=ghcr.io/librelane/librelane:3.1.0.dev3 PDK_ROOT="$HOME/pdk" STA_GATE=1 \
             tools/sta/sweep.sh gds_logs/runs/wokwi "$HOME/sta_out" mesh_3x5_edgeio_d_sw | tee "$HOME/sta_out.txt" || {
-              f=$(ls -d "$HOME"/sta_out/*/ | head -1)
+              dirs=("$HOME"/sta_out/*/)
+              f=${dirs[0]}
               echo "--- $f run.txt"; cat "$f/run.txt"
               for c in "$f"/nom_*; do echo "--- $c/sta.log"; tail -40 "$c/sta.log"; done
               exit 1; }
@@ -118,7 +174,7 @@ jobs:
   # The 3D viewer of the newest finished GDS on any branch, on GitHub Pages
   # (the github-pages environment allows every branch to deploy).
   viewer:
-    needs: gds
+    needs: [gds, preview]
     runs-on: ubuntu-24.04
     concurrency:
       group: pages
