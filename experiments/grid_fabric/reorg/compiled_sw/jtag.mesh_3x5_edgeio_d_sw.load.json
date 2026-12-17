@@ -187,22 +187,32 @@
   {
    "op": "write",
    "addr": 5107,
-   "value": 81
+   "value": 64
   },
   {
    "op": "write",
    "addr": 5108,
-   "value": 53
-  },
-  {
-   "op": "write",
-   "addr": 5109,
-   "value": 7
+   "value": 5
   },
   {
    "op": "write",
    "addr": 5110,
    "value": 96
+  },
+  {
+   "op": "write",
+   "addr": 5117,
+   "value": 17
+  },
+  {
+   "op": "write",
+   "addr": 5118,
+   "value": 48
+  },
+  {
+   "op": "write",
+   "addr": 5119,
+   "value": 7
   },
   {
    "op": "write",

@@ -153,6 +153,8 @@ jobs:
             ~/sta_out.txt
             ~/sta_out/*/run.txt
             ~/sta_out/*/nom_*/summary.txt
+            ~/sta_out/*/nom_*/max.rpt
+            ~/sta_out/*/nom_*/min.rpt
             ~/sta_out/*/nom_*/sta.log
             ~/edges_out/run.txt
             ~/edges_out/nom_*/sta.log

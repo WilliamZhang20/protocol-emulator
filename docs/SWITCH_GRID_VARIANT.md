@@ -152,3 +152,19 @@ way:
 
 Cost: about 250 buf_1 cells, and one or two buffer delays on each configured
 route.
+
+### Pad placement when rebuilding switch-grid images
+
+On the layout from [run 49692584600](https://github.com/WilliamZhang20/protocol-emulator/actions/runs/49692584600),
+the path from cell 10's shifter load flag through the run enable to
+`uio_oe[0]` missed slow setup by 0.0195 ns in `jtag` and `uart_pair_tx`.
+Both images now use edge unit 2 driver A for pad 0. Slow setup slack is
++3.1447 ns for both on that layout.
+
+When regenerating these images, preserve this assignment or recheck
+configured STA. To reproduce the move from unit 1 to the unused unit 2,
+transfer bits 45:40 (driver A) and 63:52 (value and enable selectors)
+of the 80-bit edge record, clearing the source fields. Preserve the input
+events and driver B. Update both the hex image and the sparse configuration
+writes in the load JSON. Edge records start at byte 996 with a 10-byte
+stride. The host writes configuration byte i at address 4096 + i.
