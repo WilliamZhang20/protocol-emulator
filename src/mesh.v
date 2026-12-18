@@ -253,38 +253,31 @@ module mesh (
         if (slot_exists(g, s)) sw_mask[5*s +: 5] = 5'b11111;
     end
   endfunction
-  function cell_has(input integer c, input integer g);           // switch g at a corner of cell c
-    integer m;
-    begin
-      cell_has = 1'b0;
-      for (m = 0; m < 4; m = m + 1)
-        if (win_cell(g, m) == c) cell_has = 1'b1;
-    end
+  // A PE touches a rectangular set of switches, in row-major order.
+  // Each contributes six connection-block outputs. Compute the index
+  // directly so elaboration never scans the full switch fabric per bit.
+  function integer sw_cols(input integer c);
+    sw_cols = (c % COLS == 0 || c % COLS == COLS - 1) ? 1 : 2;
   endfunction
-  // Entry n of cell c's list: 256 + 16g + s for slot s of switch g,
-  // 4x + k for local k of edge io unit x - 15, -1 past the end.
+  function integer sw_outputs(input integer c);
+    sw_outputs = 6 * sw_cols(c) * (c / COLS == 1 ? 2 : 1);
+  endfunction
+  // Entry n: 256 + 16g + s for switch slot s, then the edge events.
   function integer sw_entry(input integer c, input integer n);
-    integer g, s, i;
+    integer first_row, first_col, width, g, count;
     begin
-      sw_entry = -1;
-      i = 0;
-      for (g = 0; g < 8; g = g + 1)
-        for (s = 10; s < 16; s = s + 1)
-          if (cell_has(c, g)) begin
-            if (i == n) sw_entry = 256 + 16 * g + s;
-            i = i + 1;
-          end
-      if (n >= i && n < i + 4 * EDGE) sw_entry = 4 * 15 + (n - i);
+      first_row = c / COLS == 0 ? 0 : c / COLS - 1;
+      first_col = c % COLS == 0 ? 0 : c % COLS - 1;
+      width = sw_cols(c);
+      count = sw_outputs(c);
+      g = (first_row + (n / 6) / width) * (COLS - 1) + first_col + (n / 6) % width;
+      if (n < count)                 sw_entry = 256 + 16 * g + 10 + n % 6;
+      else if (n < count + 4 * EDGE) sw_entry = 4 * N + n - count;
+      else                           sw_entry = -1;
     end
   endfunction
   function integer sw_bits(input integer c);
-    integer n, count;
-    begin
-      count = 0;
-      for (n = 0; n < 60; n = n + 1)
-        if (sw_entry(c, n) >= 0) count = n + 1;
-      sw_bits = 2 + count > 32 ? 6 : 5;
-    end
+    sw_bits = 2 + sw_outputs(c) + 4 * EDGE > 32 ? 6 : 5;
   endfunction
 `endif
 
@@ -391,7 +384,13 @@ module mesh (
     end
 
     if (kind(c) == TIMER) begin: timer
-      tile_timer tile(
+      // The opt-in mixed profile retains all existing resync placements.
+`ifdef MIXED_TIMERS
+      localparam PHASE_UNIT = (c == 3 || c == 4) ? 0 : (c == 5 || c == 12) ? 2 : 1;
+`else
+      localparam PHASE_UNIT = 2;
+`endif
+      tile_timer #(.RESYNC(PHASE_UNIT)) tile(
         .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
         .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
         .cfg_data(cfg_data), .cfg_rn(cfg_rn),

@@ -1,0 +1,8 @@
+# Python 3.9
+peak @ git+https://github.com/phanrahan/peak.git@12047b14c703db472d6128a2b74ca805b2a88315
+magma-lang==2.6.2
+circt==1.58.0
+hwtypes==1.4.7
+ast-tools==0.1.8
+coreir==2.0.156
+numpy==1.26.4

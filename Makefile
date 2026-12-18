@@ -53,6 +53,16 @@ CELL_BLACKBOX := $(sort $(wildcard tools/blackbox/*.v))
 .PHONY: help precommit sim-parallel install-hooks verify lint dead-check synth-check chip-synth-check gds-config-check pdn-def-check pdn-extract-check sim gl-local memory-test stream-test formal clean
 
 help:
+	@echo "make timer-rtl         generate the timer/counter and event decoder"
+	@echo "make timer-check       verify all timer capabilities and live modes"
+	@echo "make timer-differential compare generated registers with the Python model"
+	@echo "make timer-profile     sync mixed timer locations and compiler capabilities"
+	@echo "make crc-rtl           generate the CRC and checksum PE with PEak"
+	@echo "make crc-check         check the model, generated RTL and equivalence"
+	@echo "make peak-check        check all generated PEs"
+	@echo "make cascade-check     fast whole-chip structural check with Yosys and Slang"
+	@echo "make shifter-rtl       regenerate the PEak shifter with Python 3.9"
+	@echo "make shifter-check     regenerate, compare and prove the shifter tile"
 	@echo "make precommit         lint and the chip regression (the pre-commit hook)"
 	@echo "make verify            every local check below except formal and gl-local"
 	@echo "make lint              Verilator lint plus the part-select and pure-function checks"
@@ -189,3 +199,58 @@ formal:
 clean:
 	$(MAKE) -C test clean
 	$(MAKE) -C formal BUILD_DIR=$(abspath $(BUILD_DIR)/formal) clean
+
+PEAK_PYTHON ?= $(CURDIR)/.tools/peak39/bin/python
+.PHONY: shifter-rtl shifter-check shifter-equiv
+shifter-rtl:
+	$(PEAK_PYTHON) architecture/shifter/generate.py
+
+shifter-check:
+	$(PEAK_PYTHON) architecture/shifter/generate.py --check
+	$(MAKE) shifter-equiv
+
+shifter-equiv:
+	$(PYTHON) formal/shifter_pe/equivalence.py $(YOSYS)
+
+# Fast structural check for the cascade chip. Empty SRAM and IHP library
+# stubs must stay black boxes so their outputs are treated as driven.
+.PHONY: cascade-check
+cascade-check:
+	$(ROUTING_YOSYS) -m slang -p 'read_slang --empty-blackboxes --top tt_um_protocol_emulator -D__librelane__ -DLUT_CASCADE $(if $(filter 1,$(MIXED_TIMERS)),-DMIXED_TIMERS) $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist'
+
+.PHONY: crc-rtl crc-check crc-equiv peak-check peak-rtl
+peak-check: crc-check shifter-check timer-check
+peak-rtl: crc-rtl shifter-rtl timer-rtl
+
+crc-rtl:
+	$(PEAK_PYTHON) architecture/crc/generate.py
+
+crc-check:
+	$(PEAK_PYTHON) architecture/crc/check_model.py
+	$(PEAK_PYTHON) architecture/crc/generate.py --check
+	$(MAKE) crc-equiv
+
+crc-equiv:
+	$(YOSYS) -s formal/crc_pe/equivalence.ys
+
+.PHONY: timer-differential
+timer-differential:
+	$(PEAK_PYTHON) architecture/timer/check_rtl.py
+
+.PHONY: timer-profile
+timer-profile:
+	$(PYTHON) architecture/timer/sync_profile.py
+
+.PHONY: timer-rtl timer-check timer-equiv
+timer-rtl:
+	$(PEAK_PYTHON) architecture/timer/generate.py
+
+timer-check:
+	$(PYTHON) architecture/timer/sync_profile.py --check
+	$(PYTHON) architecture/timer/audit.py
+	$(PEAK_PYTHON) architecture/timer/check_model.py
+	$(PEAK_PYTHON) architecture/timer/generate.py --check
+	$(MAKE) timer-equiv
+
+timer-equiv:
+	$(PYTHON) formal/timer_pe/equivalence.py $(YOSYS)

@@ -30,6 +30,10 @@ jobs:
         shell: bash
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
+      - name: Check every switch source against the translator
+        if: matrix.cascade == '1'
+        run: python3 test/check_switch_entries.py
+
       # Set Python up and install cocotb
       - name: Setup python
         uses: actions/setup-python@v6

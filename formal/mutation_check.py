@@ -33,8 +33,8 @@ class Mutation:
 MUTATIONS = (
     Mutation(
         "shifter_rx_bit_order", "shifter_pe", "shifter_pe.v",
-        "wire [3:0] data_pos = msb_first ?",
-        "wire [3:0] data_pos = 1'b0 ?",
+        ".reverse(msb_first)",
+        ".reverse(1'b0)",
         ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(
@@ -84,8 +84,8 @@ MUTATIONS = (
     ),
     Mutation(
         "crc_feedback_ignores_data", "crc_pe", "crc_pe.v",
-        "wire        feedback = msb ^ data_in;",
-        "wire        feedback = msb;",
+        ".data(data_in)",
+        ".data(additive && data_in)",
         ("crc_pe.v",), "crc_pe_properties.sv", "crc_pe_properties",
     ),
 )

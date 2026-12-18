@@ -8,7 +8,7 @@
 // from the configuration while the mesh loads; a host write of parameter
 // register 0 sets the counter's limit.
 // =============================================================================
-module tile_timer (
+module tile_timer #(parameter RESYNC = 2) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        run,
@@ -42,7 +42,7 @@ module tile_timer (
   wire        tick, running, configured, level, rise, fall;
   wire [15:0] captured;
   wire        live_we = loaded && param_here && param_addr == 3'd0;
-  timer_pe #(.LIVE(0)) core(
+  timer_pe #(.LIVE(0), .RESYNC(RESYNC)) core(
     .clk(clk), .rst_n(rst_n), .arm(run),
     .cfg_we(!loaded), .cfg_first(pe_cfg[15:0]), .cfg_period(pe_cfg[31:16]),
     .mode(pe_cfg[47:32]), .phase(pe_cfg[63:48]),

@@ -5,43 +5,51 @@ Each mutation is applied to a copy of src/timer_pe.v and the
 k-induction proof is rerun; a mutation that still passes means the proof
 lost its teeth.
 """
-import pathlib, shutil, subprocess, sys
+import pathlib, re, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 RTL = HERE.parents[1] / 'src' / 'timer_pe.v'
+# Restrict edits to the 8-bit instance used by both independent models.
 MUTATIONS = [
-    ('live write cuts the running period', "remaining <= period;", "remaining <= live_we ? live_period : period;"),
-    ('hold ignored', "wire hold = fn == 2'd0 && aux;", "wire hold = 1'b0;"),
-    ('count mode steps on clocks', "wire step = fn == 2'd1 ? aux : !hold;", "wire step = !hold;"),
-    ('capture does not restart its count', "captured <= elapsed;\n            elapsed  <= 1;", "captured <= elapsed;"),
-    ('resync double-samples a late edge', "wire [W:0] want = late_edge ? {1'b0, phase} + {1'b0, period} : {1'b0, phase};", "wire [W:0] want = {1'b0, phase};"),
-    ('resync wraps instead of saturating', "wire [W-1:0] saturated = clamped[W] ? {W{1'b1}} : clamped[W-1:0];", "wire [W-1:0] saturated = clamped[W-1:0];"),
-    ('resync ignores its limit', "wire [W:0] clamped = want < lo ? lo : want > hi ? hi : want;", "wire [W:0] clamped = want;"),
-    ('zero period accepted', "valid  <= (cfg_first != 0 && cfg_period != 0);", "valid  <= (cfg_first != 0);"),
-    ('shadow kept after reload', "period    <= next_period;\n                pending   <= 0;", "period    <= next_period;"),
-    ('reserved mode bits accepted', "assign configured = (valid || counter) && mode[7:3] == 0;", "assign configured = valid || counter;"),
-    # The counter function (mode bit 2), against fabric_counter.
-    ('counter: equal-bits restart at 0', "default: cnext = stop == last ? dec : from_one;", "default: cnext = stop == last ? dec : first;", 'counter_prove'),
-    ('counter: ones rule inverted', "2'd1: cnext = stop ? dec : first;", "2'd1: cnext = stop ? first : dec;", 'counter_prove'),
-    ('counter: clear loses to step', "end else if (aux) begin", "end else if (aux && !start) begin", 'counter_prove'),
-    ('counter: reached pulses again', "tick      <= remaining != 0 && cnext == 0;", "tick      <= cnext == 0;", 'counter_prove'),
-    ('counter: count does not saturate', "wire [W-1:0] dec = remaining == 0 ? {W{1'b0}} : remaining - 1'b1;", "wire [W-1:0] dec = remaining - 1'b1;", 'counter_prove'),
+    ('live write cuts the running period', '(_GEN_N ? q_next_period : q_period)', '(live_we ? live_period : q_period)'),
+    ('hold ignored', '.aux(aux)', ".aux(mode[1:0] == 0 ? 1'b0 : aux)"),
+    ('count mode steps on clocks', '.aux(aux)', ".aux(mode[1:0] == 1 ? 1'b1 : aux)"),
+    ('capture does not restart its count', "aux ? 8'h1", "aux ? q_elapsed"),
+    ('resync double-samples a late edge', "+ {1'h0, q_period}", ""),
+    ('resync wraps instead of saturating', "_GEN_N[8] ? 8'hFF : ", ""),
+    ('resync ignores its limit', 'bounded & (|', "1'b0 & (|"),
+    ('zero period accepted', ' & (|cfg_period)', ''),
+    ('shadow kept after reload', 'q_pending & ~_GEN_N', 'q_pending'),
+    ('reserved mode bits accepted', " & mode[7:3] == 5'h0", ''),
+    ('counter: equal-bits restart at 0', 'q_first : q_remaining;', "q_first + 8'h1 : q_remaining;", 'counter_prove'),
+    ('counter: ones rule inverted', '.stop(stop)', ".stop(mode[1:0] == 1 ? !stop : stop)", 'counter_prove'),
+    ('counter: clear loses to step', 'aux ? q_first', 'aux & ~start ? q_first', 'counter_prove'),
+    ('counter: reached pulses again', ' & (|q_remaining)', '', 'counter_prove'),
+    ('counter: count does not saturate', "_GEN_N == 8'h0 ? 8'h0 : ", '', 'counter_prove'),
 ]
 
 
 def main(sby, build):
     build = pathlib.Path(build)
     source = RTL.read_text()
+    # Pin mutations belong to the W=8 wrapper branch. Other edits belong
+    # to its core. Numbering of CIRCT-generated temporaries can change.
+    wrapper = source.index('begin: width_8')
+    core = source.index('module timer_8(')
     failures = []
     for name, before, after, *task in MUTATIONS:
         task = task[0] if task else 'prove'
-        if source.count(before) != 1:
+        start = wrapper if before.startswith('.') else core
+        end = source.index(');', start) if start == wrapper else source.index('endmodule', start)
+        pattern = re.escape(before).replace('_GEN_N', r'_GEN_\d+')
+        changed, count = re.subn(pattern, after, source[start:end])
+        if count != 1:
             failures.append(f'{name}: pattern not found once')
             continue
         work = build / name.replace(' ', '_')
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
-        (work / 'timer_pe.v').write_text(source.replace(before, after))
+        (work / 'timer_pe.v').write_text(source[:start] + changed + source[end:])
         shutil.copy(HERE / 'timer_pe_properties.sv', work)
         shutil.copy(HERE / 'timer_pe_counter_properties.sv', work)
         shutil.copy(RTL.parent / 'config_bank.v', work)

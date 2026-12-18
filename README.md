@@ -10,7 +10,12 @@ protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
 
 ## RTL (`src/`)
 
-One module per file, named after the file.
+The [timer](architecture/timer/README.md), [CRC](architecture/crc/README.md) and [shifter](architecture/shifter/README.md)
+use PEak, Magma and CIRCT. Edit their sources under `architecture/`, then run
+`make peak-rtl peak-check`. Normal builds use the checked-in Verilog and
+require no generator environment. The timer generates both the datapath
+and sequential state through CIRCT. The CRC and shifter still have
+Verilog control templates.
 
 | File | Role |
 |---|---|

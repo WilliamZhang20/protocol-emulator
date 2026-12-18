@@ -69,6 +69,11 @@ def load_sequence(stem, vector, interface):
         expected = "lut30-cascade-v1"
     if interface.get("logic_format") != expected:
         raise Failure(f"{stem}: logic format mismatch, expected {expected or 'legacy'}")
+    if os.environ.get('MIXED_TIMERS') == '1':
+        for cell, capability in {3: 0, 4: 0, 5: 2, 8: 1, 11: 1, 12: 2, 14: 1}.items():
+            mode = (vector >> (512 * cell + 400)) & 0xffff
+            if mode & 7 == 3 and capability < (2 if mode >> 8 else 1):
+                raise Failure(f'{stem}: unsupported resynchronization in timer cell {cell}')
     path = Path(stem + '.load.json')
     if not path.exists():
         raise Failure(f'{path.name} missing: {REGENERATE}')

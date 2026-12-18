@@ -1,0 +1,12 @@
+read_verilog formal/crc_pe/original.v.ref
+rename crc_pe gold
+read_verilog src/crc_pe.v
+proc
+flatten gold crc_pe
+opt_clean
+equiv_make gold crc_pe equiv
+hierarchy -top equiv
+opt_clean
+equiv_simple -seq 2
+equiv_induct -seq 3
+equiv_status -assert

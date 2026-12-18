@@ -9,13 +9,18 @@ import pathlib, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 RTL = HERE.parents[1] / 'src' / 'crc_pe.v'
+# Mutate stable module connections or the register boundary. CIRCT's
+# temporary wire names may change between compiler versions.
 MUTATIONS = [
-    ("two's complement keeps the carry", "wire        add_carry = sum_carry && !(twos && word_last);", "wire        add_carry = sum_carry;"),
-    ('carry ignored', "wire        sum_bit   = crc[0] ^ data_in ^ carry;", "wire        sum_bit   = crc[0] ^ data_in;"),
+    ("two's complement keeps the carry", ".drop(twos && word_last)", ".drop(1'b0)"),
+    ('carry ignored', ".carry(carry)", ".carry(1'b0)"),
     ('no fold', "assign value = additive ? folded : crc;", "assign value = crc;"),
-    ('emit does not fold', "wire [31:0] emit_crc  = folded >> 1;", "wire [31:0] emit_crc  = crc >> 1;"),
-    ('init keeps the carry', "wire        carry_next = init_now   ? 1'b0 :", "wire        carry_next = init_now   ? carry :"),
-    ('word end off by one', "wire        word_last = bit_pos == shape[4:0];", "wire        word_last = bit_pos == shape[4:0] - 5'd1;"),
+    ('emit does not fold', "crc   <= crc_d;",
+     "crc   <= (emit_now && !init_now && !absorb_now) ? crc >> 1 : crc_d;"),
+    ('init keeps the carry', "carry <= carry_d;\n      if (init_now)",
+     "carry <= init_now ? carry : carry_d;\n      if (init_now)"),
+    ('word end off by one', "word_last = bit_pos == shape[4:0];",
+     "word_last = bit_pos == shape[4:0] - 5'd1;"),
 ]
 
 

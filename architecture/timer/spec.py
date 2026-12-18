@@ -1,0 +1,108 @@
+"""Timer transition relation. PyFamily executes it, MagmaFamily builds hardware."""
+from events import events
+
+
+def ports(w):
+    return dict(arm=1, cfg_we=1, cfg_first=w, cfg_period=w, mode=16, phase=w,
+                live_we=1, live_first=w, live_period=w, start=1, stop=1, aux=1,
+                live=1, resync=1, bounded=1)
+
+
+def state(w):
+    return dict(first=w, period=w, remaining=w, next_first=w, next_period=w,
+                elapsed=w, valid=1, pending=1, last=1, running=1, tick=1,
+                level=1, rise=1, fall=1, captured=w)
+
+
+def transition(family, w, q, i):
+    """One rising edge outside reset. Return register inputs and current status."""
+    bit, bits = family.Bit, family.BitVector
+    word, wide = bits[w], bits[w+1]
+    zero, one = word(0), word(1)
+    extend = lambda x: x.concat(bits[1](0))
+    r, first, period = q['remaining'], q['first'], q['period']
+    arm, start, stop, aux, mode = (i[k] for k in ('arm', 'start', 'stop', 'aux', 'mode'))
+    actions = events(family)()(mode[:3], start, stop, aux, q['running'], q['valid'],
+                               q['last'], r == one)
+    restart_one, restart_zero, load, adjust, step, expire, capture, counter = actions
+    timer = arm & ~counter
+    write = ~arm & i['cfg_we']
+    live = arm & i['live_we']
+    queue = live & ~counter & i['live'] & (i['live_first'] != zero) & (i['live_period'] != zero)
+    take = q['pending'] & ~i['live_we']
+    commit = timer & take & (load | expire)
+    active_first = take.ite(q['next_first'], first)
+    reload = take.ite(q['next_period'], period)
+
+    # One subtractor serves countdown, ordinary step and equal-run restart.
+    operand = restart_one.ite(first, r)
+    dec = operand - one
+    counted = restart_zero.ite(first, (operand == zero).ite(zero, dec))
+    limit = write.ite(i['cfg_first'], first)
+    count_step = arm & ~i['live_we'] & ~aux & start
+    counter_value = (~arm).ite(limit, i['live_we'].ite(i['live_first'],
+                    aux.ite(first, start.ite(counted, r))))
+    reached = count_step & (r != zero) & (counted == zero)
+
+    # Cyclic phase detector. Keep the carry through target selection and
+    # both bounds; clamp to the register width only after limiting the jump.
+    phase = extend(i['phase'])
+    half = period[1:].concat(bits[2](0))
+    unsigned = family.Unsigned[w+1]
+    late = unsigned(extend(r)) > unsigned(phase + half)
+    target = late.ite(phase + extend(period), phase)
+    jump = bits[w+1](list(mode[8:16]) + [bit(0)] * (w-7))
+    limited = i['bounded'] & (jump != wide(0))
+    low = (unsigned(extend(r)) > unsigned(jump)).ite(extend(r) - jump, wide(0))
+    high = extend(r) + jump
+    bounded = (unsigned(target) < unsigned(low)).ite(low, (unsigned(target) > unsigned(high)).ite(high, target))
+    corrected = limited.ite(bounded, target)
+    saturated = corrected[w].ite(word((1 << w)-1), corrected[:w])
+    resynced = (saturated == zero).ite(one, saturated)
+    advance = (adjust & i['resync']).ite(resynced, expire.ite(reload, dec))
+    countdown = (~arm | stop).ite(zero, load.ite(active_first, step.ite(advance, r)))
+
+    # Capture runs independently of the periodic timer. A due expiry and
+    # a correction on the same edge both take effect.
+    elapsed = q['elapsed']
+    increment = (elapsed == word((1 << w)-1)).ite(elapsed, elapsed + one)
+    elapsed_next = capture.ite(aux.ite(one, increment), elapsed)
+    captured = (capture & aux).ite(elapsed, q['captured'])
+    pulse = timer & expire
+    configured = (q['valid'] | counter) & (mode[3:8] == bits[5](0))
+    valid = counter | ((i['cfg_first'] != zero) & (i['cfg_period'] != zero))
+    counter_level = (~arm | live | aux | start).ite(counter_value == zero, q['level'])
+    d = dict(
+        first=(counter & live).ite(i['live_first'], commit.ite(q['next_first'], limit)),
+        period=write.ite(i['cfg_period'], commit.ite(q['next_period'], period)),
+        remaining=counter.ite(counter_value, countdown),
+        next_first=queue.ite(i['live_first'], q['next_first']),
+        next_period=queue.ite(i['live_period'], q['next_period']),
+        elapsed=timer.ite(elapsed_next, zero),
+        valid=write.ite(valid, q['valid']),
+        pending=timer & (queue | (q['pending'] & ~commit)),
+        last=counter.ite(arm & count_step.ite(stop, q['last']), q['last']),
+        running=timer & ~stop & (q['running'] | load),
+        tick=counter.ite(reached, pulse),
+        level=counter.ite(counter_level, arm & ~stop & (q['level'] ^ expire)),
+        rise=pulse & ~q['level'], fall=pulse & q['level'],
+        captured=timer.ite(captured, zero))
+    return d, configured
+
+
+def cycle(w, previous, *, rst_n=True, **inputs):
+    """Execute a clock edge with integer ports. Omitted inputs default to zero."""
+    from peak import family
+    py = family.PyFamily()
+
+    def typed(layout, data):
+        unknown = data.keys() - layout.keys()
+        if unknown:
+            raise KeyError(unknown)
+        return {k: (py.Bit if n == 1 else py.BitVector[n])(data.get(k, 0))
+                for k, n in layout.items()}
+
+    q = typed(state(w), previous)
+    i = typed(ports(w), inputs)
+    d, configured = transition(py, w, q, i)
+    return {k: int(v) if rst_n else 0 for k, v in d.items()}, int(configured)
