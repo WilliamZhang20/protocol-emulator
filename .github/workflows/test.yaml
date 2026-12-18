@@ -3,6 +3,16 @@ on: [push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - cascade: '0'
+            images: experiments/grid_fabric/reorg
+          - cascade: '1'
+            images: experiments/grid_fabric/reorg/cascade
+    env:
+      LUT_CASCADE: ${{ matrix.cascade }}
+      IMAGES: ${{ matrix.images }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -38,7 +48,7 @@ jobs:
           # make will return success even if the test fails, so check for failure in the results.xml
           ! grep failure results.xml
           # The same programs with every pin on the split pads (nibble-mode host link)
-          CHIP_COMPILED=$PWD/../experiments/grid_fabric/reorg/compiled_nibble_sw COCOTB_RESULTS_FILE=results_nibble.xml make
+          CHIP_COMPILED=$PWD/../$IMAGES/compiled_nibble_sw COCOTB_RESULTS_FILE=results_nibble.xml make
           ! grep failure results_nibble.xml
 
       - name: Test Summary
@@ -51,7 +61,7 @@ jobs:
         if: success() || failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-${{ matrix.cascade }}
           path: |
             test/tb.fst
             test/results.xml

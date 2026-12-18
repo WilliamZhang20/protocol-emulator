@@ -18,7 +18,7 @@
 //            [11:10] parity: 0 none, 1 even, 2 odd
 //            [12] msb first  [13] lead (first shift presents bit 0)
 //            [14] end on sample  [15] idle level
-//   2 step   [5:0] shift line  [11:6] sample line
+//   2 step   [5:0] shift line  [11:6] sample line  [12] sample one clock after shift
 //   3 io     [5:0] start line  [10:6] input level (lines 32-63)
 //            [11] auto pull TX FIFO  [12] auto push RX FIFO
 //            [13] CRC tag: with end lookahead, the eop byte is tagged err
@@ -118,7 +118,7 @@
 // the word was pulled with the eop tag) is the last one; parity covers
 // that word only.
 // =============================================================================
-module shifter_pe (
+module shifter_pe #(parameter TILE_LINES = 0) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        enable,
@@ -160,13 +160,12 @@ module shifter_pe (
   output wire        crc_emit      // ... or shift out one bit
 );
   reg [15:0] tx_word;
-  // Each frame bit is read through one view only: the boundary fields and
-  // the idle level from `frame_next` (precomputed below), the rest from
-  // `frame`; the other view's copy of those bits is unused, not dead.
+  // The end index and idle level use the next context. Bit selection
+  // and capture use the current context.
   /* verilator lint_off UNUSEDSIGNAL */
   wire [15:0] frame, frame_next;
   /* verilator lint_on UNUSEDSIGNAL */
-  wire [11:0] step;
+  wire [12:0] step;
   wire [13:0] io;
   wire [13:0] burst;
   wire [15:0] coder;
@@ -196,12 +195,33 @@ module shifter_pe (
   wire       msb_first = frame[12];
   wire       lead      = frame[13];
   wire       end_on_sample = frame[14];
+
+  // In tile_shifter only lines 1..4 and 33..34 can be nonzero.
+  // Recode at write time so each pulse mux stores three bits and each
+  // level mux stores two. Preserve the special start selector zero
+  // (automatic pull) separately from selecting a tied-low source.
+  function automatic [2:0] pulse_sel(input [5:0] sel);
+    case (sel)
+      6'd0: pulse_sel = 3'd0;
+      6'd1: pulse_sel = 3'd1;
+      6'd2: pulse_sel = 3'd2;
+      6'd3: pulse_sel = 3'd3;
+      6'd4: pulse_sel = 3'd4;
+      6'd33: pulse_sel = 3'd5;
+      6'd34: pulse_sel = 3'd6;
+      default: pulse_sel = 3'd7;
+    endcase
+  endfunction
+  function automatic [1:0] level_sel(input [4:0] sel);
+    level_sel = {sel == 5'd2, sel == 5'd1};
+  endfunction
+  wire [63:0] events = TILE_LINES ? {57'b0, lines[34:33], lines[4:1], 1'b0} : lines;
   wire [5:0] start_sel = io[5:0];
   wire       auto_pull = io[11];
   wire       auto_push = io[12];
   wire       burst_mode = burst[5];
   wire       eop_ahead  = burst[13] && burst[5] && io[12];
-  wire       abort = lines[burst[12:7]];
+  wire       abort = events[burst[12:7]];
   wire       run   = enable && !abort;
   wire [2:0] stuff_n    = coder[2:0];
   wire       ones_run   = coder[3];
@@ -234,77 +254,35 @@ module shifter_pe (
   reg [15:0] last_word;  // RX: the last completed word (rx_data), latched with word_bad
   reg       crc_absorb_r, crc_bit_r, crc_emit_r;
 
-  // Frame boundaries depend only on the frame register, so they are
-  // registered alongside it (computed from the value active next cycle,
-  // including a write or a context switch) instead of passing through an
-  // adder chain every cycle.
-  wire [3:0]  len_m1_next = frame_next[3:0];
-  wire [1:0]  pre_next    = frame_next[5:4];
-  wire [1:0]  post_next   = frame_next[8:7];
-  wire [1:0]  parity_next = frame_next[11:10];
-  wire        idle_next   = frame_next[15];
-  wire [4:0]  len_next   = {1'b0, len_m1_next} + 5'd1;
-  wire [4:0]  data_end_next = {3'b0, pre_next} + len_next;
-  wire [4:0]  par_end_next  = data_end_next + {4'b0, parity_next != 2'd0};
-  reg  [4:0]  data_end, par_end, last_index, data_last;
-  reg  [15:0] len_mask;
-  always @(posedge clk) begin
-    if (!rst_n) begin
-      data_end   <= 5'd1;
-      par_end    <= 5'd1;
-      last_index <= 5'd0;
-      data_last  <= 5'd0;
-      len_mask   <= 16'd1;
-    end else begin
-      data_end   <= data_end_next;
-      data_last  <= data_end_next - 5'd1;
-      par_end    <= par_end_next;
-      last_index <= par_end_next + {3'b0, post_next} - 5'd1;
-      len_mask   <= 16'hffff >> (5'd16 - len_next);
-    end
-  end
+  // Inclusive bounds avoid a second comparison for the last data bit.
+  // Precompute the frame end from the next configuration, including
+  // a same-cycle write or context switch. Maximum index is 22.
+  wire idle_next = frame_next[15];
+  wire [4:0] data_last_next = {3'b0, frame_next[5:4]} + {1'b0, frame_next[3:0]};
+  wire [4:0] suffix_next = {3'b0, frame_next[8:7]} + {4'b0, |frame_next[11:10]};
+  reg [4:0] last_index;
+  always @(posedge clk)
+    if (!rst_n) last_index <= 5'd0;
+    else        last_index <= data_last_next + suffix_next;
 
-  // The frame bit at position i of word w.
-  // Functions read only their arguments (tools/check_pure_functions.py): a
-  // continuous assignment re-evaluates when its operands change, so a
-  // function reading module signals directly would keep a stale value in
-  // event-driven simulation (bit_hold stayed X after configuration while
-  // index and tx_word sat at their reset values).
-  // shape, MSB first: pre_val [38], post_val [37], parity_x [36],
-  // msb_first [35], top [34:31], pre_n [30:26], data_end [25:21],
-  // par_end [20:16], len_mask [15:0].
-  localparam FS_W = 39;
-  wire [FS_W-1:0] fshape = {pre_val, post_val, odd_parity ^ word_err, msb_first, frame[3:0],
-                            pre_n, data_end, par_end, len_mask};
-  function automatic frame_bit_at(input [4:0] i, input [15:0] w, input [FS_W-1:0] s);
-    reg [3:0] raw;
-    begin
-      raw = i[3:0] - s[29:26];
-      if (i < s[30:26])
-        frame_bit_at = s[38];
-      else if (i < s[25:21])
-        frame_bit_at = w[s[35] ? (s[34:31] - raw) : raw];
-      else if (i < s[20:16])
-        frame_bit_at = (^(w & s[15:0])) ^ s[36];
-      else
-        frame_bit_at = s[37];
-    end
-  endfunction
-
-  wire in_pre  = index < pre_n;
-  wire in_data = !in_pre && index < data_end;
-  wire [3:0] data_pos_raw = index[3:0] - pre_n[3:0];
-  wire [3:0] data_pos = msb_first ? (frame[3:0] - data_pos_raw) : data_pos_raw;
-
+  wire [4:0] data_last = pre_n + {1'b0, frame[3:0]};
+  wire [4:0] parity_index = data_last + 5'd1;
+  wire parity_en = |frame[11:10];
+  wire [15:0] len_mask = 16'hffff >> (~frame[3:0]);
+  wire in_pre = index < pre_n;
+  wire in_data = !in_pre && index <= data_last;
+  // Counting down from the inclusive bound gives the MSB-first address.
+  wire [3:0] data_pos = msb_first ? data_last[3:0] - index[3:0] :
+                                    index[3:0] - pre_n[3:0];
   wire [31:0] levels = lines[63:32];
   wire in_line = levels[io[10:6]];
-  wire shift_line = active_r && lines[step[5:0]];
+  wire shift_line = active_r && events[step[5:0]];
   // Manchester: the first half-bit tick of a bit only flips the line.
   wire half_tick  = manch && shift_line && !lead_wait && !mid;
   // Manchester receive: the first half-bit sample only keeps the line.
-  wire half_rx    = manch_rx && active_r && lines[step[11:6]] && !lead_wait && !mid;
+  wire half_rx    = manch_rx && active_r && events[step[11:6]] && !lead_wait && !mid;
   wire shift_raw  = shift_line && !half_tick && !half_rx;
-  wire sample_raw = active_r && lines[step[11:6]] && !lead_wait && !half_rx;
+  wire sample_raw = active_r && events[step[11:6]] && !lead_wait && !half_rx;
   // A stuff bit is due once the run is long enough; a transmitter sends
   // it at this boundary instead of advancing, a receiver drops this
   // sample. Neither moves the frame, so they mask the shift and sample.
@@ -334,15 +312,13 @@ module shifter_pe (
   wire ahead_viol = manch_rx && sample_now && first_half == in_line;
   wire ahead_end  = eop_ahead && ahead_valid && active_r && run && (levels[burst[4:0]] || ahead_viol);
   wire ahead_push = eop_ahead && ahead_valid && active_r && run && !ahead_end && sample_now;
-  wire trigger = start_sel != 6'd0 ? lines[start_sel] : auto_pull;
+  wire trigger = start_sel != 6'd0 ? events[start_sel] : auto_pull;
   wire start = run && (!active_r || done) && trigger &&
                (!auto_pull || tx_grant);
   // The received bit: NRZI-decoded (1 when the line kept its level) or as is.
   wire in_bit = nrzi_rx ? (in_line == prev_in) : in_line;
-  wire [15:0] data_bit_mask = 16'd1 << data_pos;
-  wire [15:0] rx_next = (sample_now && in_data) ?
-      ((rx_word & ~data_bit_mask) | (in_bit ? data_bit_mask : 16'd0)) :
-      rx_word;
+  wire [15:0] sample_mask = {15'b0, sample_now && in_data} << data_pos;
+  wire [15:0] rx_next = (rx_word & ~sample_mask) | ({16{in_bit}} & sample_mask);
 
   // Received framing check by bit position, including this cycle's sample
   // (any number of samples per bit): the last parity sample must match the
@@ -350,9 +326,9 @@ module shifter_pe (
   // comes after the data, so by then rx_word holds every data bit; using it
   // instead of rx_next keeps the pin and the data mux off this path.
   wire post_sample = sample_now && !in_pre && !in_data;
-  wire at_parity   = index < par_end;            // past the data bits
-  wire par_now  = (post_sample && at_parity) ? in_bit : par_cap;
-  wire post_bad = post_wrong || (post_sample && !at_parity && in_bit != post_val);
+  wire parity_slot = parity_en && index == parity_index;
+  wire par_now  = (post_sample && parity_slot) ? in_bit : par_cap;
+  wire post_bad = post_wrong || (post_sample && !parity_slot && in_bit != post_val);
   wire par_bad  = frame[11:10] != 2'd0 &&
                   par_now != ((^(rx_word & len_mask)) ^ odd_parity);
 
@@ -381,36 +357,54 @@ module shifter_pe (
   assign crc_bit    = crc_bit_r;
   assign crc_emit   = crc_emit_r;
 
+  wire [12:0] step_write = TILE_LINES ? {cfg_data[12],
+      3'b0, pulse_sel(cfg_data[11:6]),
+      3'b0, pulse_sel(cfg_data[5:0])} : cfg_data[12:0];
+  wire [13:0] io_write = TILE_LINES ? {cfg_data[13:11],
+      3'b0, level_sel(cfg_data[10:6]),
+      3'b0, pulse_sel(cfg_data[5:0])} : cfg_data[13:0];
+  wire [13:0] burst_write = TILE_LINES ? {cfg_data[13],
+      3'b0, pulse_sel(cfg_data[12:7]), cfg_data[6:5],
+      3'b0, level_sel(cfg_data[4:0])} : cfg_data[13:0];
+  wire [13:0] coder2_write = TILE_LINES ? {cfg_data[13:5],
+      3'b0, level_sel(cfg_data[4:0])} : cfg_data[13:0];
   config_bank #(.WIDTH(16)) frame_r (.clk(clk), .rst_n(rst_n),
       .we(cfg_we && cfg_addr == 3'd1), .write_bank(cfg_bank), .data(cfg_data),
       .ctx_next(ctx_next), .value(frame), .next(frame_next));
-  config_bank #(.WIDTH(12)) step_r (.clk(clk), .rst_n(rst_n),
-      .we(cfg_we && cfg_addr == 3'd2), .write_bank(cfg_bank), .data(cfg_data[11:0]),
+  config_bank #(.WIDTH(13)) step_r (.clk(clk), .rst_n(rst_n),
+      .we(cfg_we && cfg_addr == 3'd2), .write_bank(cfg_bank), .data(step_write),
       .ctx_next(ctx_next), .value(step), .next());
   config_bank #(.WIDTH(14)) io_r (.clk(clk), .rst_n(rst_n),
-      .we(cfg_we && cfg_addr == 3'd3), .write_bank(cfg_bank), .data(cfg_data[13:0]),
+      .we(cfg_we && cfg_addr == 3'd3), .write_bank(cfg_bank), .data(io_write),
       .ctx_next(ctx_next), .value(io), .next());
   config_bank #(.WIDTH(14)) burst_r (.clk(clk), .rst_n(rst_n),
-      .we(cfg_we && cfg_addr == 3'd4), .write_bank(cfg_bank), .data(cfg_data[13:0]),
+      .we(cfg_we && cfg_addr == 3'd4), .write_bank(cfg_bank), .data(burst_write),
       .ctx_next(ctx_next), .value(burst), .next());
   config_bank #(.WIDTH(16)) coder_r (.clk(clk), .rst_n(rst_n),
       .we(cfg_we && cfg_addr == 3'd5), .write_bank(cfg_bank), .data(cfg_data),
       .ctx_next(ctx_next), .value(coder), .next());
   config_bank #(.WIDTH(14)) coder2_r (.clk(clk), .rst_n(rst_n),
-      .we(cfg_we && cfg_addr == 3'd6), .write_bank(cfg_bank), .data(cfg_data[13:0]),
+      .we(cfg_we && cfg_addr == 3'd6), .write_bank(cfg_bank), .data(coder2_write),
       .ctx_next(ctx_next), .value(coder2), .next());
 
-  // The output is a register so downstream cells start their
-  // paths at a flop. Each candidate (new frame, advance, hold) is
-  // precomputed from registers; the shift line only selects among them.
+  // Start and burst share the first data bit. A burst is always active,
+  // so only a start from idle can bypass a simultaneous host write.
   wire [15:0] start_word = auto_pull ? {8'd0, tx_data} :
       (cfg_we && cfg_addr == 3'd0 && !active_r) ? cfg_data : tx_word;
-  wire [15:0] burst_word = auto_pull ? {8'd0, tx_data} : tx_word;
+  wire first_data = start_word[msb_first ? frame[3:0] : 4'd0];
+  wire bit_start = pre_n != 0 ? pre_val : first_data;
+
+  // One indexed read serves both advance and hold. Keep the current
+  // position on a suppressed shift (lead, stuffing or Manchester).
   wire advance = shift_evt && !lead_wait && !at_last;
-  wire bit_start = frame_bit_at(5'd0, start_word, fshape);
-  wire bit_burst = frame_bit_at(pre_n, burst_word, fshape);
-  wire bit_next  = frame_bit_at(index + 5'd1, tx_word, fshape);
-  wire bit_hold  = frame_bit_at(index, tx_word, fshape);
+  wire [4:0] next_index = index + 5'd1;
+  wire [4:0] tx_index = advance ? next_index : index;
+  wire [3:0] tx_pos = msb_first ? data_last[3:0] - tx_index[3:0] :
+                                 tx_index[3:0] - pre_n[3:0];
+  wire tx_parity = (^(tx_word & len_mask)) ^ odd_parity ^ word_err;
+  wire frame_bit = tx_index < pre_n ? pre_val :
+                   tx_index <= data_last ? tx_word[tx_pos] :
+                   parity_en && tx_index == parity_index ? tx_parity : post_val;
   wire bit_tail  = crc_in ^ tail_inv;
   // NRZI: a 0 toggles the line, a 1 keeps it. Manchester: the first half
   // of a bit is its complement.
@@ -423,7 +417,7 @@ module shifter_pe (
     else if (start)
       out_r <= line_for(bit_start, out_r, nrzi_tx, manch);
     else if (burst_next)
-      out_r <= line_for(bit_burst, out_r, nrzi_tx, manch);
+      out_r <= line_for(first_data, out_r, nrzi_tx, manch);
     else if (!active_r || done || !run)
       out_r <= idle_next;
     else if (half_tick)
@@ -433,9 +427,9 @@ module shifter_pe (
     else if (tail_step)
       out_r <= line_for(bit_tail, out_r, nrzi_tx, manch);
     else if (advance)
-      out_r <= line_for(bit_next, out_r, nrzi_tx, manch);
+      out_r <= line_for(frame_bit, out_r, nrzi_tx, manch);
     else if (!nrzi_tx && !manch && !stuffing && !tailing)
-      out_r <= bit_hold;
+      out_r <= frame_bit;
   end
 
   // ---------------------------------------------------------- bit coder
@@ -445,11 +439,11 @@ module shifter_pe (
   wire present_data = start || burst_next || advance;
   wire tx_evt = present_data || stuff_tx || tail_step;
   wire coded_evt = coder_rx ? sample_raw : tx_evt;
-  wire coded_bit = coder_rx  ? in_bit :
+  wire stream_bit = coder_rx  ? in_bit :
                    start      ? bit_start :
-                   burst_next ? bit_burst :
+                   burst_next ? first_data :
                    stuff_tx   ? !cur_bit :
-                   tail_step  ? bit_tail : bit_next;
+                   tail_step  ? bit_tail : frame_bit;
   wire coded_stuff = stuff_tx || stuff_rx;
   // A frame bit: neither a stuff bit nor a tail bit.
   wire bit_taken = coder_rx ? sample_now : present_data;
@@ -458,25 +452,52 @@ module shifter_pe (
   // Whether the coded frame bit is a data bit: received, the sample's
   // index; sent, the index the bit is presented at (a new frame at 0, the
   // next burst word at its first data bit, an advance at index + 1).
-  wire [4:0] next_index = index + 5'd1;
   wire coded_data = coder_rx   ? in_data :
                     start      ? pre_n == 5'd0 :
                     burst_next ? 1'b1 :
-                    next_index >= pre_n && next_index < data_end;
+                    next_index >= pre_n && next_index <= data_last;
   wire crc_frame_bit = (coder_rx ? sample_now && !ahead_end :
                         (present_data && !stuff_tx && !tail_step)) &&
                        (!link_data_only || coded_data);
   wire word_end = done || burst_next;
+  // Late sampling is for plain full-duplex bytes. The input is already
+  // synchronized in the I/O tile. Keep the TX cadence and capture the old
+  // bit position one clock after each shift, even after the last TX bit.
+  wire late_rx = step[12];
+  reg late_valid, late_last, late_eop;
+  reg [2:0] late_pos;
+  reg [7:0] late_byte;
+  wire [7:0] late_mask = 8'd1 << late_pos;
+  wire [7:0] late_result = (late_byte & ~late_mask) | (in_line ? late_mask : 8'd0);
+  wire late_complete = late_rx && late_valid && late_last && run;
+
+  always @(posedge clk) begin
+    if (!rst_n || !run || !late_rx) begin
+      late_valid <= 1'b0;
+      late_last  <= 1'b0;
+      late_eop   <= 1'b0;
+      late_pos   <= 3'd0;
+      late_byte  <= 8'd0;
+    end else begin
+      late_valid <= shift_evt && !lead_wait;
+      late_last  <= word_end;
+      late_eop   <= done && burst_mode;
+      if (shift_evt) late_pos <= data_pos[2:0];
+      if (late_valid) late_byte <= late_result;
+    end
+  end
+
   assign word_pulse = bit_strobe ? bit_taken : word_end;
+  wire [6:0] skip_base = fresh ? skip_n : skip_left;
   wire [2:0] run_b   = fresh ? 3'd0 : run_len;
   wire       armed_b = fresh ? !sof_arm : armed;
   wire [2:0] run_inc = run_b == 3'd7 ? 3'd7 : run_b + 3'd1;
   // A stuff position always restarts the run, as a correct stuff bit
   // would (a wrong one is flagged, and the stream stays in step).
-  wire [2:0] run_new = (ones_run && (coded_stuff || !coded_bit)) ? 3'd0 :
+  wire [2:0] run_update = (ones_run && (coded_stuff || !stream_bit)) ? 3'd0 :
                        ones_run ? run_inc :
-                       (!coded_stuff && run_b != 3'd0 && coded_bit == cur_bit) ? run_inc : 3'd1;
-  wire       armed_new = armed_b || !coded_bit;
+                       (!coded_stuff && run_b != 3'd0 && stream_bit == cur_bit) ? run_inc : 3'd1;
+  wire       arm_update = armed_b || !stream_bit;
   wire       stuff_bad = stuff_rx && (ones_run ? in_bit : in_bit == cur_bit);
 
   always @(posedge clk) begin
@@ -508,25 +529,22 @@ module shifter_pe (
         prev_in   <= idle_next;
       end
       if (coded_evt && run) begin
-        run_len <= run_new;
-        cur_bit <= coded_bit;
-        armed   <= armed_new;
+        run_len <= run_update;
+        cur_bit <= stream_bit;
+        armed   <= arm_update;
         if (stuff_bad)
           stuff_err <= 1'b1;
       end
       // crc_frame_bit implies coded_evt. Keeping this update separate from
       // the coder-state update avoids the tx/stuff/tail event OR on its path.
-      if (crc_frame_bit && run && armed_new) begin
+      if (crc_frame_bit && run && arm_update) begin
         // The first bit loads the configured count; later bits decrement the
-        // live count. Keep the two decrements separate so a new start only
-        // selects their results, instead of selecting before the subtractor.
-        if (fresh && skip_n != 7'd0)
-          skip_left <= skip_n - 7'd1;
-        else if (!fresh && skip_left != 7'd0)
-          skip_left <= skip_left - 7'd1;
+        // live count. Share the decrementer across both cases.
+        if (skip_base != 7'd0)
+          skip_left <= skip_base - 7'd1;
         else begin
           crc_absorb_r <= 1'b1;
-          crc_bit_r    <= coded_bit;
+          crc_bit_r    <= stream_bit;
         end
       end
       if (sample_raw && nrzi_rx)
@@ -589,7 +607,10 @@ module shifter_pe (
         push_pending <= 1'b0;
       // Whether or not it is pushed, each word records its error tag, so a
       // host that reads words itself sees a bad parity or post bit.
-      if (word_end) begin
+      if (late_complete) begin
+        word_bad <= 1'b0;
+        last_word <= {8'd0, late_result};
+      end else if (word_end && !late_rx) begin
         word_bad <= done && (post_bad || par_bad || stuff_err || stuff_bad || manch_err || manch_bad);
         last_word <= rx_next;
       end
@@ -598,14 +619,21 @@ module shifter_pe (
       // continuing is held instead of pushed. Words are at least two bits
       // (the compiler's rule), so a held word's push and the next word's
       // end never share a clock.
-      if (ahead_end || ahead_push) begin
+      if (late_complete && auto_push) begin
+        if (push_pending && !rx_grant)
+          overrun <= 1'b1;
+        push_pending <= 1'b1;
+        push_byte <= late_result;
+        push_eop <= late_eop;
+        push_err <= 1'b0;
+      end else if (ahead_end || ahead_push) begin
         if (push_pending && !rx_grant)
           overrun <= 1'b1;
         push_pending <= 1'b1;
         push_byte    <= ahead_byte;
         push_eop     <= ahead_end;
         push_err     <= ahead_err || (ahead_end && io[13] && !crc_ok);
-      end else if (word_end && auto_push && !(eop_ahead && burst_next)) begin
+      end else if (word_end && !late_rx && auto_push && !(eop_ahead && burst_next)) begin
         if (push_pending && !rx_grant)
           overrun <= 1'b1;
         push_pending <= 1'b1;
@@ -645,7 +673,7 @@ module shifter_pe (
         rx_word <= rx_next;
         if (post_sample) begin
           post_cap <= {post_cap[2:0], in_bit};
-          if (at_parity)
+          if (parity_slot)
             par_cap <= in_bit;
           else if (in_bit != post_val)
             post_wrong <= 1'b1;

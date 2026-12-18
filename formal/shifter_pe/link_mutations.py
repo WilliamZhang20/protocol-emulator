@@ -10,8 +10,8 @@ SRC = HERE.parents[1] / 'src'
 RTL = SRC / 'shifter_pe.v'
 MUTATIONS = [
     ('data-only ignored', '(!link_data_only || coded_data);', "1'b1;", 'link_bmc'),
-    ('advance classed at the old index', 'next_index >= pre_n && next_index < data_end;',
-     'index >= pre_n && index < data_end;', 'link_bmc'),
+    ('advance classed at the old index', 'next_index >= pre_n && next_index <= data_last;',
+     'index >= pre_n && index <= data_last;', 'link_bmc'),
     ('frame start always data', "start      ? pre_n == 5'd0 :", "start      ? 1'b1 :", 'link_bmc'),
     ('burst word start not data', "burst_next ? 1'b1 :", "burst_next ? 1'b0 :", 'link_bmc'),
     ('rx readback live', 'assign rx_data    = bit_strobe ? rx_word : last_word;', 'assign rx_data    = rx_word;', 'bmc'),

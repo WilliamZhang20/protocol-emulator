@@ -1,0 +1,150 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [
+  {
+   "check": {
+    "a": {
+     "edge": "changed",
+     "pin": 10
+    },
+    "b": {
+     "a": {
+      "pin": 8
+     },
+     "b": {
+      "const": 0
+     },
+     "op": "=="
+    },
+    "op": "implies"
+   },
+   "line": 47,
+   "name": "SCK only moves while CS is low"
+  }
+ ],
+ "tests": [
+  {
+   "line": 49,
+   "name": "u0_ sends",
+   "peers": [
+    {
+     "args": {
+      "bit": 37,
+      "bits": 8,
+      "from_chip": {
+       "pin": 11
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 11
+      }
+     },
+     "kind": "serial_device",
+     "line": 50,
+     "name": "u0_dev"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      181,
+      36
+     ],
+     "line": 51,
+     "op": "write",
+     "target": {
+      "stream": "u0_send"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      181,
+      36
+     ],
+     "line": 52,
+     "op": "read",
+     "target": {
+      "peer": "u0_dev"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 55,
+   "name": "exchanges bytes with a mode 1 device",
+   "peers": [
+    {
+     "args": {
+      "cs": {
+       "pin": 8
+      },
+      "miso": {
+       "pin": 4
+      },
+      "mode": 1,
+      "mosi": {
+       "pin": 9
+      },
+      "replies": [
+       130,
+       176
+      ],
+      "sck": {
+       "pin": 10
+      }
+     },
+     "kind": "spi_device",
+     "line": 56,
+     "name": "device"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "args": {
+      "data": [
+       55,
+       195
+      ]
+     },
+     "expect": [
+      130,
+      176
+     ],
+     "function": "transfer",
+     "line": 57,
+     "op": "call"
+    },
+    {
+     "count": 2,
+     "expect": [
+      55,
+      195
+     ],
+     "line": 58,
+     "op": "read",
+     "target": {
+      "peer": "device"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {
+  "u0_tx": 11,
+  "cs": 8,
+  "sck": 10,
+  "mosi": 9,
+  "miso": 4
+ }
+}

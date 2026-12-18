@@ -20,6 +20,8 @@ COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 else
 SIM_BUILD = sim_build/gl
+# The submitted netlist uses src/config.json VERILOG_DEFINES.
+LUT_CASCADE ?= 1
 # Lets long real-time cases skip themselves under gate-level simulation.
 export GATES
 COMPILE_ARGS += -DGL_TEST -DFUNCTIONAL -DSIM
@@ -33,6 +35,16 @@ endif
 # programs translated by experiments/switch_grid/translate.py.
 # WINDOW_FABRIC=1: the window fabric instead, in its own build directory
 # (CHIP_CONTRACT=mesh_3x5_edgeio_d CHIP_COMPILED=.../reorg/compiled).
+ifeq ($(LUT_CASCADE),1)
+ifeq ($(COMPACT_LOGIC),1)
+$(error Select only one logic format)
+endif
+export LUT_CASCADE
+CHIP_COMPILED ?= $(abspath $(CURDIR)/../experiments/grid_fabric/reorg/cascade/compiled_sw)
+export CHIP_COMPILED
+COMPILE_ARGS += -DLUT_CASCADE
+SIM_BUILD := $(SIM_BUILD)_cascade
+endif
 ifeq ($(COMPACT_LOGIC),1)
 export COMPACT_LOGIC
 COMPILE_ARGS += -DCOMPACT_LOGIC

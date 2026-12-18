@@ -37,6 +37,38 @@ module logic_pe (
     if (!rst_n || !run) h <= 4'd0;
     else if (hw)        h <= (h & ~hmask) | (hdata & hmask);
 
+`ifdef LUT_CASCADE
+  // Eight LUT4/FF pairs. In wide mode q4 selects the high cofactor
+  // (LUT6 or LUT7) for D4 and D5. No combinational feedback.
+  // Bit 343 selects wide operation. Bits 0..239 hold eight 30-bit words.
+  wire [19:0] pool = {in[7:6], h, q, in[5:0]};
+  wire [3:0] b0 = {pool[18], pool[17], pool[10], pool[1]};
+  wire [3:0] b1 = {pool[11], pool[9], pool[4], pool[2]};
+  wire [7:0] b2 = {pool[14], pool[13], pool[11], pool[8], pool[7], pool[6], pool[5], pool[3]};
+  wire [7:0] b3 = {pool[19], pool[16], pool[15], pool[14], pool[12], pool[10], pool[7], pool[0]};
+  wire [7:0] enables = {1'b0, in[5:0], 1'b1};
+  wire [7:0] result;
+  wire wide = cfg[343];
+  genvar k;
+  generate for (k = 0; k < 8; k = k + 1) begin: lut
+    wire [29:0] f = cfg[30*k +: 30];
+    wire [15:0] truth = f[15:0];
+    wire [3:0] idx = {b3[f[25:23]], b2[f[22:20]], b1[f[19:18]], b0[f[17:16]]};
+    assign result[k] = truth[idx];
+    wire d;
+    if (k == 4 || k == 5) begin: cascade
+      assign d = wide && q[4] ? result[k+2] : result[k];
+    end else begin: single
+      assign d = result[k];
+    end
+    // Wide outputs continue sampling when stopped. State resets to zero.
+    always @(posedge clk)
+      if (wide && k < 4) q[k] <= rst_n && d;
+      else if (!rst_n || !run) q[k] <= f[29];
+      else if (enables[f[28:26]]) q[k] <= d;
+  end endgenerate
+  assign loc = q[3:0];
+`else
   // COMPACT_LOGIC packs four distinct 15-source banks plus zero.
   // Pin i omits sources 3i..3i+2. The compiler permutes LUT arguments
   // and truth bits together (experiments/switch_grid/compact_logic).
@@ -99,5 +131,6 @@ module logic_pe (
       actor_out[j] <= rst_n && selects[4*j +: 4] < 4'd10 && pick[selects[4*j +: 4]];
 
   assign loc = cfg[343] ? actor_out : q[3:0];
+`endif
 endmodule
 `default_nettype wire

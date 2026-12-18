@@ -74,6 +74,8 @@ module shifter_pe_properties (input wire clk);   // one solver step = one clock 
     assume(!active && !(run_m && trigger && (!io_s[11] || tx_grant)));
   always @(*) if (rst_n && cfg_we) assume(cfg_addr <= 3'd4);
   // End lookahead (burst [13]) is proved separately (shifter_pe_ahead_properties.sv).
+  // This reference model covers sampling at the configured sample event.
+  always @(*) if (rst_n && cfg_we && cfg_addr == 3'd2) assume(!cfg_data[12]);
   always @(*) if (rst_n && cfg_we && cfg_addr == 3'd4) assume(!cfg_data[13]);
 
   wire [4:0] len  = {1'b0, frame_s[3:0]} + 5'd1;

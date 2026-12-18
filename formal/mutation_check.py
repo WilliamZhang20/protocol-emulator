@@ -33,8 +33,8 @@ class Mutation:
 MUTATIONS = (
     Mutation(
         "shifter_rx_bit_order", "shifter_pe", "shifter_pe.v",
-        "wire [3:0] data_pos = msb_first ? (frame[3:0] - data_pos_raw) : data_pos_raw;",
-        "wire [3:0] data_pos = data_pos_raw;",
+        "wire [3:0] data_pos = msb_first ?",
+        "wire [3:0] data_pos = 1'b0 ?",
         ("config_bank.v", "shifter_pe.v"), "shifter_pe_properties.sv", "shifter_pe_properties",
     ),
     Mutation(

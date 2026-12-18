@@ -91,7 +91,7 @@ module tile_shifter (
 
   wire        word, stop, out, active, pulls;
   wire [15:0] rx_data, status;
-  shifter_pe core(
+  shifter_pe #(.TILE_LINES(1)) core(
     .clk(clk), .rst_n(rst_n), .enable(run),
     .cfg_we(loaded && param_here), .cfg_addr(param_addr), .cfg_data(param_data),
     .cfg_bank(2'b11), .ctx_next(1'b0),
