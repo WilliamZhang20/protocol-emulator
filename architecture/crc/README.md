@@ -25,3 +25,5 @@ negative tests run with `make -C formal crc_pe crc_pe-mutations`.
 
 To check all generated PEs, run `make peak-check`. Normal builds never
 compile intermediate MLIR or load the reference modules.
+
+The stream checks use the [RevEng check values](https://reveng.sourceforge.io/crc-catalogue/all.htm) for CRC-7/MMC, CRC-8/SMBus and CRC-15/CAN, plus all single-byte parity values at width one. These test the arithmetic independently of protocol framing. See [the tile area comparison](../../experiments/switch_grid/pe_area/CRC.md) for the active width decoder and the restricted alternatives.

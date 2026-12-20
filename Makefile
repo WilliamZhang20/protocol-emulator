@@ -4,8 +4,8 @@ EDA_BIN := $(CURDIR)/.tools/oss-cad-suite/bin
 export PATH := $(VENV_BIN):$(EDA_BIN):$(PATH)
 VERILATOR ?= verilator
 PYTHON ?= python3
-YOSYS ?= yosys
-ROUTING_YOSYS ?= $(EDA_BIN)/yosys
+YOSYS ?= $(if $(wildcard $(EDA_BIN)/yosys),$(EDA_BIN)/yosys,yosys)
+ROUTING_YOSYS ?= $(YOSYS)
 unexport VERILATOR_ROOT
 SIM ?= verilator
 
@@ -59,8 +59,9 @@ help:
 	@echo "make timer-profile     sync mixed timer locations and compiler capabilities"
 	@echo "make crc-rtl           generate the CRC and checksum PE with PEak"
 	@echo "make crc-check         check the model, generated RTL and equivalence"
-	@echo "make peak-check        check all generated PEs"
 	@echo "make cascade-check     fast whole-chip structural check with Yosys and Slang"
+	@echo "make aha-rtl           regenerate five PE families and the SRAM scheduler"
+	@echo "make aha-check         check models, generated RTL and equivalence"
 	@echo "make shifter-rtl       regenerate the PEak shifter with Python 3.9"
 	@echo "make shifter-check     regenerate, compare and prove the shifter tile"
 	@echo "make precommit         lint and the chip regression (the pre-commit hook)"
@@ -111,7 +112,7 @@ dead-check:
 		$(RTL_SOURCES) $(SRAM_BLACKBOX)
 
 synth-check:
-	$(YOSYS) -Q -p 'read_verilog $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist;  select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank0.ram.sram; select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank1.ram.sram'
+	$(YOSYS) -Q -p 'read_verilog -sv $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist;  select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank0.ram.sram; select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank1.ram.sram'
 
 gds-config-check:
 	$(PYTHON) test/check_gds_config.py
@@ -200,57 +201,55 @@ clean:
 	$(MAKE) -C test clean
 	$(MAKE) -C formal BUILD_DIR=$(abspath $(BUILD_DIR)/formal) clean
 
-PEAK_PYTHON ?= $(CURDIR)/.tools/peak39/bin/python
-.PHONY: shifter-rtl shifter-check shifter-equiv
-shifter-rtl:
-	$(PEAK_PYTHON) architecture/shifter/generate.py
-
-shifter-check:
-	$(PEAK_PYTHON) architecture/shifter/generate.py --check
-	$(MAKE) shifter-equiv
-
-shifter-equiv:
-	$(PYTHON) formal/shifter_pe/equivalence.py $(YOSYS)
-
 # Fast structural check for the cascade chip. Empty SRAM and IHP library
 # stubs must stay black boxes so their outputs are treated as driven.
 .PHONY: cascade-check
 cascade-check:
 	$(ROUTING_YOSYS) -m slang -p 'read_slang --empty-blackboxes --top tt_um_protocol_emulator -D__librelane__ -DLUT_CASCADE $(if $(filter 1,$(MIXED_TIMERS)),-DMIXED_TIMERS) $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist'
 
-.PHONY: crc-rtl crc-check crc-equiv peak-check peak-rtl
-peak-check: crc-check shifter-check timer-check
-peak-rtl: crc-rtl shifter-rtl timer-rtl
+# All generated chip RTL uses the same component targets. The peak-* names
+# remain aliases for existing developer scripts.
+PEAK_PYTHON ?= $(CURDIR)/.tools/peak39/bin/python
+AHA_COMPONENTS := timer shifter crc logic io dma
+AHA_RTL := $(addsuffix -rtl,$(AHA_COMPONENTS))
+AHA_CHECKS := $(addsuffix -check,$(AHA_COMPONENTS))
+.PHONY: aha-rtl aha-check peak-rtl peak-check $(AHA_RTL) $(AHA_CHECKS)
+.PHONY: $(addsuffix -equiv,$(AHA_COMPONENTS))
+aha-rtl peak-rtl: $(AHA_RTL)
+aha-check peak-check: $(AHA_CHECKS)
 
-crc-rtl:
-	$(PEAK_PYTHON) architecture/crc/generate.py
+$(AHA_RTL): %-rtl:
+	$(PEAK_PYTHON) architecture/$*/generate.py
 
-crc-check:
-	$(PEAK_PYTHON) architecture/crc/check_model.py
-	$(PEAK_PYTHON) architecture/crc/generate.py --check
-	$(MAKE) crc-equiv
+# The shifter runs its exhaustive model checks inside positions.py when lowered.
+$(AHA_CHECKS): %-check: %-equiv
+	$(if $(filter-out shifter,$*),$(PEAK_PYTHON) architecture/$*/check_model.py)
+	$(PEAK_PYTHON) architecture/$*/generate.py --check
 
-crc-equiv:
-	$(YOSYS) -s formal/crc_pe/equivalence.ys
+.PHONY: timer-differential timer-profile timer-audit stream-state-check
+timer-check: timer-audit
+timer-audit:
+	$(PYTHON) architecture/timer/sync_profile.py --check
+	$(PYTHON) architecture/timer/audit.py
 
-.PHONY: timer-differential
-timer-differential:
-	$(PEAK_PYTHON) architecture/timer/check_rtl.py
-
-.PHONY: timer-profile
 timer-profile:
 	$(PYTHON) architecture/timer/sync_profile.py
 
-.PHONY: timer-rtl timer-check timer-equiv
-timer-rtl:
-	$(PEAK_PYTHON) architecture/timer/generate.py
+timer-differential:
+	$(PEAK_PYTHON) architecture/timer/check_rtl.py
 
-timer-check:
-	$(PYTHON) architecture/timer/sync_profile.py --check
-	$(PYTHON) architecture/timer/audit.py
-	$(PEAK_PYTHON) architecture/timer/check_model.py
-	$(PEAK_PYTHON) architecture/timer/generate.py --check
-	$(MAKE) timer-equiv
+dma-check: stream-state-check
+stream-state-check:
+	YOSYS="$(YOSYS)" $(PYTHON) experiments/switch_grid/dma_placement/check_state.py
 
-timer-equiv:
-	$(PYTHON) formal/timer_pe/equivalence.py $(YOSYS)
+dma-equiv:
+	$(PYTHON) formal/stream_bank/equivalence.py $(YOSYS)
+
+shifter-equiv timer-equiv: %-equiv:
+	$(PYTHON) formal/$*_pe/equivalence.py $(YOSYS)
+
+io-equiv logic-equiv: %-equiv:
+	YOSYS="$(YOSYS)" bash architecture/check_pe.sh $*
+
+crc-equiv:
+	$(YOSYS) -s formal/crc_pe/equivalence.ys

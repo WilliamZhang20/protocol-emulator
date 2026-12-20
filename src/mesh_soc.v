@@ -260,7 +260,11 @@ module mesh_soc (
   assign wr_count = written;
 
   // Packet descriptors: {err, end} in a four-entry queue.
-  reg [10:0] accepted;
+  // A start while busy resets packet accounting but leaves the writer
+  // running. Exclude bytes already queued just after that edge. Subsequent
+  // accepts equal grants plus the change in FIFO occupancy, modulo 2048.
+  reg [1:0] pk_initial;
+  wire grant = wr_req && m_ready[2];
   reg        pk_bad;
   // The registered host head is slot zero of the four-entry FIFO.
   reg [11:0] pk_q [0:2];
@@ -272,19 +276,20 @@ module mesh_soc (
   // The head is a register holding next cycle's head, so the host's read
   // mux sees flop outputs, not the count decode (a decode of pk_n gating 12
   // read bits was a slow-corner slew violation, 47d4602).
-  wire [11:0] pk_new  = {pk_bad || m_wr_data[9], accepted + 11'd1};
+  wire [2:0] delta = {1'b0, wr_queued} + 3'd1 - {1'b0, pk_initial};
+  wire [10:0] packet_end = written + {{8{delta[2]}}, delta};
+  wire [11:0] pk_new = {pk_bad || m_wr_data[9], packet_end};
   wire [2:0]  pk_n_nx  = pk_n + {2'b0, pk_in} - {2'b0, pk_out};
   wire [2:0] pk_kept = pk_n - {2'b0, pk_out};
   always @(posedge clk)
     if (!rst_n || wr_start) begin
-      accepted    <= 11'd0;
+      pk_initial  <= !rst_n ? 2'd0 : wr_queued + {1'b0, accept} - {1'b0, grant};
       pk_bad      <= 1'b0;
       pk_n        <= 3'd0;
       pk_head     <= 12'd0;
       pk_overflow <= 1'b0;
     end else begin
       if (accept) begin
-        accepted <= accepted + 11'd1;
         pk_bad   <= m_wr_data[8] ? 1'b0 : pk_bad || m_wr_data[9];
       end
       if (pk_in && pk_kept == 0) pk_head <= pk_new;

@@ -10,12 +10,11 @@ protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
 
 ## RTL (`src/`)
 
-The [timer](architecture/timer/README.md), [CRC](architecture/crc/README.md) and [shifter](architecture/shifter/README.md)
-use PEak, Magma and CIRCT. Edit their sources under `architecture/`, then run
-`make peak-rtl peak-check`. Normal builds use the checked-in Verilog and
-require no generator environment. The timer generates both the datapath
-and sequential state through CIRCT. The CRC and shifter still have
-Verilog control templates.
+[All five PE families](architecture/README.md) and the five-client SRAM scheduler use PEak, Magma and CIRCT.
+Edit their sources under `architecture/`, then run `make aha-rtl aha-check`.
+Normal builds use the checked-in Verilog. The timer generates its datapath
+and sequential state through CIRCT. Logic, edge I/O, CRC and shifter PEs
+combine generated datapaths with Verilog control templates.
 
 | File | Role |
 |---|---|

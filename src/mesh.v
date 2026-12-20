@@ -528,7 +528,17 @@ module mesh (
                              ss < 10 ? {2'd0, w_in, e_in} :
                                        {v_in, w_in, e_in};
         wire [24:0] in = {arrive, locals, 1'b0};
-        wire mux = v <= 5'd24 ? in[v] : 1'b0;
+        wire [31:0] inputs_ = {7'd0, in};
+        // Decode the bank once for all 4 lanes. Constant inputs drop
+        // out at synthesis, including every unavailable route.
+        reg [3:0] lane;
+        integer bank;
+        always @* begin
+          lane = 0;
+          for (bank = 0; bank < 8; bank = bank + 1)
+            lane = lane | ({4{v[4:2] == bank[2:0]}} & inputs_[bank*4 +: 4]);
+        end
+        wire mux = lane[v[1:0]];
         if (ss < 10) begin: track      // a kept cell per track (switch_track_buf.v)
           switch_track_buf tb(.a(mux), .x(sw_out[16*sg + ss]));
         end else begin: cb             // a named graph node (fabric_tap.v)

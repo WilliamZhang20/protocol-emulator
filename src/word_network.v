@@ -110,7 +110,13 @@ module word_network #(
   genvar k, s;
   generate for (k = 0; k < NSINK; k = k + 1) begin : sinks
     wire [3:0] pick = sel[4*k +: 4];
-    assign kd[k] = pick < NSRC && LIVE[pick] ? sd[pick] : 16'd0;
+    // The slim gate can only accept RX. Its input is sampled on kv[4],
+    // so no data mux is needed. Keep external data defined even when invalid.
+    if (SLIM && k == 4) begin : direct_rx
+      assign kd[k] = rx_data;
+    end else begin : selected
+      assign kd[k] = pick < NSRC && LIVE[pick] ? sd[pick] : 16'd0;
+    end
     assign kv[k] = pick < NSRC && pick != 0 && LIVE[pick] && sv[pick] && valid_config && reach[k] != 0;
   end endgenerate
 
@@ -118,7 +124,7 @@ module word_network #(
   generate for (s = 0; s < NSRC; s = s + 1) begin : sources
     wire [NSINK-1:0] mine;
     for (k = 0; k < NSINK; k = k + 1) begin : m
-      assign mine[k] = sel[4*k +: 4] == s;
+      assign mine[k] = reach[k][s] && sel[4*k +: 4] == s;
     end
     assign sr[s] = s != 0 && valid_config && |(mine & kr);
   end endgenerate
@@ -133,7 +139,9 @@ module word_network #(
       if (sel[4*a +: 4] >= NSRC)                                  ok = 1'b0;
       else if (sel[4*a +: 4] != 0 && !reach[a][sel[4*a +: 4]])    ok = 1'b0;
       for (b = a + 1; b < NSINK; b = b + 1)
-        if (sel[4*a +: 4] != 0 && sel[4*a +: 4] == sel[4*b +: 4]) ok = 1'b0;
+        // Disjoint reach lists cannot collide after the checks above.
+        if (|(reach[a] & reach[b]) && sel[4*a +: 4] != 0 &&
+            sel[4*a +: 4] == sel[4*b +: 4]) ok = 1'b0;
     end
   end
   assign valid_config = ok;

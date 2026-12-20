@@ -1,4 +1,4 @@
-set ::env(_TCL_ENV_IN) [lindex [glob src/runs/$::env(RUN_TAG)/21-*/_env.tcl] 0]
+set ::env(_TCL_ENV_IN) [lindex [glob src/runs/$::env(RUN_TAG)/*-openroad-stamidpnr-2/_env.tcl] 0]
 source $::env(_TCL_ENV_IN)
 set selected_db [lindex [glob src/runs/$::env(RUN_TAG)/$::env(STAGE)-*/*.odb] 0]
 set ::env(_SDC_IN) $::env(PNR_SDC_FILE)
@@ -18,7 +18,7 @@ source $::env(SCRIPTS_DIR)/openroad/common/set_rc.tcl
 if {[grt::have_routes]} {
     puts "Estimating global route RC"
     estimate_parasitics -global_routing
-} elseif {$::env(STAGE)==20} {
+} elseif {[string match "*-openroad-resizertimingpostcts" [file dirname $selected_db]]} {
     estimate_parasitics -placement
 } else {error "No global routes"}
 foreach c $::env(STA_CORNERS) {
@@ -26,5 +26,18 @@ foreach c $::env(STA_CORNERS) {
         puts "Timing $c $type"
         report_checks -path_delay $type -corner $c -group_path_count 1 -digits 4
     }
+}
+set endpoints [get_pins -hierarchical *ram.pin.in*.ff.sram_pin_cell/D]
+set outputs [get_pins -hierarchical *ram.pin.out*.buf_.sram_pin_cell/X]
+puts "Port groups [llength $endpoints] [llength $outputs]"
+if {[llength $endpoints] != 42 || [llength $outputs] != 16} {error "Unexpected SRAM port count"}
+foreach c $::env(STA_CORNERS) {
+  if {![string match *slow* $c]} {continue}
+  puts "Input timing $c"
+  report_checks -to $endpoints -path_delay max -corner $c -group_path_count 1 -digits 4
+  puts "Output timing $c"
+  report_checks -through $outputs -path_delay max -corner $c -group_path_count 1 -digits 4
+  puts "Register to SRAM input timing $c"
+  report_checks -from [all_registers -clock_pins] -to $endpoints -path_delay max -corner $c -group_path_count 1 -digits 4
 }
 exit

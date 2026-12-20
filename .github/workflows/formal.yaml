@@ -47,6 +47,10 @@ jobs:
         if: matrix.target == 'shifter_pe'
         run: make shifter-equiv
 
+      - name: Prove the LUT, edge event and DMA state changes
+        if: matrix.target == 'word_network'
+        run: make logic-equiv io-equiv dma-equiv stream-state-check
+
       - name: Run ${{ matrix.target }}
         run: timeout 25m make -C formal ${{ matrix.target }} BUILD_DIR=$PWD/build/formal
 

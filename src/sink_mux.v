@@ -24,10 +24,20 @@ module sink_mux #(
     wire [5:0] wide  = sel[6*k +: 6];
     wire [5:0] five  = {1'b0, sel[5*k +: 5]};
     wire [5:0] v     = narrow ? five : wide;
+    // Decode the bank once for all 8 lanes. Constant inputs drop
+    // out at synthesis, including every unavailable route.
+    reg [7:0] lane;
+    integer bank;
+    always @* begin
+      lane = 0;
+      for (bank = 0; bank < 8; bank = bank + 1)
+        lane = lane | ({8{v[5:3] == bank[2:0]}} & value[bank*8 +: 8]);
+    end
+    wire selected = lane[v[2:0]];
     if (k < USED) begin: used        // a named routing-graph node (fabric_tap.v)
-      fabric_tap tap(.a(value[v]), .x(sinks[k]));
+      fabric_tap tap(.a(selected), .x(sinks[k]));
     end else begin: unused
-      assign sinks[k] = value[v];
+      assign sinks[k] = selected;
     end
   end endgenerate
 endmodule

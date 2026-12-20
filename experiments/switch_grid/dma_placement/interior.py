@@ -22,6 +22,10 @@ def measure(path, sizes, box):
     owners = shade.M.attribute(cells, nets, seeds)
     x0, y0, x1, y1 = box
     inside, total, area, direct = Counter(), Counter(), Counter(), Counter()
+    # Fixed physical window around the central blob in CI run 50381567537.
+    # Report area as well as height so spreading sideways cannot masquerade
+    # as removing support from the grid.
+    central = Counter()
     for name, (master, x, y) in cells.items():
         if any(s in master.lower() for s in ('fill', 'decap', 'tap')):
             continue
@@ -36,10 +40,23 @@ def measure(path, sizes, box):
         if x0 <= x < x1 and y0 <= y < y1:
             inside[group] += 1
             area[group] += sizes[master]
+            if 490 <= x < 900 and group not in ('unknown', 'repair'):
+                central[y] += sizes[master]
             if name in seeds:
                 direct[group] += 1
     groups = sorted(total.keys() - {'unknown', 'repair'})
-    return dict(support_inside=sum(inside[k] for k in groups),
+    total_area = sum(central.values())
+    def percentile(frac):
+        cumulative = 0
+        for y in sorted(central):
+            cumulative += central[y]
+            if cumulative >= total_area * frac:
+                return y
+        return 0
+
+    return dict(central_um2=round(total_area, 1),
+                central_height_80_um=round(percentile(.9) - percentile(.1), 1),
+                support_inside=sum(inside[k] for k in groups),
                 support_total=sum(total[k] for k in groups),
                 support_um2=round(sum(area[k] for k in groups), 1),
                 direct_inside=sum(direct[k] for k in groups),

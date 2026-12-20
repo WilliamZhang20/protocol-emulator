@@ -2,7 +2,7 @@
 // =============================================================================
 // sram_pin_buf: a kept IHP buffer at an SRAM pin: on each data output, and
 // on the macro's clock (so clock tree synthesis ends at a cell beside A_CLK
-// instead of routing to the pin through the strip under the macro). Placed
+// instead of routing to the pin through the strip beside the macro). Placed
 // beside its pin like sram_pin_ff. A wire in simulation.
 // =============================================================================
 module sram_pin_buf (

@@ -1,0 +1,23 @@
+--- a/odb_mesh_regions.py
++++ b/odb_mesh_regions.py
+@@ -318,16 +318,17 @@
+             raise click.BadParameter("provide one junction per interior switch in row-major order")
+         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band
+         left0 = inset.get("left0", 0.0)
+-        sw, sh = (cx1 - px0) / cols, (cy1 - py0) / rows
++        pe_top = cy1 - inset.get("top", 0.0)
++        sw, sh = (cx1 - px0) / cols, (pe_top - py0) / rows
+         pos = {}
+         # Slot boxes: uniform, or sized by area (a minimum share keeps
+         # near-empty cells from vanishing).
+         cell_area = [max(area[k], 0.25 * sum(area[j] for j in range(n)) / n) for k in range(n)]
+         slot = {}
+-        y_top = cy1
++        y_top = pe_top
+         for r in range(rows):
+             row_cells = [r * cols + c for c in range(cols)]
+-            h = sh if not seed_area_slots else (cy1 - py0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
++            h = sh if not seed_area_slots else (pe_top - py0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
+             x = px0 + (left0 if r == 0 else 0.0)
+             rw = cx1 - x
+             for k in row_cells:

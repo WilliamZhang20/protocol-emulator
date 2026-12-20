@@ -7,11 +7,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def generate(name, model, artifact, control):
+def generate(name, model, artifact, control, *, output=None):
     if sys.argv[1:] not in ([], ['--check']):
         sys.exit('usage: generate.py [--check]')
     directory = ROOT / 'architecture' / name
-    out = ROOT / 'src' / (name + '_pe.v')
+    out = ROOT / 'src' / (output or name + '_pe.v')
     with tempfile.TemporaryDirectory(dir=ROOT) as work:
         subprocess.run([sys.executable, directory / model], cwd=work, check=True)
         module = (Path(work) / artifact).read_text().strip()

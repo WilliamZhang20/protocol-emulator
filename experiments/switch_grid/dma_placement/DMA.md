@@ -1,5 +1,7 @@
 # Two DMA pairs on two single-port banks
 
+See the [compression and SRAM orientation results](COMPRESSION.md) and the [6deefde controller and routing study](ARCHITECTURE.md) for the later credit and placement experiments.
+
 ## What the second pair buys
 
 The second pair lets two configured shifters stream simultaneously. The

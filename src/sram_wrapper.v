@@ -31,10 +31,10 @@ module sram_wrapper #(parameter PIN_REG = 0) (
   wire       men, wen, ren;
   wire [9:0] addr;
   wire [7:0] din, dout;
-  // The macro's clock: with PIN_REG a kept buffer placed directly below
+  // The macro's clock: with PIN_REG a kept buffer placed directly above
   // A_CLK (tools/sram_pin_placement.py), so clock tree synthesis ends at a
   // cell beside the pin instead of routing to the pin through the crowded
-  // strip under the macro (bank-streams gds 46546672636: the clock net was
+  // strip beside the macro (bank-streams gds 46546672636: the clock net was
   // routed over the macro, 46 Metal4 shorts).
   wire sram_clk;
   generate if (PIN_REG != 0) begin : pin

@@ -67,21 +67,12 @@ module crc_pe (
   reg        ok_r;
   reg        out_r;
 
-  // The width mask and top-bit select depend only on the shape register, so
-  // they are registered alongside it rather than decoded every cycle.
+  // Current state uses the stored width. A simultaneous write bypasses
+  // only the registered serial output through width_next below.
   wire        shape_we   = cfg_we && cfg_addr == @SHAPE_ADDR@;
   wire [4:0]  width_next = shape_we ? cfg_data[4:0] : shape[4:0];
-  reg  [31:0] mask;
-  reg  [31:0] top;
-  always @(posedge clk) begin
-    if (!rst_n) begin
-      mask <= 32'd1;
-      top  <= 32'd1;
-    end else begin
-      mask <= 32'hffffffff >> (5'd31 - width_next);
-      top  <= 32'd1 << width_next;
-    end
-  end
+  wire [31:0] mask = 32'hffffffff >> (5'd31 - shape[4:0]);
+  wire [31:0] top = 32'd1 << shape[4:0];
   // ---- inputs
   wire        additive   = shape[8];
   wire        twos       = shape[9];

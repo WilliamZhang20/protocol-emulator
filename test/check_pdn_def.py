@@ -136,16 +136,18 @@ def parse_ports(text: str) -> dict[str, list[tuple[int, int, int, int]]]:
     return ports
 
 
-def find_sram_origin(text: str) -> tuple[int, int]:
+def find_sram_origin(text: str) -> tuple[int, int, str]:
     match = re.search(
         rf"-\s+{re.escape(INSTANCE)}\s+{re.escape(MACRO_NAME)}\s+"
-        rf".*?FIXED\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)",
+        rf"[^;]*?FIXED\s+\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+(\w+)",
         text,
         re.S,
     )
     if not match:
         fail(f"could not find FIXED placement for {INSTANCE}")
-    return int(match.group(1)), int(match.group(2))
+    if match[3] not in ("N", "FS"):
+        fail(f"Unsupported SRAM orientation {match[3]}")
+    return int(match[1]), int(match[2]), match[3]
 
 
 def pin_on_net(conns: list[str], pin: str) -> bool:
@@ -264,7 +266,7 @@ def main(path: Path, lef_path: Path) -> None:
     core = (die[0], rows[0], die[2], rows[-1] + pitch)
     if core[1] < die[1] or core[3] > die[3]:
         fail("Placement rows extend outside the die")
-    ox, oy = find_sram_origin(text)
+    ox, oy, orient = find_sram_origin(text)
     macro = (
         ox,
         oy,
@@ -294,6 +296,8 @@ def main(path: Path, lef_path: Path) -> None:
     # Declared PIN columns must keep a full-height stripe (LVS abstract hooks).
     for pin, lx0, ly0, lx1, ly1 in pins:
         net_name = PIN_NET[pin]
+        if orient == "FS":
+            ly0, ly1 = MACRO_SIZE_UM[1] - ly1, MACRO_SIZE_UM[1] - ly0
         pd = (ox + lx0 * units, oy + ly0 * units, ox + lx1 * units, oy + ly1 * units)
         rects = [
             r for r in nets[net_name]["rects"]

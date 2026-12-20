@@ -1,6 +1,6 @@
 // Standalone RTL microbenchmark. The mesh stub never stalls either endpoint.
 // Count reads at the mesh and writes on SRAM grants, including startup.
-module dma_throughput_tb;
+module dma_throughput_tb #(parameter READ_CYCLES = 515);
   reg clk = 0, rst_n = 0, rd, rd2, wr, wr2;
   reg [10:0] base2;
   mesh_soc dut(
@@ -42,8 +42,8 @@ module dma_throughput_tb;
     end
   endtask
   initial begin
-    measure(0,0,0,515);
-    measure(0,1,0,515);
+    measure(0,0,0,READ_CYCLES);
+    measure(0,1,0,READ_CYCLES);
     measure(0,1,1,516);
     measure(1,0,0,258);
     measure(1,1,0,258);

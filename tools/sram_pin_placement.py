@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Placements for the kept cells at the SRAM pins (src/sram_wrapper.v
 PIN_REG): one flop per SRAM input, its hold delay chain, one buffer per A_DOUT bit, each in the
-rows directly below its macro pin (every signal pin is on the macro's bottom
-edge), so the nets on the macro's pins are a few microns long by
+rows directly above its macro pin (MX moves the signal edge to the top), so the nets on the macro's pins are a few microns long by
 construction.
 
     tools/sram_pin_placement.py          print the MANUAL_GLOBAL_PLACEMENTS JSON
@@ -13,6 +12,7 @@ test/check_gds_config.py requires config.json to equal this output.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "src" / "config.json"
 LEF = ROOT / "macro" / "RM_IHPSG13_1P_1024x8_c2_bm_bist" / "RM_IHPSG13_1P_1024x8_c2_bm_bist.lef"
 
-# The two stream-bank macros (config.json MACROS, R0) and their wrappers.
+# The two stream-bank macros (config.json MACROS, MX) and their wrappers.
 BANKS = {
     "fabric.memory.bank0.ram": (2.88, 81.0),
     "fabric.memory.bank1.ram": (1574.4, 81.0),
@@ -55,11 +55,11 @@ def snap(x: float) -> float:
 
 def placements() -> dict[str, dict]:
     px = pin_x()
-    # Each input is a column under its pin in signal order, upward: the
-    # fabric's D net reaches the flop in the lowest row of the column, then
-    # g[0] .. g[7] (sram_pin_dly) climb row by row and g[7] drives the pin.
-    # No net doubles back, and the D nets arrive low, away from the macro's
-    # crowded bottom edge. Placed nearest-row first: the A_DOUT buffers,
+    # Each input is a column above its pin in signal order, downward: the
+    # fabric's D net reaches the flop in the highest row of the column, then
+    # g[0] .. g[7] (sram_pin_dly) descend row by row and g[7] drives the pin.
+    # No net doubles back, and the D nets arrive high, away from the macro's
+    # crowded top edge. Placed nearest-row first: the A_DOUT buffers,
     # then g[7], g[6], ... g[0], then the flops. (Left to the placer the 336
     # gates spread over a millimetre and shorted around the macro, GDS
     # 46580430142; flops on top with chains below left D nets shorting at the
@@ -78,28 +78,32 @@ def placements() -> dict[str, dict]:
         return m.group(1) if m else None
     result = {}
     for prefix, (mx, my) in BANKS.items():
-        top = int((my - CORE_Y0) // ROW_H) - 1      # the highest row wholly below the macro
+        # Leave the same 2.5 um side keepout as the floorplan. Track
+        # distances in rows from the first legal row above the MX instance.
+        first = math.ceil((my + 336.46 + 2.5 - CORE_Y0) / ROW_H)
         used: dict[int, list[tuple[float, float]]] = {}   # row -> occupied [x0, x1)
-        ceiling: dict[str, int] = {}   # input -> row of the cell its output drives
+        minimum: dict[str, int] = {}   # input -> row of the cell its output drives
         for name, kind, x in cells:
             w = CELL_W[kind]
             want = snap(mx + x - w / 2)
             best = None
-            # never above the next cell up its column (signal order upward)
-            for row in range(ceiling.get(column(name), top), -1, -1):
+            # never below the next cell down its column
+            for row in range(minimum.get(column(name), first), first + 20):
                 spans = used.get(row, [])
                 # the wanted slot, or flush against either side of a placed cell
                 for left in [want] + [snap(b) for _, b in spans] + [snap(a - w) for a, _ in spans]:
                     if left < CORE_X0 or left + w > CORE_X1:
                         continue   # an SRAM at a core edge: stay in the rows
                     if all(left + w <= a or left >= b for a, b in spans):
-                        cost = abs(left - want) + (top - row) * ROW_H
+                        cost = abs(left - want) + (row - first) * ROW_H
                         if best is None or cost < best[0]:
                             best = (cost, row, left)
+            if best is None:
+                raise ValueError(f"No free SRAM strip site for {prefix}.{name}")
             _, row, left = best
             used.setdefault(row, []).append((left, left + w))
             if column(name) is not None:
-                ceiling[column(name)] = row
+                minimum[column(name)] = row
             result[f"{prefix}.{name}"] = {
                 "location": [left, round(CORE_Y0 + row * ROW_H, 2)],
                 "orientation": "N" if row % 2 == 0 else "FS",

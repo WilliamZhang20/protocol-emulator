@@ -65,6 +65,9 @@ module stream_reader #(
     advance = ptr == LAST ? {PTR_W{1'b0}} : ptr + 1'b1;
   endfunction
 
+  // In a two-slot ring, odd occupancy means opposite pointers.
+  wire [PTR_W-1:0] tail = DEPTH == 2 ? rd ^ PTR_W'(count[0]) : wr;
+
   always @(posedge clk) begin
     if (!rst_n) begin
       rd <= 0; wr <= 0; count <= 0; inflight <= 0; inflight_bank <= 0;
@@ -96,7 +99,7 @@ module stream_reader #(
         remaining <= remaining - 1'b1;
       end
       if (push) begin
-        fifo[wr] <= rdata;
+        fifo[tail] <= rdata;
         wr <= advance(wr);
       end
       if (pop) rd <= advance(rd);

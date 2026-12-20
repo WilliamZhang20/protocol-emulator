@@ -1,0 +1,70 @@
+`default_nettype none
+// =============================================================================
+// logic_pe: the logic PE.
+//
+// Eight 4-input LUTs, each with an output register q[k], and four host flags
+// h[3:0]. The locals are q[3:0], or the control actor's outputs.
+//
+// LUT_CASCADE uses the LUT30 format described below.
+// The following 344-bit layout is for the original simulation images.
+//   LUT k at [40k +: 40]: truth table [15:0] (indexed {in3, in2, in1, in0}),
+//     input i select [16+5i +: 5] from the pool, enable [38:36] (0 every
+//     clock, 1-6 sink 0-5, 7 never), start value [39]
+//   pool: 0-5 sink 0-5, 6-13 q0-q7, 14-17 h0-h3, 18 zero, 19 one
+//   [343] control-actor mode
+//   Actor: a four-state machine. State s has two rows at [12s +: 12], row r
+//     at [12s+6r +: 6] = {next[5:4], event[3:0]} (event 0 none, 1-8 input
+//     0-7): it moves to row 0's next if row 0's event is high, else to row
+//     1's if that one is, else stays; state 0 while stopped. Output j in
+//     state s selects [48+16s+4j +: 4] (0 zero, 1 one, 2-9 input 0-7) and
+//     is registered: an actor's output follows its inputs a clock later.
+// Host flags: a parameter write while running sets the flags selected by
+// data[7:4] to data[3:0]; all are cleared while stopped.
+// =============================================================================
+module logic_pe (
+  input  wire         clk,
+  input  wire         rst_n,
+  input  wire         run,
+  input  wire [343:0] cfg,
+  input  wire [7:0]   in,
+  input  wire         hw,
+  input  wire [3:0]   hdata,
+  input  wire [3:0]   hmask,
+  output wire [3:0]   loc
+);
+  reg [7:0] q;
+  reg [3:0] h;
+  always @(posedge clk)
+    if (!rst_n || !run) h <= 4'd0;
+    else if (hw)        h <= (h & ~hmask) | (hdata & hmask);
+
+`ifdef LUT_CASCADE
+  // Eight LUT4/FF pairs. In wide mode q4 selects the high cofactor
+  // (LUT6 or LUT7) for D4 and D5. No combinational feedback.
+  // Bit 343 selects wide operation. Bits 0..239 hold eight 30-bit words.
+  wire [19:0] pool = {in[7:6], h, q, in[5:0]};
+  wire [7:0] result;
+  wire wide = cfg[343];
+  genvar k;
+  generate for (k = 0; k < 8; k = k + 1) begin: lut
+    wire [29:0] f = cfg[30*k +: 30];
+    wire enabled;
+    logic_lut lut_step(.pool(pool), .field(f), .result({enabled, result[k]}));
+    wire d;
+    if (k == 4 || k == 5) begin: cascade
+      assign d = wide && q[4] ? result[k+2] : result[k];
+    end else begin: single
+      assign d = result[k];
+    end
+    // Wide outputs continue sampling when stopped. State resets to zero.
+    always @(posedge clk)
+      if (wide && k < 4) q[k] <= rst_n && d;
+      else if (!rst_n || !run) q[k] <= f[29];
+      else if (enabled) q[k] <= d;
+  end endgenerate
+  assign loc = q[3:0];
+`else
+@COMPATIBILITY@
+`endif
+endmodule
+`default_nettype wire

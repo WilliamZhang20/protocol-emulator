@@ -69,7 +69,7 @@ def score(run, stage, out, lefs):
                    purity=round(data['purity'],4), neighbours=round(data['neighbour_centroid_um']),
                    offset_mean=mean, offset_max=peak, dma=dma,
                    inside=sum(x['inside'] for x in dma.values()), total=sum(x['count'] for x in dma.values()))
-    if int(stage)>=22:
+    if any(int(p.name.split('-')[0]) <= int(stage) for p in run.glob('*-openroad-globalrouting')):
         grt, = run.glob('*-openroad-globalrouting/openroad-globalrouting.log')
         rows = re.findall(r'^Total\s+\d+\s+\d+\s+[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)',grt.read_text(),re.M)
         summary['overflow'] = int(rows[-1])

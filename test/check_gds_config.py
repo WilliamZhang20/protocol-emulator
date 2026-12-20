@@ -171,9 +171,9 @@ def main() -> None:
     require(set(macro.get("instances", {})) == set(INSTANCES), "expected exactly the two memory bank macros")
     for instance, location in INSTANCES.items():
         placement = macro["instances"][instance]
-        require(placement.get("orientation") == "R0", f"{instance} must use R0")
+        require(placement.get("orientation") == "MX", f"{instance} must use MX")
         require(placement.get("location") == location, f"{instance} has unexpected placement")
-    # The kept cells at the SRAM pins (src/program_memory.v PIN_REG) sit
+    # The kept cells at the SRAM pins (src/sram_wrapper.v PIN_REG) sit
     # beside their pins, before design repair runs on the pin nets.
     sys.path.insert(0, str(ROOT / "tools"))
     import sram_pin_placement
@@ -190,13 +190,32 @@ def main() -> None:
     # a 3 um cell keepout on its inner edge.
     (x0, _), (x1, _) = positions
     require(x0 == CORE_X0 and round(x1 + 146.88, 2) == CORE_X1, "each SRAM must abut its core edge")
-    for needed in ([round(x0 + 146.88, 2), 78.5, round(x0 + 149.88, 2), 417.5], [round(x1 - 3, 2), 78.5, x1, 417.5]):
+    for needed in ([round(x0 + 146.88, 2), 80.96, round(x0 + 149.88, 2), 419.96], [round(x1 - 3, 2), 80.96, x1, 419.96]):
         require(any(r[0] <= needed[0] and r[1] <= needed[1] and r[2] >= needed[2] and r[3] >= needed[3]
                     for r in fp_obstructions), f"missing SRAM inner-edge cell keepout {needed}")
 
+    require(config.get("MESH_FP_OBSTRUCTIONS") == fp_obstructions,
+            "restored inner-edge obstructions must match floorplanning")
+    strips = config.get("GPL_BLOCKAGES", [])
+    require(len(strips) == 2, "each SRAM needs a reserved pin strip")
+    for instance, (x, y) in INSTANCES.items():
+        top = round(y + 336.46, 2)
+        require(any(box[0] <= x and box[2] >= round(x + 146.88, 2)
+                    and top <= box[1] <= top + 3 and box[3] >= top + 78
+                    for box in strips), f"missing upper pin strip for {instance}")
+        prefix = instance.removesuffix(".sram") + ".pin."
+        for name, cell in config["MANUAL_GLOBAL_PLACEMENTS"].items():
+            if name.startswith(prefix):
+                _, row = cell["location"]
+                require(top + 2.5 <= row and row + sram_pin_placement.ROW_H <= top + 81,
+                        f"{name} outside the MX signal strip")
+
     routing_obs = config.get("ROUTING_OBSTRUCTIONS", [])
     for x, y in INSTANCES.values():
-        hotspot = (round(x + 132.0, 2), round(y - 0.6, 2), round(x + 147.4, 2), y)
+        for layer in ("Metal2", "Metal3", "Metal4"):
+            body = [layer, x, y, round(x + 146.88, 2), round(y + 335.46, 2)]
+            require(body in routing_obs, f"expected MX body obstruction {body}")
+        hotspot = (round(x + 132.0, 2), round(y + 336.46, 2), round(x + 147.4, 2), round(y + 337.06, 2))
         covered = any(ob[0] == "Metal3" and ob[1] <= hotspot[0] and ob[2] <= hotspot[1]
                       and ob[3] >= hotspot[2] and ob[4] >= hotspot[3] for ob in routing_obs)
         require(covered, f"Metal3 keepout must cover SRAM hotspot {hotspot}")
