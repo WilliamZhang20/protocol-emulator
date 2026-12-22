@@ -9,6 +9,7 @@ SRAM's LEF power columns (full-height VPWR/VGND).
 from __future__ import annotations
 
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -166,6 +167,16 @@ def require(condition: bool, message: str) -> None:
 
 def main() -> None:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    # The placement plugin assigns each net to the first matching zone.
+    # Both DMA datapaths must take precedence over the shared service zone.
+    zones = json.loads(config["MESH_SEED_ZONES"])
+    for channel, suffix in (("dma1", ""), ("dma2", "2")):
+        for unit in ("reader", "writer"):
+            for signal in ("fifo.data", "remaining"):
+                net = f"fabric.{unit}{suffix}.{signal}"
+                zone = next((z for z in zones if re.search(z["match"], net)), {})
+                require(zone.get("name") == channel and zone.get("anchor") == "seq",
+                        f"{net} must use the {channel} sequential placement anchors")
     macro = config.get("MACROS", {}).get(MACRO_NAME)
     require(macro is not None, f"MACROS.{MACRO_NAME} is missing")
     require(set(macro.get("instances", {})) == set(INSTANCES), "expected exactly the two memory bank macros")

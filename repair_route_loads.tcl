@@ -60,6 +60,68 @@ if {$weak ne "NULL" && [[$weak getMaster] getName] eq "sg13cmos5l_nor4_1"} {
     }
 }
 
+# GRID15 Edge DMA, characterized after detailed routing. Check the mapped
+# drivers and all loads before resizing anything. Other mappings retain
+# the generic repairs above. Entries are ordered as in the routed trial.
+proc strengthen_grid15_dma {block} {
+    set changes {}
+    foreach {name pin old new loads} {
+        _48445_ Y nor3_1 nor3_2 {_48447_ _48510_ _48556_ _48594_ _48635_ _48674_ _48703_ _48740_}
+        _27505_ Y nor3_1 nor3_2 {fanout2679 fanout2689}
+        fanout2679 X buf_1 buf_4 {_34038_ _41393_ _41410_ fanout2678 max_length2680}
+        fanout2678 X buf_1 buf_4 {_49566_ _49578_ fanout2675 fanout2676 fanout2677}
+        fanout2676 X buf_1 buf_2 {_27671_ _27795_ _29137_ _49573_}
+        fanout5064 X buf_1 buf_2 {fanout5063 wire5065 wire5066}
+        fanout3633 X buf_1 buf_2 {_40471_ _40498_ _40509_ _40524_ _40534_ _40535_ _40565_ fanout3632}
+        fanout2937 X buf_1 buf_4 {_26877_ _27047_ _27281_ fanout2936}
+        fanout2936 X buf_1 buf_4 {_30438_ _32634_ _32704_ _32728_ _32773_ _32840_ fanout2935}
+        fanout665 X buf_1 buf_4 {_29716_ _29727_ _31163_ _31203_ _31235_ _31259_ _31306_ _31316_}
+        fanout722 X buf_1 buf_2 {_29852_ _29939_ _29960_ _29982_ _30004_ _30040_ _30046_ _30052_}
+        _28126_ Y nor4_1 nor4_2 {_28130_ _28143_ _28144_}
+        fanout4894 X buf_1 buf_4 {_28600_ _39737_ _39807_ _39905_ fanout4893}
+        fanout4893 X buf_1 buf_4 {_26109_ _39522_ _39582_ _39649_ _39703_ _39848_ _39922_ fabric.fabric.local_tap_[5].tap.fabric_tap_cell}
+        fanout2791 X buf_1 buf_4 {_26873_ _30999_ _31004_ _32948_ _32978_ _33008_ _33068_ fanout2790}
+        fanout2790 X buf_1 buf_4 {_30925_ _30942_ _30949_ _30964_ _30975_ _30982_ _30989_ _30994_}
+        fanout2939 X buf_1 buf_4 {_26041_ _26630_ _26767_ _26877_ _26995_ _27047_ _27214_}
+        fanout2739 X buf_1 buf_4 {ANTENNA_85 _26696_ _26827_ _26937_ _27109_ _27161_ _27282_ fanout2738}
+        fanout1251 X buf_1 buf_4 {_30503_ _30664_ _30676_ _31914_ _31937_ _31972_ fanout1250}
+        fanout1067 X buf_1 buf_4 {_31355_ fanout1066 wire1069}
+        fanout2738 X buf_1 buf_2 {_30443_ _30468_ fanout2736 fanout2737}
+        fanout115 X buf_1 buf_2 {_43904_ _43934_ _43968_ _43970_ _44005_ _44022_ _44143_ _44195_}
+        fanout956 X buf_1 buf_2 {_30287_ _30310_ _30333_ _30356_ _30395_ _30472_ _30478_ _30484_}
+        fanout879 X buf_1 buf_2 {_30159_ _30181_ _30225_ _32519_ _32540_ _32574_ fanout878}
+        fanout1066 X buf_1 buf_2 {_29468_ _29528_ _31388_ _31412_ fanout1065}
+        fanout51 X buf_1 buf_2 {_44851_ _44852_ _44853_ _45047_ _45469_ _45514_ _45554_ _45656_}
+        fanout1255 X buf_1 buf_2 {_30501_ _30545_ _30677_ _31917_ _31933_ _31973_ fanout1254}
+        _27998_ Y nor4_1 nor4_2 {_28013_ _28015_}
+    } {
+        set inst [$block findInst $name]
+        if {$inst eq "NULL" || [[$inst getMaster] getName] ne "sg13cmos5l_$old"} {
+            puts "Skipping GRID15 DMA sizing at unmatched driver $name"
+            return
+        }
+        set net [[$inst findITerm $pin] getNet]
+        if {$net eq "NULL"} {return}
+        set actual {}
+        foreach term [$net getITerms] {
+            set sink [[$term getInst] getName]
+            lappend actual [string map [list "\\" ""] $sink]
+        }
+        if {[lsort $actual] ne [lsort [linsert $loads 0 $name]]} {
+            puts "Skipping GRID15 DMA sizing at unmatched fanout $name ($actual)"
+            return
+        }
+        set master [[ord::get_db] findMaster sg13cmos5l_$new]
+        if {$master eq "NULL"} {error "Missing IHP cell sg13cmos5l_$new"}
+        lappend changes $inst $master
+    }
+    foreach {inst master} $changes {
+        $inst swapMaster $master
+    }
+    puts "Applied GRID15 DMA sizing to [expr {[llength $changes] / 2}] drivers"
+}
+strengthen_grid15_dma $block
+
 # The legalizer resets horizontal mirroring even with optimization off.
 # Preserve the original orientation on unchanged rows to keep pin access
 # and the existing wires. Let the legalizer orient cells that changed rows.
