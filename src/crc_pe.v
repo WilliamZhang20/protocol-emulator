@@ -18,6 +18,10 @@
 //       [8] additive: a checksum, not a CRC (below)
 //       [9] additive two's complement: drop the carry at each word end
 //           (else one's complement: the carry wraps into the next word)
+//       [10] reserved here for the word endpoint's output alias
+//       [11] disable MSB feedback. With polynomial 1 this captures the last
+//            width samples, oldest at the MSB. Compare is delayed one clock.
+//            Additive mode ignores this bit.
 //   7   [4:0] absorb gate level  [5] absorb gated
 //       [10:6] emit gate level   [11] emit gated
 //
@@ -65,7 +69,7 @@ module crc_pe (
   reg [31:0] check;
   reg [10:0] absorb_cfg;
   reg [10:0] emit_cfg;
-  reg [9:0] shape;
+  reg [11:0] shape;
   reg [11:0] gate_cfg;
   reg        carry;           // additive: carry into the next bit
   reg [4:0]  bit_pos;         // additive: bit position within the word
@@ -78,7 +82,7 @@ module crc_pe (
   wire        shape_we   = cfg_we && cfg_addr == 3'd6;
   wire [4:0]  width_next = shape_we ? cfg_data[4:0] : shape[4:0];
   wire [31:0] mask = 32'hffffffff >> (5'd31 - shape[4:0]);
-  wire [31:0] top = 32'd1 << shape[4:0];
+  wire [31:0] top = mask & ~(mask >> 1);
   // ---- inputs
   wire        additive   = shape[8];
   wire        twos       = shape[9];
@@ -95,14 +99,13 @@ module crc_pe (
   wire carry_d, tail_bit;
   crc_step step(
       .crc(crc), .poly(poly), .mask(mask), .top(top),
-      .data(data_in), .carry(carry), .additive(additive),
+      .serial(shape[11]), .data(data_in), .carry(carry), .additive(additive),
       .drop(twos && word_last), .init(init_now), .ones(shape[5]),
       .absorb(absorb_now), .emit(emit_now), .rst_n(rst_n),
       .result({tail_bit, carry_d, folded, crc_d}));
 
   // The registered serial output uses the shape written at this edge.
   wire        additive_d = shape_we ? cfg_data[8] : additive;
-  wire [31:0] top_d      = 32'd1 << width_next;
 
   // ---- outputs
   // `out` is registered: out_r loads what `additive ? !folded[0] : !msb`
@@ -122,7 +125,7 @@ module crc_pe (
       check      <= 32'd0;
       absorb_cfg <= 11'd0;
       emit_cfg   <= 11'd0;
-      shape      <= 10'd0;
+      shape      <= 12'd0;
       gate_cfg   <= 12'd0;
     end else if (cfg_we) begin
       case (cfg_addr)
@@ -132,7 +135,7 @@ module crc_pe (
         3'd3: check[31:16] <= cfg_data;
         3'd4: absorb_cfg <= cfg_data[10:0];
         3'd5: emit_cfg <= cfg_data[10:0];
-        3'd6: shape <= cfg_data[9:0];
+        3'd6: shape <= cfg_data[11:0];
         default: gate_cfg <= cfg_data[11:0];
       endcase
     end
@@ -147,7 +150,7 @@ module crc_pe (
 
   always @(posedge clk)
     if (!rst_n) out_r <= 1'b1;                  // crc 0, not additive: !msb
-    else        out_r <= additive_d ? !(crc_d[0] ^ carry_d) : !(|(crc_d & top_d));
+    else        out_r <= additive_d ? !(crc_d[0] ^ carry_d) : !crc_d[width_next];
 
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -175,7 +178,8 @@ module crc_step(
                 poly,
                 mask,
                 top,
-  input         data,
+  input         serial,
+                data,
                 carry,
                 additive,
                 drop,
@@ -188,7 +192,7 @@ module crc_step(
 );
 
   wire [31:0] _GEN = crc & top;
-  wire        _GEN_0 = (|_GEN) ^ data;
+  wire        _GEN_0 = (|_GEN) & ~serial ^ data;
   wire [31:0] _GEN_1 = {32{carry}} & crc + 32'h1 & mask | ~{32{carry}} & crc;
   wire [31:0] _GEN_2 =
     {32{init}} & mask & {32{ones}} | ~{32{init}}

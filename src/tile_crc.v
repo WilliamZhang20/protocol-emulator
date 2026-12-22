@@ -1,12 +1,7 @@
 `default_nettype none
 // =============================================================================
-// tile_crc: the CRC cell, which is also the word port (cell 6), as one
-// self-contained block (HARD_MACROS.md).
-//
-// Sinks: 0 init, 1 absorb, 2 emit, 3 data (level), 4 level, 5 the word
-// network's gate. Locals: ok, serial out (or the reader's data available,
-// unless configuration bit 368+106 picks out), compare-tap match,
-// compare-tap mismatch. The CRC's registers come over the parameter port.
+// tile_crc: five fabric inputs (init, absorb, emit, data, level) and
+// two results (ok, serial out). The host writes the registers directly.
 //
 // Link: the CRC takes absorb/bit/emit from the shifters beside it
 // ({east, west}, wired by the mesh) and gives them its tail bit and check;
@@ -30,14 +25,7 @@ module tile_crc (
   // fabric
   input  wire [59:0] source,
   input  wire        narrow,
-  output wire [3:0]  locals,
-  input  wire        seen_clear,
-  output reg  [3:0]  seen,
-  // word port
-  input  wire        rd_valid,
-  input  wire        tap_match,
-  input  wire        tap_mismatch,
-  output wire        gate_open,
+  output wire [1:0]  locals,
   // shifter link
   input  wire [1:0]  link_absorb,
   input  wire [1:0]  link_bit,
@@ -53,9 +41,8 @@ module tile_crc (
   wire [143:0] pe_cfg = cc[368 +: 144];
   assign crc_link = pe_cfg[16*6+6 +: 2];
 
-  wire [5:0] s;
-  sink_mux #(.SINKS(6), .USED(5)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
-  assign gate_open = s[5];
+  wire [4:0] s;
+  sink_mux #(.SINKS(5)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
 
   // Fabric lines: 1 init, 2 absorb, 3 emit; levels 33 data, 34 level.
   wire [63:0] lines = {29'b0, s[4], s[3], 1'b0, 28'b0, s[2], s[1], s[0], 1'b0};
@@ -69,10 +56,6 @@ module tile_crc (
     .out(out), .tail_out(tail), .ok(ok), .value(value));
   assign crc_tail = tail;
   assign crc_ok   = ok;
-  assign locals   = {tap_mismatch, tap_match, pe_cfg[16*6+10] ? out : rd_valid, ok};
-
-  always @(posedge clk)
-    if (!run || seen_clear) seen <= 4'd0;
-    else                    seen <= seen | locals;
+  assign locals   = {out, ok};
 endmodule
 `default_nettype wire

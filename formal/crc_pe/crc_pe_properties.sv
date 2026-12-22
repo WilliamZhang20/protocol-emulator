@@ -35,6 +35,7 @@ module crc_pe_properties (input wire clk);   // one solver step = one clock cycl
 
   reg [31:0] poly_s = 32'd0, check_s = 32'd0;
   reg [10:0] absorb_s = 11'd0, emit_s = 11'd0;
+  reg        serial_s = 0;
   reg        ones_s = 1'b0;
   reg        linked_s = 1'b0, link_k_s = 1'b0;
   reg [11:0] gate_s = 12'd0;
@@ -54,7 +55,7 @@ module crc_pe_properties (input wire clk);   // one solver step = one clock cycl
   wire take_m   = absorb_m && (!gate_s[5] || lines[{1'b1, gate_s[4:0]}]);
   wire step_m   = emit_m && (!gate_s[11] || lines[{1'b1, gate_s[10:6]}]);
   wire [31:0] r_after = init_m ? (ones_s ? 32'hffffffff : 32'd0) :
-                        take_m ? ((r >> 1) ^ ((r[0] ^ data_m) ? reverse(poly_s) : 32'd0)) :
+                        take_m ? ((r >> 1) ^ (((r[0] && !serial_s) ^ data_m) ? reverse(poly_s) : 32'd0)) :
                         step_m ? (r >> 1) : r;
 
   always @(posedge clk) begin
@@ -62,7 +63,7 @@ module crc_pe_properties (input wire clk);   // one solver step = one clock cycl
       reset_cycles <= reset_cycles + 1'b1;
     if (!rst_n) begin
       poly_s <= 32'd0; check_s <= 32'd0; absorb_s <= 11'd0; emit_s <= 11'd0;
-      ones_s <= 1'b0; gate_s <= 12'd0; r <= 32'd0; configured <= 1'b0;
+      serial_s <= 0; ones_s <= 1'b0; gate_s <= 12'd0; r <= 32'd0; configured <= 1'b0;
       linked_s <= 1'b0; link_k_s <= 1'b0;
     end else begin
       if (cfg_we) begin
@@ -74,7 +75,7 @@ module crc_pe_properties (input wire clk);   // one solver step = one clock cycl
           3'd4: absorb_s <= cfg_data[10:0];
           3'd5: emit_s <= cfg_data[10:0];
           3'd6: begin
-            ones_s <= cfg_data[5]; linked_s <= cfg_data[6]; link_k_s <= cfg_data[7];
+            serial_s <= cfg_data[11]; ones_s <= cfg_data[5]; linked_s <= cfg_data[6]; link_k_s <= cfg_data[7];
             configured <= 1'b1;
           end
           3'd7: gate_s <= cfg_data[11:0];

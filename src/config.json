@@ -9,13 +9,15 @@
       "-OpenROAD.DetailedPlacement": "Project.FirmManualPlacements",
       "-OpenROAD.GlobalPlacementSkipIO": "Project.AddGplBlockages",
       "+Project.RestoreObstructions": "Project.DropGplBlockages",
-      "+OpenROAD.RepairAntennas": "Project.PostAntennaDesignRepair"
+      "+OpenROAD.RepairAntennas": "Project.PostAntennaDesignRepair",
+      "+OpenROAD.DetailedRouting": "Project.LateRepair",
+      "+Project.LateRepair": "Project.LateRoute"
     }
   },
 
   "//": "Global placement keeps free logic out of the strips above the SRAMs (librelane_plugin_gpl_blockages.py);",
   "//": "the SRAM pin cells placed there by hand stay legal for detailed placement.",
-  "VERILOG_DEFINES": ["LUT_CASCADE"],
+  "VERILOG_DEFINES": ["GRID15", "LUT_CASCADE"],
   "GPL_BLOCKAGES": [
     [2.88, 419.96, 152.76, 498.46],
     [1571.4, 419.96, 1721.28, 498.46]
@@ -2851,10 +2853,8 @@
   "NON_DEFAULT_RULES": {"ROOT_CLK": {"spacing": ["*3"], "width": ["*1"], "via": null}},
   "DRT_ASSIGN_NDR": {"^clk$": "ROOT_CLK"},
 
-  "// DRT_OPT_ITERS": "Fail fast when detailed routing cannot converge. Good runs (d628e18 and earlier) finish detailed routing with 0 violations by iteration 2-3; every run since 7193f31 sat at ~540 violations through iteration 55 and hit the 6 h CI limit with no artifacts. 20 iterations ends a non-converging run in about 2 h with its logs and reports.",
-  "// DRT_OPT_ITERS 24": "3b1d1f9 reached 5 violations at iteration 20 (then ran out of time in the antenna reroute); the time saved above buys a few more iterations, still failing fast on a non-converging route.",
-  "DRT_OPT_ITERS": 24,
-  "// DRT_ANTENNA_REPAIR_ITERS": "One antenna reroute, not the default three: on 3b1d1f9 the reroutes after the first held at 7 violations for 70 min (stubborn tiles) and the job hit the 6 h limit. Diode insertion and the global-route antenna repair run before it.",
+  "DRT_OPT_ITERS": 64,
+  "// DRT_ANTENNA_REPAIR_ITERS": "Allow three antenna repair passes. Project.LateRepair accounts for diode loading before Project.LateRoute reconnects disturbed nets.",
   "DRT_ANTENNA_REPAIR_ITERS": 3,
   "// GRT_RESIZER_SETUP_SLACK_MARGIN": "1.5 ns, as after placement. 5 ns (be33e80) targeted the pre-mesh chip's pin-to-shifter path. On the mesh chip run 46028259749 (2b49253) met setup with +0.79 ns real slack after CTS, yet post-GRT repair chased the 5 ns margin on 4,258 endpoints for over 1.3 h, upsizing ~2,500 cells on an already congested die right before detailed routing.",
   "// GRT_RESIZER_SETUP_SLACK_MARGIN 3.5": "Detailed routing costs the slow corner about 1.6 ns after the post-GRT repair (2c57142, run 48109639778: +1.5 ns at GRT, -0.08 ns signed off, cell 2 -> switch 1 CB -> shifter 7 sink). Local replay of steps 52-65 from that run: margin 1.5 / 2.5 / 3.5 gave slow setup -0.08 / +1.20 / +2.77 ns, 11 / 32 / 79 buffers inserted, 0 DRT violations each, about 4 min more for 3.5. The track cut (switch_track_buf.v) keeps the endpoint count small, unlike the 5 ns attempt on be33e80.",
@@ -2996,7 +2996,11 @@
   "FP_SIZING": "absolute",
 
   "GRT_ALLOW_CONGESTION": 1,
-  "GRT_MACRO_EXTENSION": 2,
+  "GRT_MACRO_EXTENSION": 0,
+  "GRT_ADJUSTMENT": 0.03,
+  "GRT_OVERFLOW_ITERS": 50,
+  "CTS_APPLY_NDR": "none",
+  "CTS_OBSTRUCTION_AWARE": true,
 
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,

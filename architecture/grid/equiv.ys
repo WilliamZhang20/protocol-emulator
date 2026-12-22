@@ -1,0 +1,12 @@
+# Prove the old mesh selector expression for every combination of inputs.
+read_verilog src/grid_track.v
+read_verilog <<EOT
+module check(input [3:0] taps, input [9:0] arrivals, input [3:0] code, output mismatch);
+  wire [15:0] choices = {1'b0, arrivals, taps, 1'b0};
+  wire actual;
+  grid_track dut(taps, arrivals, code, actual);
+  assign mismatch = actual ^ choices[code];
+endmodule
+EOT
+prep -top check -flatten
+sat -verify -prove mismatch 0

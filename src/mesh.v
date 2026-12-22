@@ -7,14 +7,15 @@
 // =============================================================================
 // mesh: the chip's fabric of 15 processing elements (PEs).
 //
-// Cell map (3 rows x 5 columns, cell number = 5 * row + column):
+// Logical cell IDs. GRID15 maps these to physical positions with owner()
+// and uses a separate routing image. See docs/GRID15.md.
 //
 //            col 0      col 1     col 2     col 3     col 4
 //   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
 //   row 1    5 timer   6 crc*    7 shifter 8 timer+  9 shifter
 //   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
 //
-//   * cell 6 is also the word port: the PE beside the word network.
+//   * logical slot 6 also carries the word port compatibility aliases.
 //   + cells 8 and 11 are timers (edge-io revision D; empty in A and C):
 //     their io functions are io units of edge_io.v, at the edge beside the pins. Revision C
 //     has three units (the third for the split pads 4-7, project.v). Each
@@ -45,7 +46,7 @@
 //     [ 312, 368)  logic cells: LUT field, part 3
 //     [ 368, 512)  the PE's own field ("tile"):
 //                    timer  {phase, mode, period, first}, 16 bits each
-//                    crc    word-port select [106], shifter link [103:102]
+//                    crc    shifter link [103:102], word port owns alias bit [106]
 //                    logic  LUT field, part 1
 //                  Shifter and CRC registers are written by the host over
 //                  the parameter port instead.
@@ -63,11 +64,11 @@
 //            sinks:  0 start, 1 stop, 2 aux
 //   shifter  locals: word, stop, out, active
 //            sinks:  0 start, 1 shift, 2 sample, 3 abort, 4 in, 5 end
-//   crc      locals: ok, serial out (at the word port: the reader's data
-//                    available, or out when bit 106 is set), compare-tap
-//                    match, compare-tap mismatch
-//            sinks:  0 init, 1 absorb, 2 emit, 3 data, 4 level,
-//                    5 word-network gate (word port only)
+//   crc      locals: ok, serial out
+//            sinks:  0 init, 1 absorb, 2 emit, 3 data, 4 level
+//   word     events: available, match, mismatch. Also available as slot 6
+//            aliases 1..3 (bit 106 selects serial out for alias 1).
+//            gate:   slot 6 selector 5, owned by the word endpoint
 //   logic    locals: LUT registers q0-q3, or the control actor's outputs
 //            sinks:  inputs 0-7 (see logic_pe)
 //
@@ -301,11 +302,19 @@ module mesh (
   wire [3:0]   local_out [0:N+EDGE-1];      // cells, then the edge io units
   wire [31:0]  window_wire;
 `ifdef SWITCH_GRID
+`ifdef GRID15
+  wire [59:0] cells_source [0:N-1];
+`else
   wire [127:0] sw_out;                       // slot s of switch g at 16g + s
+`endif
   // Every local the switch grid reads passes one kept cell (fabric_tap.v),
   // a named node of the routing graph for per-edge timing.
   wire [3:0]   local_tap [0:N+EDGE-1];
 `endif
+  localparam WORD_SLOT = 6;
+  wire [59:0] word_source;
+  wire [1:0] crc_result;
+  wire [2:0] word_events;
   wire         gate_open;                    // the word port's gate sink
 
   // Shifter FIFO handshakes and the CRC <-> shifter link.
@@ -342,6 +351,36 @@ module mesh (
   wire         cmp_capture;
   wire [15:0]  wn_tx;
 
+  // Both streams use the same one-hot endpoint interface. Decode next
+  // to the shifter, then reduce its selected reply. Non-shifters and
+  // disabled endpoints contribute zero. Stream 1 carries bytes only.
+  wire [9:0] stream_rx [0:1];
+  wire [1:0] stream_valid, stream_ready;
+  wire [N-1:0] take_rx [0:1], take_tx [0:1];
+  genvar port, ep, bit_i;
+  generate for (port=0; port<2; port=port+1) begin: stream_port
+    wire [3:0] rx_id = port==0 ? rx_cell : rx2_cell;
+    wire [3:0] tx_id = port==0 ? tx_cell : tx2_cell;
+    wire [9:0] reply [0:N-1];
+    for (ep=0; ep<N; ep=ep+1) begin: endpoint
+      assign take_rx[port][ep] = kind(ep)==SHIFTER && rx_id==ep;
+      assign take_tx[port][ep] = kind(ep)==SHIFTER && tx_id==ep;
+      assign reply[ep] = {10{take_rx[port][ep]}} & {rx_err[ep],rx_eop[ep],rx_byte[ep]};
+    end
+    for (bit_i=0; bit_i<10; bit_i=bit_i+1) begin: lane
+      wire [N-1:0] selected;
+      for (ep=0; ep<N; ep=ep+1) begin: endpoint
+        assign selected[ep] = reply[ep][bit_i];
+      end
+      assign stream_rx[port][bit_i] = |selected;
+    end
+    assign stream_valid[port] = |(take_rx[port] & rx_req);
+    assign stream_ready[port] = |(take_tx[port] & tx_req);
+  end endgenerate
+  assign wr2_valid = stream_valid[1];
+  assign wr2_data = stream_rx[1][7:0];
+  assign rd2_ready = stream_ready[1];
+
   // ----------------------------------------------------------------- cells
   // Each cell is one tile (tile_*.v): its configuration, sink selectors, PE
   // and flags. Everything that depends on the cell number is decoded here
@@ -352,7 +391,11 @@ module mesh (
     localparam EAST = COL < COLS-1 ? c + 1 : c;      // neighbours (itself at an edge)
     localparam WEST = COL > 0      ? c - 1 : c;
 `ifdef SWITCH_GRID
+`ifdef GRID15
+    localparam [0:0] NARROW = 1;
+`else
     localparam [0:0] NARROW = sw_bits(c) == 5;
+`endif
 `else
     localparam [0:0] NARROW = sink_bits(c) == 5;
 `endif
@@ -364,6 +407,9 @@ module mesh (
     // The cell's source list: entry n is a local of a cell in one of its
     // windows or a window wire entering one of them (sink_items).
     wire [59:0] source;
+`ifdef GRID15
+    assign source = cells_source[c];
+`else
     for (n = 0; n < 60; n = n + 1) begin: src
 `ifdef SWITCH_GRID
       localparam integer ENTRY = sw_entry(c, n);
@@ -378,6 +424,8 @@ module mesh (
 `endif
     end
 
+`endif
+    if (c == WORD_SLOT) assign word_source = source;
     if (kind(c) == NONE) begin: empty
       assign local_out[c]    = 4'd0;
       assign seen[4*c +: 4]  = 4'd0;
@@ -424,10 +472,10 @@ module mesh (
         .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
         .source(source), .narrow(NARROW), .locals(local_out[c]),
         .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .is_tx(tx_cell == C4 || tx2_cell == C4), .is_rx(rx_cell == C4 || rx2_cell == C4),
-        .wn_tx_valid(tx2_cell == C4 ? rd2_valid : wn_tx_valid),
-        .wn_tx(tx2_cell == C4 ? rd2_data : wn_tx[8:0]),
-        .wn_rx_ready(rx2_cell == C4 ? wr2_ready : wn_rx_ready),
+        .is_tx(take_tx[0][c] || take_tx[1][c]), .is_rx(take_rx[0][c] || take_rx[1][c]),
+        .wn_tx_valid(take_tx[1][c] ? rd2_valid : wn_tx_valid),
+        .wn_tx(take_tx[1][c] ? rd2_data : wn_tx[8:0]),
+        .wn_rx_ready(take_rx[1][c] ? wr2_ready : wn_rx_ready),
         .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
         .held_full(held_full[c]), .host_valid(host_valid[c]), .rx_pop(rx_pop[c]),
@@ -460,10 +508,7 @@ module mesh (
         .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
         .cfg_data(cfg_data), .cfg_rn(cfg_rn),
         .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
-        .source(source), .narrow(NARROW), .locals(local_out[c]),
-        .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .rd_valid(rd_valid), .tap_match(tap_match), .tap_mismatch(tap_mismatch),
-        .gate_open(gate_open),
+        .source(source), .narrow(NARROW), .locals(crc_result),
         .link_absorb({HAS_E ? crc_absorb[EAST] : 1'b0, HAS_W ? crc_absorb[WEST] : 1'b0}),
         .link_bit   ({HAS_E ? crc_bit[EAST]    : 1'b0, HAS_W ? crc_bit[WEST]    : 1'b0}),
         .link_emit  ({HAS_E ? crc_emit[EAST]   : 1'b0, HAS_W ? crc_emit[WEST]   : 1'b0}),
@@ -500,6 +545,65 @@ module mesh (
   generate for (lt = 0; lt < 4 * (N + EDGE); lt = lt + 1) begin: local_tap_
     fabric_tap tap(.a(local_out[lt / 4][lt % 4]), .x(local_tap[lt / 4][lt % 4]));
   end endgenerate
+`ifdef GRID15
+  // Physical switch index -> stable software cell ID. CRC and shifter 7
+  // remain adjacent. Only the router and placement know the permutation.
+  function integer owner(input integer g);
+    case (g)
+      0: owner=0;   1: owner=1;   2: owner=5;   3: owner=4;   4: owner=10;
+      5: owner=8;   6: owner=2;   7: owner=3;   8: owner=9;   9: owner=13;
+     10: owner=6;  11: owner=7;  12: owner=12; 13: owner=11; 14: owner=14;
+      default: owner=-1;
+    endcase
+  endfunction
+  wire [209:0] links /* verilator split_var */;
+  wire [13:0] incoming [0:14];
+  wire [11:0] row_events [0:2];
+  genvar er, ev;
+  generate for (er=0; er<3; er=er+1) begin: event_row
+    for (ev=0; ev<12; ev=ev+1) begin: event_bit
+      fabric_tap tap(.a(local_tap[N+ev/4][ev%4]), .x(row_events[er][ev]));
+    end
+  end endgenerate
+
+  // Bundles E/W/N/S. Horizontal channels only continue straight.
+  // Vertical channels accept horizontal turns and straight arrivals.
+  generate for (sg=0; sg<15; sg=sg+1) begin: switch_
+    localparam R=sg/5, X=sg%5, ID=owner(sg);
+    localparam E=(X<4 ? 3 : 0), W=(X>0 ? 3 : 0), U=(R>0 ? 4 : 0);
+    localparam COUNT=E+W+U+(R<2 ? 4 : 0);
+    localparam SIZE=(COUNT+1)/2;
+    localparam BASE=1026+(R==0 ? 0 : R==1 ? 23 : 56)+X*(R==1 ? 7 : 5)-(X>0 ? 1 : 0);
+    wire [SIZE*8-1:0] sel;
+    // Horizontal bundles have only seven nonzero choices. Leave the
+    // fourth bit of each nibble unstored, keeping byte addresses stable.
+    localparam [SIZE*8-1:0] PRESENT = {SIZE*8{1'b1}} >> (SIZE*8-COUNT*4);
+    localparam [SIZE*8-1:0] HORIZ = {SIZE*2{4'b1000}} >> (SIZE*8-(E+W)*4);
+    config_block #(.BASE(BASE), .BYTES(SIZE), .MASK(PRESENT & ~HORIZ)) cfg(
+      .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(sel));
+    wire [2:0] east, west;
+    wire [3:0] north, south;
+    // West boundary has no incoming neighbor. Inject stream events
+    // there so each row can consume them independently of the CRC.
+    if (X>0) assign east=links[14*(sg-1) +: 3]; else assign east=word_events;
+    if (X<4) assign west=links[14*(sg+1)+3 +: 3]; else assign west=0;
+    if (R<2) assign north=links[14*(sg+5)+6 +: 4]; else assign north=0;
+    if (R>0) assign south=links[14*(sg-5)+10 +: 4]; else assign south=0;
+    assign incoming[ID]={south,north,west,east};
+    for (ss=0; ss<14; ss=ss+1) begin: slot
+      if (ss<3 ? X<4 : ss<6 ? X>0 : ss<10 ? R>0 : R<2) begin: on
+        localparam I=ss<3 ? ss : ss<6 ? E+ss-3 : ss<10 ? E+W+ss-6 : E+W+U+ss-10;
+        wire [3:0] code=sel[4*I +: 4];
+        wire [9:0] forward=ss<3 ? {7'd0,east} : ss<6 ? {7'd0,west} :
+                           {ss<10 ? north : south,west,east};
+        wire selected;
+        grid_track route(.taps(local_tap[ID]), .arrivals(forward), .code(code), .result(selected));
+        switch_track_buf tb(.a(selected), .x(links[14*sg+ss]));
+      end else assign links[14*sg+ss]=1'b0;
+    end
+    assign cells_source[ID]={30'd0,row_events[R],incoming[ID],local_tap[ID]};
+  end endgenerate
+`else
   generate for (sg = 0; sg < 8; sg = sg + 1) begin: switch_
     localparam ROW = sg / 4, COL = sg % 4;
     wire [15:0] locals;
@@ -550,16 +654,19 @@ module mesh (
     end
   end endgenerate
 `endif
+`endif
 
   // ------------------------------------------------------- edge io units
   // The io functions at the edge (edge_io.v): configuration in cfg_top
   // [288, 528), their events appended to every cell's source list, their pad
   // sinks selecting from all grid locals.
+`ifndef GRID15
   wire [59:0] grid_locals;
   genvar gl;
   generate for (gl = 0; gl < N; gl = gl + 1) begin: grid_local
     assign grid_locals[4*gl +: 4] = local_out[gl];
   end endgenerate
+`endif
   wire [4*EDGE-1:0] edge_locals;
   genvar ge;
   generate for (ge = 0; ge < EDGE; ge = ge + 1) begin: edge_local
@@ -582,9 +689,34 @@ module mesh (
 `else
   wire [80*EDGE-1:0] edge_cfg_q = cfg_top[288 +: 80*EDGE];
 `endif
+`ifdef GRID15
+  // Each row exports only one partial result per pad value or enable.
+  // Keep logical selector codes stable across physical permutations.
+  wire [4*EDGE-1:0] pad_sources;
+  genvar ps, pr, pc;
+  generate for (ps=0; ps<4*EDGE; ps=ps+1) begin: pad_sink
+    wire [5:0] sel = edge_cfg_q[80*(ps/4)+52+6*(ps%4) +: 6];
+    wire [5:0] addr = sel - 6'd2;
+    wire [2:0] partial;
+    for (pr=0; pr<3; pr=pr+1) begin: row
+      wire [4:0] selected;
+      for (pc=0; pc<5; pc=pc+1) begin: endpoint
+        localparam ID = owner(5*pr+pc);
+        assign selected[pc] = (addr[5:2]==ID[3:0]) && local_tap[ID][addr[1:0]];
+      end
+      fabric_tap tap(.a(|selected), .x(partial[pr]));
+    end
+    assign pad_sources[ps] = (sel==1) || (|partial);
+  end endgenerate
+`endif
   edge_io #(.UNITS(EDGE)) edge_(
     .clk(clk), .run(run), .cfg(edge_cfg_q),
-    .grid_locals(grid_locals), .locals(edge_locals),
+`ifdef GRID15
+    .pad_sources(pad_sources),
+`else
+    .grid_locals(grid_locals),
+`endif
+    .locals(edge_locals),
     .seen_clear(seen_clear), .seen(seen[60 +: 4*EDGE]),
     .pins(pins), .host_ev(host_ev), .pad_oe(edge_oe), .pad_out(edge_out));
   always @* begin
@@ -592,20 +724,45 @@ module mesh (
     pad_out = edge_out;
   end
 
+  // Word-network endpoint. The gate keeps the former sixth sink's address
+  // and routing reach. These bits have exactly one owner, outside the PE.
+  generate if (1) begin: word_port
+`ifdef GRID15
+    localparam WIDTH = 5;
+`else
+    localparam WIDTH = 6;
+`endif
+    localparam OFFSET = 5*WIDTH - 24;
+    wire [15:0] gate_cfg;
+    config_block #(.BASE(64*WORD_SLOT+27), .BYTES(2),
+                   .MASK(((16'd1 << WIDTH)-1'b1) << OFFSET)) gate_config(
+      .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(gate_cfg));
+    wire [47:0] gate_sel = {{(48-WIDTH){1'b0}}, gate_cfg[OFFSET +: WIDTH]};
+    sink_mux #(.SINKS(1)) gate(.sel(gate_sel), .narrow(WIDTH==5),
+                               .source(word_source), .sinks(gate_open));
+
+    wire [2:0] status = {tap_mismatch, tap_match, rd_valid};
+    for (k=0; k<3; k=k+1) begin: event_
+      fabric_tap tap(.a(status[k]), .x(word_events[k]));
+    end
+    // Preserve the old local IDs for pad, capture and host seen selectors.
+    wire [7:0] alias_cfg;
+    config_block #(.BASE(64*WORD_SLOT+59), .BYTES(1), .MASK(8'h04)) alias_config(
+      .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(alias_cfg));
+    wire [3:0] published = {word_events[2:1], alias_cfg[2] ? crc_result[1] : word_events[0],
+                            crc_result[0]};
+    assign local_out[WORD_SLOT] = published;
+    reg [3:0] sticky;
+    always @(posedge clk)
+      if (!run || seen_clear) sticky <= 4'd0;
+      else                    sticky <= sticky | published;
+    assign seen[4*WORD_SLOT +: 4] = sticky;
+  end endgenerate
+
   // ---------------------------------------------------------- word network
   // wc: sink selects [31:0]; escape match0, match1, byte, repl0, repl1
   // [71:32]; compare value [87:72] and mask [103:88]; split msb-first [104];
   // compare-tap source [108:105]; rx cell [112:109]; tx cell [116:113].
-  wire       rx_on   = rx_cell < N;
-  wire [3:0] rx_from = rx_on ? rx_cell : 4'd0;
-  wire       tx_on   = tx_cell < N;
-  wire [3:0] tx_to   = tx_on ? tx_cell : 4'd0;
-  wire [3:0] rx2_from = rx2_cell < N ? rx2_cell : 4'd0;
-  wire [3:0] tx2_to = tx2_cell < N ? tx2_cell : 4'd0;
-  assign wr2_valid = rx2_cell < N && rx_req[rx2_from];
-  assign wr2_data = rx_byte[rx2_from];
-  assign rd2_ready = tx2_cell < N && tx_req[tx2_to];
-  wire [1:0] rx_tag  = rx_on ? {rx_err[rx_from], rx_eop[rx_from]} : 2'b00;
   genvar cc;
   wire [N-1:0] cmp_capture_cell;
   generate for (cc = 0; cc < N; cc = cc + 1) begin: capture_decode
@@ -629,12 +786,12 @@ module mesh (
     .split_msb_first(wc[104]), .tap_sel(wc[108:105]),
     .tap_match(tap_match), .tap_mismatch(tap_mismatch),
     .rd_data(rd_data), .rd_valid(rd_valid), .rd_ready(rd_ready),
-    .rx_data({6'd0, rx_tag, rx_byte[rx_from]}), .rx_valid(rx_on && rx_req[rx_from]),
+    .rx_data({6'd0, stream_rx[0]}), .rx_valid(stream_valid[0]),
     .rx_ready(wn_rx_ready),
     .st_data(16'd0), .st_valid(1'b0), .st_ready(st_ready),
     .cap_data(16'd0), .cap_valid(1'b0), .cap_ready(cap_ready),
     .wr_data(wr_data), .wr_valid(wr_valid), .wr_ready(wr_ready),
-    .tx_data(wn_tx), .tx_valid(wn_tx_valid), .tx_ready(tx_on && tx_req[tx_to]),
+    .tx_data(wn_tx), .tx_valid(wn_tx_valid), .tx_ready(stream_ready[0]),
     .valid_config(valid_config));
 endmodule
 

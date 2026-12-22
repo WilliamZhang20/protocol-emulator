@@ -1,0 +1,23 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [],
+ "tests": [
+  {
+   "line": 22,
+   "name": "extended actor handles consecutive one-cycle pulses",
+   "peers": [],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "args": {},
+     "function": "wait_for_action",
+     "line": 23,
+     "op": "call"
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {}
+}

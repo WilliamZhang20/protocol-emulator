@@ -8,7 +8,7 @@ from peak_build import generate
 
 # Host addresses increase in declaration order, low half first.
 REGISTERS = (('poly', 32), ('check', 32), ('absorb_cfg', 11),
-             ('emit_cfg', 11), ('shape', 10), ('gate_cfg', 12))
+             ('emit_cfg', 11), ('shape', 12), ('gate_cfg', 12))
 
 
 def control():

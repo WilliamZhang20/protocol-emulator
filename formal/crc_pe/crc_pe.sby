@@ -15,7 +15,7 @@ depth 24
 
 [engines]
 bmc: smtbmc boolector
-prove: abc pdr
+prove: abc pdr -D 300
 cover: btor btormc
 add_prove: abc pdr
 add_cover: smtbmc boolector

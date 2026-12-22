@@ -29,6 +29,14 @@ CELL = re.compile(r'^fabric\.fabric\.cells\\\[(\d+)\\\]')
 EDGE = re.compile(r'^fabric\.fabric\.edge_')       # edge io units (RTL exp/edge-io)
 
 
+def positions(nets):
+    # Switches 8..14 only exist in the one-router-per-cell topology.
+    if any(re.search(r'switch_\[(?:[89]|1[0-4])\]', name.replace('\\', ''))
+           for name, _, _ in nets):
+        return (0, 1, 6, 7, 3, 2, 10, 11, 5, 8, 4, 13, 12, 9, 14)
+    return tuple(range(ROWS * COLS))
+
+
 def group_of(name):
     m = CELL.match(name)
     if m:
@@ -222,12 +230,13 @@ def main():
             bins[(int(x // bx), int(y // by))][g] += a
     tot = sum(sum(b.values()) for b in bins.values())
     purity = sum(max(b.values()) for b in bins.values()) / tot
+    pos = positions(nets)
     # logical vs physical
     cells = [f'cell{c:02d}' for c in range(ROWS * COLS) if f'cell{c:02d}' in stats]
     pairs_l, pairs_p, nb, far = [], [], [], []
     for i, a in enumerate(cells):
         for b in cells[i + 1:]:
-            ia, ib = int(a[4:]), int(b[4:])
+            ia, ib = pos[int(a[4:])], pos[int(b[4:])]
             dl = abs(ia // COLS - ib // COLS) + abs(ia % COLS - ib % COLS)
             dp = math.hypot(stats[a]['cx'] - stats[b]['cx'], stats[a]['cy'] - stats[b]['cy'])
             pairs_l.append(dl)

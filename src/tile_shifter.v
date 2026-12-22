@@ -118,30 +118,31 @@ module tile_shifter (
   assign host_valid = !is_rx && rx_req;
   reg [7:0] rx_q0, rx_q1;
   reg [1:0] rx_count;
-  reg       rx_rd_ptr, rx_wr_ptr;
-  wire      rx_pop_valid = rx_pop && (rx_count != 0);
-  wire      rx_enqueue = host_valid && ((rx_count != 2) || rx_pop_valid);
+  reg       rx_rd_ptr;
+  // A two-entry circular queue advances the write pointer by count modulo two.
+  wire      rx_wr_ptr = rx_rd_ptr ^ rx_count[0];
+  wire      rx_pop_valid = rx_pop && (|rx_count);
+  wire      rx_enqueue = host_valid && ((!rx_count[1]) || rx_pop_valid);
   always @* begin
-    rx_full = rx_count != 0;
+    rx_full = |rx_count;
     rx_hold = rx_rd_ptr ? rx_q1 : rx_q0;
   end
   always @(posedge clk)
     if (!rst_n || !run) begin
       rx_count <= 0;
       rx_rd_ptr <= 0;
-      rx_wr_ptr <= 0;
       rx_over <= 1'b0;
     end else begin
       if (host_valid && !rx_enqueue) rx_over <= 1'b1;
       if (rx_enqueue) begin
         if (rx_wr_ptr) rx_q1 <= rx_byte;
         else           rx_q0 <= rx_byte;
-        rx_wr_ptr <= ~rx_wr_ptr;
       end
       if (rx_pop_valid) rx_rd_ptr <= ~rx_rd_ptr;
+      // Only 0->1 or 1->2 on enqueue and 2->1 or 1->0 on pop.
       case ({rx_enqueue, rx_pop_valid})
-        2'b10: rx_count <= rx_count + 1'b1;
-        2'b01: rx_count <= rx_count - 1'b1;
+        2'b10: rx_count <= {rx_count[0], !rx_count[0]};
+        2'b01: rx_count <= {1'b0, rx_count[1]};
         default: ;
       endcase
     end

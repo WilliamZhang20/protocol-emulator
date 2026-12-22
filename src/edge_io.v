@@ -24,7 +24,11 @@ module edge_io #(
   input  wire                 clk,
   input  wire                 run,
   input  wire [80*UNITS-1:0]  cfg,
+`ifdef GRID15
+  input  wire [4*UNITS-1:0]   pad_sources,
+`else
   input  wire [59:0]          grid_locals,   // local k of cell c at 4c + k
+`endif
   output wire [4*UNITS-1:0]   locals,
   input  wire                 seen_clear,
   output reg  [4*UNITS-1:0]   seen,
@@ -33,7 +37,9 @@ module edge_io #(
   output reg  [7:0]           pad_oe,
   output reg  [7:0]           pad_out
 );
+`ifndef GRID15
   wire [63:0] value = {2'd0, grid_locals, 2'b10};
+`endif
   wire [7:0]  oe [0:UNITS-1], ov [0:UNITS-1];
 
   genvar u, k;
@@ -42,6 +48,9 @@ module edge_io #(
     io_pe core(.clk(clk), .run(run), .pins(pins), .cfg(c[39:0]),
                .host_ev(host_ev), .out(locals[4*u +: 4]));
 
+`ifdef GRID15
+    wire [3:0] s = pad_sources[4*u +: 4];
+`else
     wire [3:0] s;
     for (k = 0; k < 4; k = k + 1) begin: sink
       // Select one of four 16-bit banks, then one bit within that bank.
@@ -58,6 +67,7 @@ module edge_io #(
       assign s[k] = word[sel[LO-1:0]];
     end
 
+`endif
     wire [5:0] fa = c[45:40], fb = c[51:46];
     wire va = s[0] ^ fa[5];
     wire vb = s[2] ^ fb[5];

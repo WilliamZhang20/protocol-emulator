@@ -129,9 +129,9 @@ jobs:
           docker pull --quiet ghcr.io/librelane/librelane:3.1.0.dev3
           docker run --rm --user "$(id -u):$(id -g)" -v "$HOME:$HOME" ghcr.io/librelane/librelane:3.1.0.dev3 sta -version
           ls "$HOME/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib" gds_logs/runs/wokwi/final/nl gds_logs/runs/wokwi/final/spef/nom
-          COMPILED_DIR="$PWD/experiments/grid_fabric/reorg/cascade/compiled_sw" \
+          COMPILED_DIR="$PWD/experiments/grid_fabric/reorg/grid15/compiled_sw" \
           STA_DOCKER=ghcr.io/librelane/librelane:3.1.0.dev3 PDK_ROOT="$HOME/pdk" STA_GATE=1 \
-            tools/sta/sweep.sh gds_logs/runs/wokwi "$HOME/sta_out" mesh_3x5_edgeio_d_sw | tee "$HOME/sta_out.txt" || {
+            tools/sta/sweep.sh gds_logs/runs/wokwi "$HOME/sta_out" mesh_3x5_edgeio_d_grid15 | tee "$HOME/sta_out.txt" || {
               dirs=("$HOME"/sta_out/*/)
               f=${dirs[0]}
               echo "--- $f run.txt"; cat "$f/run.txt"

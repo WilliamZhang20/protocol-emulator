@@ -9,7 +9,7 @@ jobs:
           - cascade: '0'
             images: experiments/grid_fabric/reorg
           - cascade: '1'
-            images: experiments/grid_fabric/reorg/cascade
+            images: experiments/grid_fabric/reorg/grid15
     env:
       LUT_CASCADE: ${{ matrix.cascade }}
       IMAGES: ${{ matrix.images }}
@@ -31,7 +31,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
       - name: Check every switch source against the translator
-        if: matrix.cascade == '1'
+        if: matrix.cascade == '0'
         run: python3 test/check_switch_entries.py
 
       # Set Python up and install cocotb

@@ -143,3 +143,18 @@ Both local replays completed the routing DRC checker with zero violations, reach
 Near took 20m41s from antenna checking through the routing DRC check, compared with 17m15s for Flip, despite its faster first global route. These local timings exclude synthesis, placement and final signoff. All three pin-level RTL regression tests passed in 1,429 s on the five-family build. The [CRC alternatives](../pe_area/CRC.md) are separate experiments.
 
 Electrical limits remain open. Flip has two slow-corner slew violations at `_34962_/Y` and switch 1 slot 1 track cell input A (3.170 and 3.178 ns against 2.507 ns), and fanouts of 14 and 9 on wire4310/X and fanout4163/X against 8. Near exceeds 0.300 pF at fanout1510/X and edge configuration byte 5 bit 2 latch Q. Its fanout4214/X, fanout3942/X and fanout4890/X have 13, 9 and 9 loads. The generated net names are specific to this mapping. Neither screen establishes GDS signoff, LVS, gate-level simulation or a CI time guarantee.
+
+### Combined release and electrical repair
+
+The build at `732cd73` includes the smaller CRC and PEak SRAM scheduler. The standard-cell area is 436,522 µm² before placement, 2.48% below `6deefde`. The simple MX placement completed its first global route in 46 s with overflow 65. A second placement held packet and descriptor registers near the host. Central support fell from 29,595 to 12,543 µm² but the peak switch offset increased from 91 to 123 µm and slow setup slack fell to −0.175 ns. The release keeps the simple MX placement and all PE and switch guides.
+
+The routed fanout errors were introduced by antenna diodes. Comparing the DEF before and after detailed routing showed extra loads of one, one and five on the affected nets. The additional capacitance violation was an input buffer with one sink and a routing detour around SRAM. The fanout limit stays at eight.
+
+`Project.LateRepair` runs after detailed routing and before the antenna and router DRC checks. It repairs the new loads, strengthens input buffers, and restores horizontal mirroring when cells remain in their rows. It compares terminal membership, position, orientation and cell type to invalidate affected wires. `Project.LateRoute` uses the existing clock spacing rule. In a local replay, preserving horizontal mirroring cut the invalidated wire count from 31,976 to 40. Four buffers were inserted and 18 existing input drivers were upsized. The two steps took about 60 seconds combined on 48 threads. CI duration depends on runner resources.
+
+| Detailed route | PE ρ | Max switch offset µm | Worst setup ns | Worst hold ns | Slew | Fanout | Cap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Before late repair | 0.7056 | 91 | 2.730 | 0.254 | 0 | 3 | 1 |
+| After late repair | 0.7053 | 91 | 2.797 | 0.254 | 0 | 0 | 0 |
+
+Run `python3 experiments/switch_grid/dma_placement/check_electrical.py RUN_DIR` after extracted STA. The check reads each configured corner separately. Both layouts passed router DRC and antenna checks. The corrected layout also passed the SRAM stripe connectivity check with the pinned PDK. The local replay ends at extracted STA. GDS, LVS, precheck and configured program timing run in CI.

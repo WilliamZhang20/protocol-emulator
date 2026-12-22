@@ -1,0 +1,231 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [],
+ "tests": [
+  {
+   "line": 25,
+   "name": "each sends alone",
+   "peers": [
+    {
+     "args": {
+      "bit": 16,
+      "bits": 8,
+      "from_chip": {
+       "pin": 8
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 8
+      }
+     },
+     "kind": "serial_device",
+     "line": 26,
+     "name": "a"
+    },
+    {
+     "args": {
+      "bit": 37,
+      "bits": 8,
+      "from_chip": {
+       "pin": 9
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 9
+      }
+     },
+     "kind": "serial_device",
+     "line": 27,
+     "name": "b"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      85,
+      0
+     ],
+     "line": 28,
+     "op": "write",
+     "target": {
+      "stream": "send0"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      85,
+      0
+     ],
+     "line": 29,
+     "op": "read",
+     "target": {
+      "peer": "a"
+     }
+    },
+    {
+     "bytes": [
+      255,
+      129
+     ],
+     "line": 30,
+     "op": "write",
+     "target": {
+      "stream": "send1"
+     }
+    },
+    {
+     "count": 2,
+     "expect": [
+      255,
+      129
+     ],
+     "line": 31,
+     "op": "read",
+     "target": {
+      "peer": "b"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 34,
+   "name": "both stream at once",
+   "peers": [
+    {
+     "args": {
+      "bit": 16,
+      "bits": 8,
+      "from_chip": {
+       "pin": 8
+      },
+      "parity": [
+       110,
+       111,
+       110,
+       101
+      ],
+      "to_chip": {
+       "pin": 8
+      }
+     },
+     "kind": "serial_device",
+     "line": 35,
+     "name": "a"
+    },
+    {
+     "args": {
+      "bit": 37,
+      "bits": 8,
+      "from_chip": {
+       "pin": 9
+      },
+      "parity": [
+       101,
+       118,
+       101,
+       110
+      ],
+      "to_chip": {
+       "pin": 9
+      }
+     },
+     "kind": "serial_device",
+     "line": 36,
+     "name": "b"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      1,
+      35,
+      69,
+      103,
+      137,
+      171,
+      205,
+      239
+     ],
+     "line": 37,
+     "op": "write",
+     "target": {
+      "stream": "send0"
+     }
+    },
+    {
+     "bytes": [
+      254,
+      220,
+      186,
+      152,
+      118,
+      84,
+      50,
+      16
+     ],
+     "line": 38,
+     "op": "write",
+     "target": {
+      "stream": "send1"
+     }
+    },
+    {
+     "count": 8,
+     "expect": [
+      1,
+      35,
+      69,
+      103,
+      137,
+      171,
+      205,
+      239
+     ],
+     "line": 39,
+     "op": "read",
+     "target": {
+      "peer": "a"
+     }
+    },
+    {
+     "count": 8,
+     "expect": [
+      254,
+      220,
+      186,
+      152,
+      118,
+      84,
+      50,
+      16
+     ],
+     "line": 40,
+     "op": "read",
+     "target": {
+      "peer": "b"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {
+  "tx0": 8,
+  "tx1": 9
+ }
+}

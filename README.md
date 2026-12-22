@@ -8,6 +8,8 @@ timers, shifters, a CRC engine, logic cells and pin PEs, wired by
 configuration and fed from two SRAM banks. Programs come from the
 protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
 
+The default [GRID15](docs/GRID15.md) build uses one switch per PE, cascade logic and two 1 KiB SRAMs at the die edges. Use the checked-in `experiments/grid_fabric/reorg/grid15` images for this routing format.
+
 ## RTL (`src/`)
 
 [All five PE families](architecture/README.md) and the five-client SRAM scheduler use PEak, Magma and CIRCT.
@@ -22,7 +24,7 @@ combine generated datapaths with Verilog control templates.
 | `host_interface.v` | host commands on the TT pins, control registers |
 | `config_store.v`, `config_latch.v` | configuration store, one latch per used bit |
 | `mesh_soc.v` | the mesh, SRAM streams and packet queue |
-| `mesh.v` | 15 PEs, switch windows, word-network wiring |
+| `mesh.v` | 15 PEs, 15 switches, word-network wiring |
 | `io_pe.v`, `timer_pe.v`, `shifter_pe.v`, `crc_pe.v`, `logic_pe.v` | the PEs |
 | `config_bank.v` | a PE configuration register |
 | `word_network.v` | 16-bit stream switch and word stages |

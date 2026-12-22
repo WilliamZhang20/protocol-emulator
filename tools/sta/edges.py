@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exhaustive edge check and delay table of the switch-grid routing graph.
 
-The graph's edge rounds (tools/sta/edges_sw.json, written by the compiler's
+The graph's edge rounds (tools/sta/edges_grid15.json, written by the compiler's
 fabric_graph/exhaustive.py, the graph's single source) become one Tcl for
 tools/sta/run.sh: per round, the round's selector fields are fixed by
 set_case_analysis on their configuration latches, and for every edge of

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pre-commit chip regression: every compiled program of the chip's
 contract at the chip's pins, one Verilator process per program in parallel
-(the build is shared and made once beforehand: make -C test sim_build/rtl/Vtop).
+(the build is shared and made once beforehand: make -C test sim_build/rtl_grid15_cascade/Vtop).
 
 Skipped here, still run by CI's test job (`make` in test/, every program in
 one process): --skip programs, by default ethernet_tx_coded, whose source
@@ -27,16 +27,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
-REORG = ROOT / 'experiments/grid_fabric/reorg'
+REORG = ROOT / 'experiments/grid_fabric/reorg/grid15'
 DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') else \
     [REORG / 'compiled_sw', REORG / 'compiled_nibble_sw']
 
 
 def contract():
-    text = (TEST / 'cocotb_tests/test_chip.py').read_text()
-    m = re.search(r"^CONTRACT = os\.environ\.get\('CHIP_CONTRACT', '([^']+)'\)", text, re.M) \
-        or re.search(r"^CONTRACT = '([^']+)'", text, re.M)
-    return os.environ.get('CHIP_CONTRACT', m.group(1))
+    return os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_grid15')
 
 
 def experimental():

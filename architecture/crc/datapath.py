@@ -11,7 +11,7 @@ def datapath(family):
 
     class Datapath(Peak):
         def __call__(self, crc: Word, poly: Word, mask: Word, top: Word,
-                     data: Bit, carry: Bit, additive: Bit, drop: Bit,
+                     serial: Bit, data: Bit, carry: Bit, additive: Bit, drop: Bit,
                      init: Bit, ones: Bit, absorb: Bit, emit: Bit,
                      rst_n: Bit) -> Result:
             def select(s, a, b):
@@ -21,7 +21,7 @@ def datapath(family):
             # Polynomial update and parallel one-bit prediction for linked tails.
             shifted = Word([Bit(0)] + list(crc)[:-1])
             msb = (crc & top) != Word(0)
-            feedback = msb ^ data
+            feedback = (msb & ~serial) ^ data
             absorbed = (shifted ^ (Word([feedback] * 32) & poly)) & mask
             shifted_msb = (shifted & top) != Word(0)
             poly_msb = (poly & top) != Word(0)
@@ -49,12 +49,12 @@ def datapath(family):
 
 class crc_step(m.Circuit):
     io = m.IO(crc=m.In(m.Bits[32]), poly=m.In(m.Bits[32]), mask=m.In(m.Bits[32]),
-              top=m.In(m.Bits[32]), data=m.In(m.Bit), carry=m.In(m.Bit),
+              top=m.In(m.Bits[32]), serial=m.In(m.Bit), data=m.In(m.Bit), carry=m.In(m.Bit),
               additive=m.In(m.Bit), drop=m.In(m.Bit), init=m.In(m.Bit),
               ones=m.In(m.Bit), absorb=m.In(m.Bit), emit=m.In(m.Bit),
               rst_n=m.In(m.Bit), result=m.Out(m.Bits[66]))
     io.result @= datapath(family.MagmaFamily())()(io.crc, io.poly, io.mask, io.top,
-        io.data, io.carry, io.additive, io.drop, io.init, io.ones, io.absorb, io.emit, io.rst_n)
+        io.serial, io.data, io.carry, io.additive, io.drop, io.init, io.ones, io.absorb, io.emit, io.rst_n)
 
 
 if __name__ == '__main__':

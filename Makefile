@@ -39,6 +39,7 @@ RTL_SOURCES := \
 	src/sram_pin_dly.v \
 	src/sram_pin_buf.v \
 	src/switch_track_buf.v \
+	src/grid_track.v \
 	src/fabric_tap.v \
 	src/config_block.v
 
@@ -60,7 +61,7 @@ help:
 	@echo "make crc-rtl           generate the CRC and checksum PE with PEak"
 	@echo "make crc-check         check the model, generated RTL and equivalence"
 	@echo "make cascade-check     fast whole-chip structural check with Yosys and Slang"
-	@echo "make aha-rtl           regenerate five PE families and the SRAM scheduler"
+	@echo "make aha-rtl           regenerate PEs, GRID15 tracks and the SRAM scheduler"
 	@echo "make aha-check         check models, generated RTL and equivalence"
 	@echo "make shifter-rtl       regenerate the PEak shifter with Python 3.9"
 	@echo "make shifter-check     regenerate, compare and prove the shifter tile"
@@ -88,7 +89,7 @@ precommit: lint sim-parallel
 
 sim-parallel:
 	$(MAKE) -C test clean
-	$(MAKE) -C test SIM=verilator sim_build/rtl/Vtop
+	$(MAKE) -C test SIM=verilator sim_build/rtl_grid15_cascade/Vtop
 	$(PYTHON) tools/precommit_sim.py --sim verilator
 
 install-hooks:
@@ -102,7 +103,7 @@ chip-synth-check:
 	$(PYTHON) tools/check_chip_synth.py $(ROUTING_YOSYS)
 
 lint:
-	$(VERILATOR) --lint-only --timing -DFUNCTIONAL \
+	$(VERILATOR) --lint-only --timing -DFUNCTIONAL -DGRID15 -DLUT_CASCADE \
 		--top-module tb test/tb.v $(RTL_SOURCES) $(SRAM_MODELS)
 	$(PYTHON) tools/check_part_selects.py $(RTL_SOURCES)
 	$(PYTHON) tools/check_pure_functions.py $(RTL_SOURCES)
@@ -112,7 +113,7 @@ dead-check:
 		$(RTL_SOURCES) $(SRAM_BLACKBOX)
 
 synth-check:
-	$(YOSYS) -Q -p 'read_verilog -sv $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist;  select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank0.ram.sram; select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank1.ram.sram'
+	$(YOSYS) -Q -p 'read_verilog -sv -DGRID15 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist;  select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank0.ram.sram; select -assert-count 1 tt_um_protocol_emulator/fabric.memory.bank1.ram.sram'
 
 gds-config-check:
 	$(PYTHON) test/check_gds_config.py
@@ -205,12 +206,12 @@ clean:
 # stubs must stay black boxes so their outputs are treated as driven.
 .PHONY: cascade-check
 cascade-check:
-	$(ROUTING_YOSYS) -m slang -p 'read_slang --empty-blackboxes --top tt_um_protocol_emulator -D__librelane__ -DLUT_CASCADE $(if $(filter 1,$(MIXED_TIMERS)),-DMIXED_TIMERS) $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist'
+	$(ROUTING_YOSYS) -m slang -p 'read_slang --empty-blackboxes --top tt_um_protocol_emulator -D__librelane__ -DGRID15 -DLUT_CASCADE $(if $(filter 1,$(MIXED_TIMERS)),-DMIXED_TIMERS) $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist'
 
 # All generated chip RTL uses the same component targets. The peak-* names
 # remain aliases for existing developer scripts.
 PEAK_PYTHON ?= $(CURDIR)/.tools/peak39/bin/python
-AHA_COMPONENTS := timer shifter crc logic io dma
+AHA_COMPONENTS := timer shifter crc logic io dma grid
 AHA_RTL := $(addsuffix -rtl,$(AHA_COMPONENTS))
 AHA_CHECKS := $(addsuffix -check,$(AHA_COMPONENTS))
 .PHONY: aha-rtl aha-check peak-rtl peak-check $(AHA_RTL) $(AHA_CHECKS)
@@ -242,6 +243,9 @@ dma-check: stream-state-check
 stream-state-check:
 	YOSYS="$(YOSYS)" $(PYTHON) experiments/switch_grid/dma_placement/check_state.py
 
+grid-equiv:
+	$(YOSYS) -Q -s architecture/grid/equiv.ys
+
 dma-equiv:
 	$(PYTHON) formal/stream_bank/equivalence.py $(YOSYS)
 
@@ -252,4 +256,16 @@ io-equiv logic-equiv: %-equiv:
 	YOSYS="$(YOSYS)" bash architecture/check_pe.sh $*
 
 crc-equiv:
-	$(YOSYS) -s formal/crc_pe/equivalence.ys
+	$(PYTHON) formal/crc_pe/equivalence.py $(YOSYS)
+
+.PHONY: crc-window-test
+crc-check: crc-window-test
+crc-window-test:
+	@mkdir -p $(BUILD_DIR)
+	iverilog -g2012 -s feedback_tb -o $(BUILD_DIR)/feedback.vvp src/crc_pe.v experiments/switch_grid/pe_area/feedback_tb.sv
+	vvp $(BUILD_DIR)/feedback.vvp
+
+.PHONY: shifter-fifo-check
+shifter-check: shifter-fifo-check
+shifter-fifo-check:
+	$(PYTHON) formal/shifter_pe/host_fifo.py $(YOSYS)

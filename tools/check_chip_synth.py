@@ -49,7 +49,7 @@ def main(yosys):
                     for f in sorted((ROOT / 'tools' / 'blackbox').glob('*.v')))
     script = (cells +
               f'read_verilog -lib {SRC}/RM_IHPSG13_1P_1024x8_c2_bm_bist.v; '
-              f'read_verilog -sv -D__librelane__ {files}; '
+              f'read_verilog -sv -D__librelane__ -DGRID15 -DLUT_CASCADE {files}; '
               'hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check')
     with tempfile.TemporaryDirectory() as tmp:
         log = Path(tmp) / 'check.log'

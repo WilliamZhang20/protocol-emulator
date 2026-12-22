@@ -107,7 +107,8 @@ def fixed(inst):
                    "started in `box` (anchored like the switches); groups n + 100 + z")
 @click.option("--seed-pe-inset", default="{}",
               help="with --seed: JSON {bottom: um, left0: um}: PE slots leave a band of this height at the "
-                   "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um.")
+                   "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um. "
+                   "GRID15 uniform rows accept columns [[left,right],...] and a top inset in um.")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -314,6 +315,15 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         core = block.getCoreArea()
         cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
         inset = json.loads(seed_pe_inset)
+        # The 15-router image keeps logical IDs stable, so permute slots
+        # before computing row areas and pin each router inside its own box.
+        grid15 = any(n+8 <= k < ZONE0 for k in members)
+        order = list(range(n))
+        if grid15:
+            if (rows, cols) != (3, 5):
+                raise click.BadParameter("GRID15 requires a 3x5 fabric")
+            order = [0, 1, 5, 4, 10, 8, 2, 3, 9, 13, 6, 7, 12, 11, 14]
+            inset.pop("junctions", None)  # previous eight interior junctions
         if "junctions" in inset and len(inset["junctions"]) != (rows - 1) * (cols - 1):
             raise click.BadParameter("provide one junction per interior switch in row-major order")
         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band
@@ -324,14 +334,29 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         # near-empty cells from vanishing).
         cell_area = [max(area[k], 0.25 * sum(area[j] for j in range(n)) / n) for k in range(n)]
         slot = {}
-        y_top = cy1
+        columns = inset.get("columns")
+        if columns is not None:
+            if not grid15 or len(columns) != cols or seed_area_slots:
+                raise click.BadParameter("explicit columns require GRID15 with uniform rows")
+            last = cx0
+            for left, right in columns:
+                if not last <= left < right <= cx1:
+                    raise click.BadParameter("invalid GRID15 column bounds")
+                last = right
+            sh = (cy1 - inset.get("top", 0) - py0) / rows
+            if sh <= 0:
+                raise click.BadParameter("empty GRID15 row")
+        y_top = cy1 - inset.get("top", 0) if columns is not None else cy1
         for r in range(rows):
-            row_cells = [r * cols + c for c in range(cols)]
+            row_cells = order[r * cols:(r + 1) * cols]
             h = sh if not seed_area_slots else (cy1 - py0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
             x = px0 + (left0 if r == 0 else 0.0)
             rw = cx1 - x
-            for k in row_cells:
+            for col, k in enumerate(row_cells):
                 w = rw / cols if not seed_area_slots else rw * cell_area[k] / sum(cell_area[j] for j in row_cells)
+                if columns is not None:
+                    x, right = columns[col]
+                    w = right - x
                 slot[k] = (x, y_top, w, h)
                 x += w
             y_top -= h
@@ -351,16 +376,23 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         anchored = []
         for k in sw_ids:
             g = k - n
-            r, c = divmod(g, cols - 1)
-            if r >= rows - 1:
-                raise click.BadParameter(f"switch {g} is outside the {rows - 1} x {cols - 1} junctions")
-            up, dn = slot[r * cols + c], slot[(r + 1) * cols + c]
-            jx = (up[0] + up[2] + dn[0] + dn[2]) / 2
-            jy = up[1] - up[3]
-            if "junctions" in inset:
-                jx, jy = inset["junctions"][g]
             sa = sum(i.getMaster().getWidth() * i.getMaster().getHeight() for i in members[k]) / dbu / dbu
             side = math.sqrt(sa / seed_switch_util)
+            if grid15:
+                x, y, w, h = slot[order[g]]
+                jx, jy = x + w - side/2, y - h + side/2
+                if g // cols == rows-1 and "bottom_x" in inset:
+                    lo, hi = inset["bottom_x"]
+                    jx = min(hi-side/2, max(lo+side/2, jx))
+            else:
+                r, c = divmod(g, cols - 1)
+                if r >= rows - 1:
+                    raise click.BadParameter(f"switch {g} is outside the {rows - 1} x {cols - 1} junctions")
+                up, dn = slot[r * cols + c], slot[(r + 1) * cols + c]
+                jx = (up[0] + up[2] + dn[0] + dn[2]) / 2
+                jy = up[1] - up[3]
+                if "junctions" in inset:
+                    jx, jy = inset["junctions"][g]
             for inst in members[k]:
                 pos[inst.getName()] = (jx + rng.uniform(-0.5, 0.5) * side, jy + rng.uniform(-0.5, 0.5) * side)
             if seed_switch_anchor != "none":
@@ -417,7 +449,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                     r, c = divmod(j, nc)
                     x = x0 + w * (.25 + .5 * (c + .5) / nc)
                     y = y1 - h * (.25 + .5 * (r + .5) / nr)
-                    if cell // cols == rows - 1 and "bottom_x" in inset:
+                    if order.index(cell) // cols == rows - 1 and "bottom_x" in inset:
                         lo, hi = inset["bottom_x"]
                         x = min(hi, max(lo, x))
                     pos[inst.getName()] = (x, y)

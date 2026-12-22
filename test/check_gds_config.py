@@ -304,6 +304,18 @@ def main() -> None:
     )
     steps = meta.get("substituting_steps", {})
     require(
+        steps.get("+OpenROAD.DetailedRouting") == "Project.LateRepair"
+        and steps.get("+Project.LateRepair") == "Project.LateRoute",
+        "run the electrical repair and reconnect changed nets before checking routing",
+    )
+    for name in ("librelane_plugin_postant_fanout.py", "repair_route_loads.tcl"):
+        require((ROOT / name).is_file(), f"missing electrical repair file {name}")
+    require(
+        config.get("MAX_FANOUT_CONSTRAINT") == 8
+        and config.get("GRT_RESIZER_SETUP_BUFFER_REMOVAL") is False,
+        "preserve the IHP fanout limit and repaired buffer trees",
+    )
+    require(
         steps.get("+OpenROAD.GeneratePDN") == "Project.ExtendPowerStripes",
         "meta.substituting_steps must insert Project.ExtendPowerStripes "
         "after OpenROAD.GeneratePDN",

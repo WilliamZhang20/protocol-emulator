@@ -9,10 +9,10 @@
 // strobe && sel && byte_ == b, exactly as config_store did when it held them.
 //
 // Only the bits the cell's kind reads are stored; the rest read 0:
-//   every kind  sink selectors [192, 228) (6 sinks x 6 bits), a logic cell
+//   default     sink selectors [192, 228) (6 sinks x 6 bits), a logic cell
 //               [192, 240) (8 sinks)
 //   io          [368, 420)         timer  [368, 432)
-//   crc         368 + {102, 103, 106} (shifter link, word-port select)
+//   crc         five sink selectors and 368 + {102, 103} (shifter link)
 //   logic       [48, 192) and [312, 512) (the LUT field)
 //   shifter     sinks only (its registers come over the parameter port)
 // =============================================================================
@@ -28,14 +28,19 @@ module cell_config #(
 );
   localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
 
+`ifdef GRID15
+  localparam CRC_SINK_BITS = 25;
+`else
+  localparam CRC_SINK_BITS = 30;
+`endif
   function used(input integer o);
     begin
-      if (o >= 192 && o < 312) used = o - 192 < (KIND == LOGIC ? 48 : 36);
+      if (o >= 192 && o < 312) used = o - 192 < (KIND == LOGIC ? 48 : KIND == CRC ? CRC_SINK_BITS : 36);
       else case (KIND)
         LOGIC:   used = (o >= 48 && o < 192) || o >= 312;
         IO:      used = o >= 368 && o < 368 + 52;
         TIMER:   used = o >= 368 && o < 368 + 64;
-        CRC:     used = o == 368+102 || o == 368+103 || o == 368+106;
+        CRC:     used = o == 368+102 || o == 368+103;
         default: used = 0;
       endcase
     end

@@ -36,6 +36,9 @@ LAYOUTS = [
      lambda c, b, k: 512 * int(c) + 8 * int(b) + int(k)),
     (re.compile(r"\\(store\.byte_\[(\d+)\]\.bit_\[(\d+)\]\.stored\.latch\.u) "),
      lambda b, k: 7680 + 8 * int(b) + int(k)),
+    # Word endpoint retains the gate and alias addresses of logical slot 6.
+    (re.compile(r"\\(\S*word_port\.(gate|alias)_config\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
+     lambda name, b, k: 8 * ((411 if name == "gate" else 443) + int(b)) + int(k)),
     # switch grid: switch g's selectors at the switch (mesh.v config_block),
     # bytes 1026 + 10g
     (re.compile(r"\\(\S*switch_\[(\d+)\]\.cfg\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) "),
@@ -51,10 +54,17 @@ LAYOUTS = [
 
 def find_latches(text: str) -> dict[str, int]:
     """Latch instance name -> the vector bit it holds."""
+    # GRID15 stores complete bundles only, aligned to bytes per switch.
+    grid15 = bool(re.search(r"switch_\[(?:[89]|1[0-4])\]\.cfg\.byte_q", text))
+    starts = (0, 4, 9, 14, 19, 23, 29, 36, 43, 50, 56, 60, 65, 70, 75)
     found = {}
     for pattern, bit in LAYOUTS:
         for m in pattern.finditer(text):
-            found[m.group(1)] = bit(*m.groups()[1:])
+            if grid15 and 'switch_[' in m.group(1):
+                g, b, k = map(int, m.groups()[1:])
+                found[m.group(1)] = 8208 + 8*(starts[g]+b) + k
+            else:
+                found[m.group(1)] = bit(*m.groups()[1:])
     return found
 
 

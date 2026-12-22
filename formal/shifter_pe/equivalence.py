@@ -52,8 +52,12 @@ def instrument(source, name, current):
 
 def prove(yosys):
     current = (SRC/'shifter_pe.v').read_text()
+    prove_sources(yosys, REFERENCE.read_text(), current)
+
+
+def prove_sources(yosys, reference, current):
     with tempfile.TemporaryDirectory(dir='.') as tmp:
-        for name,source in [('gold',REFERENCE.read_text()),('gate',current)]:
+        for name,source in [('gold',reference),('gate',current)]:
             (Path(tmp)/(name+'.v')).write_text(instrument(source,name,current))
         # Establish the state relation after reset. Then prove outputs
         # immediately and relation preservation for arbitrary legal state.

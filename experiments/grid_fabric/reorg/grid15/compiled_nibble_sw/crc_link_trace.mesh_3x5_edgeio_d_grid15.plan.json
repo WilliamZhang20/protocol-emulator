@@ -1,0 +1,25 @@
+{
+ "calls": null,
+ "clock_hz": 40000000,
+ "invariants": [],
+ "tests": [
+  {
+   "line": 41,
+   "name": "profile direct CRC events on a complete Ethernet frame",
+   "peers": [],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "args": {},
+     "function": "transmit",
+     "line": 42,
+     "op": "call"
+    }
+   ],
+   "wires": []
+  }
+ ],
+ "pins": {
+  "tx": 8
+ }
+}

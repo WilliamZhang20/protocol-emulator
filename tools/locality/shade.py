@@ -6,7 +6,7 @@
 
 Works on any stage's DEF (e.g. a CI run's final/def, or a local replay's
 global-placement DEF). Also prints each switch-grid switch's offset from
-the mean centroid of its four PEs.
+its associated PE centroid or the mean of its four PEs.
 
 Attribution is measure.py's (hierarchical names + net names + neighbour vote),
 plus the switch-grid switches.  Colour encodes the cell's LOGICAL grid
@@ -49,9 +49,9 @@ def cell_colour(c):
     return '#%02x%02x%02x' % (int(rr * 255), int(gg * 255), int(bb * 255))
 
 
-def colour(g):
+def colour(g, pos):
     if g.startswith('cell'):
-        return cell_colour(int(g[4:]))
+        return cell_colour(pos[int(g[4:])])
     if g.startswith('sw'):
         return '#303030'
     return FIXED.get(g)
@@ -61,6 +61,8 @@ def main():
     deffile, out, lefs = sys.argv[1], sys.argv[2], sys.argv[3:]
     size = M.read_lef(lefs)
     die, comps, nets = M.read_def(deffile)
+    pos = M.positions(nets)
+    grid15 = pos != tuple(range(ROWS * COLS))
     seed = {n: g for n, g in ((n, group_of(n)) for n in comps) if g != 'flow'}
     for net, _i, drivers in nets:
         g = group_of(net)
@@ -100,7 +102,7 @@ def main():
     for (i, j), gs in bins.items():
         tot = sum(gs.values())
         g, a = max(gs.items(), key=lambda t: t[1])
-        col = colour(g)
+        col = colour(g, pos)
         if col is None:
             continue
         op = 0.25 + 0.75 * a / tot
@@ -128,9 +130,9 @@ def main():
     lx, cs = W + 30, 50
     o.append(f'<text x="{lx}" y="14" font-size="15">Logical 3x5 grid</text>')
     for c in range(ROWS * COLS):
-        r, col = divmod(c, COLS)
+        r, col = divmod(pos[c], COLS)
         x, y = lx + col * cs, 24 + r * cs
-        o.append(f'<rect x="{x}" y="{y}" width="{cs - 4}" height="{cs - 4}" fill="{cell_colour(c)}"/>'
+        o.append(f'<rect x="{x}" y="{y}" width="{cs - 4}" height="{cs - 4}" fill="{cell_colour(pos[c])}"/>'
                  f'<text x="{x + (cs - 4) / 2}" y="{y + cs / 2 + 2}" text-anchor="middle" font-size="15" '
                  f'font-weight="bold">{c}</text>')
     y = 24 + ROWS * cs + 20
@@ -143,16 +145,18 @@ def main():
     open(out, 'w').write('\n'.join(o))
     C = {g: (v[0] / v[2], v[1] / v[2]) for g, v in cent.items() if v[2]}
     ds = []
-    for g in range((ROWS - 1) * (COLS - 1)):
+    for g in range(15 if grid15 else (ROWS - 1) * (COLS - 1)):
         r, c = divmod(g, COLS - 1)
         pes = [f'cell{k:02d}' for k in (r * COLS + c, r * COLS + c + 1, (r + 1) * COLS + c, (r + 1) * COLS + c + 1)]
+        if grid15:
+            pes = [f"cell{pos.index(g):02d}"]
         if f'sw{g}' not in C or not all(p in C for p in pes):
             continue
-        jx = sum(C[p][0] for p in pes) / 4
-        jy = sum(C[p][1] for p in pes) / 4
+        jx = sum(C[p][0] for p in pes) / len(pes)
+        jy = sum(C[p][1] for p in pes) / len(pes)
         d = math.hypot(C[f'sw{g}'][0] - jx, C[f'sw{g}'][1] - jy)
         ds.append(d)
-        print(f'sw{g}: at ({C[f"sw{g}"][0]:5.0f},{C[f"sw{g}"][1]:4.0f}), its 4 PEs centre ({jx:5.0f},{jy:4.0f}), off by {d:4.0f} um')
+        print(f'sw{g}: at ({C[f"sw{g}"][0]:5.0f},{C[f"sw{g}"][1]:4.0f}), PE centre ({jx:5.0f},{jy:4.0f}), off by {d:4.0f} um')
     if ds:
         print(f'switch offset from its PEs: mean {sum(ds) / len(ds):.0f} um, max {max(ds):.0f} um')
 

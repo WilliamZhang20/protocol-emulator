@@ -3,6 +3,8 @@
 # Tiny Tapeout's gate-level action installs Icarus. The repository-level
 # Makefile still selects Verilator explicitly for the local regression.
 SIM ?= icarus
+LUT_CASCADE ?= $(if $(filter 1,$(COMPACT_LOGIC) $(WINDOW_FABRIC)),0,1)
+GRID15 ?= $(LUT_CASCADE)
 FST ?= -fst
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
@@ -12,7 +14,7 @@ export PYTHONPATH := $(CURDIR):$(PYTHONPATH)
 ifeq ($(SIM),verilator)
 COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
 endif
-PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v edge_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v switch_track_buf.v fabric_tap.v config_block.v
+PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v edge_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v switch_track_buf.v grid_track.v fabric_tap.v config_block.v
 
 ifneq ($(GATES),yes)
 SIM_BUILD = sim_build/rtl
@@ -20,8 +22,6 @@ COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 else
 SIM_BUILD = sim_build/gl
-# The submitted netlist uses src/config.json VERILOG_DEFINES.
-LUT_CASCADE ?= 1
 # Lets long real-time cases skip themselves under gate-level simulation.
 export GATES
 COMPILE_ARGS += -DGL_TEST -DFUNCTIONAL -DSIM
@@ -35,6 +35,16 @@ endif
 # programs translated by experiments/switch_grid/translate.py.
 # WINDOW_FABRIC=1: the window fabric instead, in its own build directory
 # (CHIP_CONTRACT=mesh_3x5_edgeio_d CHIP_COMPILED=.../reorg/compiled).
+ifeq ($(GRID15),1)
+ifneq ($(filter 1,$(WINDOW_FABRIC)),)
+$(error GRID15 requires the switch fabric)
+endif
+COMPILE_ARGS += -DGRID15
+SIM_BUILD := $(SIM_BUILD)_grid15
+export CHIP_CONTRACT = mesh_3x5_edgeio_d_grid15
+CHIP_COMPILED ?= $(abspath $(CURDIR)/../$(if $(filter 1,$(LUT_CASCADE)),experiments/grid_fabric/reorg/grid15,build/grid15/current)/compiled_sw)
+export CHIP_COMPILED
+endif
 ifeq ($(LUT_CASCADE),1)
 ifeq ($(COMPACT_LOGIC),1)
 $(error Select only one logic format)
@@ -66,3 +76,13 @@ TOPLEVEL = tb
 COCOTB_TEST_MODULES = cocotb_tests.test_chip
 
 include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim
+
+# Pin-only tests need VPI access to tb. Keeping every internal wire public
+# prevents Verilator from splitting the independent directional links.
+ifeq ($(GRID15):$(SIM),1:verilator)
+COMPILE_ARGS := $(filter-out --public-flat-rw,$(COMPILE_ARGS)) --public-depth 1
+endif
+
+.PHONY: grid15-images
+grid15-images:
+	python3 ../tools/grid15_images.py
