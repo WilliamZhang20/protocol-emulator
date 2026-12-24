@@ -25,13 +25,3 @@
      if sorted(params) != held:
          raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
      if seq['run'] != [{'op': 'write', 'addr': CTL, 'value': mode | 0x01, 'what': 'run'}]:
-@@ -444,6 +444,9 @@
-     elif not os.environ.get('INCLUDE_EXPERIMENTAL_PROGRAMS'):
-         stems = [s for s in stems if Path(s).name.split('.')[0] not in EXPERIMENTAL_PROGRAMS]
-     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
-+    from can_window_test import CanProbe
-+    import peers
-+    peers.KINDS["can_probe"] = CanProbe
-     failures = []
-     for stem in stems:
-         failures += await run_program(dut, stem, port_for(ChipPort, stem),

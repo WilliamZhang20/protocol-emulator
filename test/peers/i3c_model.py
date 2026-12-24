@@ -11,7 +11,7 @@ def identity_bytes(pid, bcr, dcr):
 def address_byte(address):
     if not 0x08 <= address <= 0x77:
         raise ValueError(f"invalid I3C dynamic address 0x{address:02x}")
-    return (address << 1) | (address.bit_count() & 1)
+    return (address << 1) | (1 ^ (address.bit_count() & 1))
 
 
 def decode_address_byte(value):
@@ -21,7 +21,7 @@ def decode_address_byte(value):
     address, parity = value >> 1, value & 1
     if not 0x08 <= address <= 0x77:
         raise ValueError(f"invalid I3C dynamic address 0x{address:02x}")
-    if parity != (address.bit_count() & 1):
+    if parity != (1 ^ (address.bit_count() & 1)):
         raise ValueError(f"bad I3C address parity for 0x{address:02x}")
     return address
 

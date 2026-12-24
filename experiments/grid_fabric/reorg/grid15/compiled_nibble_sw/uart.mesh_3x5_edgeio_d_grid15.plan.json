@@ -4,7 +4,7 @@
  "invariants": [],
  "tests": [
   {
-   "line": 33,
+   "line": 40,
    "name": "loopback",
    "peers": [],
    "step_timeout_cycles": null,
@@ -15,7 +15,7 @@
       163,
       0
      ],
-     "line": 35,
+     "line": 42,
      "op": "write",
      "target": {
       "stream": "send"
@@ -28,7 +28,7 @@
       163,
       0
      ],
-     "line": 36,
+     "line": 43,
      "op": "read",
      "target": {
       "stream": "recv"
@@ -43,7 +43,7 @@
    ]
   },
   {
-   "line": 39,
+   "line": 46,
    "name": "talks to a terminal",
    "peers": [
     {
@@ -57,7 +57,7 @@
       }
      },
      "kind": "uart_device",
-     "line": 40,
+     "line": 47,
      "name": "terminal"
     }
    ],
@@ -68,7 +68,7 @@
       104,
       105
      ],
-     "line": 41,
+     "line": 48,
      "op": "write",
      "target": {
       "stream": "send"
@@ -80,7 +80,7 @@
       104,
       105
      ],
-     "line": 42,
+     "line": 49,
      "op": "read",
      "target": {
       "peer": "terminal"
@@ -91,7 +91,7 @@
       111,
       107
      ],
-     "line": 43,
+     "line": 50,
      "op": "write",
      "target": {
       "peer": "terminal"
@@ -103,7 +103,7 @@
       111,
       107
      ],
-     "line": 44,
+     "line": 51,
      "op": "read",
      "target": {
       "stream": "recv"
@@ -114,7 +114,7 @@
   }
  ],
  "pins": {
-  "tx": 8,
-  "rx": 4
+  "rx": 4,
+  "tx": 8
  }
 }

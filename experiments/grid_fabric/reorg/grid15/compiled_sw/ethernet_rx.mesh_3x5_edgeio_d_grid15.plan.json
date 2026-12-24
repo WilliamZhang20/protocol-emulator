@@ -8,7 +8,7 @@
  },
  "tests": [
   {
-   "line": 60,
+   "line": 77,
    "name": "receives a frame with its boundary and FCS",
    "peers": [
     {
@@ -21,7 +21,7 @@
       }
      },
      "kind": "ethernet_station",
-     "line": 61,
+     "line": 78,
      "name": "station"
     }
    ],
@@ -90,7 +90,7 @@
       44,
       45
      ],
-     "line": 62,
+     "line": 79,
      "op": "write",
      "target": {
       "peer": "station"
@@ -166,7 +166,7 @@
       ],
       "error": false
      },
-     "line": 63,
+     "line": 80,
      "op": "read_packet",
      "target": {
       "stream": "frames"
@@ -176,7 +176,7 @@
    "wires": []
   },
   {
-   "line": 66,
+   "line": 83,
    "name": "receives frames back to back",
    "peers": [
     {
@@ -189,7 +189,7 @@
       }
      },
      "kind": "ethernet_station",
-     "line": 67,
+     "line": 84,
      "name": "station"
     }
    ],
@@ -214,7 +214,7 @@
       170,
       85
      ],
-     "line": 68,
+     "line": 85,
      "op": "write",
      "target": {
       "peer": "station"
@@ -283,7 +283,7 @@
       44,
       45
      ],
-     "line": 69,
+     "line": 86,
      "op": "write",
      "target": {
       "peer": "station"
@@ -308,7 +308,7 @@
       170,
       85
      ],
-     "line": 70,
+     "line": 87,
      "op": "write",
      "target": {
       "peer": "station"
@@ -340,7 +340,7 @@
       ],
       "error": false
      },
-     "line": 71,
+     "line": 88,
      "op": "read_packet",
      "target": {
       "stream": "frames"
@@ -416,7 +416,7 @@
       ],
       "error": false
      },
-     "line": 72,
+     "line": 89,
      "op": "read_packet",
      "target": {
       "stream": "frames"
@@ -448,7 +448,7 @@
       ],
       "error": false
      },
-     "line": 73,
+     "line": 90,
      "op": "read_packet",
      "target": {
       "stream": "frames"
@@ -458,7 +458,7 @@
    "wires": []
   },
   {
-   "line": 76,
+   "line": 93,
    "name": "flags a frame whose FCS is wrong",
    "peers": [
     {
@@ -472,7 +472,7 @@
       }
      },
      "kind": "ethernet_station",
-     "line": 77,
+     "line": 94,
      "name": "station"
     }
    ],
@@ -497,7 +497,7 @@
       170,
       85
      ],
-     "line": 78,
+     "line": 95,
      "op": "write",
      "target": {
       "peer": "station"
@@ -522,7 +522,7 @@
       170,
       85
      ],
-     "line": 79,
+     "line": 96,
      "op": "write",
      "target": {
       "peer": "station"
@@ -554,7 +554,7 @@
       ],
       "error": true
      },
-     "line": 80,
+     "line": 97,
      "op": "read_packet",
      "target": {
       "stream": "frames"
@@ -586,7 +586,7 @@
       ],
       "error": true
      },
-     "line": 82,
+     "line": 99,
      "op": "read_packet",
      "target": {
       "stream": "frames"

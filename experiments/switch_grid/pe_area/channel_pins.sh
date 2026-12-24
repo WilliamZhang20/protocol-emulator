@@ -12,7 +12,7 @@ cp -r "$rtl/src" "$work/"
 cp "$rtl"/build/edge_study/cb-base/mixed/{mesh,tile_shifter,shifter_pe}.v "$work/src/"
 cp -r "$rtl"/test/{Makefile,cocotb_tests,models,peers,tb.v} "$work/test/"
 cp "$compiler/experiments/heldout/can_window_test.py" "$work/test/"
-(cd "$work" && patch -s -p1 < "$here/channel_test.patch")
+(cd "$work" && patch -s -p1 < "$here/channel_test.patch" && patch -s -p1 < "$here/channel_can.patch")
 export SPATIAL_RTL_DIR="$work"
 cd "$compiler"
 cli=${SPATIAL_FRONTEND:-"$compiler/target/debug/spatial"}

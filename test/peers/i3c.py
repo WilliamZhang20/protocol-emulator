@@ -103,7 +103,7 @@ class I3cTarget:
                         phase, after_ack = ("ack", "await_daa_start") if self.daa else ("idle", None)
                     elif phase == "assign":
                         address, parity = value >> 1, value & 1
-                        if 0x08 <= address <= 0x77 and parity == (address.bit_count() & 1):
+                        if 0x08 <= address <= 0x77 and parity == (1 ^ (address.bit_count() & 1)):
                             self.dynamic_address = address
                             self.daa = False
                             self._sda(0)

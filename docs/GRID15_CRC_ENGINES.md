@@ -90,8 +90,48 @@ events through the edge I/O unit. It compares both states for 1,536 clocks
 per width, tests restart and emit priority, and checks the three auxiliary
 signals at the neighboring switch. The final 512 clocks absorb on both
 engines continuously. The auxiliary uses CRC5, CRC16 and a full-width
-profile. The compiler does not yet allocate the new engine. No dual-stream
-protocol has been verified end to end through the chip pins.
+profile.
+
+## USB at the chip pins
+
+The compiler's default `grid15-dual` target uses the five-shifter cb-byte
+mesh with two 32-bit engines. Its `mesh_3x5_edgeio_d_grid15_dual` images
+are incompatible with ordinary GRID15 even though both have 8,848 bits.
+The default ASIC build still has one CRC. These tests exercise generated
+RTL in Verilator and do not establish physical timing closure.
+
+* **IN** uses the auxiliary engine on RX for token CRC5 and the main
+  engine on TX for the data CRC16 tail. A mismatch cancels the response
+  before the first transmit tick, keeping transitions on the bit grid.
+* **OUT** fans the same destuffed RX bits to both engines after SYNC and
+  PID. At data turnaround the reply requires a saved token match from the
+  preceding packet and a current CRC16 match. Both engines then restart.
+
+All five ordinary USB source tests passed on wide and split I/O. In each
+format the fault test flipped each of the five token CRC bits in turn
+for IN and OUT, then separately flipped a data CRC16 bit for OUT.
+The device drove neither pin after each bad transaction. Both directions
+answered a valid retry with the original armed reply. The original IN
+program on the same dual hardware answered the first damaged token.
+
+These are separate low-speed programs. Neither filters addresses or
+endpoints. The OUT classifier recognizes data PIDs and relies on the
+preceding packet's residue, so a different token type can also qualify.
+IN still needs a prearmed packet. This test uses a digital USB peer.
+
+With the compiler CLI and native backend rebuilt, activate the ASIC
+simulation environment and run from the ASIC checkout. Set
+`SPATIAL_FRONTEND` if the CLI is outside the compiler's target/debug.
+
+```sh
+experiments/switch_grid/pe_area/usb_crc_pins.sh ../protocol-emulator-compiler
+SPATIAL_FORCE_SPLIT=1 experiments/switch_grid/pe_area/usb_crc_pins.sh ../protocol-emulator-compiler
+```
+
+The runner generates the dual mesh, builds both USB examples and checks
+the normal and damaged transactions in a temporary directory. It uses
+the current compiler directly. The older channel compiler patch is
+only for reproducing the original single-engine study.
 
 ## Reproduction
 

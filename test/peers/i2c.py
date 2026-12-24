@@ -14,11 +14,13 @@ from cocotb.triggers import ClockCycles, RisingEdge
 
 
 class I2cTarget:
-    def __init__(self, bus, dut, name, scl, sda, address, registers, stretch=0):
+    def __init__(self, bus, dut, name, scl, sda, address, registers, stretch=0, check_stop=False):
         self.bus, self.dut, self.name = bus, dut, name
         self.scl, self.sda, self.address = scl, sda, address
         self.registers, self.stretch = list(registers), stretch
         self.received, self.problems = [], []
+        self.check_stop = check_stop
+        self.stops = self.holds = self.acks = 0
         self.pointer = 0
         self.expect_pointer = False
 
@@ -38,6 +40,16 @@ class I2cTarget:
         self.bus.drive[(self.scl, self.name)] = 0
         await ClockCycles(self.dut.clk, self.stretch)
         self.bus.drive.pop((self.scl, self.name), None)
+        self.holds += 1
+        if self.check_stop and not self.bus.level(self.scl):
+            self.problems.append("controller drove SCL low again before stretch release")
+
+    def finish(self):
+        if self.check_stop:
+            if self.acks != 2 or self.stops != 1 or self.holds != (2 if self.stretch else 0):
+                self.problems.append(f"Send Byte observed {self.acks} ACKs, {self.holds} holds, {self.stops} stops")
+            if not self.bus.level(self.scl) or not self.bus.level(self.sda):
+                self.problems.append("bus not idle after STOP")
 
     def _next_register(self):
         value = self.registers[self.pointer] if self.pointer < len(self.registers) else 0xFF
@@ -60,11 +72,16 @@ class I2cTarget:
                     phase, shift, bits, reading = "addr", 0, 0, False
                     self.expect_pointer = True
                 else:  # STOP
+                    self.stops += 1
                     phase = "idle"
                 self._sda(None)
             elif scl and not prev_scl:  # SCL rose: data is valid
                 if phase in ("addr", "write"):
                     shift, bits = (shift << 1 | sda) & 0xFF, bits + 1
+                elif phase == "ack" and self.check_stop:
+                    self.acks += 1
+                    if sda or self.bus.chip_driven(self.sda):
+                        self.problems.append("expected target alone to drive ACK")
                 elif phase == "controller_ack":
                     phase = "send" if sda == 0 else "idle"
             elif not scl and prev_scl:  # SCL fell: drive the next bit

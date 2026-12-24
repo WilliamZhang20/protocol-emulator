@@ -6,6 +6,11 @@ two formats share logical PE IDs, host addresses and the 8,848-bit vector
 length. Their routing fields are incompatible. Select the image contract
 `mesh_3x5_edgeio_d_grid15` for this build.
 
+The compiler now produces `mesh_3x5_edgeio_d_grid15_dual` exclusively.
+Use [the dual-CRC runner](GRID15_CRC_ENGINES.md#usb-at-the-chip-pins)
+for new programs. The checked-in single-CRC images below belong to the
+existing GDS build. Loading images across these contracts is unsafe.
+
 ## Physical positions
 
 Each tile owns its southeast switch. Coordinates increase right and down.
@@ -85,3 +90,85 @@ make -C test SIM=verilator GRID15=1 LUT_CASCADE=1 \
 
 The builder regenerates cascade images from the current non-cascade
 programs. Generate the timing cases with `python3 -m fabric_graph.exhaustive OUT.json --grid15` in the sibling compiler checkout. Use the result as `tools/sta/edges_grid15.json`.
+
+## Protocol coverage and caveats
+
+The 80 passing Verilator regression cases cover the shipped examples in
+both image formats. Each example exercises a particular role and workload.
+The optional margin tests below probe conditions outside that regression.
+
+### Ethernet RX at 10 Mb/s
+
+At 40 MHz the receiver gets four samples per bit. It now trains on the
+preamble. If it observes a short edge interval, it holds the trained phase
+through the frame. Otherwise it continues tracking rising edges. This
+costs six timers and two logic tiles, up from two timers and one logic tile.
+
+Each row counts three checks at eight starting phases on the regular image.
+The checks cover a valid frame, consecutive frames and a bad FCS. Positive
+period offset means a slower sender. The peer adds independent uniform
+offsets to absolute half-bit boundaries before rounding to the 25 ns
+receiver clock. Seed 441 increments once per phase.
+
+| Sender period offset | Jitter bound | Previous | Updated |
+| --- | --- | ---: | ---: |
+| 0 | 0 | 24/24 | 24/24 |
+| 0 | ±2 ns | 18/24 | 24/24 |
+| 0 | ±5 ns | 12/24 | 24/24 |
+| 0 | ±10 ns | 6/24 | 23/24 |
+| +100 ppm | 0 | 24/24 | 24/24 |
+| −100 ppm | 0 | 16/24 | 19/24 |
+| +100 ppm | ±5 ns | 4/24 | 20/24 |
+| −100 ppm | ±5 ns | 4/24 | 18/24 |
+
+**There is no guaranteed ±5 ns tolerance.** At nominal rate, additional
+seeds 1234 and 9201 passed 22/24 and 20/24 respectively. Some packets
+were truncated. These counts describe deterministic digital tests, not
+packet loss probabilities. They exclude analog noise and metastability.
+
+With 512 bytes before FCS at phases 0 and ±10 ns, nominal-rate ±5 ns
+improved from 1/3 to 3/3. Both versions passed 3/3 with clean timing at
+nominal and +100 ppm, and failed 3/3 at −100 ppm. The default test writer
+has a 1,024-byte receive window. A 1,514-byte body plus FCS exceeds it and timed out at zero
+phase with no jitter or period offset.
+Test a larger or continuously drained buffer before attributing large-frame
+failures to clock recovery. RX and TX are separate examples. The receive
+path assumes external line conditioning and does not establish negotiation
+or collision handling.
+
+Run from the repository root with the simulation environment activated.
+
+```sh
+make -C test SIM=verilator COCOTB_TEST_MODULES=cocotb_tests.protocol_margins
+```
+
+Defaults are ETH_PERIOD_PPM=0, ETH_JITTER_NS=5 and ETH_SEED=441.
+Set ETH_FRAME_BYTES=512 for the separate three-phase test with fixed seeds.
+Use COCOTB_TEST_FILTER=ethernet_margin to isolate Ethernet.
+
+### Other protocol examples
+
+* **UART** — The 64-clock 8N1 receiver now votes across three samples.
+  It recovered both test bytes with one inverted clock at the center of
+  every bit. Longer bursts and other UART configurations remain untested
+  by this check.
+* **I²C** — The read/write target and stretching firmware now stop
+  dequeuing after a controller NACK. A repeated START reads the remaining
+  bytes. The dynamic target still needs separate work. An attempted fix
+  required four logic tiles with the current mapper and GRID15 has three.
+  Controller clock stretching is covered. Multi-controller arbitration
+  remains unverified.
+* **Low-speed USB** — The archived single-CRC images use CRC16 alone.
+  The [dual-CRC target](GRID15_CRC_ENGINES.md#usb-at-the-chip-pins)
+  checks token CRC5 and data CRC16 in both directions. Neither version
+  filters addresses or endpoints. The OUT example classifies data PIDs
+  and cannot distinguish all token types. IN still needs a prearmed reply.
+* **SPI target** — The example exercises mode 0, MSB first. Maximum
+  asynchronous clock rate and skew tolerance remain uncharacterized.
+* **SWD** — The host example transfers raw chunks. The caller handles
+  WAIT retries, FAULT recovery and posted reads.
+* **CAN** — The held-out Window transmitter exercises an 11-bit ID,
+  zero payload, stuffing and CRC15. ACK handling, arbitration and error
+  recovery are outside that test.
+* **I3C** — The single-target SDR example exercises ENTDAA. Separate
+  firmware tests cover IBI and Hot-Join. HDR remains unverified.

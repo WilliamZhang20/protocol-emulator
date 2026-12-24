@@ -394,6 +394,10 @@ async def run_test(dut, port, interface, plan, test, delay=0):
 
         for step in test['steps']:
             line = step['line']
+            if step['op'] == 'wait':
+                await ClockCycles(dut.clk, step['cycles'])
+                check_rules(line)
+                continue
             # A packet write is one reader region: the reader tags its last
             # byte eop (mesh_soc), which ends a transmitter's packet burst.
             # Writes are armed, not awaited (the source's model: a stream
@@ -480,16 +484,20 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 async def arrived():
                     return len(peer.received) >= step['count']
                 await until(dut, clock_ns, arrived, timeout)
+                check_rules(line)
                 got = peer.received[:step['count']]
                 if got != step['expect']:
                     raise Failure(f"line {line}: {step['target']['peer']} received {fmt(got)}, expected {fmt(step['expect'])}")
                 del peer.received[:step['count']]
-                check_rules(line)
             elif step['op'] == 'entdaa' and 'peer' in step['target']:
                 peer = attached[step['target']['peer']]
                 if not hasattr(peer, 'entdaa'):
                     raise Failure(f"line {line}: {step['target']['peer']} does not support ENTDAA")
                 got = await peer.entdaa()
+                slots = 3 if getattr(peer, 'continuous', False) else 4
+                expected_acks = [True] * (slots-1) + [not getattr(peer, 'bad_assignment', False)]
+                if peer.acknowledgements[-slots:] != expected_acks:
+                    raise Failure(f"line {line}: ENTDAA expected {expected_acks}, got {peer.acknowledgements[-slots:]}, identity={peer.identity}")
                 if 'expect' in step and got != step['expect']:
                     raise Failure(f"line {line}: {step['target']['peer']}.entdaa() returned {fmt(got)}, expected "
                                   f"{fmt(step['expect'])}; identity={peer.identity}, "
@@ -531,6 +539,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         for peer in attached.values():
             if hasattr(peer, 'finish'):
                 peer.finish()
+        check_rules(test["line"])
     finally:
         for task in tasks + getattr(port, 'feeders', []):
             task.cancel()

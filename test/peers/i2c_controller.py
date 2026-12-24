@@ -20,6 +20,11 @@ read); `received` gets the address's acknowledge, then each byte read.
 Timing, in clock cycles: SCL is low for `half` and high for `half`; SDA
 changes `hold` cycles after SCL falls (so it is set up `half - hold` before
 SCL rises). A target holding SCL low stretches the low phase.
+min_ack_wait optionally requires extra clocks on every target ACK and
+rejects stretching data bits and NACKs in that test profile.
+ack_wait_units specifies one minimum per target ACK/NACK slot. A zero
+requires no wait. Each positive unit is 50 chip clocks (1 us at 50 MHz),
+so a byte list in the firmware plan can cover long timeouts.
 
 As a referee it fails the test when the target pulls SDA low while SCL is
 high in a bit the controller sends (anything but an acknowledge), when SDA
@@ -32,15 +37,21 @@ from cocotb.triggers import ClockCycles, RisingEdge
 
 
 class I2cController:
-    def __init__(self, bus, dut, name, scl, sda, half, hold=1):
+    def __init__(self, bus, dut, name, scl, sda, half, hold=1, min_ack_wait=0, ack_wait_units=None):
         if not 1 <= hold < half:
             raise ValueError("I2C controller: need 1 <= hold < half")
         self.bus, self.dut, self.name = bus, dut, name
         self.scl, self.sda, self.half, self.hold = scl, sda, half, hold
         self.queue, self.received, self.problems = [], [], []
+        self.min_ack_wait = min_ack_wait
+        self.ack_wait_units = None if ack_wait_units is None else list(ack_wait_units)
         self.sda_out, self.scl_out = 1, 1
         self.checking_ack = False
         self.acking = False
+
+    def finish(self):
+        if self.ack_wait_units:
+            self.problems.append(f"missing {len(self.ack_wait_units)} target ACK slots")
 
     def tasks(self):
         return [self._run(), self._referee()]
@@ -65,18 +76,37 @@ class I2cController:
     async def _scl_high(self):
         """Release SCL and wait until it is high (a target may stretch)."""
         self._set_scl(1)
+        waited = 0
         while not self.bus.level(self.scl):
             await RisingEdge(self.dut.clk)
+            waited += 1
+        return waited
 
-    async def _bit(self, level):
+    async def _bit(self, level, *, target_ack=False):
         """One bit from SCL low: change SDA after the hold time, then clock it.
         Returns SDA sampled in the middle of SCL high."""
         await ClockCycles(self.dut.clk, self.hold)
         self._set_sda(level)
         await ClockCycles(self.dut.clk, self.half - self.hold)
-        await self._scl_high()
+        waited = await self._scl_high()
         await ClockCycles(self.dut.clk, self.half // 2)
         sample = self.bus.level(self.sda)
+        if target_ack and self.ack_wait_units is not None:
+            self.dut._log.info("I2C ACK slot waited %d clocks, SDA=%d", waited, sample)
+            if not self.ack_wait_units:
+                self.problems.append("extra target ACK slot")
+            else:
+                minimum = self.ack_wait_units.pop(0) * 50
+                if waited < minimum or (minimum == 0 and waited):
+                    self.problems.append(f"ACK wait {waited} clocks, expected {minimum} clocks minimum"
+                                         if minimum else f"unexpected ACK wait of {waited} clocks")
+        if self.min_ack_wait:
+            if target_ack and not sample:
+                self.dut._log.info("I2C target extended ACK low by %d clocks", waited)
+                if waited < self.min_ack_wait:
+                    self.problems.append(f"ACK stretch only {waited} clocks, expected >= {self.min_ack_wait}")
+            elif waited:
+                self.problems.append(f"unexpected stretch of {waited} clocks outside a target ACK")
         await ClockCycles(self.dut.clk, self.half - self.half // 2)
         self._set_scl(0)
         return sample
@@ -120,7 +150,7 @@ class I2cController:
                     for k in range(7, -1, -1):
                         await self._bit(byte >> k & 1)
                     self.checking_ack = True
-                    ack = await self._bit(1)
+                    ack = await self._bit(1, target_ack=True)
                     self.checking_ack = False
                     self.received.append(ack)
                     if ack:
@@ -134,7 +164,7 @@ class I2cController:
         for k in range(7, -1, -1):
             await self._bit(message[0] >> k & 1)
         self.checking_ack = True
-        ack = await self._bit(1)
+        ack = await self._bit(1, target_ack=True)
         self.checking_ack = False
         self.received.append(ack)
         if ack:

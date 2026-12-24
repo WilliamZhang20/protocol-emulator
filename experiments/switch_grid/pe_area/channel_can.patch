@@ -1,0 +1,12 @@
+--- a/test/cocotb_tests/test_chip.py
++++ b/test/cocotb_tests/test_chip.py
+@@ -444,6 +444,9 @@
+     elif not os.environ.get('INCLUDE_EXPERIMENTAL_PROGRAMS'):
+         stems = [s for s in stems if Path(s).name.split('.')[0] not in EXPERIMENTAL_PROGRAMS]
+     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
++    from can_window_test import CanProbe
++    import peers
++    peers.KINDS["can_probe"] = CanProbe
+     failures = []
+     for stem in stems:
+         failures += await run_program(dut, stem, port_for(ChipPort, stem),

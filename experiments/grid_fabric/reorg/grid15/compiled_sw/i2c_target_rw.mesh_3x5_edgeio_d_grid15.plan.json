@@ -8,7 +8,7 @@
  },
  "tests": [
   {
-   "line": 94,
+   "line": 95,
    "name": "acknowledges its address and passes the data bytes written",
    "peers": [
     {
@@ -23,7 +23,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 95,
+     "line": 96,
      "name": "ctl"
     }
    ],
@@ -35,7 +35,7 @@
       17,
       34
      ],
-     "line": 96,
+     "line": 97,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -48,7 +48,7 @@
       0,
       0
      ],
-     "line": 97,
+     "line": 98,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -60,7 +60,7 @@
       17,
       34
      ],
-     "line": 98,
+     "line": 99,
      "op": "read",
      "target": {
       "stream": "data"
@@ -70,7 +70,7 @@
    "wires": []
   },
   {
-   "line": 101,
+   "line": 102,
    "name": "sends the armed bytes to a read",
    "peers": [
     {
@@ -85,7 +85,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 102,
+     "line": 103,
      "name": "ctl"
     }
    ],
@@ -97,7 +97,7 @@
       60,
       129
      ],
-     "line": 103,
+     "line": 104,
      "op": "write",
      "target": {
       "stream": "reply"
@@ -110,7 +110,7 @@
       0,
       0
      ],
-     "line": 104,
+     "line": 105,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -124,7 +124,7 @@
       60,
       129
      ],
-     "line": 105,
+     "line": 106,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -134,7 +134,7 @@
    "wires": []
   },
   {
-   "line": 108,
+   "line": 109,
    "name": "a register read: write the register number, repeated START, read",
    "peers": [
     {
@@ -149,7 +149,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 109,
+     "line": 110,
      "name": "ctl"
     }
    ],
@@ -160,7 +160,7 @@
       90,
       255
      ],
-     "line": 110,
+     "line": 111,
      "op": "write",
      "target": {
       "stream": "reply"
@@ -171,7 +171,7 @@
       144,
       7
      ],
-     "line": 111,
+     "line": 112,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -183,7 +183,7 @@
       0,
       0
      ],
-     "line": 112,
+     "line": 113,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -198,7 +198,7 @@
       90,
       255
      ],
-     "line": 113,
+     "line": 114,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -209,7 +209,7 @@
      "expect": [
       7
      ],
-     "line": 114,
+     "line": 115,
      "op": "read",
      "target": {
       "stream": "data"
@@ -220,7 +220,7 @@
       144,
       66
      ],
-     "line": 115,
+     "line": 116,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -232,7 +232,7 @@
       0,
       0
      ],
-     "line": 116,
+     "line": 117,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -243,7 +243,7 @@
      "expect": [
       66
      ],
-     "line": 117,
+     "line": 118,
      "op": "read",
      "target": {
       "stream": "data"
@@ -253,7 +253,7 @@
    "wires": []
   },
   {
-   "line": 120,
+   "line": 121,
    "name": "another address is answered neither way",
    "peers": [
     {
@@ -268,7 +268,7 @@
       }
      },
      "kind": "i2c_controller",
-     "line": 121,
+     "line": 122,
      "name": "ctl"
     }
    ],
@@ -279,7 +279,7 @@
       147,
       0
      ],
-     "line": 122,
+     "line": 123,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -290,7 +290,7 @@
      "expect": [
       1
      ],
-     "line": 123,
+     "line": 124,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -301,7 +301,7 @@
       146,
       51
      ],
-     "line": 124,
+     "line": 125,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -312,7 +312,7 @@
      "expect": [
       1
      ],
-     "line": 125,
+     "line": 126,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -323,7 +323,7 @@
       144,
       68
      ],
-     "line": 126,
+     "line": 127,
      "op": "write",
      "target": {
       "peer": "ctl"
@@ -335,7 +335,7 @@
       0,
       0
      ],
-     "line": 127,
+     "line": 128,
      "op": "read",
      "target": {
       "peer": "ctl"
@@ -346,10 +346,85 @@
      "expect": [
       68
      ],
-     "line": 128,
+     "line": 129,
      "op": "read",
      "target": {
       "stream": "data"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 132,
+   "name": "an early NACK releases SDA and preserves queued bytes across a repeated START",
+   "peers": [
+    {
+     "args": {
+      "half": 40,
+      "hold": 10,
+      "scl": {
+       "pin": 0
+      },
+      "sda": {
+       "pin": 1
+      }
+     },
+     "kind": "i2c_controller",
+     "line": 133,
+     "name": "ctl"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      165,
+      0,
+      129
+     ],
+     "line": 134,
+     "op": "write",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      145,
+      0
+     ],
+     "line": 135,
+     "op": "write",
+     "target": {
+      "peer": "ctl"
+     }
+    },
+    {
+     "bytes": [
+      145,
+      0,
+      0
+     ],
+     "line": 136,
+     "op": "write",
+     "target": {
+      "peer": "ctl"
+     }
+    },
+    {
+     "count": 5,
+     "expect": [
+      0,
+      165,
+      0,
+      0,
+      129
+     ],
+     "line": 137,
+     "op": "read",
+     "target": {
+      "peer": "ctl"
      }
     }
    ],
