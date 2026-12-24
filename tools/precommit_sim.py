@@ -33,7 +33,7 @@ DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') el
 
 
 def contract():
-    return os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_grid15')
+    return os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_grid15_dual')
 
 
 def experimental():

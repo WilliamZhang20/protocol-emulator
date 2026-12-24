@@ -28,6 +28,10 @@ ROOT = Path(__file__).resolve().parents[2]
 COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled_sw'))
 
 
+CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
+DUAL = CONTRACT == 'mesh_3x5_edgeio_d_grid15_dual'
+
+
 def pe_held_cells():
     """The chip's PE-held cells: {cell: first register} for each shifter
     (tile word w is register w + 1) and CRC (register w), whose registers
@@ -40,10 +44,17 @@ def pe_held_cells():
     assert body, 'src/mesh.v: no kind() function'
     out = {}
     for cells, name in re.findall(r'^\s*([\d,\s]+):\s*kind = (\w+);', body.group(0), re.M):
+        if name == 'SLOT6_KIND':
+            name = 'SHIFTER' if DUAL else 'CRC'
         first = {'SHIFTER': 1, 'CRC': 0}.get(name)
         if first is not None:
             for c in cells.split(','):
                 out[int(c)] = first
+    if DUAL:
+        assert out == {6: 1, 7: 1, 9: 1, 10: 1, 13: 1}, out
+        assert 'crc_pe shared_crc(' in src and 'param_cell == 15' in src
+        out[15] = 0
+        return out
     assert out.get(6) == 0 and 3 <= sum(v == 1 for v in out.values()) <= 4 and \
         len(out) == 1 + sum(v == 1 for v in out.values()), \
         f'unexpected PE-held cells {out}'
@@ -51,8 +62,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
-PAIRED_LUTS = '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
+PAIRED_LUTS = DUAL and '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
 LOAD_FORMAT = 'spatial.load.v1'
 REGENERATE = ('python3 <compiler>/backend/hardware/load_sequence.py STEM '
               '(STEM.hex + STEM.mesh.json -> STEM.load.json)')
@@ -104,9 +114,14 @@ def load_sequence(stem, vector, interface):
         if [st['addr'] for st in group] != [CTL + 0x18 + k for k in range(4)]:
             raise Failure(f'{where}: a parameter write is not CTL 0x18-0x1B in order')
         params.append((group[0]['value'], group[1]['value'], group[2]['value'] | group[3]['value'] << 8))
-    held = sorted((cell, first + w, vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
-                  for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 6)
-                  if vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
+    held = []
+    for cell, first in PE_HELD.items():
+        base = 6 * 512 + 240 if cell == 15 else cell * 512 + 368
+        for w in range(8 if first == 0 else 7 if DUAL else 6):
+            value = vector >> (base + 16 * w) & 0xffff
+            if value:
+                held.append((cell, (first + w) % 7 if first else w, value))
+    held.sort()
     if sorted(params) != held:
         raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
     if seq['run'] != [{'op': 'write', 'addr': CTL, 'value': mode | 0x01, 'what': 'run'}]:

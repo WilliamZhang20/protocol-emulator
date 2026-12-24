@@ -1,0 +1,450 @@
+{
+ "clock_hz": 40000000,
+ "contract": "mesh_3x5_edgeio_d_grid15_dual",
+ "dma_buffers": {
+  "reader": {
+   "base": 0,
+   "bytes": 1024
+  }
+ },
+ "fabric": {
+  "aux_crc_bits": 32,
+  "bytes_per_bank": 1024,
+  "horizontal_lanes": 3,
+  "sram_banks": 2,
+  "switches": 15,
+  "vertical_lanes": 4
+ },
+ "functions": {
+  "transmit": {
+   "args": {},
+   "steps": [
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 16
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 34
+    },
+    {
+     "flag": 10,
+     "op": "wait",
+     "signal": "_logic0.q2"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 32
+    },
+    {
+     "flag": 15,
+     "op": "wait",
+     "signal": "pulse.fall"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 34
+    },
+    {
+     "flag": 10,
+     "op": "wait",
+     "signal": "_logic0.q2"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 32
+    },
+    {
+     "flag": 15,
+     "op": "wait",
+     "signal": "pulse.fall"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "event": "begin_frame",
+     "index": 0,
+     "op": "fire"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 17
+    },
+    {
+     "bytes": [
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      85,
+      213,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      2,
+      18,
+      52,
+      86,
+      120,
+      154,
+      8,
+      0,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+     ],
+     "op": "send"
+    },
+    {
+     "flag": 32,
+     "op": "wait",
+     "signal": "tail.tick"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 16
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cadence.tick"
+    },
+    {
+     "op": "clear"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 34
+    },
+    {
+     "flag": 10,
+     "op": "wait",
+     "signal": "_logic0.q2"
+    },
+    {
+     "addr": 0,
+     "cell": 2,
+     "op": "param",
+     "reg": "flags",
+     "tile": "_logic0",
+     "value": 32
+    },
+    {
+     "flag": 15,
+     "op": "wait",
+     "signal": "pulse.fall"
+    }
+   ]
+  }
+ },
+ "logic_format": "lut30-paired-v2",
+ "params": {
+  "ACTOR": 2,
+  "CFG_BITS": 8848,
+  "COLS": 5,
+  "CTX4": "15'd0",
+  "KINDS": "30'd422094165",
+  "LOGIC": "15'd7",
+  "ROWS": 3,
+  "WORD_PORT": 6
+ },
+ "streams": {}
+}

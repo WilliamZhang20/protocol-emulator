@@ -10,21 +10,21 @@ EDGE, SERVICE = 115, 122
 INTERIOR = (152, 124, 1572, 620)
 
 
-def measure(groups):
+def measure(groups, interior=INTERIOR):
     if not all(groups.get(k) for k in (*SUPPORT, 123, 124)):
         raise ValueError('expected the dual CRC mesh audit with eight support zones')
     cells = [cell for k in SUPPORT for cell in groups[k]]
     # Sample equal-size windows so spreading a large cluster across a boundary
     # cannot make it disappear from a single fixed-bin heatmap.
-    left, bottom, right, top = INTERIOR
+    left, bottom, right, top = interior
     peak = 0
     for x in range(left, right - 199, 10):
         strip = [r for r in cells if r[0] < x + 200 and r[0] + r[2] > x]
         for y in range(bottom, top - 199, 10):
             hits = (r for r in strip if r[1] < y + 200 and r[1] + r[3] > y)
             peak = max(peak, inside(hits, (x, y, x+200, y+200)))
-    return (inside(cells, INTERIOR), inside(groups[SERVICE], INTERIOR),
-            inside(groups[EDGE], INTERIOR), peak, stats(groups)[3])
+    return (inside(cells, interior), inside(groups[SERVICE], interior),
+            inside(groups[EDGE], interior), peak, stats(groups)[3])
 
 
 def render(rows, out):
@@ -49,7 +49,7 @@ def render(rows, out):
     label(445, 103, 'Edge I/O', 23, '186bb0')
     label(645, 103, 'Other support', 23, '793e9c')
     label(1000, 103, 'Dashed box = measured interior', 22)
-    for j, (name, g, values) in enumerate(rows):
+    for j, (name, g, values, interior) in enumerate(rows):
         y = 173 + j*690
         label(45, y-15, name, 25)
         label(720, y-15, f'Interior   {values[0]:,.0f} µm²       Peak 200 × 200 µm   {values[3]:,.0f} µm²', 22)
@@ -70,7 +70,7 @@ def render(rows, out):
         for x in (2.88, 1574.4):
             ctx.rectangle(x, 81, 146.88, 336.46)
         ctx.fill()
-        x0, y0, x1, y1 = INTERIOR
+        x0, y0, x1, y1 = interior
         ctx.rectangle(x0, y0, x1-x0, y1-y0)
         ctx.set_line_width(2)
         ctx.set_dash([9, 7])
@@ -86,7 +86,11 @@ if __name__ == '__main__':
     parser.add_argument('lef', type=Path)
     parser.add_argument('placements', nargs='+', help='label=physical.def')
     parser.add_argument('--png', type=Path)
+    parser.add_argument('--top-support', action='append', default=[], metavar='LABEL',
+                        help='move the 496 um fabric measurement window down for this label')
     args = parser.parse_args()
+    if set(args.top_support) - {pair.split('=', 1)[0] for pair in args.placements}:
+        parser.error('unknown top-support placement label')
     labels = read_labels(args.members)
     masters = read_masters(args.lef)
     rows = []
@@ -94,8 +98,9 @@ if __name__ == '__main__':
     for pair in args.placements:
         name, path = pair.split('=', 1)
         groups = read_def(Path(path), labels, masters)
-        values = measure(groups)
+        interior = (152, 4, 1572, 500) if name in args.top_support else INTERIOR
+        values = measure(groups, interior)
         print(name, *map(round, values))
-        rows.append((name, groups, values))
+        rows.append((name, groups, values, interior))
     if args.png:
         render(rows, args.png)

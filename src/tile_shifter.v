@@ -17,7 +17,7 @@
 //   - CRC link to the CRC cell beside it (crc_tail, crc_ok in; absorb, bit,
 //     emit out), selected by the mesh.
 // =============================================================================
-module tile_shifter (
+module tile_shifter #(parameter BYTE_ONLY = 0) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        run,
@@ -91,7 +91,7 @@ module tile_shifter (
 
   wire        word, stop, out, active, pulls;
   wire [15:0] rx_data, status;
-  shifter_pe #(.TILE_LINES(1)) core(
+  shifter_pe #(.TILE_LINES(1), .BYTE_ONLY(BYTE_ONLY)) core(
     .clk(clk), .rst_n(rst_n), .enable(run),
     .cfg_we(loaded && param_here), .cfg_addr(param_addr), .cfg_data(param_data),
     .cfg_bank(2'b11), .ctx_next(1'b0),

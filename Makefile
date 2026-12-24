@@ -26,6 +26,7 @@ RTL_SOURCES := \
 	src/io_pe.v \
 	src/timer_pe.v \
 	src/shifter_pe.v \
+	src/crc_aux.v \
 	src/crc_pe.v \
 	src/logic_pe.v \
 	src/word_network.v \

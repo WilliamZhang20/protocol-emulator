@@ -29,6 +29,9 @@ UPPER = {
 }
 
 
+TOP_INSETS = {"upper": 150, "upper_deep": 205}
+
+
 def guide_support(zones, profile):
     if profile == 'original':
         return
@@ -36,6 +39,11 @@ def guide_support(zones, profile):
     by_name['service']['anchor'] = 'seq'
     if profile == 'bottom':
         return
+    if profile in TOP_INSETS:
+        for key in ('mem0', 'mem1', 'dma1', 'dma2', 'service'):
+            box = by_name[key]['box']
+            box[1], box[3] = 500, 620
+        profile = 'near'
     for key, (left, right) in zip(('edge', 'host', 'store'), UPPER[profile]):
         by_name[key]['box'] = [left, 620, right, 707]
 
@@ -45,6 +53,10 @@ def placement(config, name, support='original'):
     config = guide(config)
     zones = json.loads(config['MESH_SEED_ZONES'])
     guide_support(zones, support)
+    if support in TOP_INSETS:
+        inset = json.loads(config['MESH_SEED_PE_INSET'])
+        inset['top'] = TOP_INSETS[support]
+        config['MESH_SEED_PE_INSET'] = json.dumps(inset)
     zones[-1]['box'] = boxes[0]
     if len(boxes) == 2:
         if 'dir::crc_aux.v' not in config['VERILOG_FILES']:
@@ -59,7 +71,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('config', type=Path)
     parser.add_argument('site', choices=SITES)
-    parser.add_argument('--support', choices=['original', 'bottom', *UPPER],
+    parser.add_argument('--support', choices=['original', 'bottom', *UPPER, *TOP_INSETS],
                         default='original', help='temporary support register guides')
     parser.add_argument('--timing-repair', action='store_true',
                         help='use the dual CRC post-CTS and global-route repair margins')

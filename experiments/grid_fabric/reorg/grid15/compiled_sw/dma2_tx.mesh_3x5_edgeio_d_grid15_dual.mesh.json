@@ -1,0 +1,49 @@
+{
+ "clock_hz": 50000000,
+ "contract": "mesh_3x5_edgeio_d_grid15_dual",
+ "dma_buffers": {
+  "reader": {
+   "base": 0,
+   "bytes": 512
+  },
+  "reader2": {
+   "base": 512,
+   "bytes": 512
+  },
+  "writer": {
+   "base": 1024,
+   "bytes": 1024
+  }
+ },
+ "fabric": {
+  "aux_crc_bits": 32,
+  "bytes_per_bank": 1024,
+  "horizontal_lanes": 3,
+  "sram_banks": 2,
+  "switches": 15,
+  "vertical_lanes": 4
+ },
+ "logic_format": "lut30-paired-v2",
+ "params": {
+  "ACTOR": 2,
+  "CFG_BITS": 8848,
+  "COLS": 5,
+  "CTX4": "15'd0",
+  "KINDS": "30'd422094165",
+  "LOGIC": "15'd7",
+  "ROWS": 3,
+  "STREAMS2": 1,
+  "WORD_PORT": 6
+ },
+ "streams": {
+  "recv": {
+   "port": "writer"
+  },
+  "send0": {
+   "port": "reader"
+  },
+  "send1": {
+   "port": "reader2"
+  }
+ }
+}

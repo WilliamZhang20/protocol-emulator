@@ -1,0 +1,402 @@
+{
+ "calls": null,
+ "clock_hz": 50000000,
+ "invariants": [],
+ "pins": {
+  "dm": 0,
+  "dp": 1
+ },
+ "tests": [
+  {
+   "line": 110,
+   "name": "acknowledges a good data packet on its own",
+   "peers": [
+    {
+     "args": {
+      "bit": 33,
+      "dm": {
+       "pin": 0
+      },
+      "dp": {
+       "pin": 1
+      },
+      "timeout": 18
+     },
+     "kind": "usb_host",
+     "line": 111,
+     "name": "host"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      128,
+      210
+     ],
+     "line": 112,
+     "op": "write_packet",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      225,
+      5,
+      1
+     ],
+     "line": 113,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      195,
+      1,
+      2,
+      3
+     ],
+     "line": 114,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "count": 1,
+     "expect": [
+      210
+     ],
+     "line": 115,
+     "op": "read",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       225,
+       133,
+       96
+      ],
+      "error": false
+     },
+     "line": 116,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       195,
+       1,
+       2,
+       3,
+       158,
+       158
+      ],
+      "error": false
+     },
+     "line": 117,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 120,
+   "name": "answers with whatever the firmware armed",
+   "peers": [
+    {
+     "args": {
+      "bit": 33,
+      "dm": {
+       "pin": 0
+      },
+      "dp": {
+       "pin": 1
+      },
+      "timeout": 18
+     },
+     "kind": "usb_host",
+     "line": 121,
+     "name": "host"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      128,
+      90
+     ],
+     "line": 122,
+     "op": "write_packet",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      225,
+      5,
+      1
+     ],
+     "line": 123,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      195,
+      7
+     ],
+     "line": 124,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "count": 1,
+     "expect": [
+      90
+     ],
+     "line": 125,
+     "op": "read",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      128,
+      210
+     ],
+     "line": 126,
+     "op": "write_packet",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      225,
+      5,
+      1
+     ],
+     "line": 127,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      195,
+      8
+     ],
+     "line": 128,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "count": 1,
+     "expect": [
+      210
+     ],
+     "line": 129,
+     "op": "read",
+     "target": {
+      "peer": "host"
+     }
+    }
+   ],
+   "wires": []
+  },
+  {
+   "line": 132,
+   "name": "answers only data packets: every packet on the bus, the answer included",
+   "peers": [
+    {
+     "args": {
+      "bit": 33,
+      "dm": {
+       "pin": 0
+      },
+      "dp": {
+       "pin": 1
+      },
+      "timeout": 18
+     },
+     "kind": "usb_host",
+     "line": 133,
+     "name": "host"
+    }
+   ],
+   "step_timeout_cycles": null,
+   "steps": [
+    {
+     "bytes": [
+      128,
+      210
+     ],
+     "line": 134,
+     "op": "write_packet",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      225,
+      5,
+      1
+     ],
+     "line": 135,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      210
+     ],
+     "line": 136,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      225,
+      5,
+      1
+     ],
+     "line": 137,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      195,
+      66
+     ],
+     "line": 138,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       225,
+       133,
+       96
+      ],
+      "error": false
+     },
+     "line": 139,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       210
+      ],
+      "error": false
+     },
+     "line": 140,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       225,
+       133,
+       96
+      ],
+      "error": false
+     },
+     "line": 141,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       195,
+       66,
+       192,
+       142
+      ],
+      "error": false
+     },
+     "line": 142,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    },
+    {
+     "count": 1,
+     "expect": [
+      210
+     ],
+     "line": 143,
+     "op": "read",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "expect": {
+      "data": [
+       128,
+       210
+      ],
+      "error": false
+     },
+     "line": 144,
+     "op": "read_packet",
+     "target": {
+      "stream": "packets"
+     }
+    }
+   ],
+   "wires": []
+  }
+ ]
+}

@@ -170,6 +170,21 @@ def main() -> None:
     # The placement plugin assigns each net to the first matching zone.
     # Both DMA datapaths must take precedence over the shared service zone.
     zones = json.loads(config["MESH_SEED_ZONES"])
+    require({"GRID15", "LUT_CASCADE"} <= set(config["VERILOG_DEFINES"]),
+            "GDS requires the paired dual-CRC grid")
+    by_name = {z["name"]: z for z in zones}
+    require(config["MESH_SEED_PLACEMENT"] and config["MESH_SEED_AREA_SLOTS"]
+            and config["MESH_REGIONS"] and config["MESH_REGION_GUIDANCE"]
+            and json.loads(config["MESH_SEED_PE_INSET"])["top"] == 205,
+            "expected upper_deep seed placement")
+    for name in ("mem0", "mem1", "dma1", "dma2", "service"):
+        zone = by_name[name]
+        require(zone["box"][1::2] == [500, 620], f"{name} must be above the grid")
+        require(zone["anchor"] == ("none" if name.startswith("mem") else "seq"),
+                f"unexpected {name} anchor policy")
+    for name, box in (("crc_strip", [4, 426, 148, 704]), ("aux_crc", [1576, 426, 1720, 704])):
+        require(by_name[name]["box"] == box and by_name[name]["anchor"] == "seq",
+                f"expected {name} register guide above SRAM")
     for channel, suffix in (("dma1", ""), ("dma2", "2")):
         for unit in ("reader", "writer"):
             for signal in ("fifo.data", "remaining"):

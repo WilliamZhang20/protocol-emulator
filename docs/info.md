@@ -16,21 +16,20 @@ processing elements (PEs) in a 3 x 5 grid:
 
 | | col 0 | col 1 | col 2 | col 3 | col 4 |
 |---|---|---|---|---|---|
-| row 0 | shifter | logic | io | logic | timer |
-| row 1 | shifter | CRC | shifter | timer | io |
-| row 2 | timer | timer | logic | timer | timer |
+| row 0 | logic | logic | timer | timer | shifter |
+| row 1 | timer | logic | timer | shifter | shifter |
+| row 2 | shifter | shifter | timer | timer | timer |
 
-- **io**: watches the pins (levels and edges) and drives the pads.
-- **timer**: bit timing, timeouts and counting (also a counter).
-- **shifter**: frames, sends and receives words, with bit stuffing, NRZI,
-  Manchester and parity.
-- **CRC**: any CRC up to 32 bits, linked to the shifter beside it.
-- **logic**: eight 4-input LUTs with registers, or a small state machine.
+Each PE has a programmable switch. Three edge I/O blocks monitor and
+drive the pins. Timers provide bit timing, timeouts and counting. Shifters
+support framing, bit stuffing, NRZI, Manchester and parity. Each logic
+PE has eight four-input LUTs with registers and can implement a small
+state machine.
 
-PEs are wired together through eight overlapping 2 x 2 switch windows. A
-16-bit word network connects the shifters to two 1 KB SRAM banks through
-stream engines, with optional escape, compare, gate, split and interleave
-stages on the way.
+Two independent programmable CRC engines connect to the fabric through
+routing tracks. The main engine also supports additive checksums and
+predicted transmit tails. Two DMA channels move data between shifters and
+two 1 KiB SRAM banks. Use images for `mesh_3x5_edgeio_d_grid15_dual`.
 
 A program (written in the protocol-emulator-compiler's language) is a
 configuration of these PEs and wires. The host loads it, releases the

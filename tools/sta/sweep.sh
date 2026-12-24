@@ -8,7 +8,7 @@ set -euo pipefail
 RUN=$(realpath "$1"); OUT=$(realpath -m "$2"); CONTRACT=$3; shift 3
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/compiled}
-case $CONTRACT in *_grid15) COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/grid15/compiled_sw} ;; *_sw) COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/compiled_sw} ;; esac
+case $CONTRACT in *_grid15|*_grid15_dual) COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/grid15/compiled_sw} ;; *_sw) COMPILED=${COMPILED_DIR:-$REPO/experiments/grid_fabric/reorg/compiled_sw} ;; esac
 # A configured program's routes are timed whole: keep the switch chains
 # (mesh_chip.sdc cuts them for unconfigured signoff only).
 export STA_SWITCH_CHAINS=full

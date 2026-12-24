@@ -50,7 +50,11 @@ def main(yosys):
     script = (cells +
               f'read_verilog -lib {SRC}/RM_IHPSG13_1P_1024x8_c2_bm_bist.v; '
               f'read_verilog -sv -D__librelane__ -DGRID15 -DLUT_CASCADE {files}; '
-              'hierarchy -check -top tt_um_protocol_emulator; proc; flatten; opt_clean; check')
+              'hierarchy -check -top tt_um_protocol_emulator; '
+              'select -assert-count 5 t:*tile_shifter*; '
+              'select -assert-count 1 t:crc_pe; select -assert-count 1 t:*crc_aux*; '
+              'select -assert-count 0 t:tile_crc; '
+              'proc; flatten; opt_clean; check')
     with tempfile.TemporaryDirectory() as tmp:
         log = Path(tmp) / 'check.log'
         subprocess.run([yosys, '-q', '-l', str(log), '-p', script], check=True,

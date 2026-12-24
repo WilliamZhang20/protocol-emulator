@@ -1,30 +1,24 @@
 # GRID15 interconnect
 
-Build with `GRID15` and `LUT_CASCADE` together for the cascade tiles.
-The default GDS build uses GRID15 with two 1 KiB edge SRAMs. The
-two formats share logical PE IDs, host addresses and the 8,848-bit vector
-length. Their routing fields are incompatible. Select the image contract
-`mesh_3x5_edgeio_d_grid15` for this build.
-
-The compiler now produces `mesh_3x5_edgeio_d_grid15_dual` exclusively.
-Use [the dual-CRC runner](GRID15_CRC_ENGINES.md#usb-at-the-chip-pins)
-for new programs. The checked-in single-CRC images below belong to the
-existing GDS build. Loading images across these contracts is unsafe.
+The default GDS and pin builds use `GRID15` and `LUT_CASCADE` together.
+Use only `mesh_3x5_edgeio_d_grid15_dual` images. The earlier single-CRC
+format is incompatible despite having the same 8,848-bit length.
 
 ## Physical positions
 
-Each tile owns its southeast switch. Coordinates increase right and down.
-Numbers below are host IDs. The CRC link still joins cells 6 and 7.
+Logical cell IDs in switch order, starting at the top left.
 
 ```
  L0    L1    T5    T4    H10
  T8    L2    T3    H9    H13
- C6    H7    T12   T11   T14
+ H6    H7    T12   T11   T14
 ```
 
-L is logic, T is timer, H is shifter and C is CRC. The placement script
-derives switch anchors from tile bounds and ignores the old eight
-junction coordinates. This is an initial placement, not a hard fence.
+L is logic, T is timer and H is shifter. H7 supports 16-bit words.
+The other four shifters support up to eight bits. The default
+[upper_deep placement](GRID15_CRC_ENGINES.md#moving-stream-control-above-the-fabric)
+seeds memory and stream control above the fabric and guides CRC registers
+above the two SRAMs. Guides are released after global placement.
 
 ## Selectors
 
@@ -51,10 +45,7 @@ wins a duplicate assignment. The primary stream retains word operations
 and tags. The second stream carries bytes. The image builder can move
 one polled RX stream to a free second writer, provided the primary writer
 is in use and dynamic compare is disabled. Hosts must honor the emitted
-stream metadata and split RX memory between the writers. Use
-`python3 tools/grid15_images.py --host-rx` for the original polling policy.
-Dedicated event, stream and CRC paths preserve cycle timing and do not
-consume bit tracks.
+stream metadata and split RX memory between the writers.
 
 ## Stream control
 
@@ -64,13 +55,12 @@ these on its three eastbound inputs. Its own PE reads them directly with
 sink codes 6, 7 and 8. Other PEs can read them through ordinary tracks.
 CRC serial output can be used at the same time as reader availability.
 
-Slot 6 keeps the original host-visible aliases for old images, pads,
-capture and sticky flags. Local 0 is CRC OK, local 1 selects availability
-or serial output (byte 443 bit 2), and locals 2 and 3 are match and
-mismatch. The gate reads the slot's source list using byte 411 bits 1–5.
-The older six-bit format uses byte 411 bits 6–7 and byte 412 bits 0–3.
-Only the word port stores these fields. The CRC tile owns five inputs,
-two results and the serial link to the adjacent shifter.
+Slot 6 publishes H6 locals. The independent word gate reads its source
+list through byte 392 bits 0–4. The main CRC samples switch 7 and four
+northbound tracks from switch 11. The auxiliary CRC samples switch 3.
+Both inject onto programmable tracks, which can also carry shifter
+events. A CRC route consumes track capacity. Each shifter independently
+selects return signals from incoming tracks.
 
 ## Local checks
 
@@ -78,18 +68,20 @@ Run from the RTL root with the sibling compiler checkout available.
 
 ```sh
 export PATH="$PWD/.venv/bin:$PWD/.tools/oss-cad-suite/bin:$PATH"
-make -C test grid15-images
+python3 tools/grid15_images.py --output build/grid15/current
 # Compare regenerated cascade images with the checked-in default programs.
-diff -r build/grid15/current/cascade experiments/grid_fabric/reorg/grid15
+diff -r build/grid15/current experiments/grid_fabric/reorg/grid15
 python3 test/check_grid15.py
 make -C test SIM=verilator GRID15=1 LUT_CASCADE=1
 make -C test SIM=verilator GRID15=1 LUT_CASCADE=1 \
-  CHIP_COMPILED="$PWD/build/grid15/current/cascade/compiled_nibble_sw" \
+  CHIP_COMPILED="$PWD/build/grid15/current/compiled_nibble_sw" \
   COCOTB_TEST_FILTER=chip_compiled_programs
 ```
 
-The builder regenerates cascade images from the current non-cascade
-programs. Generate the timing cases with `python3 -m fabric_graph.exhaustive OUT.json --grid15` in the sibling compiler checkout. Use the result as `tools/sta/edges_grid15.json`.
+The builder compiles the source examples, study workloads and frozen
+combination seeds with the native CLI. Set `SPATIAL_FRONTEND` to override
+the executable. Regenerate the base routing and CRC input timing rounds
+with `python3 tools/sta/grid15_cases.py`.
 
 ## Protocol coverage and caveats
 

@@ -1,0 +1,108 @@
+{
+ "clock_hz": 50000000,
+ "contract": "mesh_3x5_edgeio_d_grid15_dual",
+ "dma_buffers": {
+  "reader": {
+   "base": 0,
+   "bytes": 1024
+  },
+  "writer": {
+   "base": 1024,
+   "bytes": 512
+  },
+  "writer2": {
+   "base": 1536,
+   "bytes": 512
+  }
+ },
+ "fabric": {
+  "aux_crc_bits": 32,
+  "bytes_per_bank": 1024,
+  "horizontal_lanes": 3,
+  "sram_banks": 2,
+  "switches": 15,
+  "vertical_lanes": 4
+ },
+ "functions": {
+  "transfer": {
+   "args": {
+    "data": "reader"
+   },
+   "returns": "writer",
+   "steps": [
+    {
+     "op": "clear"
+    },
+    {
+     "arg": "data",
+     "op": "send"
+    },
+    {
+     "addr": 0,
+     "cell": 3,
+     "op": "param",
+     "reg": "limit",
+     "tile": "sent",
+     "value": {
+      "a": {
+       "len": "data"
+      },
+      "b": 1,
+      "op": "-"
+     }
+    },
+    {
+     "event": "begin",
+     "index": 0,
+     "op": "fire"
+    },
+    {
+     "count": {
+      "len": "data"
+     },
+     "op": "wait_bytes"
+    },
+    {
+     "event": "finish",
+     "index": 1,
+     "op": "fire"
+    },
+    {
+     "flag": 20,
+     "op": "wait",
+     "signal": "cs_off.tick"
+    },
+    {
+     "flag": 16,
+     "op": "wait",
+     "signal": "gap.tick"
+    },
+    {
+     "op": "reply"
+    }
+   ]
+  }
+ },
+ "logic_format": "lut30-paired-v2",
+ "narrow": true,
+ "params": {
+  "ACTOR": 2,
+  "CFG_BITS": 8848,
+  "COLS": 5,
+  "CTX4": "15'd0",
+  "KINDS": "30'd422094165",
+  "LOGIC": "15'd7",
+  "ROWS": 3,
+  "STREAMS2": 1,
+  "WORD_PORT": 6
+ },
+ "streams": {
+  "u1_recv": {
+   "port": "writer2"
+  },
+  "u2_recv": {
+   "cell": 13,
+   "port": "host"
+  }
+ }
+}

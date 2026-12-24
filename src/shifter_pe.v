@@ -119,7 +119,7 @@
 // the word was pulled with the eop tag) is the last one; parity covers
 // that word only.
 // =============================================================================
-module shifter_pe #(parameter TILE_LINES = 0) (
+module shifter_pe #(parameter TILE_LINES = 0, parameter BYTE_ONLY = 0) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        enable,
@@ -360,7 +360,7 @@ module shifter_pe #(parameter TILE_LINES = 0) (
   wire [13:0] coder2_write = TILE_LINES ? {cfg_data[13:5],
       3'b0, level_sel(cfg_data[4:0])} : cfg_data[13:0];
   config_bank #(.WIDTH(16)) frame_r (.clk(clk), .rst_n(rst_n),
-      .we(cfg_we && cfg_addr == 3'd1), .write_bank(cfg_bank), .data(cfg_data),
+      .we(cfg_we && cfg_addr == 3'd1), .write_bank(cfg_bank), .data(BYTE_ONLY ? (cfg_data & 16'hfff7) : cfg_data),
       .ctx_next(ctx_next), .value(frame), .next(frame_next));
   config_bank #(.WIDTH(13)) step_r (.clk(clk), .rst_n(rst_n),
       .we(cfg_we && cfg_addr == 3'd2), .write_bank(cfg_bank), .data(step_write),

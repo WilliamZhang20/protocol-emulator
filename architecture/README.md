@@ -5,8 +5,8 @@ All five PE families in the switch grid use PEak with a Python model and a Magma
 | Family | Instances | PEak calculation | Additional implementation |
 |---|---|---|---|
 | [Timer](timer/README.md) | 3, 4, 5, 8, 11, 12, 14 | Event decoder | Python transition and CIRCT registers |
-| [Shifter](shifter/README.md) | 7, 9, 10, 13 | Serial bit positions | Register generator and sequential Verilog template |
-| [CRC](crc/README.md) | 6 | Serial checksum, CRC and lookahead | Register generator and control template |
+| [Shifter](shifter/README.md) | 6, 7, 9, 10, 13 | Serial bit positions | Register generator and sequential Verilog template |
+| [CRC](crc/README.md) | Switch 7 (main), 3 (auxiliary) | Serial checksum, CRC and lookahead | Register generator and control template for main, separate RTL for auxiliary |
 | [Logic](logic/datapath.py) | 0, 1, 2 | LUT30 pin muxes, truth table and enable | Host flags, cascade selection and registers in the template |
 | [Edge I/O](io/datapath.py) | Three edge units | Event selection, transition and qualifier | Synchronizers and output registers in the template |
 

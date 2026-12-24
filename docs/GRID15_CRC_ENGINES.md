@@ -97,8 +97,8 @@ profile.
 The compiler's default `grid15-dual` target uses the five-shifter cb-byte
 mesh with two 32-bit engines. Its `mesh_3x5_edgeio_d_grid15_dual` images
 are incompatible with ordinary GRID15 even though both have 8,848 bits.
-The default ASIC build still has one CRC. These tests exercise generated
-RTL in Verilator and do not establish physical timing closure.
+The default ASIC and pin runner share the same dual-CRC RTL. Pin tests
+do not establish physical timing closure.
 
 The fixed endpoint is address 5, endpoint 1. Over exactly 24 destuffed
 bits after SYNC, a width-24 CRC with polynomial 1 and all-ones seed
@@ -130,12 +130,15 @@ experiments/switch_grid/pe_area/usb_crc_pins.sh ../protocol-emulator-compiler
 SPATIAL_FORCE_SPLIT=1 experiments/switch_grid/pe_area/usb_crc_pins.sh ../protocol-emulator-compiler
 ```
 
-The runner generates the dual mesh, builds both USB examples and checks
+The runner copies the production mesh, builds both USB examples and checks
 the normal and damaged transactions in a temporary directory. It uses
 the current compiler directly. The older channel compiler patch is
 only for reproducing the original single-engine study.
 
-## Reproduction
+## Historical placement experiments
+
+The following recipes refer to the experimental source tree before promotion.
+Use the checked-in production sources for the default build.
 
 Starting from the cb-byte mixed directory, use a private copy of the chip
 sources, with mesh.v, tile_shifter.v and shifter_pe.v from that directory.
@@ -218,6 +221,40 @@ python3 "$study/crc_sites.py" "$BASE" sides --support near > "$PRIVATE/src/near.
 python3 "$study/support_report.py" "$MEMBERS" "$LEF" \
   "Original=$ORIGINAL_DEF" "Bottom=$BOTTOM_DEF" "Near=$NEAR_DEF" \
   --png support.png
+```
+
+## Moving stream control above the fabric
+
+The default is `upper_deep` with side CRC guides. Both SRAMs use MX (FS in DEF). Their signal pins at local y = 0 face
+up at y ≈ 417 µm. The bank-local cells already cluster near the pins.
+The upper variants move the memory, DMA and service seed boxes to
+y = 500–620 µm below the existing near I/O strip. The service and DMA
+guides hold registers during global placement. Bank cells remain free.
+The PE and switch seeds use 150 or 205 µm of top inset with area-sized
+rows. The CRC guides and SRAM macros stay fixed.
+
+Compare equal 1,420 × 496 µm fabric windows starting at x = 152 µm.
+The bottom-control window starts at y = 124 µm and the upper-control
+windows at y = 4 µm. PE and switch percentages measure the share of
+each group's area within its window. All three runs had zero global
+overflow and 19/22 PE neighbor pairs in order. Each is a single run
+before timing repair, using the same timing check as the guide sweep.
+
+| Guide | Interior support (µm²) | Peak (µm²) | PE | Switch | Wire (m) | Setup (ns) | Hold (ns) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| near (bottom) | 22,197 | 6,158 | 78.4% | 71.6% | 3.612 | +1.227 | −0.087 |
+| upper | 7,756 | 3,081 | 83.8% | 95.4% | 3.623 | +0.984 | −0.072 |
+| upper_deep | 7,278 | 2,585 | 83.4% | 95.6% | 3.657 | +0.945 | −0.057 |
+
+![Bottom and upper control placements](GRID15_TOP_SUPPORT.png)
+
+Generate the two added configs with `--support upper` and
+`--support upper_deep`. Run the same placement and global route flow.
+
+```sh
+python3 "$study/support_report.py" "$MEMBERS" "$LEF" \
+  "Bottom=$NEAR_DEF" "Upper=$UPPER_DEF" "Deep=$UPPER_DEEP_DEF" \
+  --top-support Upper --top-support Deep --png top-support.png
 ```
 
 ## Timing the near layout with the program loaded

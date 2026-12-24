@@ -10,7 +10,7 @@ from peak_build import generate
 # Host address, name, active width, write expression. Data (0) and the
 # host queue (7) have separate update rules and are outside these banks.
 BANKS = (
-    (1, 'frame', 16, 'cfg_data'),
+    (1, 'frame', 16, "BYTE_ONLY ? (cfg_data & 16'hfff7) : cfg_data"),
     (2, 'step', 13, 'step_write'),
     (3, 'io', 14, 'io_write'),
     (4, 'burst', 14, 'burst_write'),

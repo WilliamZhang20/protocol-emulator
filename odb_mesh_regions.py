@@ -109,7 +109,7 @@ def fixed(inst):
 @click.option("--seed-pe-inset", default="{}",
               help="with --seed: JSON {bottom: um, left0: um}: PE slots leave a band of this height at the "
                    "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um. "
-                   "GRID15 uniform rows accept columns [[left,right],...] and a top inset in um.")
+                   "GRID15 accepts a top inset in um and uniform rows accept columns [[left,right],...].")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--word-port-cell", default=6, type=int,
               help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
@@ -329,7 +329,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             raise click.BadParameter("provide one junction per interior switch in row-major order")
         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band
         left0 = inset.get("left0", 0.0)
-        sw, sh = (cx1 - px0) / cols, (cy1 - py0) / rows
+        sw = (cx1 - px0) / cols
         pos = {}
         # Slot boxes: uniform, or sized by area (a minimum share keeps
         # near-empty cells from vanishing).
@@ -344,13 +344,14 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 if not last <= left < right <= cx1:
                     raise click.BadParameter("invalid GRID15 column bounds")
                 last = right
-            sh = (cy1 - inset.get("top", 0) - py0) / rows
-            if sh <= 0:
-                raise click.BadParameter("empty GRID15 row")
-        y_top = cy1 - inset.get("top", 0) if columns is not None else cy1
+        y_top = cy1 - inset.get("top", 0)
+        available = y_top - py0
+        if available <= 0 or y_top > cy1:
+            raise click.BadParameter("invalid vertical mesh inset")
+        sh = available / rows
         for r in range(rows):
             row_cells = order[r * cols:(r + 1) * cols]
-            h = sh if not seed_area_slots else (cy1 - py0) * sum(cell_area[k] for k in row_cells) / sum(cell_area)
+            h = sh if not seed_area_slots else available * sum(cell_area[k] for k in row_cells) / sum(cell_area)
             x = px0 + (left0 if r == 0 else 0.0)
             rw = cx1 - x
             for col, k in enumerate(row_cells):

@@ -118,7 +118,7 @@
 // the word was pulled with the eop tag) is the last one; parity covers
 // that word only.
 // =============================================================================
-module shifter_pe #(parameter TILE_LINES = 0) (
+module shifter_pe #(parameter TILE_LINES = 0, parameter BYTE_ONLY = 0) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        enable,

@@ -1,0 +1,862 @@
+{
+ "config_bits": 8848,
+ "contract": "mesh_3x5_edgeio_d_grid15_dual",
+ "format": "spatial.load.v1",
+ "load": [
+  {
+   "addr": 8192,
+   "op": "write",
+   "value": 6,
+   "what": "hold the mesh and clear its configuration"
+  },
+  {
+   "addr": 4102,
+   "op": "write",
+   "value": 24,
+   "what": "configuration bytes (zero bytes skipped)"
+  },
+  {
+   "addr": 4120,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 4121,
+   "op": "write",
+   "value": 87
+  },
+  {
+   "addr": 4122,
+   "op": "write",
+   "value": 202
+  },
+  {
+   "addr": 4123,
+   "op": "write",
+   "value": 50
+  },
+  {
+   "addr": 4142,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4143,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4144,
+   "op": "write",
+   "value": 68
+  },
+  {
+   "addr": 4147,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4148,
+   "op": "write",
+   "value": 18
+  },
+  {
+   "addr": 4149,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 4150,
+   "op": "write",
+   "value": 143
+  },
+  {
+   "addr": 4151,
+   "op": "write",
+   "value": 88
+  },
+  {
+   "addr": 4152,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 4153,
+   "op": "write",
+   "value": 192
+  },
+  {
+   "addr": 4154,
+   "op": "write",
+   "value": 195
+  },
+  {
+   "addr": 4155,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 4156,
+   "op": "write",
+   "value": 33
+  },
+  {
+   "addr": 4157,
+   "op": "write",
+   "value": 240
+  },
+  {
+   "addr": 4158,
+   "op": "write",
+   "value": 240
+  },
+  {
+   "addr": 4159,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 4167,
+   "op": "write",
+   "value": 17
+  },
+  {
+   "addr": 4168,
+   "op": "write",
+   "value": 17
+  },
+  {
+   "addr": 4169,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 4170,
+   "op": "write",
+   "value": 240
+  },
+  {
+   "addr": 4171,
+   "op": "write",
+   "value": 207
+  },
+  {
+   "addr": 4172,
+   "op": "write",
+   "value": 204
+  },
+  {
+   "addr": 4174,
+   "op": "write",
+   "value": 240
+  },
+  {
+   "addr": 4175,
+   "op": "write",
+   "value": 243
+  },
+  {
+   "addr": 4176,
+   "op": "write",
+   "value": 115
+  },
+  {
+   "addr": 4184,
+   "op": "write",
+   "value": 152
+  },
+  {
+   "addr": 4185,
+   "op": "write",
+   "value": 53
+  },
+  {
+   "addr": 4205,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 4206,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4207,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4208,
+   "op": "write",
+   "value": 80
+  },
+  {
+   "addr": 4210,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 4211,
+   "op": "write",
+   "value": 80
+  },
+  {
+   "addr": 4212,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 4221,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4222,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4223,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4231,
+   "op": "write",
+   "value": 51
+  },
+  {
+   "addr": 4232,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4233,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 4234,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4235,
+   "op": "write",
+   "value": 11
+  },
+  {
+   "addr": 4236,
+   "op": "write",
+   "value": 11
+  },
+  {
+   "addr": 4237,
+   "op": "write",
+   "value": 5
+  },
+  {
+   "addr": 4238,
+   "op": "write",
+   "value": 208
+  },
+  {
+   "addr": 4239,
+   "op": "write",
+   "value": 193
+  },
+  {
+   "addr": 4240,
+   "op": "write",
+   "value": 112
+  },
+  {
+   "addr": 4248,
+   "op": "write",
+   "value": 184
+  },
+  {
+   "addr": 4249,
+   "op": "write",
+   "value": 106
+  },
+  {
+   "addr": 4250,
+   "op": "write",
+   "value": 104
+  },
+  {
+   "addr": 4251,
+   "op": "write",
+   "value": 14
+  },
+  {
+   "addr": 4252,
+   "op": "write",
+   "value": 139
+  },
+  {
+   "addr": 4269,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 4270,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 4271,
+   "op": "write",
+   "value": 162
+  },
+  {
+   "addr": 4272,
+   "op": "write",
+   "value": 13
+  },
+  {
+   "addr": 4275,
+   "op": "write",
+   "value": 98
+  },
+  {
+   "addr": 4276,
+   "op": "write",
+   "value": 227
+  },
+  {
+   "addr": 4278,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4279,
+   "op": "write",
+   "value": 58
+  },
+  {
+   "addr": 4280,
+   "op": "write",
+   "value": 21
+  },
+  {
+   "addr": 4285,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4286,
+   "op": "write",
+   "value": 252
+  },
+  {
+   "addr": 4287,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 4488,
+   "op": "write",
+   "value": 17
+  },
+  {
+   "addr": 4504,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 4505,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 4526,
+   "op": "write",
+   "value": 135
+  },
+  {
+   "addr": 4527,
+   "op": "write",
+   "value": 146
+  },
+  {
+   "addr": 4528,
+   "op": "write",
+   "value": 2
+  },
+  {
+   "addr": 4530,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 4531,
+   "op": "write",
+   "value": 8
+  },
+  {
+   "addr": 4568,
+   "op": "write",
+   "value": 48
+  },
+  {
+   "addr": 4569,
+   "op": "write",
+   "value": 131
+  },
+  {
+   "addr": 4570,
+   "op": "write",
+   "value": 74
+  },
+  {
+   "addr": 4571,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 4590,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 4591,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 4592,
+   "op": "write",
+   "value": 130
+  },
+  {
+   "addr": 4594,
+   "op": "write",
+   "value": 65
+  },
+  {
+   "addr": 4595,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 4596,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 4597,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 4632,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 4654,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 4656,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 4658,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 4888,
+   "op": "write",
+   "value": 6
+  },
+  {
+   "addr": 4889,
+   "op": "write",
+   "value": 84
+  },
+  {
+   "addr": 4910,
+   "op": "write",
+   "value": 8
+  },
+  {
+   "addr": 4912,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 4914,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 5056,
+   "op": "write",
+   "value": 23
+  },
+  {
+   "addr": 5058,
+   "op": "write",
+   "value": 2
+  },
+  {
+   "addr": 5065,
+   "op": "write",
+   "value": 252
+  },
+  {
+   "addr": 5067,
+   "op": "write",
+   "value": 254
+  },
+  {
+   "addr": 5069,
+   "op": "write",
+   "value": 228
+  },
+  {
+   "addr": 5070,
+   "op": "write",
+   "value": 12
+  },
+  {
+   "addr": 5071,
+   "op": "write",
+   "value": 134
+  },
+  {
+   "addr": 5092,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 5093,
+   "op": "write",
+   "value": 68
+  },
+  {
+   "addr": 5094,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 5097,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 5098,
+   "op": "write",
+   "value": 96
+  },
+  {
+   "addr": 5099,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 5102,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 5103,
+   "op": "write",
+   "value": 32
+  },
+  {
+   "addr": 5104,
+   "op": "write",
+   "value": 144
+  },
+  {
+   "addr": 5105,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 5122,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 5123,
+   "op": "write",
+   "value": 32
+  },
+  {
+   "addr": 5129,
+   "op": "write",
+   "value": 82
+  },
+  {
+   "addr": 5145,
+   "op": "write",
+   "value": 118
+  },
+  {
+   "addr": 5146,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 5148,
+   "op": "write",
+   "value": 176
+  },
+  {
+   "addr": 5149,
+   "op": "write",
+   "value": 8
+  },
+  {
+   "addr": 5152,
+   "op": "write",
+   "value": 32
+  },
+  {
+   "addr": 5154,
+   "op": "write",
+   "value": 195
+  },
+  {
+   "addr": 5156,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 5178,
+   "op": "write",
+   "value": 50
+  },
+  {
+   "addr": 5182,
+   "op": "write",
+   "value": 5
+  },
+  {
+   "addr": 5185,
+   "op": "write",
+   "value": 97
+  },
+  {
+   "addr": 8192,
+   "op": "write",
+   "value": 0,
+   "what": "release the hold: the mesh loads its tiles"
+  },
+  {
+   "addr": 8193,
+   "mask": 128,
+   "op": "poll",
+   "tries": 16,
+   "what": "wait until the mesh reports loaded"
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 6,
+   "what": "shifter cell 6 register 1 = 0x9287"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 135
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 146
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 6,
+   "what": "shifter cell 6 register 2 = 0x0002"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 2
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 2
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 0
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 6,
+   "what": "shifter cell 6 register 3 = 0x0801"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 8
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 7,
+   "what": "shifter cell 7 register 1 = 0x1007"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 1
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 7
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 7,
+   "what": "shifter cell 7 register 2 = 0x0082"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 2
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 130
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 0
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 7,
+   "what": "shifter cell 7 register 3 = 0x1041"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 3
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 65
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 16
+  },
+  {
+   "addr": 8216,
+   "op": "write",
+   "value": 7,
+   "what": "shifter cell 7 register 4 = 0x0180"
+  },
+  {
+   "addr": 8217,
+   "op": "write",
+   "value": 4
+  },
+  {
+   "addr": 8218,
+   "op": "write",
+   "value": 128
+  },
+  {
+   "addr": 8219,
+   "op": "write",
+   "value": 1
+  }
+ ],
+ "narrow": false,
+ "pe_held": [
+  {
+   "cell": 6,
+   "kind": "shifter",
+   "reg": 1,
+   "value": 37511
+  },
+  {
+   "cell": 6,
+   "kind": "shifter",
+   "reg": 2,
+   "value": 2
+  },
+  {
+   "cell": 6,
+   "kind": "shifter",
+   "reg": 3,
+   "value": 2049
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 1,
+   "value": 4103
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 2,
+   "value": 130
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 3,
+   "value": 4161
+  },
+  {
+   "cell": 7,
+   "kind": "shifter",
+   "reg": 4,
+   "value": 384
+  }
+ ],
+ "run": [
+  {
+   "addr": 8192,
+   "op": "write",
+   "value": 1,
+   "what": "run"
+  }
+ ]
+}

@@ -12,10 +12,10 @@
 //
 //            col 0      col 1     col 2     col 3     col 4
 //   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
-//   row 1    5 timer   6 crc*    7 shifter 8 timer+  9 shifter
+//   row 1    5 timer   6 shift*  7 shifter 8 timer+  9 shifter
 //   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
 //
-//   * logical slot 6 also carries the word port compatibility aliases.
+//   * GRID15 has a fifth shifter at 6. Legacy window/switch builds have a CRC there.
 //   + cells 8 and 11 are timers (edge-io revision D; empty in A and C):
 //     their io functions are io units of edge_io.v, at the edge beside the pins. Revision C
 //     has three units (the third for the split pads 4-7, project.v). Each
@@ -130,11 +130,16 @@ module mesh (
   localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4, NONE = 5;
   localparam EDGE = 3;                        // io units at the edge (edge_io.v)
 
+`ifdef GRID15
+  localparam SLOT6_KIND = SHIFTER;
+`else
+  localparam SLOT6_KIND = CRC;
+`endif
   function integer kind(input integer c);
     case (c)
       3, 4, 5, 8, 11, 12, 14: kind = TIMER;  // 8, 11: revision D (io in edge_io)
       7, 9, 10, 13:         kind = SHIFTER;
-      6:                    kind = CRC;
+      6:                    kind = SLOT6_KIND;
       default:              kind = LOGIC;     // 0, 1, 2
     endcase
   endfunction
@@ -313,7 +318,9 @@ module mesh (
 `endif
   localparam WORD_SLOT = 6;
   wire [59:0] word_source;
+`ifndef GRID15
   wire [1:0] crc_result;
+`endif
   wire [2:0] word_events;
   wire         gate_open;                    // the word port's gate sink
 
@@ -321,9 +328,14 @@ module mesh (
   wire [7:0]   rx_byte [0:N-1];
   wire [N-1:0] rx_req, rx_eop, rx_err, tx_req;
   wire [N-1:0] crc_absorb, crc_bit, crc_emit;       // shifter -> CRC
+`ifdef GRID15
+  wire [13:0] incoming [0:14];
+  wire [2:0] crc_outputs;
+`else
   wire [N-1:0] crc_tail, crc_ok;                     // CRC -> shifter
   wire [1:0]   crc_link [0:N-1];                     // {east, linked}
 
+`endif
   // Word network configuration and its shifter endpoints.
 `ifdef SWITCH_GRID
   // Held beside the word network (config_block.v, docs/CONFIG_BUS.md step
@@ -448,7 +460,11 @@ module mesh (
     end
 
     if (kind(c) == LOGIC) begin: logic_
+`ifdef GRID15
+      tile_logic #(.PAIRED_LUTS(1)) tile(
+`else
       tile_logic tile(
+`endif
         .clk(clk), .rst_n(rst_n), .run(run),
         .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
         .cfg_data(cfg_data), .cfg_rn(cfg_rn),
@@ -458,6 +474,15 @@ module mesh (
     end
 
     if (kind(c) == SHIFTER) begin: shifter
+`ifdef GRID15
+      wire [7:0] returns;
+      config_block #(.BASE(64*c+4)) return_cfg(
+        .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(returns));
+      wire [15:0] choices = {incoming[c], 2'b10};
+      wire tail_in = choices[returns[3:0]];
+      wire ok_in = returns[7:4] == 0 || choices[returns[7:4]];
+      tile_shifter #(.BYTE_ONLY(c != 7)) tile(
+`else
       // The linked CRC: the one east with link 01, or the one west with 11.
       localparam CRC_E = EAST != c && kind(EAST) == CRC;
       localparam CRC_W = WEST != c && kind(WEST) == CRC;
@@ -466,6 +491,7 @@ module mesh (
       wire tail_in   = east_link ? crc_tail[EAST] : west_link ? crc_tail[WEST] : 1'b0;
       wire ok_in     = east_link ? crc_ok[EAST]   : west_link ? crc_ok[WEST]   : 1'b1;
       tile_shifter tile(
+`endif
         .clk(clk), .rst_n(rst_n), .run(run), .loaded(loaded),
         .cfg_strobe(cfg_strobe), .cfg_sel(cfg_sel), .cfg_byte(cfg_addr[5:0]),
         .cfg_data(cfg_data), .cfg_rn(cfg_rn),
@@ -499,6 +525,7 @@ module mesh (
     end
     assign host_byte[8*c+:8] = rx_byte[c];
 
+`ifndef GRID15
     if (kind(c) == CRC) begin: crc
       // Link inputs from the shifters beside it, {east, west}.
       localparam HAS_E = EAST != c && kind(EAST) == SHIFTER;
@@ -518,6 +545,7 @@ module mesh (
       assign crc_tail[c] = 1'b0;
       assign crc_ok[c]   = 1'b0;
     end
+`endif
   end endgenerate
 
   // ---------------------------------------------------------- window wires
@@ -546,8 +574,8 @@ module mesh (
     fabric_tap tap(.a(local_out[lt / 4][lt % 4]), .x(local_tap[lt / 4][lt % 4]));
   end endgenerate
 `ifdef GRID15
-  // Physical switch index -> stable software cell ID. CRC and shifter 7
-  // remain adjacent. Only the router and placement know the permutation.
+  // Physical switch index -> stable software cell ID. The CRCs tap switches 7 and 3.
+  // The main engine also taps the northbound channel from switch 11.
   function integer owner(input integer g);
     case (g)
       0: owner=0;   1: owner=1;   2: owner=5;   3: owner=4;   4: owner=10;
@@ -556,8 +584,52 @@ module mesh (
       default: owner=-1;
     endcase
   endfunction
+
   wire [209:0] links /* verilator split_var */;
-  wire [13:0] incoming [0:14];
+  // CRC taps five signals and injects three. It owns no track or switch.
+  localparam CRC_SITE = 7;
+
+  // T4 owns switch 3. Its timer starts at byte 24, leaving 0..19 free.
+  localparam AUX_SITE = 3;
+  localparam AUX_W = 32;
+  wire [19:0] aux_sel;
+  wire [23:0] aux_cfg;
+  config_block #(.BASE(64*4+4), .BYTES(3), .MASK(24'h0fffff)) aux_inputs_cfg(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(aux_cfg));
+  assign aux_sel = aux_cfg[19:0];
+  wire [3:0] aux_in;
+  sink_mux #(.SINKS(4)) aux_inputs(.sel({28'd0,aux_sel}), .narrow(1'b1),
+    .source(cells_source[owner(AUX_SITE)]), .sinks(aux_in));
+  wire [3*AUX_W-1:0] aux_params;
+  config_block #(.BASE(64*4+8), .BYTES(3*AUX_W/8)) aux_param_cfg(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(aux_params));
+  wire [2:0] aux_outputs;
+  crc_aux #(.W(AUX_W)) aux_crc(
+    .clk(clk), .rst_n(rst_n), .run(run),
+    .restart(aux_in[0]), .absorb(aux_in[1]), .emit(aux_in[2]), .data(aux_in[3]),
+    .poly(aux_params[0 +: AUX_W]), .seed(aux_params[AUX_W +: AUX_W]),
+    .residue(aux_params[2*AUX_W +: AUX_W]),
+    .match(aux_outputs[0]), .raw(aux_outputs[1]), .serial(aux_outputs[2]));
+
+  wire [31:0] cb_cfg;
+  config_block #(.BASE(64*3+8), .BYTES(4), .MASK(32'h01ffffff)) cb_config(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(cb_cfg));
+  wire [4:0] ci;
+  // A transmitter may also send restart in the same cycle as its three
+  // serial events. Tap the northbound channel beside the centre switch.
+  sink_mux #(.SINKS(5)) cb_inputs(.sel({23'd0,cb_cfg[24:0]}), .narrow(1'b1),
+    .source({cells_source[owner(CRC_SITE)][59:4],links[14*11+6 +: 4]}), .sinks(ci));
+  wire [31:0] unused_crc;
+  crc_pe shared_crc(
+    .clk(clk), .rst_n(rst_n), .enable(run),
+    .cfg_we(loaded && param_we && param_cell == 15),
+    .cfg_addr(param_addr), .cfg_data(param_data),
+    .lines({29'b0,ci[4:3],29'b0,ci[2:0],1'b0}),
+    .link_absorb({2{ci[1]}}), .link_bit({2{ci[3]}}), .link_emit({2{ci[2]}}),
+    .out(crc_outputs[2]), .tail_out(crc_outputs[1]), .ok(crc_outputs[0]),
+    .value(unused_crc));
+
+
   wire [11:0] row_events [0:2];
   genvar er, ev;
   generate for (er=0; er<3; er=er+1) begin: event_row
@@ -589,7 +661,15 @@ module mesh (
     if (X<4) assign west=links[14*(sg+1)+3 +: 3]; else assign west=0;
     if (R<2) assign north=links[14*(sg+5)+6 +: 4]; else assign north=0;
     if (R>0) assign south=links[14*(sg-5)+10 +: 4]; else assign south=0;
+
     assign incoming[ID]={south,north,west,east};
+    // Insertion muxes on the existing channels. 00 preserves the SB driver.
+    wire [31:0] inject;
+    if (sg==CRC_SITE || sg==AUX_SITE || kind(ID)==SHIFTER) begin: cb
+      config_block #(.BASE(64*ID), .BYTES(4),
+        .MASK(sg==AUX_SITE ? 32'h0ff00fff : sg==CRC_SITE ? 32'h0fffffff : sg==11 ? 32'h000fffff : 32'h00000fff)) config_(
+        .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(inject));
+    end else assign inject = 0;
     for (ss=0; ss<14; ss=ss+1) begin: slot
       if (ss<3 ? X<4 : ss<6 ? X>0 : ss<10 ? R>0 : R<2) begin: on
         localparam I=ss<3 ? ss : ss<6 ? E+ss-3 : ss<10 ? E+W+ss-6 : E+W+U+ss-10;
@@ -598,7 +678,12 @@ module mesh (
                            {ss<10 ? north : south,west,east};
         wire selected;
         grid_track route(.taps(local_tap[ID]), .arrivals(forward), .code(code), .result(selected));
-        switch_track_buf tb(.a(selected), .x(links[14*sg+ss]));
+
+        wire [2:0] extras = sg==CRC_SITE ? crc_outputs : sg==AUX_SITE ? aux_outputs :
+          {crc_emit[ID],crc_bit[ID],crc_absorb[ID]};
+        wire [3:0] drivers = {extras,selected};
+        wire drive = drivers[inject[2*ss +: 2]];
+        switch_track_buf tb(.a(drive), .x(links[14*sg+ss]));
       end else assign links[14*sg+ss]=1'b0;
     end
     assign cells_source[ID]={30'd0,row_events[R],incoming[ID],local_tap[ID]};
@@ -729,15 +814,19 @@ module mesh (
   generate if (1) begin: word_port
 `ifdef GRID15
     localparam WIDTH = 5;
+    wire [7:0] gate_cfg;
+    config_block #(.BASE(64*WORD_SLOT+8), .MASK(8'h1f)) gate_config(
+      .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(gate_cfg));
+    wire [47:0] gate_sel = {43'd0, gate_cfg[4:0]};
 `else
     localparam WIDTH = 6;
-`endif
     localparam OFFSET = 5*WIDTH - 24;
     wire [15:0] gate_cfg;
     config_block #(.BASE(64*WORD_SLOT+27), .BYTES(2),
                    .MASK(((16'd1 << WIDTH)-1'b1) << OFFSET)) gate_config(
       .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(gate_cfg));
     wire [47:0] gate_sel = {{(48-WIDTH){1'b0}}, gate_cfg[OFFSET +: WIDTH]};
+`endif
     sink_mux #(.SINKS(1)) gate(.sel(gate_sel), .narrow(WIDTH==5),
                                .source(word_source), .sinks(gate_open));
 
@@ -745,6 +834,7 @@ module mesh (
     for (k=0; k<3; k=k+1) begin: event_
       fabric_tap tap(.a(status[k]), .x(word_events[k]));
     end
+`ifndef GRID15
     // Preserve the old local IDs for pad, capture and host seen selectors.
     wire [7:0] alias_cfg;
     config_block #(.BASE(64*WORD_SLOT+59), .BYTES(1), .MASK(8'h04)) alias_config(
@@ -757,6 +847,7 @@ module mesh (
       if (!run || seen_clear) sticky <= 4'd0;
       else                    sticky <= sticky | published;
     assign seen[4*WORD_SLOT +: 4] = sticky;
+`endif
   end endgenerate
 
   // ---------------------------------------------------------- word network
