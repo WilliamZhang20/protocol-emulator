@@ -51,6 +51,7 @@ def pe_held_cells():
 
 
 PE_HELD = pe_held_cells()
+PAIRED_LUTS = '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
 CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
 LOAD_FORMAT = 'spatial.load.v1'
 REGENERATE = ('python3 <compiler>/backend/hardware/load_sequence.py STEM '
@@ -66,7 +67,7 @@ def load_sequence(stem, vector, interface):
     same file, so a wrong or stale one must fail here, not on a board."""
     expected = "lut36-v1" if os.environ.get("COMPACT_LOGIC") == "1" else None
     if os.environ.get("LUT_CASCADE") == "1":
-        expected = "lut30-cascade-v1"
+        expected = "lut30-paired-v2" if PAIRED_LUTS else "lut30-cascade-v1"
     if interface.get("logic_format") != expected:
         raise Failure(f"{stem}: logic format mismatch, expected {expected or 'legacy'}")
     if os.environ.get('MIXED_TIMERS') == '1':

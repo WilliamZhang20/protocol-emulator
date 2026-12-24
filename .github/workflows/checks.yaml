@@ -9,6 +9,10 @@ jobs:
       - name: Install simulation and synthesis tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y verilator yosys
+          sudo apt-get install -y verilator yosys iverilog
+      - name: Check paired LUT wiring and registered feedback
+        run: |
+          iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/logic/paired_tb.sv
+          vvp /tmp/paired
       - name: Synthesis checks, SRAM stream and memory unit tests
         run: make chip-synth-check stream-test memory-test ROUTING_YOSYS=yosys

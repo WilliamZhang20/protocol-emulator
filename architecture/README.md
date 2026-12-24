@@ -10,6 +10,9 @@ All five PE families in the switch grid use PEak with a Python model and a Magma
 | [Logic](logic/datapath.py) | 0, 1, 2 | LUT30 pin muxes, truth table and enable | Host flags, cascade selection and registers in the template |
 | [Edge I/O](io/datapath.py) | Three edge units | Event selection, transition and qualifier | Synchronizers and output registers in the template |
 
+The dual-CRC32 mesh enables [paired LUTs](../docs/GRID15_LOGIC_OPTIONS.md)
+in the generated logic wrapper. The base mesh retains the original pin order.
+
 The hardware profile uses LUT_CASCADE. The [compatibility template](logic/compatibility.v.in) preserves the alternate simulation images tested in CI. The tapeout selects only the LUT30 implementation. The PEak models share a [balanced selector](peak_mux.py). Bit zero of the selector chooses within adjacent pairs. Keep the input numbering consistent with the firmware encoder.
 
 Use `make logic-check io-check` to test these two families alone. The Python tests cover 8,192 combinations of LUT selectors and 16,384 combinations of event fields and samples. `make logic-equiv io-equiv` uses Yosys alone to compare the synthesized transitions with the frozen pre-migration versions. These checks cover defined binary inputs. The I/O synchronizer stays in the clocked wrapper. The digital model cannot verify metastability.

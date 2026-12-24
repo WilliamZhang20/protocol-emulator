@@ -31,6 +31,8 @@ BLOCK = """
 def dual(mesh, width):
     if width not in (16, 32):
         raise ValueError(width)
+    if width == 32:
+        mesh = change(mesh, 'tile_logic tile(', 'tile_logic #(.PAIRED_LUTS(1)) tile(')
     mesh = change(mesh, '  localparam CRC_SITE = 7;',
                   '  localparam CRC_SITE = 7;\n' + BLOCK.replace('@WIDTH@', str(width)))
     mesh = change(mesh, 'sg==CRC_SITE || kind(ID)', 'sg==CRC_SITE || sg==AUX_SITE || kind(ID)')

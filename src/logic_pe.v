@@ -22,7 +22,7 @@
 // Host flags: a parameter write while running sets the flags selected by
 // data[7:4] to data[3:0]; all are cleared while stopped.
 // =============================================================================
-module logic_pe (
+module logic_pe #(parameter PAIRED_LUTS = 0) (
   input  wire         clk,
   input  wire         rst_n,
   input  wire         run,
@@ -42,6 +42,7 @@ module logic_pe (
 `ifdef LUT_CASCADE
   // Eight LUT4/FF pairs. In wide mode q4 selects the high cofactor
   // (LUT6 or LUT7) for D4 and D5. No combinational feedback.
+  // Dual CRC32 uses bits 240..243 to select Q[j+4] instead of Q[j].
   // Bit 343 selects wide operation. Bits 0..239 hold eight 30-bit words.
   wire [19:0] pool = {in[7:6], h, q, in[5:0]};
   wire [7:0] result;
@@ -49,8 +50,22 @@ module logic_pe (
   genvar k;
   generate for (k = 0; k < 8; k = k + 1) begin: lut
     wire [29:0] f = cfg[30*k +: 30];
-    wire enabled;
-    logic_lut lut_step(.pool(pool), .field(f), .result({enabled, result[k]}));
+    // Rotate only data and host flags. Enables use the original sink order.
+    wire [19:0] local_pool;
+    wire lut_enable;
+    wire [7:0] enables = {1'b0, in[5:0], 1'b1};
+    wire enabled = PAIRED_LUTS ? enables[f[28:26]] : lut_enable;
+    if (PAIRED_LUTS) begin: rotate
+      assign local_pool[19:18] = pool[19:18];
+      assign local_pool[13:6] = q;
+      for (genvar i = 0; i < 6; i = i+1)
+        assign local_pool[i] = in[(i+k)%6];
+      for (genvar j = 0; j < 4; j = j+1)
+        assign local_pool[14+j] = h[(j+k)%4];
+    end else begin: straight
+      assign local_pool = pool;
+    end
+    logic_lut lut_step(.pool(local_pool), .field(f), .result({lut_enable, result[k]}));
     wire d;
     if (k == 4 || k == 5) begin: cascade
       assign d = wide && q[4] ? result[k+2] : result[k];
@@ -63,7 +78,9 @@ module logic_pe (
       else if (!rst_n || !run) q[k] <= f[29];
       else if (enabled) q[k] <= d;
   end endgenerate
-  assign loc = q[3:0];
+  generate for (k = 0; k < 4; k = k+1) begin: outputs
+    assign loc[k] = PAIRED_LUTS && cfg[240+k] ? q[k+4] : q[k];
+  end endgenerate
 `else
   // COMPACT_LOGIC packs four distinct 15-source banks plus zero.
   // Pin i omits sources 3i..3i+2. The compiler permutes LUT arguments

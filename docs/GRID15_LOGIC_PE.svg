@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="940" viewBox="0 0 1360 940">
+<title>GRID15 logic PE with the LUT cascade enabled</title>
+<rect width="1360" height="940" fill="#f5f8fb"/>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#435975"/></marker></defs>
+<g font-family="DejaVu Sans" fill="#172e49">
+<text x="48" y="57" font-size="36" font-weight="700" text-anchor="start" fill="#172e49">GRID15   /   Logic PE</text>
+<text x="1310" y="54" font-size="19" font-weight="600" text-anchor="end" fill="#496681">Dual CRC32    •    lut30-paired-v2</text>
+<rect x="46" y="86" width="1268" height="398" rx="9" fill="#ffffff"/>
+<text x="72" y="126" font-size="23" font-weight="700" text-anchor="start" fill="#172e49">01    Signal flow</text>
+<rect x="73" y="161" width="200" height="54" rx="9" fill="#dce9fa"/>
+<text x="173.0" y="194.0" font-size="18" font-weight="700" text-anchor="middle" fill="#163e71">8 fabric inputs</text>
+<path d="M273 188h54" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="73" y="245" width="200" height="54" rx="9" fill="#dce9fa"/>
+<text x="173.0" y="278.0" font-size="18" font-weight="700" text-anchor="middle" fill="#163e71">4 host flags</text>
+<path d="M273 272h54" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="73" y="329" width="200" height="54" rx="9" fill="#dce9fa"/>
+<text x="173.0" y="362.0" font-size="18" font-weight="700" text-anchor="middle" fill="#163e71">8 feedback bits</text>
+<path d="M273 356h54" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="329" y="161" width="143" height="222" rx="9" fill="#203e60"/>
+<text x="400" y="247" font-size="22" font-weight="700" text-anchor="middle" fill="white">20-bit</text>
+<text x="400" y="276" font-size="22" font-weight="700" text-anchor="middle" fill="white">source</text>
+<text x="400" y="305" font-size="22" font-weight="700" text-anchor="middle" fill="white">pool</text>
+<path d="M472 272H536" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="538" y="161" width="220" height="222" rx="9" fill="#e1f3ec"/>
+<text x="648" y="208" font-size="21" font-weight="700" text-anchor="middle" fill="#116452">8 × LUT4</text>
+<text x="648" y="253" font-size="17" font-weight="400" text-anchor="middle" fill="#116452">4 banked muxes</text>
+<text x="648" y="277" font-size="17" font-weight="400" text-anchor="middle" fill="#116452">per LUT</text>
+<text x="648" y="327" font-size="17" font-weight="400" text-anchor="middle" fill="#116452">16 truth bits</text>
+<text x="648" y="351" font-size="17" font-weight="400" text-anchor="middle" fill="#116452">per LUT</text>
+<rect x="987" y="144" width="148" height="256" rx="9" fill="#f4f2fc"/>
+<path d="M758 188H802" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="804" y="161" width="151" height="54" rx="9" fill="#fff0d7"/>
+<text x="879.5" y="194.0" font-size="17" font-weight="700" text-anchor="middle" fill="#875213">Direct</text>
+<path d="M955 188H998" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1000" y="161" width="121" height="54" rx="9" fill="#e9e5fa"/>
+<text x="1060.5" y="194.0" font-size="18" font-weight="700" text-anchor="middle" fill="#493984">Q0–Q3</text>
+<path d="M758 272H802" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="804" y="245" width="151" height="54" rx="9" fill="#fff0d7"/>
+<text x="879.5" y="278.0" font-size="17" font-weight="700" text-anchor="middle" fill="#875213">Wide muxes</text>
+<path d="M955 272H998" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1000" y="245" width="121" height="54" rx="9" fill="#e9e5fa"/>
+<text x="1060.5" y="278.0" font-size="18" font-weight="700" text-anchor="middle" fill="#493984">Q4–Q5</text>
+<path d="M758 356H802" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="804" y="329" width="151" height="54" rx="9" fill="#fff0d7"/>
+<text x="879.5" y="362.0" font-size="17" font-weight="700" text-anchor="middle" fill="#875213">Direct</text>
+<path d="M955 356H998" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1000" y="329" width="121" height="54" rx="9" fill="#e9e5fa"/>
+<text x="1060.5" y="362.0" font-size="18" font-weight="700" text-anchor="middle" fill="#493984">Q6–Q7</text>
+<path d="M1135 272H1160" stroke="#435975" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1162" y="161" width="128" height="222" rx="9" fill="#203e60"/>
+<text x="1226" y="205" font-size="17" font-weight="700" text-anchor="middle" fill="white">Q0 or Q4</text>
+<text x="1226" y="247" font-size="17" font-weight="700" text-anchor="middle" fill="white">Q1 or Q5</text>
+<text x="1226" y="289" font-size="17" font-weight="700" text-anchor="middle" fill="white">Q2 or Q6</text>
+<text x="1226" y="331" font-size="17" font-weight="700" text-anchor="middle" fill="white">Q3 or Q7</text>
+<text x="1226" y="375" font-size="16" font-weight="500" text-anchor="middle" fill="white">4 outputs</text>
+<text x="118" y="427" font-size="16" font-weight="400" text-anchor="start" fill="#172e49"></text>
+<path d="M1061 400v23H45V356h28" fill="none" stroke="#435975" stroke-width="2.5" marker-end="url(#arr)"/><path d="M1061 383v17" fill="none" stroke="#435975" stroke-width="2.5"/>
+<text x="621" y="458" font-size="18" font-weight="500" text-anchor="middle" fill="#435975">All eight registers feed back on the next clock. Four muxes select the visible registers.</text>
+<rect x="46" y="505" width="758" height="385" rx="9" fill="#ffffff"/>
+<rect x="824" y="505" width="490" height="385" rx="9" fill="#ffffff"/>
+<text x="72" y="548" font-size="23" font-weight="700" text-anchor="start" fill="#172e49">02    LUT0 input pattern</text>
+<text x="72" y="582" font-size="17" font-weight="400" text-anchor="start" fill="#172e49">LUT k rotates I0–I5 by k mod 6 and H0–H3 by k mod 4.</text>
+<text x="185" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I0</text>
+<circle cx="185" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="185" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="185" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="185" cy="795" r="8" fill="#216ab0"/>
+<text x="215" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I1</text>
+<circle cx="215" cy="669" r="8" fill="#216ab0"/>
+<circle cx="215" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="215" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="215" cy="795" r="3" fill="#d9e3ed"/>
+<text x="245" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I2</text>
+<circle cx="245" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="245" cy="711" r="8" fill="#216ab0"/>
+<circle cx="245" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="245" cy="795" r="3" fill="#d9e3ed"/>
+<text x="275" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I3</text>
+<circle cx="275" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="275" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="275" cy="753" r="8" fill="#216ab0"/>
+<circle cx="275" cy="795" r="3" fill="#d9e3ed"/>
+<text x="305" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I4</text>
+<circle cx="305" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="305" cy="711" r="8" fill="#216ab0"/>
+<circle cx="305" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="305" cy="795" r="3" fill="#d9e3ed"/>
+<text x="335" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I5</text>
+<circle cx="335" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="335" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="335" cy="753" r="8" fill="#216ab0"/>
+<circle cx="335" cy="795" r="3" fill="#d9e3ed"/>
+<text x="365" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q0</text>
+<circle cx="365" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="365" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="365" cy="753" r="8" fill="#6448a1"/>
+<circle cx="365" cy="795" r="3" fill="#d9e3ed"/>
+<text x="395" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q1</text>
+<circle cx="395" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="395" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="395" cy="753" r="8" fill="#6448a1"/>
+<circle cx="395" cy="795" r="8" fill="#6448a1"/>
+<text x="425" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q2</text>
+<circle cx="425" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="425" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="425" cy="753" r="8" fill="#6448a1"/>
+<circle cx="425" cy="795" r="3" fill="#d9e3ed"/>
+<text x="455" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q3</text>
+<circle cx="455" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="455" cy="711" r="8" fill="#6448a1"/>
+<circle cx="455" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="455" cy="795" r="3" fill="#d9e3ed"/>
+<text x="485" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q4</text>
+<circle cx="485" cy="669" r="8" fill="#6448a1"/>
+<circle cx="485" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="485" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="485" cy="795" r="8" fill="#6448a1"/>
+<text x="515" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q5</text>
+<circle cx="515" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="515" cy="711" r="8" fill="#6448a1"/>
+<circle cx="515" cy="753" r="8" fill="#6448a1"/>
+<circle cx="515" cy="795" r="3" fill="#d9e3ed"/>
+<text x="545" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q6</text>
+<circle cx="545" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="545" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="545" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="545" cy="795" r="8" fill="#6448a1"/>
+<text x="575" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#6448a1">Q7</text>
+<circle cx="575" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="575" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="575" cy="753" r="8" fill="#6448a1"/>
+<circle cx="575" cy="795" r="3" fill="#d9e3ed"/>
+<text x="605" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#007962">H0</text>
+<circle cx="605" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="605" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="605" cy="753" r="8" fill="#007962"/>
+<circle cx="605" cy="795" r="8" fill="#007962"/>
+<text x="635" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#007962">H1</text>
+<circle cx="635" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="635" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="635" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="635" cy="795" r="8" fill="#007962"/>
+<text x="665" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#007962">H2</text>
+<circle cx="665" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="665" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="665" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="665" cy="795" r="8" fill="#007962"/>
+<text x="695" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#007962">H3</text>
+<circle cx="695" cy="669" r="8" fill="#007962"/>
+<circle cx="695" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="695" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="695" cy="795" r="3" fill="#d9e3ed"/>
+<text x="725" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I6</text>
+<circle cx="725" cy="669" r="8" fill="#216ab0"/>
+<circle cx="725" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="725" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="725" cy="795" r="3" fill="#d9e3ed"/>
+<text x="755" y="636" font-size="15" font-weight="700" text-anchor="middle" fill="#216ab0">I7</text>
+<circle cx="755" cy="669" r="3" fill="#d9e3ed"/>
+<circle cx="755" cy="711" r="3" fill="#d9e3ed"/>
+<circle cx="755" cy="753" r="3" fill="#d9e3ed"/>
+<circle cx="755" cy="795" r="8" fill="#216ab0"/>
+<text x="72" y="675" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">A   4:1</text>
+<text x="72" y="717" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">B   4:1</text>
+<text x="72" y="759" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">C   8:1</text>
+<text x="72" y="801" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">D   8:1</text>
+<text x="72" y="854" font-size="17" font-weight="500" text-anchor="start" fill="#172e49">I = fabric input      Q = register      H = host flag</text>
+<text x="850" y="548" font-size="23" font-weight="700" text-anchor="start" fill="#172e49">03    Wide mode</text>
+<text x="850" y="585" font-size="17" font-weight="400" text-anchor="start" fill="#172e49">Q4 selects both muxes using its prior value.</text>
+<text x="1062" y="643" font-size="18" font-weight="700" text-anchor="middle" fill="#674697">Q4 = 0</text>
+<text x="1212" y="643" font-size="18" font-weight="700" text-anchor="middle" fill="#674697">Q4 = 1</text>
+<text x="850" y="694" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">Next Q4</text>
+<rect x="997" y="666" width="130" height="44" rx="9" fill="#fff0d7"/>
+<text x="1062.0" y="694.0" font-size="18" font-weight="700" text-anchor="middle" fill="#875213">LUT 4</text>
+<rect x="1147" y="666" width="130" height="44" rx="9" fill="#fff0d7"/>
+<text x="1212.0" y="694.0" font-size="18" font-weight="700" text-anchor="middle" fill="#875213">LUT 6</text>
+<text x="850" y="760" font-size="18" font-weight="700" text-anchor="start" fill="#172e49">Next Q5</text>
+<rect x="997" y="732" width="130" height="44" rx="9" fill="#fff0d7"/>
+<text x="1062.0" y="760.0" font-size="18" font-weight="700" text-anchor="middle" fill="#875213">LUT 5</text>
+<rect x="1147" y="732" width="130" height="44" rx="9" fill="#fff0d7"/>
+<text x="1212.0" y="760.0" font-size="18" font-weight="700" text-anchor="middle" fill="#875213">LUT 7</text>
+<text x="850" y="830" font-size="17" font-weight="400" text-anchor="start" fill="#172e49">Normal mode connects LUT k directly to Qk.</text>
+<text x="850" y="858" font-size="16" font-weight="400" text-anchor="start" fill="#172e49">Wide mode keeps Q0–Q3 sampling every clock.</text>
+<text x="48" y="924" font-size="16" font-weight="500" text-anchor="start" fill="#435975">Source     architecture/logic/datapath.py    ·    architecture/logic/control.v.in    ·    src/tile_logic.v</text>
+</g></svg>

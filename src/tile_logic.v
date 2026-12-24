@@ -7,7 +7,7 @@
 // configuration bits [48, 192) and [312, 512); a host write over the
 // parameter port sets the PE's host flags.
 // =============================================================================
-module tile_logic (
+module tile_logic #(parameter PAIRED_LUTS = 0) (
   input  wire        clk,
   input  wire        rst_n,
   input  wire        run,
@@ -35,7 +35,7 @@ module tile_logic (
   wire [7:0] s;
   sink_mux #(.SINKS(8)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
 
-  logic_pe core(
+  logic_pe #(.PAIRED_LUTS(PAIRED_LUTS)) core(
     .clk(clk), .rst_n(rst_n), .run(run),
     .cfg({cc[312 +: 56], cc[48 +: 144], cc[368 +: 144]}),
     .in(s), .hw(param_here), .hdata(param_data[3:0]), .hmask(param_data[7:4]),
