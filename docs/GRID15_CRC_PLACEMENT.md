@@ -76,3 +76,5 @@ python3 "$study/strip_report.py" "$PRIVATE/strip-members.tsv" "$LEF" \
     "No CRC guide=$FREE_DEF" "Registers only=$SEQ_DEF" \
     "Full guide=$ALL_DEF" --png docs/GRID15_CRC_PLACEMENT.png
 ```
+
+See [peripheral placement and dual CRC results](GRID15_CRC_ENGINES.md) for follow-up experiments.

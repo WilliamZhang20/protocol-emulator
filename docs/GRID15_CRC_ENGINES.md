@@ -1,0 +1,124 @@
+# GRID15 peripheral CRC experiments
+
+This study keeps the [five-shifter cb-byte chip](GRID15_CHANNEL_CRC.md),
+15 switches, both DMA channels, both SRAMs and the original configurable
+CRC. All comparisons use [temporary register guides](GRID15_CRC_PLACEMENT.md).
+The connection points stay fixed when the physical placement changes.
+
+## One engine
+
+| Main CRC guide | Inside | PE area inside (µm²) | PE order /22 | Wire (m) | Overflow | Setup (ns) | Hold (ns) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Center strip | 65.1% | 1,167 | 20 | 3.136 | 0 | +1.951 | −0.102 |
+| Above left SRAM | 65.8% | 82 | 19 | 3.165 | 0 | +1.134 | −0.111 |
+| Above right SRAM | 62.5% | 27 | 21 | 3.146 | 0 | +1.168 | −0.097 |
+| Top band | 77.3% | 9,812 | 20 | 3.187 | 0 | +1.009 | −0.097 |
+
+The right SRAM gives the clearest separation from PEs. The center strip
+keeps 0.78 ns more setup margin. A 144 × 278 µm box above each SRAM has
+about the same area as the original 500 × 80 µm strip. The larger top box
+is 850 × 80 µm and avoids the existing edge I/O, host and store guides.
+A register guide permits spill outside the box. The plots show actual
+standard cell locations and omit unclassified cells and wires.
+
+![Single CRC placements](GRID15_CRC_SITES.png)
+
+## Two engines
+
+A second programmable serial CRC taps switch 3, owned by timer T4.
+The main engine still taps switches 7 and 11. The auxiliary engine can
+absorb its own bit every cycle, including while the main CRC absorbs
+another bit. It accepts a programmable polynomial, seed and residue.
+Left alignment supports shorter widths, including CRC5. Its output
+choices are registered match, raw MSB and inverted MSB. Both serial
+outputs depend only on stored state. Driving an additional predicted
+tail created a combinational feedback path through the main CRC in
+an earlier prototype. The auxiliary engine therefore suits receive
+checks. Keep predicted transmit tails and additive checksums on the
+main engine.
+
+| Auxiliary width | Whole-chip synthesis area (µm²) | Increment (µm²) | Increase |
+|---|---:|---:|---:|
+| None | 469,109 | — | — |
+| 16 bits | 474,633 | 5,524 | 1.18% |
+| 32 bits | 479,231 | 10,122 | 2.16% |
+
+These are matched LibreLane Yosys synthesis reports, excluding SRAM macro
+area. They use a different mapping flow from the standalone datapath study.
+The 32-bit option costs another 4,598 µm² over the 16-bit option and can
+hold two independent Ethernet-width CRCs.
+
+| Aux | Layout | Main inside | Aux inside | PE area inside (µm²) | PE order /22 | Wire (m) | Overflow | Setup (ns) | Hold (ns) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16 | Center | 62.5% | 97.8% | 7,329 | 20 | 3.177 | 0 | +2.808 | −0.085 |
+| 16 | Sides | 66.0% | 98.0% | 5,301 | 20 | 3.189 | 0 | +1.593 | −0.097 |
+| 16 | Roof | 65.9% | 98.7% | 8,832 | 20 | 3.180 | 0 | +1.453 | −0.088 |
+| 32 | Center | 61.7% | 96.6% | 5,034 | 18 | 3.199 | 0 | +1.845 | −0.121 |
+| 32 | Sides | 66.6% | 96.0% | 4,556 | 20 | 3.242 | 0 | +1.404 | −0.117 |
+| 32 | Roof | 68.8% | 97.0% | 5,974 | 18 | 3.211 | 0 | +1.555 | −0.067 |
+
+For two independent 32-bit streams, take the sides layout to timing repair.
+It keeps the most PE area out of the guides among dual designs, at the cost
+of the most wire. For a narrower second stream, the 16-bit center layout
+has the best setup margin. Setup and hold use the clock path group. The
+auxiliary asynchronous reset also introduces recovery and removal checks.
+
+The center layout keeps the main strip and places the auxiliary above the
+right SRAM. The sides layout places the main above the left SRAM and the
+auxiliary above the right SRAM. The roof layout divides the top band into
+500 × 80 and 340 × 80 µm boxes with a 10 µm gap. The ordering score counts
+intended horizontal and vertical PE neighbor relationships by area centroid.
+It does not test pitch. Each percentage uses the tracked area of its own
+engine, including attributed tap logic. PE area is summed over both boxes.
+
+![16-bit auxiliary layouts](GRID15_CRC_DUAL16.png)
+
+![32-bit auxiliary layouts](GRID15_CRC_DUAL32.png)
+
+## Verification and limits
+
+Each result uses one run with the same 20 ns target and typical 1.20 V,
+25 °C libraries. Global routing follows CTS directly, skipping post-CTS
+setup and hold repair. The stock PDN check warns before the project power
+stripe extension. Power connectivity, detailed routing, timing closure and
+signoff remain open. Zero global overflow alone does not establish die fit.
+
+The RTL test programs the mesh through configuration writes and injects
+events through the edge I/O unit. It compares both states for 1,536 clocks
+per width, tests restart and emit priority, and checks the three auxiliary
+signals at the neighboring switch. The final 512 clocks absorb on both
+engines continuously. The auxiliary uses CRC5, CRC16 and a full-width
+profile. The compiler does not yet allocate the new engine. No dual-stream
+protocol has been verified end to end through the chip pins.
+
+## Reproduction
+
+Starting from the cb-byte mixed directory, use a private copy of the chip
+sources, with mesh.v, tile_shifter.v and shifter_pe.v from that directory.
+The base JSON is the generated GRID15 configuration before CRC guides.
+
+```sh
+study=experiments/switch_grid/pe_area
+mixed=build/edge_study/cb-byte/mixed
+"$study/dual_crc_test.sh" "$mixed"
+python3 "$study/dual_crc.py" "$mixed/mesh.v" 32 > "$PRIVATE/src/mesh.v"
+cp "$study/crc_aux.v" "$PRIVATE/src/"
+python3 "$study/crc_sites.py" "$BASE" sides > "$PRIVATE/src/sides.json"
+```
+
+Use 16 or 32 for the auxiliary width. Use center, sides or roof with a
+dual mesh and seq, left, right or top with an unmodified cb-byte mesh.
+Run synthesis separately per width. Resume each placement from its own
+width's routing-obstruction checkpoint as in the strip study. For each
+netlist reuse one audit membership file across all its placements.
+
+```sh
+python3 "$study/crc_site_report.py" "$LEF" \
+  "CRC32 / sides=$MEMBERS=$DEF" --png sides.png
+```
+
+T4 configuration bytes 0–3 hold two insertion bits per outgoing slot
+(0 preserves the normal route, 1 selects match, 2 raw, 3 inverted).
+Bytes 4–6 pack four five-bit selectors for restart, absorb, emit and data.
+Byte 8 starts consecutive little-endian polynomial, seed and residue fields
+of W/8 bytes each. These fields end before the timer selectors at byte 24.
