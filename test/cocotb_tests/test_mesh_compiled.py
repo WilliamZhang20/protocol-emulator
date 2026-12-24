@@ -287,7 +287,7 @@ async def until(dut, clock_ns, check, timeout):
             return False
 
 
-async def call(dut, port, interface, step, delay, timeout, clock_ns):
+async def call(dut, port, interface, step, delay, timeout, clock_ns, rx_base=RX_BASE):
     """Run one function call's host plan; returns its result bytes."""
     fn = interface['functions'][step['function']]
     args = step['args']
@@ -326,7 +326,7 @@ async def call(dut, port, interface, step, delay, timeout, clock_ns):
                 raise Failure(f"line {step['line']}: {step['function']}: no {what}")
         elif op == 'reply':
             n = await port.written() - start
-            result = [await port.mem(RX_BASE + start + i) for i in range(n)]
+            result = [await port.mem(rx_base + start + i) for i in range(n)]
             if 'mask' in st:
                 result = [b & st['mask'] for b in result]
     return result
@@ -345,11 +345,19 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         tx2_base = min(RX_BASE, 1024) // 2
         tx_capacity = tx2_base if 'reader2' in ports else 2047
         rx_capacity = RX_CAPACITY // 2 if writer2 else RX_CAPACITY
+        rx_base = RX_BASE
+        # An RX-only image can dedicate both SRAM banks to a single writer.
+        # Keep explicit congestion-test overrides and legacy layouts intact.
+        region = interface.get('dma_buffers', {}).get('writer')
+        if region and ports.isdisjoint({'reader', 'reader2', 'writer2'}) and 'MESH_RX_BASE' not in os.environ:
+            rx_base, rx_capacity = region['base'], region['bytes']
+            if not (0 <= rx_base and 0 < rx_capacity <= 2047 and rx_base + rx_capacity <= 2048):
+                raise Failure('invalid receive DMA region')
         if writer2:
-            await port.open_writer2(RX_BASE + rx_capacity, rx_capacity)
+            await port.open_writer2(rx_base + rx_capacity, rx_capacity)
         if any(s['port'] == 'writer' for s in interface['streams'].values()) or \
                 any(f.get('returns') == 'writer' for f in interface.get('functions', {}).values()):
-            await port.open_writer(RX_BASE, rx_capacity)
+            await port.open_writer(rx_base, rx_capacity)
         # A stream write at the test's start is in place at time 0 in the
         # source's model: stage it (SRAM and the reader started) while the
         # mesh is still stopped, so a fabric event soon after `run` cannot
@@ -437,7 +445,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 start = consumed.get(name, 0)
                 stream_port = interface['streams'][name]['port']
                 via_sram = stream_port in ('writer', 'writer2')
-                base = RX_BASE + rx_capacity if stream_port == 'writer2' else RX_BASE
+                base = rx_base + rx_capacity if stream_port == 'writer2' else rx_base
 
                 async def have():
                     if stream_port == 'writer2':
@@ -470,7 +478,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 async def stored():
                     return await port.written() >= end
                 await until(dut, clock_ns, stored, timeout)
-                got = {'data': [await port.mem(RX_BASE + i) for i in range(start, end)], 'error': bool(err)}
+                got = {'data': [await port.mem(rx_base + i) for i in range(start, end)], 'error': bool(err)}
                 await port.packet_pop()
                 consumed[name] = end
                 want = {'data': step['expect']['data'], 'error': bool(step['expect']['error'])}
@@ -518,7 +526,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 if 'fails' in step:
                     raise Failure(f"line {line}: an expected failure (`fails`) is not lowered yet")
                 t0 = cocotb.utils.get_sim_time('ns')
-                got = await call(dut, port, interface, step, delay, timeout, clock_ns)
+                got = await call(dut, port, interface, step, delay, timeout, clock_ns, rx_base)
                 dut._log.info('call %s(%s): %d clocks, host delay %d', step['function'], fmt(sum(
                     (v if isinstance(v, list) else [v] for v in step['args'].values()), [])),
                     round((cocotb.utils.get_sim_time('ns') - t0) / clock_ns), delay)

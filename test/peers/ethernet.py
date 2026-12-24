@@ -89,8 +89,8 @@ class EthernetLink:
 
 
 class EthernetStation:
-    """A 10BASE-T station that sends frames to the chip, at 40 MHz (four
-    clocks a bit). `write(frame)` queues a frame (destination address to
+    """A 10BASE-T station that sends frames to the chip, at 40 or 50 MHz.
+    `write(frame)` queues a frame (destination address to
     the end of the data): the station sends the preamble (seven 0x55), the
     SFD (0xD5), the frame and its FCS (CRC32, zlib's, least significant
     byte first), Manchester coded (IEEE 802.3: a 1 is low then high), then
@@ -100,7 +100,9 @@ class EthernetStation:
     `bad_fcs` sends every frame with its FCS inverted (a receiver must
     flag it). The chip may not drive the pair."""
 
-    def __init__(self, bus, dut, name, positive, negative, bad_fcs=0):
+    def __init__(self, bus, dut, name, positive, negative, bad_fcs=0, clock_mhz=40):
+        self.clock_mhz = clock_mhz
+        self.phase = 0
         self.bus, self.dut, self.name = bus, dut, name
         self.positive, self.negative = positive, negative
         self.bad_fcs = bad_fcs
@@ -118,6 +120,11 @@ class EthernetStation:
         self.bus.drive[(self.positive, self.name)], self.bus.drive[(self.negative, self.name)] = state
 
     async def _hold(self, state, clocks):
+        # Durations below are in 25 ns units. Preserve fractional clocks.
+        clocks, self.phase = divmod(clocks * self.clock_mhz + self.phase, 40)
+        await self._drive_clocks(state, clocks)
+
+    async def _drive_clocks(self, state, clocks):
         self._line(state)
         for _ in range(clocks):
             await FallingEdge(self.dut.clk)

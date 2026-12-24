@@ -99,52 +99,45 @@ The optional margin tests below probe conditions outside that regression.
 
 ### Ethernet RX at 10 Mb/s
 
-At 40 MHz the receiver gets four samples per bit. It now trains on the
-preamble. If it observes a short edge interval, it holds the trained phase
-through the frame. Otherwise it continues tracking rising edges. This
-costs six timers and two logic tiles, up from two timers and one logic tile.
+The dual-CRC receiver runs at 50 MHz. It tracks the mandatory transition
+in the middle of each Manchester bit. If neither of the two expected
+samples has an edge, the previous transition selects a four- or six-clock
+interval to correct phase. Three timers and three logic tiles implement
+recovery and delimiter detection. Both inputs must go low after TP_IDL.
+The RX-only DMA window spans both banks (2,047 bytes), enough
+for a 1,514-byte body plus its four-byte FCS. Firmware must drain the
+buffer before a second full frame overruns it.
 
-Each row counts three checks at eight starting phases on the regular image.
-The checks cover a valid frame, consecutive frames and a bad FCS. Positive
-period offset means a slower sender. The peer adds independent uniform
-offsets to absolute half-bit boundaries before rounding to the 25 ns
-receiver clock. Seed 441 increments once per phase.
+| Test | Result |
+| --- | ---: |
+| Nominal rate, ±5 ns jitter, seeds 441, 1234 and 9201 | 72/72 |
+| Nominal rate, ±10 ns jitter, seeds 441, 1234 and 9201 | 72/72 |
+| 1,514 bytes, ±100 ppm, clean edges | 6/6 |
+| 1,514 bytes, ±100 ppm, ±5 ns jitter | 6/6 |
+| 1,514 bytes, ±100 ppm, ±10 ns jitter | 6/6 |
 
-| Sender period offset | Jitter bound | Previous | Updated |
-| --- | --- | ---: | ---: |
-| 0 | 0 | 24/24 | 24/24 |
-| 0 | ±2 ns | 18/24 | 24/24 |
-| 0 | ±5 ns | 12/24 | 24/24 |
-| 0 | ±10 ns | 6/24 | 23/24 |
-| +100 ppm | 0 | 24/24 | 24/24 |
-| −100 ppm | 0 | 16/24 | 19/24 |
-| +100 ppm | ±5 ns | 4/24 | 20/24 |
-| −100 ppm | ±5 ns | 4/24 | 18/24 |
+Short tests check a good frame, consecutive frames and bad FCS at eight
+phases. Long tests use phases 0 and ±8 ns at each rate. The peer adds
+independent uniform offsets to absolute half-bit boundaries and rounds
+to 20 ns clocks. These deterministic digital tests exclude analog noise
+and metastability. They establish no guaranteed jitter tolerance.
 
-**There is no guaranteed ±5 ns tolerance.** At nominal rate, additional
-seeds 1234 and 9201 passed 22/24 and 20/24 respectively. Some packets
-were truncated. These counts describe deterministic digital tests, not
-packet loss probabilities. They exclude analog noise and metastability.
+The compiler retains the previous receiver in
+`experiments/timing/ethernet_rx_40mhz.spt`. It passed 23/24 at ±10 ns
+with seed 441, but failed all three clean 512-byte trials at −100 ppm.
+The 50 MHz receiver holds one decoded bit so the external squelch
+can distinguish the end of a packet from another data transition.
+RX and TX remain separate and require external line conditioning.
 
-With 512 bytes before FCS at phases 0 and ±10 ns, nominal-rate ±5 ns
-improved from 1/3 to 3/3. Both versions passed 3/3 with clean timing at
-nominal and +100 ppm, and failed 3/3 at −100 ppm. The default test writer
-has a 1,024-byte receive window. A 1,514-byte body plus FCS exceeds it and timed out at zero
-phase with no jitter or period offset.
-Test a larger or continuously drained buffer before attributing large-frame
-failures to clock recovery. RX and TX are separate examples. The receive
-path assumes external line conditioning and does not establish negotiation
-or collision handling.
-
-Run from the repository root with the simulation environment activated.
+With the simulation environment active and both compiler binaries built,
+run from the ASIC checkout.
 
 ```sh
-make -C test SIM=verilator COCOTB_TEST_MODULES=cocotb_tests.protocol_margins
+ETH_PERIOD_PPM=-100 ETH_JITTER_NS=5 ETH_FRAME_BYTES=1514 \
+  experiments/switch_grid/pe_area/ethernet_margin.sh ../protocol-emulator-compiler
 ```
 
-Defaults are ETH_PERIOD_PPM=0, ETH_JITTER_NS=5 and ETH_SEED=441.
-Set ETH_FRAME_BYTES=512 for the separate three-phase test with fixed seeds.
-Use COCOTB_TEST_FILTER=ethernet_margin to isolate Ethernet.
+Omit ETH_FRAME_BYTES for short checks. ETH_SEED defaults to 441.
 
 ### Other protocol examples
 
@@ -160,9 +153,9 @@ Use COCOTB_TEST_FILTER=ethernet_margin to isolate Ethernet.
   remains unverified.
 * **Low-speed USB** — The archived single-CRC images use CRC16 alone.
   The [dual-CRC target](GRID15_CRC_ENGINES.md#usb-at-the-chip-pins)
-  checks token CRC5 and data CRC16 in both directions. Neither version
-  filters addresses or endpoints. The OUT example classifies data PIDs
-  and cannot distinguish all token types. IN still needs a prearmed reply.
+  matches the PID and encoded token for address 5, endpoint 1, checks
+  data CRC16 and sends NAK on an unarmed IN. Firmware still owns endpoint
+  configuration, retries and DATA0/DATA1 sequencing.
 * **SPI target** — The example exercises mode 0, MSB first. Maximum
   asynchronous clock rate and skew tolerance remain uncharacterized.
 * **SWD** — The host example transfers raw chunks. The caller handles

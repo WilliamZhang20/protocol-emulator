@@ -16,9 +16,6 @@ class RetryHost(UsbHost):
         return super().tasks() + [self.retry()]
 
     def write(self, data):
-        # Exercise token bit stuffing as well as the ordinary 5/1 fixture.
-        if data[0] in (IN, 0xE1):
-            data = [data[0], 127, 15]
         self.pending.append(packet_bytes(data))
 
     async def retry(self):
@@ -27,9 +24,14 @@ class RetryHost(UsbHost):
         timeout, self.timeout = self.timeout, 0
         # Flip each CRC5 bit after encoding. OUT also gets a valid token
         # followed by data with a flipped CRC16 bit.
-        for bit in range(5 + (len(self.pending) == 2)):
+        pid = self.pending[0][0]
+        invalid = [[pid, 6, 1], [pid, 5, 2], [pid, 127, 15],
+                   [0xE1 if pid == IN else IN, 5, 1]]
+        for bit in range(-len(invalid), 5 + (len(self.pending) == 2)):
             damaged = [packet.copy() for packet in self.pending]
-            if bit < 5:
+            if bit < 0:
+                damaged[0] = packet_bytes(invalid[bit])
+            elif bit < 5:
                 damaged[0][-1] ^= 1 << (3 + bit)
             else:
                 damaged[1][-1] ^= 1

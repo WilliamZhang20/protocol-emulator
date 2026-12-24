@@ -61,5 +61,13 @@ if __name__ == '__main__':
     parser.add_argument('site', choices=SITES)
     parser.add_argument('--support', choices=['original', 'bottom', *UPPER],
                         default='original', help='temporary support register guides')
+    parser.add_argument('--timing-repair', action='store_true',
+                        help='use the dual CRC post-CTS and global-route repair margins')
     args = parser.parse_args()
-    print(json.dumps(placement(json.loads(args.config.read_text()), args.site, args.support), indent=2))
+    config = placement(json.loads(args.config.read_text()), args.site, args.support)
+    if args.timing_repair:
+        config.update(PL_RESIZER_SETUP_SLACK_MARGIN=0.10,
+                      GRT_RESIZER_SETUP_SLACK_MARGIN=0.15,
+                      PL_RESIZER_HOLD_SLACK_MARGIN=0.25,
+                      GRT_RESIZER_HOLD_SLACK_MARGIN=0.25)
+    print(json.dumps(config, indent=2))

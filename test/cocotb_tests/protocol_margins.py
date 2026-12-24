@@ -34,7 +34,7 @@ class EdgeSchedule:
     def duration(self, clocks):
         self.time += clocks
         offset = self.random.uniform(-self.jitter, self.jitter)
-        edge = math.floor((self.time*self.period + self.phase + offset)/25 + 0.5)
+        edge = math.floor((self.time*self.period + self.phase + offset)/20 + 0.5)
         duration = edge - self.last
         self.last = edge
         assert duration > 0
@@ -51,15 +51,15 @@ async def ethernet_margin(dut):
     assert size == 0 or 60 <= size <= 1514
     stem = image('ethernet_rx')
     vector, interface, plan = mesh.load(stem)
-    assert plan['clock_hz'] == 40_000_000
+    assert plan['clock_hz'] == 50_000_000
     factory = chip.port_for(chip.ChipPort, stem)
-    original = EthernetStation._hold
+    original = EthernetStation._drive_clocks
     failures = []
 
     async def hold(peer, state, clocks):
         await original(peer, state, schedule.duration(clocks))
 
-    phases = [0, 10, -10] if size else [(i - 3.5)*25/8 for i in range(8)]
+    phases = [0, 8, -8] if size else [(i - 3.5)*20/8 for i in range(8)]
     with patch.object(EthernetStation, '_hold', hold):
         for i, phase in enumerate(phases):
             schedule = EdgeSchedule(ppm, jitter, phase, 2026 + phase if size else seed + i)

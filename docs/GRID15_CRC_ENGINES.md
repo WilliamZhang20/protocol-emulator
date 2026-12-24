@@ -100,24 +100,26 @@ are incompatible with ordinary GRID15 even though both have 8,848 bits.
 The default ASIC build still has one CRC. These tests exercise generated
 RTL in Verilator and do not establish physical timing closure.
 
-* **IN** uses the auxiliary engine on RX for token CRC5 and the main
-  engine on TX for the data CRC16 tail. A mismatch cancels the response
-  before the first transmit tick, keeping transitions on the bit grid.
-* **OUT** fans the same destuffed RX bits to both engines after SYNC and
-  PID. At data turnaround the reply requires a saved token match from the
-  preceding packet and a current CRC16 match. Both engines then restart.
+The fixed endpoint is address 5, endpoint 1. Over exactly 24 destuffed
+bits after SYNC, a width-24 CRC with polynomial 1 and all-ones seed
+matches the entire PID and both token bytes, including the five CRC bits.
+Changing the address requires recalculating the comparison word.
+There is no separate guard for malformed token length.
 
-All five ordinary USB source tests passed on wide and split I/O. In each
-format the fault test flipped each of the five token CRC bits in turn
-for IN and OUT, then separately flipped a data CRC16 bit for OUT.
-The device drove neither pin after each bad transaction. Both directions
-answered a valid retry with the original armed reply. The original IN
-program on the same dual hardware answered the first damaged token.
+* **IN** uses the auxiliary engine for the token and main engine for
+  the data CRC16 tail. At turnaround the program checks TX availability.
+  A spare 16-bit shifter holds SYNC and NAK in register zero and sends
+  them when no data is armed.
+* **OUT** uses a separate header shifter to keep PID in the token check
+  while the data shifter skips it. The main engine matches the token.
+  The auxiliary engine checks CRC16. A data reply requires both the
+  preceding OUT match and a passing data check.
 
-These are separate low-speed programs. Neither filters addresses or
-endpoints. The OUT classifier recognizes data PIDs and relies on the
-preceding packet's residue, so a different token type can also qualify.
-IN still needs a prearmed packet. This test uses a digital USB peer.
+All six ordinary USB tests passed on wide and split I/O. Both formats
+rejected valid tokens for other addresses and endpoints, a wrong PID,
+each flipped CRC5 bit and a corrupted OUT data CRC16. The device remained
+silent and answered the subsequent valid retry. These separate digital
+programs still need endpoint management and duplicate handling in firmware.
 
 With the compiler CLI and native backend rebuilt, activate the ASIC
 simulation environment and run from the ASIC checkout. Set
@@ -198,12 +200,12 @@ every 10 µm within the interior. All variants share the same instance
 labels and post-obstruction checkpoint. The other setup and hold
 limitations above apply. Each configuration was run once.
 
-Use near for the next timing-repair run. It cuts interior support by 58%
+The near layout cuts interior support by 58%
 and peak concentration by 57% relative to the original layout, with zero
 global overflow. Wire length grows 11.4% and one fewer PE neighbor pair
 is ordered correctly. Compared with bottom alone, near uses 17 mm less
 wire and gains 0.23 ns of setup margin. The flip guide gives the smallest
-cluster but leaves 592 units of overflow. None passes hold timing.
+cluster but leaves 592 units of overflow. These results precede hold repair.
 
 ![Support placement comparison](GRID15_SUPPORT.png)
 
@@ -216,4 +218,68 @@ python3 "$study/crc_sites.py" "$BASE" sides --support near > "$PRIVATE/src/near.
 python3 "$study/support_report.py" "$MEMBERS" "$LEF" \
   "Original=$ORIGINAL_DEF" "Bottom=$BOTTOM_DEF" "Near=$NEAR_DEF" \
   --png support.png
+```
+
+## Timing the near layout with the program loaded
+
+Use the `near` support guides above and a 20 ns clock. The existing
+placement table reports the typical corner before repair. In the same
+global routing database, the unconstrained switch network at the slow
+corner had −9.660 ns setup slack. Its longest path crossed switches
+10, 11 and 12, the main CRC connection block and switches 7, 8 and 9
+on the way to a shifter. Keep all switch timing arcs when testing an
+image. The configuration selects which paths are active.
+
+The dual layout has 2,645 configuration latches. The STA reader now
+includes the 279 extra latches for injection, CRC inputs and parameters
+and shifter return paths. It also uses byte 392 for the word gate.
+The shifter and main CRC parameter flops remain unconstrained.
+
+For a baseline, start from the CTS checkpoint and run global routing.
+Two experiments used the same checkpoint and three PVT corners.
+
+* For the hold-only run, resume from the baseline global route at
+  `OpenROAD.ResizerTimingPostGRT`. In a private copy of LibreLane's
+  `rsz_timing_postgrt.tcl`, omit the two calls that pass `setup_args`
+  to repair_timing. Retain the hold calls, placement and rerouting.
+  Set GRT_RESIZER_HOLD_SLACK_MARGIN to 0.055 ns,
+  GRT_RESIZER_SETUP_SLACK_MARGIN to 0.10 ns and GRT_RESIZER_RUN_GRT
+  to true. No timing constraints were removed.
+* For full repair, resume at `OpenROAD.ResizerTimingPostCTS` with
+  PL_RESIZER_SETUP_SLACK_MARGIN set to 0.10 ns and
+  GRT_RESIZER_SETUP_SLACK_MARGIN set to 0.15 ns. Keep both hold
+  margins at 0.25 ns. The first global route follows CTS repair.
+  Generate this configuration with
+  `python3 "$study/crc_sites.py" "$BASE" sides --support near --timing-repair`.
+
+The sweep covers 35 examples, 12 firmware images and the 58 recovered
+LUT combinations. Each row gives the worst setup and hold slack across
+105 images at the fast, typical and slow corners. These results use
+global routing parasitics and the clk path group. They exclude extracted
+signoff and the configuration strobe clock.
+
+| Checkpoint | Wire | Overflow | Setup (ns) | Hold (ns) |
+| --- | ---: | ---: | ---: | ---: |
+| Hold repair and reroute | 3.664 m | 0 | +1.9499 | +0.0018 |
+| First global route after CTS repair | 3.796 m | 0 | +2.9422 | +0.2094 |
+| After post-route repair | 3.835 m | 0 | +3.6428 | +0.2145 |
+
+At the last checkpoint the full set of **1,347 mapped images** passed
+the same six checks per image with the same worst slack. Setup without
+any program selected still missed by 0.8914 ns at the slow corner.
+OpenROAD reported incomplete setup repair and missing pin routes during
+intermediate parasitic estimation. The table uses independent checks
+of the saved databases after rerouting. These estimates cannot certify
+a new configuration or replace detailed routing and extraction.
+
+To reproduce one measurement use the same LibreLane environment, PDK
+mounts and script directory as the resizer. Set RSZ_ENV to that step's
+`_env.tcl`, CHECK_ODB to the routed database and SCRIPTS_DIR to the
+LibreLane scripts directory. NETLIST must contain the unchanged
+configuration latch names and STEM is the image path without `.hex`.
+
+```sh
+python3 tools/sta/config_case.py "$NETLIST" "$STEM" case.tcl
+PROGRAM="$PWD/case.tcl" openroad -exit -threads 8 \
+  experiments/switch_grid/pe_area/routed_timing.tcl
 ```

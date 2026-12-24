@@ -18,9 +18,10 @@
              raise Failure(f'{where}: a parameter write is not CTL 0x18-0x1B in order')
          params.append((group[0]['value'], group[1]['value'], group[2]['value'] | group[3]['value'] << 8))
 -    held = sorted((cell, first + w, vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
-+    held = sorted((cell, first + w, vector >> ((6 * 512 + 240 if cell == 15 else cell * 512 + 368) + 16 * w) & 0xffff)
-                   for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 6)
+-                  for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 6)
 -                  if vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
++    held = sorted((cell, (first + w) % 7 if first else w, vector >> ((6 * 512 + 240 if cell == 15 else cell * 512 + 368) + 16 * w) & 0xffff)
++                  for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 7)
 +                  if vector >> ((6 * 512 + 240 if cell == 15 else cell * 512 + 368) + 16 * w) & 0xffff)
      if sorted(params) != held:
          raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
