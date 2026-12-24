@@ -57,6 +57,8 @@ hold two independent Ethernet-width CRCs.
 | 32 | Sides | 66.6% | 96.0% | 4,556 | 20 | 3.242 | 0 | +1.404 | −0.117 |
 | 32 | Roof | 68.8% | 97.0% | 5,974 | 18 | 3.211 | 0 | +1.555 | −0.067 |
 
+[Annotated floorplan with PE labels](GRID15_DUAL32_SIDES.png)
+
 For two independent 32-bit streams, take the sides layout to timing repair.
 It keeps the most PE area out of the guides among dual designs, at the cost
 of the most wire. For a narrower second stream, the 16-bit center layout
