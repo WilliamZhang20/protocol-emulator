@@ -124,3 +124,56 @@ T4 configuration bytes 0–3 hold two insertion bits per outgoing slot
 Bytes 4–6 pack four five-bit selectors for restart, absorb, emit and data.
 Byte 8 starts consecutive little-endian polynomial, seed and residue fields
 of W/8 bytes each. These fields end before the timer selectors at byte 24.
+
+## Keeping support logic out of the fabric
+
+The dual CRC32 sides layout keeps the main and auxiliary CRC guides above
+the SRAMs. In the original configuration the service zone only seeds
+initial positions. Its memory arbitration, stream control and word network
+then drift into the middle. The bottom variant temporarily holds 408
+service registers within x = 420–1320, y = 4–124 µm. It releases them
+before detailed placement.
+
+All other variants below use the same bottom guide and spread 278 edge
+I/O registers within y = 620–707 µm. The original edge guide spans 390 µm.
+The near, bands, mid and span guides extend it to 610, 770, 940 and
+1,210 µm with the host and store immediately to the right. Flip uses
+the same 1,210 µm width with the host and store on the left.
+
+| Guides | Interior | Service | Edge I/O | Peak | PE order | Wire (m) | Overflow | Setup (ns) | Hold (ns) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| original | 52,698 | 33,483 | 14,857 | 14,204 | 20/22 | 3.242 | 0 | +1.404 | -0.117 |
+| bottom | 27,992 | 9,160 | 14,541 | 9,814 | 19/22 | 3.629 | 0 | +0.996 | -0.084 |
+| near | 22,197 | 8,834 | 9,129 | 6,158 | 19/22 | 3.612 | 0 | +1.227 | -0.087 |
+| bands | 24,563 | 10,157 | 10,513 | 8,271 | 19/22 | 3.669 | 1 | +0.900 | -0.074 |
+| mid | 24,311 | 9,973 | 10,321 | 7,154 | 19/22 | 3.717 | 27 | +1.368 | -0.091 |
+| span | 21,106 | 10,082 | 7,849 | 6,126 | 19/22 | 3.834 | 41 | +0.813 | -0.095 |
+| flip | 16,910 | 8,904 | 4,881 | 4,945 | 19/22 | 4.063 | 592 | +0.677 | -0.149 |
+
+Interior, service, edge I/O and peak are tracked areas in µm². The interior
+runs from (152, 124) to (1572, 620) µm, between the SRAMs and outside the
+upper and lower strips. Service and edge I/O are subsets of total interior
+support. Peak is the most support area in a 200 × 200 µm window sampled
+every 10 µm within the interior. All variants share the same instance
+labels and post-obstruction checkpoint. The other setup and hold
+limitations above apply. Each configuration was run once.
+
+Use near for the next timing-repair run. It cuts interior support by 58%
+and peak concentration by 57% relative to the original layout, with zero
+global overflow. Wire length grows 11.4% and one fewer PE neighbor pair
+is ordered correctly. Compared with bottom alone, near uses 17 mm less
+wire and gains 0.23 ns of setup margin. The flip guide gives the smallest
+cluster but leaves 592 units of overflow. None passes hold timing.
+
+![Support placement comparison](GRID15_SUPPORT.png)
+
+Use the same dual CRC32 sources and base config as above. To reproduce
+the comparison, generate one configuration per row and run from the
+common checkpoint. Omit the support flag to reproduce the original layout.
+
+```sh
+python3 "$study/crc_sites.py" "$BASE" sides --support near > "$PRIVATE/src/near.json"
+python3 "$study/support_report.py" "$MEMBERS" "$LEF" \
+  "Original=$ORIGINAL_DEF" "Bottom=$BOTTOM_DEF" "Near=$NEAR_DEF" \
+  --png support.png
+```

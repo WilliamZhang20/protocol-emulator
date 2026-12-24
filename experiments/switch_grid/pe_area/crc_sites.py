@@ -18,10 +18,33 @@ SITES = {
 }
 
 
-def placement(config, name):
+# Horizontal extents in micrometres for edge I/O, host and configuration
+# store, respectively. Keep the service guide fixed when varying the top.
+UPPER = {
+    'near': ((160, 770), (770, 930), (930, 960)),
+    'bands': ((160, 930), (930, 1090), (1090, 1120)),
+    'mid': ((160, 1100), (1100, 1260), (1260, 1290)),
+    'span': ((160, 1370), (1370, 1530), (1530, 1560)),
+    'flip': ((350, 1560), (160, 320), (320, 350)),
+}
+
+
+def guide_support(zones, profile):
+    if profile == 'original':
+        return
+    by_name = {zone['name']: zone for zone in zones}
+    by_name['service']['anchor'] = 'seq'
+    if profile == 'bottom':
+        return
+    for key, (left, right) in zip(('edge', 'host', 'store'), UPPER[profile]):
+        by_name[key]['box'] = [left, 620, right, 707]
+
+
+def placement(config, name, support='original'):
     boxes = SITES[name]
     config = guide(config)
     zones = json.loads(config['MESH_SEED_ZONES'])
+    guide_support(zones, support)
     zones[-1]['box'] = boxes[0]
     if len(boxes) == 2:
         if 'dir::crc_aux.v' not in config['VERILOG_FILES']:
@@ -36,5 +59,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('config', type=Path)
     parser.add_argument('site', choices=SITES)
+    parser.add_argument('--support', choices=['original', 'bottom', *UPPER],
+                        default='original', help='temporary support register guides')
     args = parser.parse_args()
-    print(json.dumps(placement(json.loads(args.config.read_text()), args.site), indent=2))
+    print(json.dumps(placement(json.loads(args.config.read_text()), args.site, args.support), indent=2))
