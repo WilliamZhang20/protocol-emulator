@@ -103,6 +103,7 @@ def fixed(inst):
                    "frees them (property mesh_anchor) right after")
 @click.option("--seed-zones", default="[]",
               help="with --seed: JSON list of {name, match, box: [x0, y0, x1, y1] um, anchor: none|seq|all}. "
+                   "For anchor=all, optional gate_stride keeps all registers and every nth shuffled gate. "
                    "Logic on nets whose name matches `match` (a regex, escapes removed) is its own group, "
                    "started in `box` (anchored like the switches); groups n + 100 + z")
 @click.option("--seed-pe-inset", default="{}",
@@ -419,6 +420,14 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 pos[inst.getName()] = (rng.uniform(bx0, bx1), rng.uniform(by0, by1))
             mode = zone.get("anchor", "none")
             held = [i for i in members.get(k, []) if mode == "all" or (mode == "seq" and seq(i))]
+            # Optionally hold every register and a reproducible sample of gates.
+            if "gate_stride" in zone:
+                stride = zone["gate_stride"]
+                if mode != "all" or type(stride) is not int or stride < 1:
+                    raise ValueError("gate_stride requires anchor=all and a positive integer")
+                gates = [i for i in held if not seq(i)]
+                random.Random(20261206).shuffle(gates)
+                held = [i for i in held if seq(i)] + gates[::stride]
             rng.shuffle(held)
             if held:
                 bw, bh = bx1 - bx0, by1 - by0

@@ -1,0 +1,255 @@
+--- a/backend/native/edge.cpp
++++ b/backend/native/edge.cpp
+@@ -95,7 +95,8 @@
+                     {"vertical_lanes", 4},
+                     {"sram_banks", 2},
+                     {"bytes_per_bank", 1024}};
+-  meta["params"]["KINDS"] = "30'd422098261";
++  meta["params"]["KINDS"] = "30'd422094165";
++  meta["fabric"]["experimental_crc_channel"] = true;
+   meta["params"]["LOGIC"] = "15'd7";
+   meta["params"]["CFG_BITS"] = Window::gridBits;
+   if (narrow)
+--- a/backend/native/grid15.cpp
++++ b/backend/native/grid15.cpp
+@@ -22,14 +22,19 @@
+     g.nodes.at(src).successors.push_back(dst);
+     g.selectors.at(src).push_back(code);
+   };
+-  g.distance.assign(18, Ints(18));
+-  for (int c = 0; c < 18; c++) {
++  g.distance.assign(19, Ints(19));
++  for (int c = 0; c < 19; c++) {
+     g.base.push_back(g.nodes.size());
+     g.sinks.push_back(sinks.at(gridKinds[c]).size());
++    if (gridKinds[c] == "shifter") g.sinks.back() += 2;
+     for (int k = 0; k < 4; k++)
+       node(c, -1, 0);
+     for (int k = 0; k < g.sinks.back(); k++)
+-      if (c < 15)
++      if (c == 18)
++        node(c, k == 5 ? 6*512+64 : 3*512+64+5*k, 5);
++      else if (c < 15 && k >= 6 && gridKinds[c] == "shifter")
++        node(c, c*512+32+4*(k-6), 4);
++      else if (c < 15)
+         node(c, c * 512 + 192 + k * 5, 5);
+       else
+         node(c, edgeBase + (c - 15) * 80 + 52 + k * 6, 6);
+@@ -37,6 +42,11 @@
+       g.distance[c][j] =
+           std::abs(pos[c] / 5 - pos[j] / 5) + std::abs(pos[c] % 5 - pos[j] % 5);
+   }
++  for (int c : {6,7,9,10,13}) {
++    eventBase[c] = g.nodes.size();
++    for (int i=0;i<3;i++) node(c,-1,0);
++  }
++  for (int c=0;c<15;c++) g.distance[18][c]=g.distance[c][18]=g.distance[3][c];
+   statusBase = g.nodes.size();
+   for (int i = 0; i < 3; i++)
+     node(6, -1, 0);
+@@ -74,6 +84,14 @@
+         int dst = track[p][s];
+         if (dst < 0)
+           continue;
++        if (p==7 || (p==11 && d==2) || (d<2 && gridKinds[c]=="shifter")) {
++          // Test-only control for independently exercising each shifter.
++          const char *forced = std::getenv("SPATIAL_CB_TEST_CELL");
++          bool enabled = p == 7 || !forced || std::to_string(c) == forced;
++          injection[dst] = 512*c+2*s;
++          for(int i=0;enabled && i<3;i++)
++            edge(p==7 ? g.base[18]+(i==0 ? 0 : i==1 ? 2 : 1) : eventBase.at(c)+i,dst,16+i);
++        }
+         int code = 1;
+         for (int i = 0; i < 4; i++)
+           edge(g.base[c] + i, dst, code++);
+@@ -85,12 +103,25 @@
+       }
+     for (int k = 0; k < g.sinks[c]; k++) {
+       int dst = g.base[c] + 4 + k;
++      if (k>=6 && gridKinds[c]=="shifter") {
++        for(int i=0;i<14;i++) edge(arrivals[i],dst,2+i);
++        continue;
++      }
+       for (int i = 0; i < 4; i++)
+         edge(g.base[c] + i, dst, 2 + i);
+       for (int i = 0; i < 14; i++)
+         edge(arrivals[i], dst, 6 + i);
+       for (int i = 0; i < 12; i++)
+         edge(g.base[15 + i / 4] + i % 4, dst, 20 + i);
++    }
++    if (p==7 || c==6) {
++      for(int k=(p==7 ? 0 : 5); k<(p==7 ? 5 : 6); k++) {
++        int dst=g.base[18]+4+k;
++        if(k<5) for(int i=0;i<4;i++) edge(track[11][6+i],dst,2+i);
++        if(k==5) for(int i=0;i<4;i++) edge(g.base[c]+i,dst,2+i);
++        for(int i=0;i<14;i++) edge(arrivals[i],dst,6+i);
++        for(int i=0;i<12;i++) edge(g.base[15+i/4]+i%4,dst,20+i);
++      }
+     }
+     for (int u = 15; u < 18; u++)
+       for (int k = 0; k < 4; k++)
+--- a/backend/native/image.h
++++ b/backend/native/image.h
+@@ -150,6 +150,7 @@
+       int base = b.cell(i) * Window::cellBits, off = base + Window::tileOffset;
+       if (b.cell(i) >= 15)
+         off = Window::edgeBase + (b.cell(i) - 15) * 80;
++      if (b.cell(i)==18) off=6*512+240;
+       auto word = [&](int idx, uint64_t x) { set(off + idx * 16, 16, x); };
+       if (k == "io_out") {
+         auto &q = get(v, "qual");
+@@ -256,8 +257,10 @@
+         int idx = indexOf(node.successors, dst);
+         if (idx < 0)
+           rules("nonexistent switch edge");
+-        set(w.offsets.at(dst), w.widths.at(dst),
+-            w.graph.selectors.at(src).at(idx));
++        int code = w.graph.selectors.at(src).at(idx);
++        if (w.injection.count(dst) && code>=16)
++          set(w.injection.at(dst),2,code-15);
++        else set(w.offsets.at(dst), w.widths.at(dst),code);
+       }
+     for (auto [dst, src] : b.expected)
+       if (src < 0)
+@@ -275,6 +278,10 @@
+           if (++depth > w.graph.nodes.size())
+             throw MapError("compiler", "cycle in packed routes");
+           int sel = read(w.offsets[node], w.widths[node]);
++          if(w.injection.count(node)) {
++            int extra=read(w.injection.at(node),2);
++            if(extra) sel=15+extra;
++          }
+           if (!sel) {
+             node = -1;
+             break;
+--- a/backend/native/load.h
++++ b/backend/native/load.h
+@@ -60,18 +60,19 @@
+       bool crc = kinds[c] == 3;
+       const char *kind = crc ? "crc" : "shifter";
+       for (int i = 0; i < (crc ? 8 : 6); i++) {
+-        unsigned v = bits(c * cellBits + tileOffset + 16 * i, 16);
++        unsigned v = bits((c==18 ? 6*512+240 : c*cellBits+tileOffset) + 16*i,16);
++        int address = c==18 ? 15 : c;
+         if (!v)
+           continue;
+         int reg = i + (crc ? 0 : 1);
+         if (held.tellp() > 0)
+           held << ',';
+-        held << R"({"cell":)" << c << R"(,"kind":")" << kind << R"(","reg":)"
++        held << R"({"cell":)" << address << R"(,"kind":")" << kind << R"(","reg":)"
+              << reg << R"(,"value":)" << v << '}';
+         std::ostringstream what;
+-        what << kind << " cell " << c << " register " << reg << " = 0x"
++        what << kind << " cell " << address << " register " << reg << " = 0x"
+              << std::hex << std::setw(4) << std::setfill('0') << v;
+-        write(0x2018, c, what.str());
++        write(0x2018, address, what.str());
+         write(0x2019, reg);
+         write(0x201a, v & 255);
+         write(0x201b, v >> 8);
+--- a/backend/native/mapper.h
++++ b/backend/native/mapper.h
+@@ -65,13 +65,15 @@
+               indexOf(Window::locals.at(nl.kinds.at(i)), ref.substr(dot + 1));
+           if (local < 0)
+             rules("unknown host flag " + ref);
++          if (b.cell(i) == 18)
++            throw MapError("resources", "external CRC has no host seen flag");
+           step["flag"] = 4 * b.cell(i) + local;
+         } else if (op == "param") {
+           int i = nl.block(field(step, "tile"));
+           int addr = indexOf(registers.at(nl.kinds.at(i)), field(step, "reg"));
+           if (addr < 0)
+             rules("unknown host parameter");
+-          step["cell"] = b.cell(i);
++          step["cell"] = b.cell(i) == 18 ? 15 : b.cell(i);
+           step["addr"] = addr;
+         }
+       }
+--- a/backend/native/netlist.h
++++ b/backend/native/netlist.h
+@@ -122,6 +122,8 @@
+     auto &words = get(d, "words");
+     if (flag(words, "capture_signal")) {
+       auto sig = source(field(words, "capture_signal"));
++      if (target.grid && (sig.block == -1 || (sig.block >= 0 && kinds[sig.block] == "crc")))
++        throw MapError("resources", "capture needs a fabric PE output");
+       if (sig.local < 0 || sig.block == -2)
+         rules("compare capture must be a direct tile output");
+       placement.links.emplace_back(sig.block, -1);
+@@ -139,7 +141,7 @@
+     p.adjacency.assign(n, Ints(n));
+     std::map<string, Ints> cells;
+     if (target.grid)
+-      p.adjacency[6][7] = 1;
++      for(int c : {6,7,9,10,13}) p.adjacency[18][c] = 1;
+     for (int c = 0; c < n; c++) {
+       cells[target.resources()[c]].push_back(c);
+       if (target.grid)
+@@ -222,23 +224,20 @@
+         k = indexOf(Window::sinks.at(nl.kinds[c.dest]), c.port);
+       if (k < 0)
+         rules("no sink " + c.port);
+-      int sink = pin(c.dest, 4 + k);
++      int sink = nl.target.grid && c.dest<0 ? nl.target.graph.base[18]+9 : pin(c.dest, 4+k);
+       auto s = nl.source(c.signal);
+       int src = s.block == -2
+                     ? -1 - s.local
+                     : pin(s.block, s.local < 0 ? slots.at(s.block) : s.local);
+-      if (nl.target.grid && s.block == -1 && cell(c.dest) < 15)
++      if (nl.target.grid && s.block == -1 && (cell(c.dest) < 15 || cell(c.dest)==18))
+         src = nl.target.statusBase + s.local - 1;
+-      if (nl.target.grid && s.block == -1 && cell(c.dest) >= 15 &&
+-          s.local == 1 && nl.crcOut)
+-        throw MapError("resources", "pad cannot read availability while CRC "
+-                                    "serial output owns local 1");
++      if (nl.target.grid && s.block == -1 && cell(c.dest) >= 15 && cell(c.dest)<18)
++        throw MapError("resources", "word status has no direct pad alias on the channel target");
+       if (!expected.emplace(sink, src).second && expected.at(sink) != src)
+         rules("conflicting sink " + nl.target.pinName(sink));
+       if (src < 0)
+         continue;
+-      // Word status is injected at the west boundary for PE sinks, but
+-      // pad selectors read its slot-6 alias. These need separate trees.
++      // Distinguish signals at their physical injection points.
+       auto key = std::make_pair(c.signal, src);
+       if (!ids.count(key)) {
+         ids[key] = router.nets.size();
+@@ -250,6 +249,22 @@
+       if (indexOf(sinks, sink) < 0)
+         sinks.push_back(sink);
+     }
++    if (nl.target.grid) for(int i=0;i<int(nl.names.size());i++) {
++      if (nl.kinds[i]!="crc" || !flag(nl.specs[i],"link")) continue;
++      int sh=nl.block(field(nl.specs[i],"link"));
++      auto add=[&](int src,int sink,string label){
++        if (!expected.emplace(sink,src).second) throw MapError("routing","CRC sink conflict");
++        router.nets.push_back({src,{sink},{}});
++        netNames.push_back("crc."+label);
++      };
++      int events=nl.target.eventBase.at(cell(sh));
++      add(events,pin(i,5),"absorb");
++      add(events+1,pin(i,7),"data");
++      bool tail=num(get(nl.specs[sh],"coder"),"tail_length") != 0;
++      if(tail) add(events+2,pin(i,6),"emit");
++      if(tail) add(pin(i,2),pin(sh,10),"tail");
++      if(flag(get(nl.specs[sh],"io"),"crc_tag")) add(pin(i,0),pin(sh,11),"check");
++    }
+     for (auto &net : router.nets)
+       std::sort(net.sinks.begin(), net.sinks.end(), [&](int a, int b) {
+         return nl.target.pinName(a) < nl.target.pinName(b);
+--- a/backend/native/target.h
++++ b/backend/native/target.h
+@@ -45,8 +45,9 @@
+   inline static const string gridName = "mesh_3x5_edgeio_d_grid15";
+   inline static const Strings gridKinds = {
+       "logic", "logic",   "logic", "timer",   "timer",   "timer",
+-      "crc",   "shifter", "timer", "shifter", "shifter", "timer",
+-      "timer", "shifter", "timer", "io",      "io",      "io"};
++      "shifter", "shifter", "timer", "shifter", "shifter", "timer",
++      "timer", "shifter", "timer", "io",      "io",      "io", "crc"};
++  std::map<int,int> injection, eventBase;
+   bool grid = false;
+   int statusBase = -1;
+   void buildGrid();

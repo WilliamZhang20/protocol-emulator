@@ -1,0 +1,37 @@
+--- a/test/cocotb_tests/test_chip.py
++++ b/test/cocotb_tests/test_chip.py
+@@ -44,9 +44,9 @@
+         if first is not None:
+             for c in cells.split(','):
+                 out[int(c)] = first
+-    assert out.get(6) == 0 and 3 <= sum(v == 1 for v in out.values()) <= 4 and \
+-        len(out) == 1 + sum(v == 1 for v in out.values()), \
+-        f'unexpected PE-held cells {out}'
++    assert out == {6: 1, 7: 1, 9: 1, 10: 1, 13: 1}, out
++    assert 'crc_pe shared_crc(' in src and 'param_cell == 15' in src
++    out[15] = 0
+     return out
+
+
+@@ -103,9 +103,9 @@
+         if [st['addr'] for st in group] != [CTL + 0x18 + k for k in range(4)]:
+             raise Failure(f'{where}: a parameter write is not CTL 0x18-0x1B in order')
+         params.append((group[0]['value'], group[1]['value'], group[2]['value'] | group[3]['value'] << 8))
+-    held = sorted((cell, first + w, vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
++    held = sorted((cell, first + w, vector >> ((6 * 512 + 240 if cell == 15 else cell * 512 + 368) + 16 * w) & 0xffff)
+                   for cell, first in PE_HELD.items() for w in range(8 if first == 0 else 6)
+-                  if vector >> (cell * 512 + 368 + 16 * w) & 0xffff)
++                  if vector >> ((6 * 512 + 240 if cell == 15 else cell * 512 + 368) + 16 * w) & 0xffff)
+     if sorted(params) != held:
+         raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
+     if seq['run'] != [{'op': 'write', 'addr': CTL, 'value': mode | 0x01, 'what': 'run'}]:
+@@ -444,6 +444,9 @@
+     elif not os.environ.get('INCLUDE_EXPERIMENTAL_PROGRAMS'):
+         stems = [s for s in stems if Path(s).name.split('.')[0] not in EXPERIMENTAL_PROGRAMS]
+     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
++    from can_window_test import CanProbe
++    import peers
++    peers.KINDS["can_probe"] = CanProbe
+     failures = []
+     for stem in stems:
+         failures += await run_program(dut, stem, port_for(ChipPort, stem),
