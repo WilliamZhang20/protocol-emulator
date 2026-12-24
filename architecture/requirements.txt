@@ -6,3 +6,5 @@ hwtypes==1.4.7
 ast-tools==0.1.8
 coreir==2.0.156
 numpy==1.26.4
+PySMT==0.10.0
+z3-solver==5.5.0.0

@@ -24,3 +24,32 @@ The host, DMA readers and writers, switch fabric, SRAM wrappers and physical int
 [The bank scheduler model](dma/arbiter.py) expresses the five-client arbitration policy as two passes in priority order. `make dma-check` tests the interpreter across all 4,096 request, priority, enable and reset combinations. Both SRAM banks instantiate the generated Magma/CIRCT scheduler in `src/stream_bank.v`. Other client counts retain parameterized arbitration for simulation. `make dma-equiv` compares the three- and five-client banks with the frozen RTL, including grants, read timing and SRAM input pins. The proof supplies both sides with identical arbitrary memory responses.
 
 `make stream-state-check` proves the ring pointer and packet endpoint identities by induction using the production state transitions. The packet proof cuts the input at the writer handshake and memory grant. The full SRAM and multi-client behavior are exercised by `make stream-test`. See [the physical experiments](../experiments/switch_grid/dma_placement/COMPRESSION.md) for the placement and queue-depth tradeoffs.
+
+## Symbolic PEak checks
+
+Run `make peak-prove` with the pinned PEak environment and Yosys. This also
+runs under `make aha-check`. Z3 checks the shifter addresses and CRC/additive
+step against arithmetic specifications, including all 32 widths and arbitrary
+polynomials. For paired logic, Yosys exports the production RTL transition
+relation. The proof compares visible outputs and the next Q and host registers
+with the PEak-based model for arbitrary binary inputs, configuration and state.
+Four deliberately corrupted configurations must produce counterexamples.
+
+To include the production compiler, rebuild its native backend and run the
+following from the ASIC root with the compiler in the adjacent checkout.
+
+```sh
+tmp=$(mktemp -d)
+python3 ../protocol-emulator-compiler/experiments/arch_study/grid15_census.py \
+  "$tmp/census.json" --proof-dir "$tmp/images"
+make peak-prove PROOF_IMAGES="$tmp/images/*.hex"
+```
+
+Each successful build provides a final hex image and a matching proof JSON.
+The checker verifies sink permutations for every tile and proves each distinct
+configuration and binding against the pre-packing LUTs or CIRCT controller
+table. Wide Q6 and Q7 are unconstrained scratch registers. A private feedback
+mirror must preserve equality with its public source and replace an unobserved
+register. This checks packing after lowering. It assumes the incoming logic
+specifications and pre-pack routing are correct. Unmapped workloads have no
+image and remain listed in the census.

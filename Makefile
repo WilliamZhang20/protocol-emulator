@@ -217,7 +217,7 @@ AHA_CHECKS := $(addsuffix -check,$(AHA_COMPONENTS))
 .PHONY: aha-rtl aha-check peak-rtl peak-check $(AHA_RTL) $(AHA_CHECKS)
 .PHONY: $(addsuffix -equiv,$(AHA_COMPONENTS))
 aha-rtl peak-rtl: $(AHA_RTL)
-aha-check peak-check: $(AHA_CHECKS)
+aha-check peak-check: $(AHA_CHECKS) peak-prove
 
 $(AHA_RTL): %-rtl:
 	$(PEAK_PYTHON) architecture/$*/generate.py
@@ -269,3 +269,8 @@ crc-window-test:
 shifter-check: shifter-fifo-check
 shifter-fifo-check:
 	$(PYTHON) formal/shifter_pe/host_fifo.py $(YOSYS)
+
+.PHONY: peak-prove
+peak-prove:
+	$(PEAK_PYTHON) architecture/prove_steps.py
+	$(PEAK_PYTHON) architecture/logic/prove.py --yosys "$(YOSYS)" $(PROOF_IMAGES)
