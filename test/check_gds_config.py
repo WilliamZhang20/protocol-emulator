@@ -209,6 +209,9 @@ def main() -> None:
             == "Odb.ManualGlobalPlacement", "the SRAM pin cells must be placed before RepairDesignPostGPL")
     require("sram_pin_cell" not in config.get("RSZ_DONT_TOUCH_RX", ""),
             "dont_touch SRAM pin cells block design repair of the nets they load (RSZ-3006)")
+    require(not re.search(config.get("RSZ_DONT_TOUCH_RX") or "$^",
+                          "fabric.fabric.switch_[8].slot[6].on.tb.switch_track_cell"),
+            "switch track loads must accept repair buffers (RSZ-3006)")
     positions = list(INSTANCES.values())
     require(positions[0][0] + 146.88 < positions[1][0], "the SRAM macro footprints overlap")
     fp_obstructions = config.get("FP_OBSTRUCTIONS", [])

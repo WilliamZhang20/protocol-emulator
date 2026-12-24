@@ -2848,8 +2848,6 @@
   "CTS_SINK_CLUSTERING_SIZE": 6,
   "// MAX_FANOUT_CONSTRAINT": "8, the IHP library default_max_fanout that signoff STA applies; at 10 the resizer left a 9-load net (6 configuration latches + 3 antenna diodes) that STA flags.",
   "MAX_FANOUT_CONSTRAINT": 8,
-  "// RSZ_DONT_TOUCH_RX": "Keep the named track timing anchors through buffer removal. SRAM pin nets remain resizable.",
-  "RSZ_DONT_TOUCH_RX": ".*switch_track_cell$",
 
   "// ROOT_CLK": "Keep nominal width and triple spacing on the root clock during detailed routing. The nine-guide layout otherwise left two Metal2 shorts at the clock delay buffer. Leave the clock branches under CTS control.",
   "NON_DEFAULT_RULES": {"ROOT_CLK": {"spacing": ["*3"], "width": ["*1"], "via": null}},
