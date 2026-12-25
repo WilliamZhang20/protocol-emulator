@@ -182,6 +182,8 @@ def main() -> None:
         require(zone["box"][1::2] == [500, 620], f"{name} must be above the grid")
         require(zone["anchor"] == ("none" if name.startswith("mem") else "seq"),
                 f"unexpected {name} anchor policy")
+    require({z["name"]: z["seq_stride"] for z in zones if "seq_stride" in z} == {"service": 8},
+            "sample only shared service registers, preserving DMA and CRC guides")
     for name, box in (("crc_strip", [4, 426, 148, 704]), ("aux_crc", [1576, 426, 1720, 704])):
         require(by_name[name]["box"] == box and by_name[name]["anchor"] == "seq",
                 f"expected {name} register guide above SRAM")

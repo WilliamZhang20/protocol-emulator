@@ -11,11 +11,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  place:
+  gds:
     runs-on: ubuntu-24.04
     steps:
-      - &checkout
-        name: checkout repo
+      - name: checkout repo
         uses: actions/checkout@v6
         with:
           submodules: recursive
@@ -25,8 +24,7 @@ jobs:
 
       # The upstream composite renders a PNG after uploading both artifacts.
       # Keep its build and signoff steps intact, then render in a fresh job.
-      - &checkout_action
-        name: Checkout Tiny Tapeout GDS action
+      - name: Checkout Tiny Tapeout GDS action
         uses: actions/checkout@v6
         with:
           repository: TinyTapeout/tt-gds-action
@@ -34,40 +32,17 @@ jobs:
           path: .tt-gds
           persist-credentials: false
 
-      - run: python3 tools/gds_stage.py action place
-      - &harden
-        name: Run LibreLane
+      - name: Separate the preview from the six-hour build budget
+        run: |
+          grep -q '^    - name: Render PNG from GDS$' .tt-gds/action.yml
+          sed -i '/^    - name: Render PNG from GDS$/,$d' .tt-gds/action.yml
+          grep -q '^        name: tt_submission$' .tt-gds/action.yml
+
+      - name: Build GDS
         uses: ./.tt-gds
         with:
           pdk: ihp-sg13cmos5l
           tools-ref: d66cf179e7bc4d296362ab7e2e3b344dc3c4f665
-
-      # Preserve paths, symlinks and reports across the runner boundary.
-      - run: |
-          test -s runs/wokwi/*-openroad-stamidpnr-3/state_out.json
-          tar -cf "$RUNNER_TEMP/pre-route.tar" runs/wokwi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pre-route
-          path: ${{ runner.temp }}/pre-route.tar
-          retention-days: 3
-          if-no-files-found: error
-
-  gds:
-    needs: place
-    runs-on: ubuntu-24.04
-    steps:
-      - *checkout
-      - *checkout_action
-      - uses: actions/download-artifact@v7
-        with:
-          name: pre-route
-          path: ${{ runner.temp }}
-      - run: |
-          tar -xf "$RUNNER_TEMP/pre-route.tar"
-          rm "$RUNNER_TEMP/pre-route.tar"
-          python3 tools/gds_stage.py action route
-      - *harden
 
   preview:
     needs: gds

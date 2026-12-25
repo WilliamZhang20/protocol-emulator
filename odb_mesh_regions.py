@@ -103,6 +103,7 @@ def fixed(inst):
                    "frees them (property mesh_anchor) right after")
 @click.option("--seed-zones", default="[]",
               help="with --seed: JSON list of {name, match, box: [x0, y0, x1, y1] um, anchor: none|seq|all}. "
+                   "For anchor=seq, seq_stride holds every nth shuffled register. "
                    "For anchor=all, optional gate_stride keeps all registers and every nth shuffled gate. "
                    "Logic on nets whose name matches `match` (a regex, escapes removed) is its own group, "
                    "started in `box` (anchored like the switches); groups n + 100 + z")
@@ -430,6 +431,12 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 random.Random(20261206).shuffle(gates)
                 held = [i for i in held if seq(i)] + gates[::stride]
             rng.shuffle(held)
+            # Sample after shuffling so the RNG sequence for other zones is unchanged.
+            if "seq_stride" in zone:
+                stride = zone["seq_stride"]
+                if mode != "seq" or type(stride) is not int or stride < 1:
+                    raise ValueError("seq_stride requires anchor=seq and a positive integer")
+                held = held[::stride]
             if held:
                 bw, bh = bx1 - bx0, by1 - by0
                 nc = max(1, round(math.sqrt(len(held) * bw / bh)))
