@@ -1,0 +1,11 @@
+[options]
+mode prove
+[engines]
+abc pdr
+[script]
+read -formal -sv -DLUT_CASCADE logic_pe.v packed.sv
+prep -top packed_check
+[files]
+../../../src/logic_pe.v
+packed.sv
+packed.vh

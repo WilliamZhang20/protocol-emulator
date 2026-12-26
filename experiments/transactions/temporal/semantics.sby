@@ -1,0 +1,11 @@
+[options]
+mode prove
+depth 6
+[engines]
+smtbmc bitwuzla
+[script]
+read -formal -sv timer_pe.v semantics.sv
+prep -top semantics
+[files]
+../../../src/timer_pe.v
+semantics.sv
