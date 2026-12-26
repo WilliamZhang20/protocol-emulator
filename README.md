@@ -2,11 +2,26 @@
 
 # Spatial Protocol Emulator
 
-A Tiny Tapeout chip (IHP SG13CMOS5L) that speaks serial protocols on its
-pins without any of them built into the hardware: a 3 x 5 fabric of
-timers, five shifters and logic cells with two shared CRC engines and edge I/O, wired by
-configuration and fed from two SRAM banks. Programs come from the
-protocol-emulator-compiler. [docs/info.md](docs/info.md) is the datasheet.
+This Tiny Tapeout chip (IHP SG13CMOS5L) runs serial protocols from a
+compiled configuration. The host loads the array and accesses two 1 KiB
+SRAM banks through the chip pins.
+
+## GRID12 spatiotemporal branch
+
+The [GRID12 implementation and programming guide](architecture/temporal/README.md)
+covers the 3×4 array, PEak controller, local program format, compiler and
+physical flow. Four logic, three timer, three serial and two flexible PEs
+share 12 switch boxes. Pin events use fixed routes. Stream traffic uses
+two memory islands with ready/valid byte transfers.
+
+Run `make temporal-check temporal-synth-check`, then `make temporal-regression`
+for both host formats. Use `make temporal-full` for the long Ethernet cases
+and `make temporal-i3c SPATIAL=/path/to/spatial` for fractional clocks.
+GRID12 needs its own compiled images and placement profile.
+
+## GRID15 reference
+
+[docs/info.md](docs/info.md) describes the reference chip.
 
 The default [GRID15](docs/GRID15.md) build uses one switch per PE, paired LUTs and two 1 KiB SRAMs at the die edges. Placement guides put the CRC registers above the SRAMs and memory control above the grid. Use the checked-in `experiments/grid_fabric/reorg/grid15` images for this routing format.
 

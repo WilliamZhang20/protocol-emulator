@@ -1,8 +1,11 @@
 # GRID15 architecture review — local phase programs on a 3×4 grid
 
-**Prototype checkpoint.** The [measured implementation](PROTOTYPE.md) uses
+**Historical prototype.** See the [integrated GRID12 implementation](../../../architecture/temporal/README.md)
+for the current four-entry, 20-bit program format.
+
+The [measured implementation](PROTOTYPE.md) uses
 24-bit local instructions and sweeps one to sixteen entries. Grid selection
-is open. The original two-entry sketches below are historical design notes.
+was open at that stage. The original two-entry sketches below are historical design notes.
 
 The local branch `baseline/grid15-compact` pins the baseline.
 The reference points are the original 465,772 µm² and compact 450,141 µm²

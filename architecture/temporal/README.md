@@ -133,3 +133,32 @@ and private SDR transfers. It does not check write parity or implement HDR.
 Use `--run <LibreLane run directory>` with the physical profile generator to
 check fixed PE and switch anchors in the global placement DEF and their
 release in the following restore step.
+
+## Validation at a4214fb
+
+The standard inventory contains 55 wide and 29 nibble images. All lower
+successfully. The 80 reference replays and the two additional wide cases
+(`i3c_sdr_target` and `streams_rx2_32_fast12`) passed at the RTL pins.
+The fractional SDR example passed at all twelve offsets. Track the two
+long Ethernet TX sessions separately with `make temporal-full`.
+
+The separate bare-image inventory placed 1,340 of 1,354 inputs. Eleven
+require extended frame options, two require other frame or sample controls
+and one requires a timer gate. These vectors have no host schedule or
+buffer reservations. They establish placement coverage only.
+
+| Standard-cell area in µm², SRAM excluded | Original | Compact | GRID12 |
+|---|---:|---:|---:|
+| Flattened Yosys and ABC, SG13 typical 1.20 V at 25 °C | 465,772 | 450,141 | 455,847 |
+| LibreLane synthesis | — | 470,171 | 467,062 |
+
+The original and GRID12 direct mappings used the same script and liberty
+file. The [compact measurements](../../experiments/transactions/sequencer/README.md)
+come from the earlier sequencer run. Mapping choices change the ranking.
+
+Placement-only Slurm run 3225544 stopped after Project.RestoreObstructions.
+The DEF audit verified fixed anchors during global placement and release
+at unchanged coordinates for all twelve PEs and twelve switch boxes.
+The mapped-netlist audit also checked both island zones and 396 SRAM
+pin cells. The placer flagged high fanout on cfg_rn. Detailed routing,
+extracted timing and gate-level replay remain open.
