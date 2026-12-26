@@ -659,7 +659,7 @@ async def chip_bitbang_registers(dut):
 
 @cocotb.test()
 async def chip_eight_outputs(dut):
-    """Drive every protocol output simultaneously while keeping the host live."""
+    """Exercise all eight pads at the maximum driver count of each fabric."""
     from cocotb.clock import Clock
     clock = cocotb.start_soon(Clock(dut.clk, 20, unit='ns').start())
     port = ChipPort(dut, 0, {'streams': {}})
@@ -673,18 +673,23 @@ async def chip_eight_outputs(dut):
         await FallingEdge(dut.clk)
         dut.rst_n.value = 1
         await ClockCycles(dut.clk, 2)
-        for pattern in (0, 255, 0x55, 0xaa, *(1 << i for i in range(8))):
+        # Legacy edge I/O has six drivers. Keep all four bidirectional pads
+        # driven and rotate the last pair across the four split outputs.
+        groups = [tuple(range(8))] if DUAL or TEMPORAL else [
+            (0, 1, 2, 3, 4, 5), (0, 1, 2, 3, 6, 7)]
+        patterns = (0, 255, 0x55, 0xaa, *(1 << i for i in range(8)))
+        for pads, pattern in ((pads, value) for pads in groups for value in patterns):
             await port.write(CTL, NARROW | 6)
             port.link.narrow = True
             for unit in range(4 if TEMPORAL else 3):
                 cfg = 0
                 for j in range(2):
-                    pad = 2*unit + j
+                    pad = pads[2*unit + j]
                     cfg |= (17 | (pad << 1)) << (40 + 6*j)
                     cfg |= (64 | ((pattern >> pad) & 1)) << (52 + 12*j)
                 for offset in range(5, 10):
                     await port.write(CFG + (856 if TEMPORAL else 996) + unit*10 + offset, (cfg >> (offset*8)) & 255)
-            for lane in range(0 if TEMPORAL else 2):
+            for lane in range(2 if DUAL else 0):
                 await port.write(CFG + 330 + 2*lane, 128 | ((pattern >> (6+lane)) & 1))
                 await port.write(CFG + 331 + 2*lane, 1)
             await port.write(CTL, NARROW | 1)
@@ -692,7 +697,9 @@ async def chip_eight_outputs(dut):
             assert await port.read(CTL) & 9 == 9
             assert int(dut.uio_oe.value) == 0xe1
             actual = sum(bus.level(pin) << i for i, pin in enumerate((0, 1, 2, 3, 8, 9, 10, 11)))
-            assert actual == pattern, (actual, pattern)
+            driven = sum(1 << pad for pad in pads)
+            expected = pattern | (0xff ^ driven)  # released split outputs idle high
+            assert actual == expected, (actual, expected, pads)
         await port.write(CTL, NARROW | 2)
         assert int(dut.uio_oe.value) == 0
         assert int(dut.uo_out.value) >> 4 == 15
