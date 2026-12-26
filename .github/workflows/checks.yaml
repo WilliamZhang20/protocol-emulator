@@ -18,10 +18,30 @@ jobs:
         run: make chip-synth-check stream-test memory-test ROUTING_YOSYS=yosys
       - name: Check GRID12 synthesis, memory islands and compiler coverage
         run: |
-          make temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
+          make temporal-rtl-proof temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
           python3 -m architecture.temporal.check_array
           python3 -m architecture.temporal.check_packing
           for suite in compiled_sw compiled_nibble_sw; do
             python3 -m architecture.temporal.corpus --require-all \
               "experiments/grid_fabric/reorg/grid15/$suite" "$RUNNER_TEMP/$suite"
           done
+
+  temporal-peak:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.9'
+          cache: pip
+          cache-dependency-path: architecture/requirements.txt
+      - name: Install PEak and SMT dependencies
+        run: python -m pip install -r architecture/requirements.txt
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-02'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check generated GRID12 RTL and prove PEak kernels and register updates
+        run: |
+          python architecture/temporal/generate.py --check
+          make temporal-prove PEAK_PYTHON=python YOSYS=yosys

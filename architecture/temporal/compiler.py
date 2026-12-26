@@ -31,6 +31,13 @@ class Actor:
             return lines
         return lines + [0]*(6-len(lines)) + [self.clear, self.data, self.sample]
 
+    def fits(self, kind):
+        """CLOCK uses the sample input for phase correction only on T."""
+        if kind != self.role and not (kind == 'F' and self.role in 'TS'):
+            return False
+        needs_sync = self.sample != 0 and any(step.op == 'CLOCK' for step in self.program)
+        return kind != 'F' or not needs_sync
+
     def encode(self):
         image = bytearray(64)
         if self.role == 'L':
@@ -41,6 +48,11 @@ class Actor:
             bits = self.lut.to_bytes(43, 'little')
             image[46:64], image[6:24], image[39:46] = bits[:18], bits[18:36], bits[36:]
             return image
+        if not self.fits(self.role):
+            raise ValueError(f'{self.name} needs a dedicated timer for clock correction')
+        if (len(self.constants) > 2 and self.constants[2] & 0x6000 == 0x6000
+                and any(step.op in ('SHIFT', 'XFER') for step in self.program)):
+            raise ValueError(f'{self.name} cannot combine Manchester and NRZI')
         if self.lut or len(self.exports)>4 or len(self.constants)>3:
             raise ValueError('temporal configuration overflow')
         image[:10] = assemble(self.role, [key for key,_ in self.events], self.program)
@@ -75,7 +87,7 @@ def compile_array(actors):
     for a in actors:
         choices[a.name] = sorted((p for p in SITES
             if (a.site is None or p==a.site) and (a.island is None or ISLAND[p]==a.island)
-            and (TILES[p]==a.role or TILES[p]=='F' and a.role in 'TS')),
+            and a.fits(TILES[p])),
             key=lambda p:TILES[p]!=a.role)
         for src in a.bindings():
             if isinstance(src, int):

@@ -11,6 +11,8 @@ sys.path[:0] = [str(ROOT), str(REF)]
 from peak import family
 from architecture.temporal.isa import assemble, Step
 from architecture.temporal.control import phase_control
+from architecture.temporal.datapath import line_step, timer_step
+from architecture.temporal.storage import read_demand
 from verify import EXAMPLES, cases, inputs, simulate, TOOLS, OUT
 from wire_cases import bursts, stress
 
@@ -34,6 +36,33 @@ def check_decode():
         except ValueError:
             continue
         raise AssertionError(args)
+
+
+def check_datapaths():
+    f = family.PyFamily()
+    serial = line_step(f)()
+    for v in range(256):
+        ones = v & 7
+        line, din, tx, rx, enable = bits = [(v >> k) & 1 for k in range(3, 8)]
+        got = serial(f.BitVector[3](ones), *map(f.Bit, bits))
+        skip = enable and ones == 6
+        error = rx and skip and line == din
+        data = line == din if rx else tx
+        updated = din if rx else line ^ (skip or not tx)
+        count = 0 if skip or not data else (ones + 1) & 7
+        assert int(got) == (count << 3 | updated << 2 | error << 1 | skip)
+    timer = timer_step(f)()
+    for phase in (0, 1, 32767, 65534, 65535):
+        for period in (0, 1, 2, 3, 32768, 65535):
+            mid = phase + period // 2
+            for count in {0, 1, 65535, min(mid, 65535), min(mid + 1, 65535)}:
+                for correct in (0, 1):
+                    raw = phase + (period if count > mid else 0)
+                    expected = min(65535, max(1, raw)) if correct else (count - 1) & 65535
+                    args = [f.BitVector[16](i) for i in (count, phase, period)]
+                    assert int(timer(*args, f.Bit(correct))) == expected
+    assert read_demand() == 8
+    print('PASS PEak line states, timer boundaries and simultaneous PC transitions')
 
 
 def check_traces(work, role):
@@ -70,6 +99,7 @@ def check_traces(work, role):
 
 if __name__ == '__main__':
     check_decode()
+    check_datapaths()
     with tempfile.TemporaryDirectory() as tmp:
         for role in 'TSF':
             check_traces(Path(tmp),role)

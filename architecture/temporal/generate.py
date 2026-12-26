@@ -1,11 +1,21 @@
-"""Generate the shared GRID12 temporal PE and its PEak event controller."""
+"""Generate the GRID12 controller and its PEak datapath kernels."""
 from pathlib import Path
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from architecture.peak_build import generate
+from architecture.peak_lower import lower
 from architecture.temporal.control import phase_control
+from architecture.temporal.datapath import line_step, timer_step
 
 if __name__ == '__main__':
-    generate('temporal', phase_control, 'phase_control', (HERE/'control.v.in').read_text())
+    parts = [(HERE/'control.v.in').read_text().rstrip()]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, model in [('temporal_line_step', line_step), ('temporal_timer_step', timer_step)]:
+            path = Path(tmp) / name
+            lower(model, name, path)
+            parts.append(path.with_suffix('.v').read_text().strip())
+    generate('temporal', phase_control, 'phase_control', '\n\n'.join(parts),
+             template='control.v.in, datapath.py')

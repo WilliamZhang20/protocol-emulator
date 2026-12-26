@@ -16,6 +16,7 @@ from .isa import Step
 from .packing import delay_pairs, guard_receiver, pack_samples
 
 CONTRACT = 'mesh_3x4_temporal'
+REVISION = 2  # CLOCK correction requires T.
 NATIVE = 'mesh_3x5_edgeio_d_grid15_dual'
 BYTES = 896
 
@@ -374,7 +375,7 @@ def lower(v, interface, profile=None):
         if any(name!='writer2' and buf['base']+buf['bytes']>1536
                for name,buf in result['dma_buffers'].items()):
             raise ValueError('page allocation overlap')
-    result.update(contract=CONTRACT,layout=TILES,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
+    result.update(contract=CONTRACT,layout=TILES,revision=REVISION,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
                   placement=placement)
     result['fabric'].update(switches=12,aux_crc_bits=0)
     for stream in result.get('streams',{}).values():
@@ -419,7 +420,7 @@ def emit(path, out, profile=None):
         load[0]['link']='nibble'
     load.extend(write(4096+i,x) for i,x in enumerate(data) if x)
     load.extend([write(8192,mode),dict(op='poll',addr=8193,mask=128,tries=16)])
-    seq=dict(format='spatial.load.v1',contract=CONTRACT,layout=TILES,config_bits=8*len(data),
+    seq=dict(format='spatial.load.v1',contract=CONTRACT,layout=TILES,revision=REVISION,config_bits=8*len(data),
              narrow=bool(mode),load=load,pe_held=[],run=[dict(write(8192,mode|1),what='run')])
     out.mkdir(parents=True,exist_ok=True)
     (out/(stem+'.hex')).write_text(''.join(data[i:i+4][::-1].hex()+'\n' for i in range(0,len(data),4)))

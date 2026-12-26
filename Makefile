@@ -271,8 +271,14 @@ shifter-check: shifter-fifo-check
 shifter-fifo-check:
 	$(PYTHON) formal/shifter_pe/host_fifo.py $(YOSYS)
 
-.PHONY: peak-prove
-peak-prove:
+.PHONY: peak-prove temporal-prove temporal-rtl-proof
+temporal-rtl-proof:
+	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/temporal/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
+
+temporal-prove: temporal-rtl-proof
+	$(PEAK_PYTHON) -m architecture.temporal.prove --yosys "$(YOSYS)"
+
+peak-prove: temporal-prove
 	$(PEAK_PYTHON) architecture/prove_steps.py
 	$(PEAK_PYTHON) architecture/logic/prove.py --yosys "$(YOSYS)" $(PROOF_IMAGES)
 
@@ -299,7 +305,7 @@ temporal-check:
 TEMPORAL_RTL := src/temporal_soc.v src/temporal_memory.v src/temporal_fcs.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
 TEMPORAL_SOURCES := $(TEMPORAL_RTL) $(RTL_SOURCES)
 .PHONY: temporal-memory-test temporal-synth-check temporal-lint
-temporal-check: temporal-memory-test temporal-lint
+temporal-check: temporal-memory-test temporal-lint temporal-prove
 temporal-lint:
 	$(VERILATOR) --lint-only -DFUNCTIONAL -DGRID12 -DLUT_CASCADE --top-module tt_um_protocol_emulator $(TEMPORAL_SOURCES) $(SRAM_MODELS)
 temporal-memory-test:

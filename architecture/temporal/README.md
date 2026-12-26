@@ -1,10 +1,51 @@
 # GRID12 local execution
 
-Run `make temporal-rtl` to emit the PEak controller and register wrapper.
+Run `make temporal-rtl` to emit the PEak controller, line and timer kernels
+and their register wrapper. Run `make temporal-prove` for the symbolic checks.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
 and a configuration-bus traversal of the 12-site array. The 3×5 chip
 remains the default compatibility reference. Select the 3×4 chip explicitly
 with the temporal targets below.
+
+## Revision 2 programming rules
+
+Recompile images for revision 2. The host replay checks the revision in
+both the mesh and load files. A T tile supports external phase correction.
+An F tile has a full-width counter, ordinary clock generation, delay,
+timeout, counting and serial instructions. Its CLOCK instruction has no
+phase correction circuit. The compiler reserves T when a clock uses the
+sample input. A mixed F program cannot combine CLOCK and a nonzero sample
+binding. Both S and F support Manchester and NRZI. Select one line code
+per configuration. Manchester half-phase and NRZI polarity use one shared
+register. TX and RX share the run-length update function within each PE.
+
+The 20-bit instruction interface and depth of four are unchanged. The S
+opcodes WAIT, SHIFT and XFER encode as 000, 110 and 111. Each S store
+omits bit 18 and supplies bit 19 in both positions. This preserves all
+legal S words and saves twelve physical latches across the array.
+
+## Verification
+
+Following [Donovick et al., §§3.3–3.4](https://theory.stanford.edu/~barrett/pubs/DMD%2B26.pdf),
+the same PEak family closures run as Python functions, produce SMT formulas
+and lower through Magma/CIRCT. The sequential wrapper is still Verilog.
+The proofs cover the following boundaries.
+
+- `make temporal-prove` compares the three symbolic kernels with independent
+  Z3 equations and the actual emitted Verilog via Yosys SMT2. It also checks
+  instruction selection at all PCs, clock updates outside ordinary expiry,
+  sync priority on expiry, serial polarity, stuffing state, reset and
+  coincident launch/completion at the register boundary. Configuration
+  outputs are free inputs to these one-step proofs.
+- `make temporal-rtl-proof` runs the independent SAT checks on the emitted
+  kernels without the Python PEak environment.
+- `make temporal-check` adds regeneration, concrete PEak tests, reference
+  traces, placement rules, memory stalls and the array traversal.
+  `make peak-prove` includes the temporal checks and legacy PE proofs.
+
+These properties leave configuration loading, arbitrary sequences of host
+transactions and whole-protocol timing to the chip tests. They do not
+establish equivalence of the entire chip for arbitrary programs.
 
 ## Physical addresses
 
@@ -177,7 +218,7 @@ image format, instruction depth and number of available routes are unchanged.
 | Banked event inputs | 449,216 |
 | Banked inputs and shared instruction and operand decode | 446,752 |
 
-All eight stores together contain 640 resettable configuration latches.
+Before revision 2, the eight stores contained 640 resettable configuration latches.
 At 27.216 µm² each they occupy 17,418 µm² before decode. The existing
 single-port 1 KiB macro measures 146.88 × 336.46 µm, or about 49,420 µm².
 A shared macro would also require local buffering or arbitration when
@@ -188,3 +229,46 @@ LibreLane run 3225960 reduced synthesis area from 467,062 to 461,529 µm².
 Typical pre-placement setup slack changed from −4.93 to −5.23 ns.
 The latter path starts at rst_n and ends at uio_out[5] through high-fanout
 control nets. The numbers precede buffering and routing. Timing remains open.
+
+## Revision 2 area and storage experiment
+
+| Standard-cell area in µm² | Prior GRID12 | Revision 2 | Compact GRID15 |
+|---|---:|---:|---:|
+| Flattened SG13 typical | 446,617 | 440,079 | 450,141 |
+| LibreLane synthesis | 461,529 | 452,701 | 470,171 |
+
+The preceding LibreLane measurement predates the equivalent branch-selector
+portability change. Run 3226142 used the shared line register. Typical
+pre-placement worst setup slack was −2.09 ns on the reset-to-pad path.
+Timing remains open. Full routing and extracted timing were outside this run.
+
+A trial storing the two precomputed timer limits added 32 latch bits per
+timer-capable site and mapped to 447,178 µm². Keeping the full correction
+arithmetic on all F sites also cost more. A T-only correction circuit kept
+all 1,340 accepted survey placements out of 1,354, with the same 14 rejections.
+
+Run the instruction-storage comparison with the PDK SRAM LEF directory,
+standard-cell Liberty file and mapped Verilog from the same area run.
+
+```sh
+.tools/peak39/bin/python -m architecture.temporal.storage \
+    "$SRAM_LEFS" "$LIBERTY" build/grid12/mapped.v
+```
+
+A legal PEak event trace requests eight independent next words together.
+The following estimates assume one separately addressed instruction per
+site, with two reads per instruction for 16-bit SRAM. They exclude
+arbitration, distribution, prefetch and data SRAM contention.
+
+| Storage | Area in µm² | Read service for eight PCs |
+|---|---:|---|
+| 628 local instruction latches | 17,092 | Concurrent combinational selection |
+| One 64×16 single-port macro | 15,240 | 16 read slots |
+| One 64×22 dual-port macro | 39,384 | At least 4 cycles if both ports read |
+| One 256×32 single-port macro | 49,488 | 8 read slots |
+
+The smallest macro saves just 1,851 µm² before adding local storage or
+wires. Even one 20-bit latch per bit of the eight current instructions
+costs about 4,355 µm² using the same resettable cell. The comparison
+uses latch area versus macro footprint and excludes the local word muxes.
+It is an architectural estimate. No third SRAM was instantiated.
