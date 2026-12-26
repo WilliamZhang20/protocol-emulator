@@ -15,10 +15,9 @@ module temporal_tile #(parameter integer ROLE=2)(
   config_block #(.BASE(24),.BYTES(9),.MASK(72'hffff_3fffffffffffff)) selectors(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(bindings));
   wire [8:0] s;
-  wire [63:0] pool={2'b0,source,2'b10};
-  for (genvar k=0;k<9;k=k+1) begin: sink
-    fabric_tap tap(.a(pool[bindings[6*k+:6]]),.x(s[k]));
-  end
+  // Use the same bank decode as the logic tiles for all nine input taps.
+  sink_mux #(.SINKS(9)) sinks(.sel(bindings[53:0]),.narrow(1'b0),
+    .source(source),.sinks(s));
   wire [3:0] pulse, pc;
   wire level,active,near_limit,serial;
   temporal_pe #(.ROLE(ROLE)) core(

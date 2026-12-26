@@ -12,7 +12,7 @@ module sink_mux #(
   parameter SINKS = 6,
   parameter USED  = SINKS     // sinks the tile reads: each passes a kept cell
 ) (
-  input  wire [47:0]      sel,     // configuration bits [192, 240)
+  input  wire [(SINKS > 8 ? 6*SINKS : 48)-1:0] sel,  // six bits per sink, at least 48 bits
   input  wire             narrow,
   input  wire [59:0]      source,
   output wire [SINKS-1:0] sinks

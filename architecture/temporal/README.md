@@ -162,3 +162,29 @@ at unchanged coordinates for all twelve PEs and twelve switch boxes.
 The mapped-netlist audit also checked both island zones and 396 SRAM
 pin cells. The placer flagged high fanout on cfg_rn. Detailed routing,
 extracted timing and gate-level replay remain open.
+
+## Local selector optimization
+
+Timer, serial and flexible tiles now use the same banked input mux as
+logic tiles. Each selector decodes the upper three bits once for eight
+lanes, then uses the low three bits to choose a lane. The local PC and
+operand selector each decode four rows once across a whole word. The
+image format, instruction depth and number of available routes are unchanged.
+
+| Direct SG13 mapping | Area (µm²) |
+|---|---:|
+| GRID12 before selector changes | 455,847 |
+| Banked event inputs | 449,216 |
+| Banked inputs and shared instruction and operand decode | 446,752 |
+
+All eight stores together contain 640 resettable configuration latches.
+At 27.216 µm² each they occupy 17,418 µm² before decode. The existing
+single-port 1 KiB macro measures 146.88 × 336.46 µm, or about 49,420 µm².
+A shared macro would also require local buffering or arbitration when
+multiple PCs change together. The stores remain local so coincident
+transitions have no port conflict.
+
+LibreLane run 3225960 reduced synthesis area from 467,062 to 461,529 µm².
+Typical pre-placement setup slack changed from −4.93 to −5.23 ns.
+The latter path starts at rst_n and ends at uio_out[5] through high-fanout
+control nets. The numbers precede buffering and routing. Timing remains open.

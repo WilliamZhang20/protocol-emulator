@@ -10,6 +10,13 @@ from architecture.logic.isa import encode, assemble
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT/'.tools/oss-cad-suite/bin'
+
+
+def tool(name):
+    local = TOOLS / name
+    return local if local.is_file() else name
+
+
 SOURCES = ('temporal_array temporal_grid temporal_pe grid_track switch_track_buf '
            'config_block config_latch tile_logic logic_pe cell_config sink_mux fabric_tap').split()
 
@@ -36,10 +43,10 @@ def check():
     with tempfile.TemporaryDirectory() as name:
         wd = Path(name)
         (wd/'image').write_text(''.join(f'{v:02x}\n' for v in image))
-        subprocess.run([TOOLS/'iverilog','-g2012','-DGRID12','-DLUT_CASCADE','-s','array_tb',
+        subprocess.run([tool('iverilog'),'-g2012','-DGRID12','-DLUT_CASCADE','-s','array_tb',
                         '-o',wd/'sim',Path(__file__).with_name('array_tb.sv'),
                         *(ROOT/'src'/f'{s}.v' for s in SOURCES)],check=True)
-        data = subprocess.check_output([TOOLS/'vvp',wd/'sim',f'+image={wd}/image'],text=True)
+        data = subprocess.check_output([tool('vvp'),wd/'sim',f'+image={wd}/image'],text=True)
         got = [int(line,16) for line in data.splitlines() if len(line)==12]
         assert got==[1<<(4*p) for p in order]*2, data
     print('12 sites, 118 directed segments, two complete timed traversals passed')

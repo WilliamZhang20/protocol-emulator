@@ -16,3 +16,12 @@ jobs:
           vvp /tmp/paired
       - name: Synthesis checks, SRAM stream and memory unit tests
         run: make chip-synth-check stream-test memory-test ROUTING_YOSYS=yosys
+      - name: Check GRID12 synthesis, memory islands and compiler coverage
+        run: |
+          make temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
+          python3 -m architecture.temporal.check_array
+          python3 -m architecture.temporal.check_packing
+          for suite in compiled_sw compiled_nibble_sw; do
+            python3 -m architecture.temporal.corpus --require-all \
+              "experiments/grid_fabric/reorg/grid15/$suite" "$RUNNER_TEMP/$suite"
+          done

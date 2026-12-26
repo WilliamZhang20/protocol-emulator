@@ -26,15 +26,21 @@ module temporal_pe #(parameter integer ROLE=2)(
     else if (param_we) live <= param_data;
   reg [1:0] pc;
   assign pc_out = {2'b0,pc};
-  wire [19:0] ins = code[pc*20+:20];
+  // Share a row decode across all bits of each local store.
+  wire [19:0] ins = ({20{pc==0}} & code[19:0]) |
+                    ({20{pc==1}} & code[39:20]) |
+                    ({20{pc==2}} & code[59:40]) |
+                    ({20{pc==3}} & code[79:60]);
   wire [2:0] op;
   wire [1:0] operand, dest;
   wire [3:0] tag;
   wire launch, step, pred;
   phase_control control(.word(ins), .events(events),
     .result({op,operand,tag,dest,pred,step,launch}));
-  wire [63:0] parameters={live,constants};
-  wire [15:0] arg=parameters[operand*16+:16];
+  wire [15:0] arg = ({16{operand==0}} & constants[15:0]) |
+                    ({16{operand==1}} & constants[31:16]) |
+                    ({16{operand==2}} & constants[47:32]) |
+                    ({16{operand==3}} & live);
   wire frame=ROLE!=0 && (op==SHIFT || op==XFER);
   wire timed=ROLE!=1 && op!=WAIT_EVT && op<SHIFT;
   wire counter=op==COUNT || op==STREAK;
