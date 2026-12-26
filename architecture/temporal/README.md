@@ -37,3 +37,40 @@ storage. Horizontal-first routing has no reverse turns or combinational
 cycles. Global selectors 0 and 1 are constants, 2–5 local outputs, 6–19
 arrivals, 20–61 external events. L and temporal sink numbers share
 this convention. A route never adds a registered hop.
+
+## Chip integration
+
+`GRID12=1` in test/Makefile selects the new fabric at elaboration. Its
+`mesh_3x4_temporal` image is 896 bytes including switch and endpoint
+configuration. The SRAM, host registers, nibble protocol and sticky flags
+retain their register addresses. Bytes 852–855 select TX0, RX0, TX1 and RX1.
+The four 80-bit edge I/O blocks start at byte 856. Columns 0–1 own port 0
+and columns 2–3 own port 1. Physical SRAM address bit 10 selects the bank.
+
+Each island contains a reader, writer and round-robin host port. A command
+crossing row 1023 becomes two sequential segments. Each segment owns its
+reader or writer until the local FIFO drains. A remote endpoint transfers
+ready/valid bytes with the owning island. No SRAM address crosses per beat.
+The allocator places concurrent readers in distinct banks and does the same
+for writers. The runtime must honor the allocated ranges to guarantee
+forward progress with indefinitely stalled streams.
+
+From the repository root run the following with the virtual environment
+active. Supply the native Spatial tool with `--frontend` if it is off PATH.
+
+```sh
+make temporal-check temporal-synth-check
+python -m architecture.temporal.lower build/grid12/compiled_sw ../protocol-emulator-compiler/examples/{uart,spi}.spt
+CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
+```
+
+For a coverage inventory, use a fresh output directory. The report includes
+all input images, including explicit lowering failures. A successful mapping
+still requires pin replay. Packet, page, coded serial and compare paths
+are incomplete in this checkpoint.
+
+```sh
+d=$PWD/build/grid12/run
+python -m architecture.temporal.corpus experiments/grid_fabric/reorg/grid15/compiled_sw "$d"
+GRID12=1 CHIP_COMPILED="$d" CHIP_CONTRACT=mesh_3x4_temporal python tools/precommit_sim.py --jobs 8
+```

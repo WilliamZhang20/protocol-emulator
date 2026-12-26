@@ -117,7 +117,11 @@ module tt_um_protocol_emulator (
   wire [14:0]  host_valid;
   wire [119:0] host_byte;
 
+`ifdef GRID12
+  temporal_soc fabric(
+`else
   mesh_soc fabric(
+`endif
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),

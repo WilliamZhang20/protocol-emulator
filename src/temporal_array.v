@@ -29,7 +29,7 @@ module temporal_tile #(parameter integer ROLE=2)(
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
     .serial(serial),.pulse(pulse),.level(level),.active(active),.near_limit(near_limit),.pc_out(pc));
   // Only registered state may feed back into the event network.
-  wire [15:0] results={2'b0,pc[1:0],fault,rx_valid,rx_data[0],serial,
+  wire [15:0] results={pulse[0] && !level,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
                        near_limit,active,level,pulse,1'b0};
   for (genvar k=0;k<4;k=k+1) begin: output_tap
     fabric_tap tap(.a(results[bindings[56+4*k+:4]]),.x(locals[k]));

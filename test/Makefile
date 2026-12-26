@@ -4,7 +4,7 @@
 # Makefile still selects Verilator explicitly for the local regression.
 SIM ?= icarus
 LUT_CASCADE ?= $(if $(filter 1,$(COMPACT_LOGIC) $(WINDOW_FABRIC)),0,1)
-GRID15 ?= $(LUT_CASCADE)
+GRID15 ?= $(if $(filter 1,$(GRID12)),0,$(LUT_CASCADE))
 FST ?= -fst
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
@@ -15,6 +15,13 @@ ifeq ($(SIM),verilator)
 COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
 endif
 PROJECT_SOURCES = project.v host_interface.v config_store.v config_latch.v mesh_soc.v mesh.v edge_io.v tile_timer.v tile_shifter.v tile_crc.v tile_logic.v cell_config.v sink_mux.v io_pe.v timer_pe.v shifter_pe.v crc_pe.v crc_aux.v logic_pe.v word_network.v config_bank.v stream_reader.v stream_writer.v page_rx.v stream_memory.v stream_bank.v sram_wrapper.v sram_pin_ff.v sram_pin_dly.v sram_pin_buf.v switch_track_buf.v grid_track.v fabric_tap.v config_block.v
+
+ifeq ($(GRID12),1)
+ifneq ($(GRID15):$(LUT_CASCADE),0:1)
+$(error GRID12 requires paired LUTs and a distinct GRID12 image)
+endif
+PROJECT_SOURCES += temporal_pe.v temporal_grid.v temporal_array.v temporal_soc.v temporal_memory.v
+endif
 
 ifneq ($(GATES),yes)
 SIM_BUILD = sim_build/rtl
@@ -35,6 +42,13 @@ endif
 # programs translated by experiments/switch_grid/translate.py.
 # WINDOW_FABRIC=1: the window fabric instead, in its own build directory
 # (CHIP_CONTRACT=mesh_3x5_edgeio_d CHIP_COMPILED=.../reorg/compiled).
+ifeq ($(GRID12),1)
+COMPILE_ARGS += -DGRID12
+SIM_BUILD := $(SIM_BUILD)_grid12
+export CHIP_CONTRACT = mesh_3x4_temporal
+CHIP_COMPILED ?= $(abspath $(CURDIR)/../build/grid12/compiled_sw)
+export CHIP_COMPILED
+endif
 ifeq ($(GRID15),1)
 ifneq ($(filter 1,$(WINDOW_FABRIC)),)
 $(error GRID15 requires the switch fabric)
@@ -79,7 +93,7 @@ include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim
 
 # Pin-only tests need VPI access to tb. Keeping every internal wire public
 # prevents Verilator from splitting the independent directional links.
-ifeq ($(GRID15):$(SIM),1:verilator)
+ifeq ($(filter 1,$(GRID15) $(GRID12)):$(SIM),1:verilator)
 COMPILE_ARGS := $(filter-out --public-flat-rw,$(COMPILE_ARGS)) --public-depth 1
 endif
 

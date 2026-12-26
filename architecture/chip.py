@@ -66,7 +66,10 @@ def project(text):
                          ('mesh_soc fabric', FABRIC)]:
         start = text.index('  ' + name + '(')
         end = text.index(');', start) + 2
-        text = text[:start] + instance(name, groups) + text[end:]
+        rendered = instance(name, groups)
+        if name == "mesh_soc fabric":
+            rendered = rendered.replace("fabric(\n", "fabric(\n`endif\n", 1)
+        text = text[:start] + rendered + text[end:]
     return text
 
 

@@ -6,7 +6,7 @@ from .fabric import TILES, SITES, ISLAND, SWITCH_BASE, route, Tap, Congestion
 from .isa import assemble
 
 OUTPUTS = ('zero', 'pulse0', 'pulse1', 'pulse2', 'pulse3', 'level', 'active',
-           'near', 'serial', 'bit', 'valid', 'fault', 'pc0', 'pc1')
+           'near', 'serial', 'bit', 'valid', 'fault', 'pc0', 'pc1', 'rise', 'fall')
 
 
 @dataclass(frozen=True)

@@ -61,8 +61,10 @@ def pe_held_cells():
     return out
 
 
-PE_HELD = pe_held_cells()
-PAIRED_LUTS = DUAL and '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
+TEMPORAL = CONTRACT == 'mesh_3x4_temporal'
+# GRID12 writes programs directly through configuration bytes.
+PE_HELD = {} if TEMPORAL else pe_held_cells()
+PAIRED_LUTS = TEMPORAL or DUAL and '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
 LOAD_FORMAT = 'spatial.load.v1'
 REGENERATE = ('python3 <compiler>/backend/hardware/load_sequence.py STEM '
               '(STEM.hex + STEM.mesh.json -> STEM.load.json)')
@@ -92,6 +94,9 @@ def load_sequence(stem, vector, interface):
     where = f'{path.name} (stale or wrong: {REGENERATE})'
     if seq.get('format') != LOAD_FORMAT:
         raise Failure(f'{where}: format {seq.get("format")!r}, not {LOAD_FORMAT}')
+    if TEMPORAL and (seq.get('contract') != CONTRACT or interface.get('contract') != CONTRACT
+                     or seq.get('config_bits') != 896*8 or vector.bit_length() > 896*8):
+        raise Failure(f'{where}: invalid GRID12 configuration')
     narrow = bool(interface.get('narrow'))
     mode = NARROW if narrow else 0
     if seq['narrow'] != narrow:
@@ -668,15 +673,15 @@ async def chip_eight_outputs(dut):
         for pattern in (0, 255, 0x55, 0xaa, *(1 << i for i in range(8))):
             await port.write(CTL, NARROW | 6)
             port.link.narrow = True
-            for unit in range(3):
+            for unit in range(4 if TEMPORAL else 3):
                 cfg = 0
                 for j in range(2):
                     pad = 2*unit + j
                     cfg |= (17 | (pad << 1)) << (40 + 6*j)
                     cfg |= (64 | ((pattern >> pad) & 1)) << (52 + 12*j)
                 for offset in range(5, 10):
-                    await port.write(CFG + 996 + unit*10 + offset, (cfg >> (offset*8)) & 255)
-            for lane in range(2):
+                    await port.write(CFG + (856 if TEMPORAL else 996) + unit*10 + offset, (cfg >> (offset*8)) & 255)
+            for lane in range(0 if TEMPORAL else 2):
                 await port.write(CFG + 330 + 2*lane, 128 | ((pattern >> (6+lane)) & 1))
                 await port.write(CFG + 331 + 2*lane, 1)
             await port.write(CTL, NARROW | 1)

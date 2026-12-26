@@ -294,3 +294,16 @@ temporal-check:
 	$(PYTHON) -m architecture.temporal.check_array
 	$(VERILATOR) --lint-only -DGRID15 -DLUT_CASCADE --top-module temporal_array \
 		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)
+
+TEMPORAL_RTL := src/temporal_soc.v src/temporal_memory.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
+TEMPORAL_SOURCES := $(TEMPORAL_RTL) $(RTL_SOURCES)
+.PHONY: temporal-memory-test temporal-synth-check temporal-lint
+temporal-check: temporal-memory-test temporal-lint
+temporal-lint:
+	$(VERILATOR) --lint-only -DFUNCTIONAL -DGRID12 -DLUT_CASCADE --top-module tt_um_protocol_emulator $(TEMPORAL_SOURCES) $(SRAM_MODELS)
+temporal-memory-test:
+	mkdir -p $(BUILD_DIR)/grid12
+	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/temporal/memory_tb.sv $(TEMPORAL_SOURCES) $(SRAM_MODELS)
+	$(EDA_BIN)/vvp $(BUILD_DIR)/grid12/mem
+temporal-synth-check:
+	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(TEMPORAL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'

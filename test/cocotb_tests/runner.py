@@ -287,7 +287,7 @@ async def until(dut, clock_ns, check, timeout):
             return False
 
 
-async def call(dut, port, interface, step, delay, timeout, clock_ns, rx_base=RX_BASE):
+async def call(dut, port, interface, step, delay, timeout, clock_ns, rx_base=RX_BASE, tx_base=TX_BASE):
     """Run one function call's host plan; returns its result bytes."""
     fn = interface['functions'][step['function']]
     args = step['args']
@@ -305,13 +305,13 @@ async def call(dut, port, interface, step, delay, timeout, clock_ns, rx_base=RX_
             if not await until(dut, clock_ns, port.reader_finished, timeout):
                 raise Failure(f"line {step['line']}: {step['function']}: the previous stream never finished")
             for i, b in enumerate(data):
-                await port.mem(TX_BASE + i, b)
-            await port.send(TX_BASE, len(data))
+                await port.mem(tx_base + i, b)
+            await port.send(tx_base, len(data))
         elif op == 'load':
             # One value into the transmit shifter: a byte through SRAM and the
             # reader (the shifter takes it when its transaction starts).
-            await port.mem(TX_BASE, host_value(st['value'], args) & 0xff)
-            await port.send(TX_BASE, 1)
+            await port.mem(tx_base, host_value(st['value'], args) & 0xff)
+            await port.send(tx_base, 1)
         elif op == 'param':
             await port.param(st['cell'], st['addr'], host_value(st['value'], args))
         elif op == 'fire':
@@ -353,10 +353,26 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             rx_base, rx_capacity = region['base'], region['bytes']
             if not (0 <= rx_base and 0 < rx_capacity <= 2047 and rx_base + rx_capacity <= 2048):
                 raise Failure('invalid receive DMA region')
+        tx_base, tx2_capacity = TX_BASE, tx2_base
+        rx2_base, rx2_capacity = rx_base + rx_capacity, rx_capacity
+        if interface.get('contract') == 'mesh_3x4_temporal' and 'MESH_RX_BASE' not in os.environ:
+            regions = interface['dma_buffers']
+            def region_for(name, base, capacity):
+                if name not in regions:
+                    return base, capacity
+                buf = regions[name]
+                base, capacity = buf['base'], buf['bytes']
+                if not (0 <= base and 0 < capacity <= 2047 and base + capacity <= 2048):
+                    raise Failure(f'invalid {name} region')
+                return base, capacity
+            tx_base, tx_capacity = region_for('reader', tx_base, tx_capacity)
+            tx2_base, tx2_capacity = region_for('reader2', tx2_base, tx2_capacity)
+            rx_base, rx_capacity = region_for('writer', rx_base, rx_capacity)
+            rx2_base, rx2_capacity = region_for('writer2', rx2_base, rx2_capacity)
         if 'page' in ports and (rx_base, rx_capacity) != (1024, 512):
             raise Failure('paged receivers require the upper 512 bytes of SRAM')
         if writer2:
-            await port.open_writer2(rx_base + rx_capacity, rx_capacity)
+            await port.open_writer2(rx2_base, rx2_capacity)
         if any(s['port'] == 'writer' for s in interface['streams'].values()) or \
                 any(f.get('returns') == 'writer' for f in interface.get('functions', {}).values()):
             await port.open_writer(rx_base, rx_capacity)
@@ -371,7 +387,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             if len(first['bytes']) > tx_capacity:
                 raise Failure('the first reader region is too small')
             for i, b in enumerate(first['bytes']):
-                await port.mem(TX_BASE + i, b)
+                await port.mem(tx_base + i, b)
             staged = first
         await port.run()
         attached = {}
@@ -388,7 +404,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         # bit and misframed what followed. Peers cannot attach before `run`:
         # the pads settle to the program's idle levels then.
         if staged:
-            await port.send(TX_BASE, len(staged['bytes']))
+            await port.send(tx_base, len(staged['bytes']))
         invariants = Invariants(dut, bus, plan['invariants'])
         tasks.append(cocotb.start_soon(invariants.run()))
         timeout = test.get('step_timeout_cycles') or STEP_TIMEOUT_CYCLES
@@ -424,7 +440,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 if s.get('port') == 'reader2':
                     if not await until(dut, clock_ns, port.reader2_finished, timeout):
                         raise Failure(f'line {line}: stream {name}: the previous write never left')
-                    if len(step['bytes']) > tx2_base:
+                    if len(step['bytes']) > tx2_capacity:
                         raise Failure(f'line {line}: stream {name}: reader 2 region is too small')
                     for i, b in enumerate(step['bytes']):
                         await port.mem(tx2_base + i, b)
@@ -439,15 +455,15 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                     if len(step['bytes']) > tx_capacity:
                         raise Failure(f'line {line}: stream {name}: reader region is too small')
                     for i, b in enumerate(step['bytes']):
-                        await port.mem(TX_BASE + i, b)
-                    await port.send(TX_BASE, len(step['bytes']))
+                        await port.mem(tx_base + i, b)
+                    await port.send(tx_base, len(step['bytes']))
                 check_rules(line)
             elif step['op'] == 'read' and 'stream' in step['target']:
                 name = step['target']['stream']
                 start = consumed.get(name, 0)
                 stream_port = interface['streams'][name]['port']
                 via_sram = stream_port in ('writer', 'writer2', 'page')
-                base = rx_base + rx_capacity if stream_port == 'writer2' else rx_base
+                base = rx2_base if stream_port == 'writer2' else rx_base
                 if stream_port == 'page':
                     base = 1536 + 256 * interface['streams'][name]['page']
                 async def have():
@@ -533,7 +549,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 if 'fails' in step:
                     raise Failure(f"line {line}: an expected failure (`fails`) is not lowered yet")
                 t0 = cocotb.utils.get_sim_time('ns')
-                got = await call(dut, port, interface, step, delay, timeout, clock_ns, rx_base)
+                got = await call(dut, port, interface, step, delay, timeout, clock_ns, rx_base, tx_base)
                 dut._log.info('call %s(%s): %d clocks, host delay %d', step['function'], fmt(sum(
                     (v if isinstance(v, list) else [v] for v in step['args'].values()), [])),
                     round((cocotb.utils.get_sim_time('ns') - t0) / clock_ns), delay)
