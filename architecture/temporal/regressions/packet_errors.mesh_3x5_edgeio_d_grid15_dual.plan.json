@@ -1,0 +1,140 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "rx": 1,
+    "tx_unused": 0
+  },
+  "tests": [
+    {
+      "line": 18,
+      "name": "good parity is a clean packet",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            },
+            "parity": [
+              101,
+              118,
+              101,
+              110
+            ],
+            "to_chip": {
+              "pin": 1
+            }
+          },
+          "kind": "uart_device",
+          "line": 19,
+          "name": "terminal"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "cycles": 1000,
+          "line": 20,
+          "op": "wait"
+        },
+        {
+          "bytes": [
+            1,
+            165
+          ],
+          "line": 21,
+          "op": "write",
+          "target": {
+            "peer": "terminal"
+          }
+        },
+        {
+          "expect": {
+            "data": [
+              1
+            ],
+            "error": false
+          },
+          "line": 22,
+          "op": "read_packet",
+          "target": {
+            "stream": "recv"
+          }
+        },
+        {
+          "expect": {
+            "data": [
+              165
+            ],
+            "error": false
+          },
+          "line": 23,
+          "op": "read_packet",
+          "target": {
+            "stream": "recv"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 25,
+      "name": "bad parity remains visible as packet metadata",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            },
+            "parity": [
+              111,
+              100,
+              100
+            ],
+            "to_chip": {
+              "pin": 1
+            }
+          },
+          "kind": "uart_device",
+          "line": 26,
+          "name": "terminal"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "cycles": 1000,
+          "line": 27,
+          "op": "wait"
+        },
+        {
+          "bytes": [
+            1
+          ],
+          "line": 28,
+          "op": "write",
+          "target": {
+            "peer": "terminal"
+          }
+        },
+        {
+          "expect": {
+            "data": [
+              1
+            ],
+            "error": true
+          },
+          "line": 29,
+          "op": "read_packet",
+          "target": {
+            "stream": "recv"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

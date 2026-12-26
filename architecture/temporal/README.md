@@ -272,3 +272,62 @@ wires. Even one 20-bit latch per bit of the eight current instructions
 costs about 4,355 µm² using the same resettable cell. The comparison
 uses latch area versus macro footprint and excludes the local word muxes.
 It is an architectural estimate. No third SRAM was instantiated.
+
+## GRID15 coverage recovery
+
+The original survey used 1,354 already-mapped GRID15 images. Revision 2
+initially placed 1,340. All 1,289 combination images passed, leaving 14
+rejections among 65 other images. All 14 were rejected during decoding
+or lowering, before the placer could measure resource pressure.
+
+The recovered compiler places 1,354/1,354. That count covers routing and
+placement only. To check behavior, we rebuilt the 14 exceptions from
+Spatial sources, compared their hex files byte for byte with the survey,
+and replayed their host operations and pin assertions on both fabrics.
+The [native fixtures](regressions/) include the original load sequence,
+mesh metadata, hex image and test plan. No protocol names select compiler
+rules. The four digital probes in test/peers/digital.py come from the
+companion compiler's experiments/heldout suite.
+
+| Inputs | Rejection or semantic gap | Implementation and pin evidence |
+|---|---|---|
+| ble_advertising_sync, cec_header_tx, qi_biphase_tx, sd_cmd0_window | Plain burst TX rejected alongside extended codecs | Repeat the existing byte instruction in either bit order. Independent peers check the transmitted frames. |
+| sd_4bit_interleaved, sd_parallel_receive | Continuous RX without a delimiter | Repeat SHIFT without cutting packets. Check all four reconstructed bytes for each test pattern. |
+| i3c_daa | Final completion and word pulses must differ | Carry the DMA continuation bit through the shifter. Only the last byte signals assignment. Check good and bad address parity. |
+| i2c_stretch_controller | Ordinary CLOCK rejected an auxiliary hold | Route hold to the data input, freezing the countdown. Check ACK and STOP with target holds up to 10,000 clocks. |
+| packets | Automatic launch, distinct sample edge, packet end and abort | Stop repetition at the DMA marker. Check consecutive packets and cancellation mid-byte. |
+| packet_errors, i3c_checked_write | One-word packet boundaries and parity | Check the captured trailer on acceptance. Queue the error with that byte. Test deliberately corrupted traffic. |
+| spi_12mhz | Late sample was unsupported | Capture one clock after each shift, including the final bit. The SPI peer delays its replies by one clock. |
+| can_window, can_monitor | Equal-run stuffing, CRC15 tail and counted RX | The primary stream engine shares its polynomial XOR and CRC register with other formats. It packs stuffed bits into words and passes the final width to the PE. The independent peer divides the destuffed frame by the generator for payload lengths 0–8. The monitor checks feedback ID capture. |
+
+Run `make temporal-coverage` for all 14 GRID12 plans. Run the GRID15
+reference with the following command from the repository root.
+
+```sh
+CHIP_COMPILED="$PWD/architecture/temporal/regressions" \
+  COCOTB_TEST_FILTER=chip_compiled_programs make -C test SIM=verilator GRID15=1
+```
+
+For the full placement census, run
+`python -m architecture.temporal.corpus --vectors --require-all IMAGES NEW_OUTPUT`
+with the original survey directory. The 1,340 other inputs are outside
+the 14-plan replay. The CAN monitor plan checks the ID only. It leaves
+arbitration loss, retry and full-frame capture unverified.
+
+### Additional programming fields
+
+CLOCK freezes on a high data input. Tie that input low for free-running
+clocks. Serial P2 bit 10 selects delayed sampling, bit 9 enables terminal
+word detection (XFER continuation flag or SHIFT sample input), and bit 8
+loads the width from TX data bits 3–0 for packed streams. Byte 294 values
+0x40, 0x41 and 0x42 select even parity with stop, odd parity, and duplex
+packet completion respectively. The checksum mode byte 0x20 selects
+MSB-first equal-run coding with a 15-bit tail. The engine starts at the
+first zero, inserts a complement after five equal bits, and excludes
+stuff bits from the CRC. No extra instruction rows or SRAM macros are used.
+
+On the same flattened SG13 typical standard-cell flow, the recovered
+design measures 445,786 µm² excluding SRAM. That adds 5,707 µm² over
+440,079 and remains 4,355 µm² below compact GRID15 and 19,986 µm² below
+the original chip. This is a synthesis comparison. Physical timing and
+post-route area have not been remeasured.

@@ -1,0 +1,287 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "dat0": 4,
+    "dat1": 5,
+    "dat2": 6,
+    "dat3": 7,
+    "sd_clk": 0
+  },
+  "tests": [
+    {
+      "line": 21,
+      "name": "time-shared four-bit input reaches host streams",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 22,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            165,
+            90,
+            195,
+            150
+          ],
+          "line": 23,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 24,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            165
+          ],
+          "line": 25,
+          "op": "read",
+          "target": {
+            "stream": "d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            90
+          ],
+          "line": 26,
+          "op": "read",
+          "target": {
+            "stream": "d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            56,
+            71,
+            128
+          ],
+          "line": 27,
+          "op": "read",
+          "target": {
+            "stream": "paired_data"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 29,
+      "name": "time-shared input preserves boundary bits",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 30,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            0,
+            255,
+            128,
+            1
+          ],
+          "line": 31,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 32,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            0
+          ],
+          "line": 33,
+          "op": "read",
+          "target": {
+            "stream": "d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            255
+          ],
+          "line": 34,
+          "op": "read",
+          "target": {
+            "stream": "d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            32,
+            0,
+            64
+          ],
+          "line": 35,
+          "op": "read",
+          "target": {
+            "stream": "paired_data"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 37,
+      "name": "time-shared input preserves alternating bits",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 38,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            60,
+            195,
+            85,
+            170
+          ],
+          "line": 39,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 40,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            60
+          ],
+          "line": 41,
+          "op": "read",
+          "target": {
+            "stream": "d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            195
+          ],
+          "line": 42,
+          "op": "read",
+          "target": {
+            "stream": "d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            25,
+            153,
+            128
+          ],
+          "line": 43,
+          "op": "read",
+          "target": {
+            "stream": "paired_data"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

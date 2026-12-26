@@ -13,6 +13,7 @@ A peer class takes (bus, dut, name, **args) and provides:
 """
 
 import inspect
+from peers.digital import BleSyncProbe, CecHeaderProbe, QiEnvelopeProbe, SdCmdProbe
 from peers.sd_interleaved import SdInterleavedProbe
 
 from peers.ethernet import EthernetLink, EthernetStation
@@ -35,7 +36,9 @@ from peers.serial import SerialDevice
 from peers.coded import CodedDevice
 from peers.usb import UsbHost
 
-KINDS = {"can_probe": CanProbe, "sd_interleaved_probe": SdInterleavedProbe, "ethernet_link": EthernetLink, "ethernet_station": EthernetStation, "ps2_keyboard": Ps2Keyboard, "swd_target": SwdTarget, "jtag_tap": JtagTap, "i2c_target": I2cTarget, "i3c_target": I3cTarget, "i2c_controller": I2cController, "i3c_controller": I3cController, "spi_device": SpiDevice, "spi_controller": SpiController, "uart_device": UartDevice, "serial_device": SerialDevice, "coded_device": CodedDevice, "usb_host": UsbHost}
+KINDS = {"ble_sync_probe": BleSyncProbe, "cec_header_probe": CecHeaderProbe,
+         "qi_envelope_probe": QiEnvelopeProbe, "sd_cmd_probe": SdCmdProbe,
+         "can_probe": CanProbe, "sd_interleaved_probe": SdInterleavedProbe, "ethernet_link": EthernetLink, "ethernet_station": EthernetStation, "ps2_keyboard": Ps2Keyboard, "swd_target": SwdTarget, "jtag_tap": JtagTap, "i2c_target": I2cTarget, "i3c_target": I3cTarget, "i2c_controller": I2cController, "i3c_controller": I3cController, "spi_device": SpiDevice, "spi_controller": SpiController, "uart_device": UartDevice, "serial_device": SerialDevice, "coded_device": CodedDevice, "usb_host": UsbHost}
 
 
 def attach(spec, bus, dut):

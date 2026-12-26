@@ -81,14 +81,19 @@ module temporal_pe #(parameter integer ROLE=2)(
     .result({next_ones,next_line,code_fault,stuffed}));
   wire input_bit=nrzi ? line==din : din;
   wire advance=beat && !stuffed && (!manchester || second_half) && !lead && !(offset_phase && started);
-  wire capture=op==XFER ? sample : advance;
+  // P2[10] delays the input aperture one cycle without moving TX or done.
+  reg late_bit, late_end;
+  wire delayed=op==XFER && constants[42];
+  wire capture=op==XFER ? (delayed ? late_bit : sample) : advance;
+  // After seven shifts bit 14 contains the DMA continuation flag.
+  wire end_word=constants[41] && (op==XFER ? !tx[14] : sample);
   wire [15:0] sampled=capture ? {receive[14:0],input_bit} : receive;
   // Descriptor bit 7 terminates a frame on its last sample (opposite clock phase).
   wire terminal=format[7] ? (sample && !lead) : advance;
   wire last=frame && active && terminal && bits_left==1;
   // P2[15] enables a continuous frame until clear. Offset bursts repeat
   // on the same PC while their prefetched input is valid.
-  wire issue=launch || (last && (offset_phase || constants[47]));
+  wire issue=(launch || (last && (offset_phase || constants[47]))) && !(last && end_word);
   wire room=!rx_valid || rx_ready;
   // SHIFT is receive-only. XFER takes one prefetched word on launch.
   // Never stretch a bit already on the wire for downstream backpressure.
@@ -112,6 +117,8 @@ module temporal_pe #(parameter integer ROLE=2)(
     .period(constants[31:16]),.correct(resync),.result(dec));
   always @(posedge clk) begin
     pulse<=0;
+    late_bit<=rst_n && run && !clear && frame && active && delayed && advance && !last;
+    late_end<=rst_n && run && !clear && delayed && last && room;
     started<=0;
     entering<=0;
     if (!rst_n || !run) begin
@@ -120,6 +127,10 @@ module temporal_pe #(parameter integer ROLE=2)(
       receive<=0; rx_data<=0; bits_left<=0; divider<=0; format<=0; lead<=0;
     end else begin
       if (rx_ready) rx_valid<=0;
+      if (late_end) begin
+        rx_data<={rx_data[14:0],din};
+        rx_valid<=1;
+      end
       if (clear) begin
         if (nrzi && active) pulse<=4'b0010;
         line<=0; ones<=0;
@@ -143,14 +154,15 @@ module temporal_pe #(parameter integer ROLE=2)(
           end
           if (last) begin
             active<=0; pc<=dest;
-            pulse<=manchester && !tx_valid ? tag | 4'b0010 : tag;
-            if (room) begin rx_data<=sampled; rx_valid<=1; end
+            pulse<=(end_word || (manchester && !tx_valid)) ? tag | 4'b0010 : tag;
+            if (room) begin rx_data<=sampled; rx_valid<=!delayed; end
             else fault<=1;
           end
         end
         if ((!active || (last && dest==pc)) && issue) begin
           if ((op==SHIFT || tx_valid) && room) begin
-            active<=1; receive<=0; bits_left<=arg[4:0]; format<=arg;
+            active<=1; receive<=0; format<=arg;
+            bits_left<=op==XFER && constants[40] ? {1'b0,tx_data[3:0]} : arg[4:0];
             lead<=arg[6];
             started<=!active;
             divider<=arg[5] ? constants[39:32] : arg[15:8];
@@ -183,7 +195,7 @@ module temporal_pe #(parameter integer ROLE=2)(
           pc<=dest; active<=0; pulse<=tag;
         end else if (!active && !(entering && op==CLOCK)) begin
           if (launch) begin active<=1; work<=arg; end
-        end else if (step) begin
+        end else if (step && !(op==CLOCK && din)) begin
           active<=1; work<=dec;
           if (count_from==1) begin
             pc<=dest; active<=0; pulse<=tag;

@@ -1,0 +1,487 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "tx": 0
+  },
+  "tests": [
+    {
+      "line": 19,
+      "name": "transmits a CAN 2.0A zero-length header and CRC",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 20,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            128
+          ],
+          "line": 21,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 2,
+          "expect": [
+            1,
+            35
+          ],
+          "line": 22,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 25,
+      "name": "DLC 1",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 26,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            129,
+            0
+          ],
+          "line": 27,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            1,
+            35,
+            0
+          ],
+          "line": 28,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 31,
+      "name": "DLC 2",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 32,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            130,
+            0,
+            255
+          ],
+          "line": 33,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 4,
+          "expect": [
+            1,
+            35,
+            0,
+            255
+          ],
+          "line": 34,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 37,
+      "name": "DLC 3",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 38,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            131,
+            0,
+            255,
+            248
+          ],
+          "line": 39,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 5,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248
+          ],
+          "line": 40,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 43,
+      "name": "DLC 4",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 44,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            132,
+            0,
+            255,
+            248,
+            31
+          ],
+          "line": 45,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 6,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248,
+            31
+          ],
+          "line": 46,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 49,
+      "name": "DLC 5",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 50,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            133,
+            0,
+            255,
+            248,
+            31,
+            170
+          ],
+          "line": 51,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 7,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248,
+            31,
+            170
+          ],
+          "line": 52,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 55,
+      "name": "DLC 6",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 56,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            134,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85
+          ],
+          "line": 57,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 8,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85
+          ],
+          "line": 58,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 61,
+      "name": "DLC 7",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 62,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            135,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85,
+            0
+          ],
+          "line": 63,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 9,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85,
+            0
+          ],
+          "line": 64,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 67,
+      "name": "DLC 8",
+      "peers": [
+        {
+          "args": {
+            "bit": 64,
+            "from_chip": {
+              "pin": 0
+            }
+          },
+          "kind": "can_probe",
+          "line": 68,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            248,
+            145,
+            136,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85,
+            0,
+            255
+          ],
+          "line": 69,
+          "op": "write_packet",
+          "target": {
+            "stream": "frames"
+          }
+        },
+        {
+          "count": 10,
+          "expect": [
+            1,
+            35,
+            0,
+            255,
+            248,
+            31,
+            170,
+            85,
+            0,
+            255
+          ],
+          "line": 70,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

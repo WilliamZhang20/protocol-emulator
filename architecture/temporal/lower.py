@@ -156,6 +156,16 @@ def lower(v, interface, profile=None):
     check_header=False
     live_frames={step['cell'] for f in interface.get('functions',{}).values()
                  for step in f['steps'] if step.get('reg')=='frame'}
+
+    # Native registered constants settle before the first serial word.
+    def constant(ref, value):
+        if not isinstance(ref,tuple):
+            return ref==value
+        tile,k=ref
+        lut=logic.get(int(tile)) if tile.isdigit() else None
+        return (lut is not None and not (lut>>240 & 0xff) and not lut>>343
+                and (lut>>(30*k)) & 0x1c00ffff == value*0xffff)
+
     for c,(frame,step,port,burst,coder,extra,data) in serial.items():
         coded_tx=(frame,step,port,burst,coder)==(7,2,0x801,0x60,0xc000)
         coded_rx=(frame,step,port,burst,coder)==(7,130,0x3041,0x2022,32)
@@ -170,7 +180,29 @@ def lower(v, interface, profile=None):
                     any(uses[str(c),i] for i in range(4))):
                 raise ValueError('incompatible header decoder')
             continue
-        if nrzi_rx:
+        start,advance,sample,abort,din,end=sources[c]
+        plain = not (coder or extra or data)
+        byte_tx = (frame in (0x8007,0x9007) and (step,port,burst)==(2,0x801,0x60))
+        byte_rx = (frame,step,port,burst)==(0x1007,130,0x1041,0x20)
+        continuous = plain and not abort and not end and (byte_tx or byte_rx)
+        late = plain and (frame,step,port,burst)==(0x1007,0x1002,0x1841,0)
+        uart_packet = (frame,step,port,burst)==(0x697,130,0x1041,0x22)
+        sdr_packet = (frame,step,port,burst)==(0x1807,130,0x1041,0x1a2)
+        checked = plain and (uart_packet or sdr_packet) and constant(end,1)
+        duplex = (plain and (frame,step,port,burst)==(7,258,0x1840,0x1e2)
+                  and not start and constant(end,0))
+        equal_tx = ((frame,step,port,coder)==(0x9007,2,0x801,0x1ec5)
+                    and burst in (0x60,0x1e0) and not (end or extra or data))
+        counted_rx = (plain and (frame,step,port,burst)==(0x1007,130,0x1041,0x22)
+                      and not (sample or abort) and isinstance(end,tuple)
+                      and end[1]==0 and end[0].isdigit() and int(end[0]) in timers
+                      and timers[int(end[0])][2]==4)
+        if equal_tx:
+            if (checksum or c!=endpoints[0] or bits(3408,16)!=0x4e or
+                    bits(3312,32)>=1<<15 or any(uses[str(c),k] for k in (0,1))):
+                raise ValueError('unsupported equal-run CRC link')
+            checksum=(bits(3312,15)<<17) | (0x20<<64)
+        elif nrzi_rx:
             if data or extra & ~0x1e00:
                 raise ValueError('unsupported receive check')
             shape=bits(6*512+240+96,16)
@@ -194,7 +226,7 @@ def lower(v, interface, profile=None):
         elif nrzi_tx:
             if coder & 0x2000:
                 checksum=(bits(3312,16)<<16) | (160|extra>>9)<<64
-        elif inline:
+        elif inline or continuous or checked or duplex or counted_rx:
             pass
         elif coded_tx or coded_rx:
             if checksum or data or extra & ~0x1e00 or bits(6*512+240+96,16)!=0x7f:
@@ -204,7 +236,6 @@ def lower(v, interface, profile=None):
             checksum=bits(6*512+240,64) | ((128 if coded_tx else 64) | (extra>>9))<<64
         elif burst not in (0,384,0x2022,0x1a2) or coder or extra or data:
             raise ValueError('extended frame')
-        start,advance,sample,abort,din,end=sources[c]
         if (abort and not burst) or (end and not burst & 32):
             raise ValueError('serial control')
         side=home.get(c)
@@ -213,7 +244,18 @@ def lower(v, interface, profile=None):
         op='XFER' if transmitting else 'SHIFT'
         fmt=0 if receiving else 64
         args=(8,)
-        if coded_tx or coded_rx or nrzi_rx or nrzi_tx or inline:
+        if late:
+            args=(8,0,0x400)
+        elif checked and sdr_packet:
+            fmt|=4
+            args=(9,)
+        elif duplex:
+            start=1
+            fmt|=1
+            args=(8,0,0x8200)
+        elif continuous:
+            fmt |= int(not (frame & 0x1000))
+        elif coded_tx or coded_rx or nrzi_rx or nrzi_tx or inline:
             fmt|=1
         elif frame in (0x8297,0x297,0x8697,0x697) and step in (2,130):
             if not isinstance(advance,tuple):
@@ -278,6 +320,17 @@ def lower(v, interface, profile=None):
             args=(8,0,0xb000 if nrzi_rx else 0x8000)
             abort=end
             delimiter=end
+        elif equal_tx:
+            args=(8,0,0x8100)
+        elif counted_rx:
+            sample=end
+            args=(8,0,0x8200)
+        elif checked or duplex:
+            if c!=endpoints[1] or delimiter:
+                raise ValueError('packet metadata requires the primary writer')
+            delimiter=0x42 if duplex else 0x40 | int(sdr_packet)
+        elif continuous:
+            args=(8,0,0x8200 if byte_tx else 0x8000)
         elif burst & 32:
             if end not in range(20,32) or (abort and abort!=end):
                 raise ValueError('unsupported burst delimiter')
@@ -288,9 +341,10 @@ def lower(v, interface, profile=None):
                     raise ValueError('packet requires the primary writer')
                 delimiter=16|(end-20)
         formats[c]=fmt | (128 if c in live_frames else 0)
+        separate_done = coded_tx or nrzi_rx or duplex or counted_rx or (continuous and byte_tx)
         actors.append(Actor(str(c),'S',(Step('frame',op,'start','advance',param=3 if c in live_frames else 0),),args,
                       (('start',start),('advance',advance)),clear=abort,data=din,sample=sample,
-                      exports=('pulse0','pulse1' if coded_tx or nrzi_rx else 'pulse0','serial','active'),island=side))
+                      exports=('pulse0','pulse1' if separate_done else 'pulse0','serial','active'),island=side))
     for c,(first,period,mode,phase) in timers.items():
         if c in fused:
             continue
@@ -300,11 +354,12 @@ def lower(v, interface, profile=None):
                    Step('gap','DELAY',param=1,emit=1,yes='hold'))
             actors.append(Actor(str(c),'T',steps,(first,intervals[c]),(('start',start),),
                                 exports=('pulse0','pulse1')))
-        elif (mode==0 and not aux) or mode==3:
+        elif mode in (0,3):
             steps=(Step('clock','CLOCK','start'),) if first==period else (
                 Step('first','CLOCK','start',yes='repeat'), Step('repeat','CLOCK',param=1))
             actors.append(Actor(str(c),'T',steps,(first,period,phase),(('start',start),),
-                                clear=stop,sample=aux,exports=('pulse0','level','rise','fall')))
+                                clear=stop,data=aux if mode==0 else 0,sample=aux if mode==3 else 0,
+                                exports=('pulse0','level','rise','fall')))
         elif mode in (4,5,6):
             op='COUNT' if mode==4 else 'STREAK'
             inst=Step('count',op,step='edge',param=3 if c in writes or not first else 0)

@@ -1,0 +1,287 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "dat0": 4,
+    "dat1": 5,
+    "dat2": 6,
+    "dat3": 7,
+    "sd_clk": 0
+  },
+  "tests": [
+    {
+      "line": 13,
+      "name": "parallel receive mixed data",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 14,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            165,
+            90,
+            195,
+            150
+          ],
+          "line": 15,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 16,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            165
+          ],
+          "line": 17,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            90
+          ],
+          "line": 17,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            56,
+            71,
+            128
+          ],
+          "line": 17,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d23"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 19,
+      "name": "parallel receive boundary bits",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 20,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            0,
+            255,
+            128,
+            1
+          ],
+          "line": 21,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 22,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            0
+          ],
+          "line": 23,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            255
+          ],
+          "line": 23,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            32,
+            0,
+            64
+          ],
+          "line": 23,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d23"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 25,
+      "name": "parallel receive alternating bits",
+      "peers": [
+        {
+          "args": {
+            "clock": {
+              "pin": 0
+            },
+            "d0": {
+              "pin": 4
+            },
+            "d1": {
+              "pin": 5
+            },
+            "d2": {
+              "pin": 6
+            },
+            "d3": {
+              "pin": 7
+            }
+          },
+          "kind": "sd_interleaved_probe",
+          "line": 26,
+          "name": "card"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            60,
+            195,
+            85,
+            170
+          ],
+          "line": 27,
+          "op": "write",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 28,
+          "op": "read",
+          "target": {
+            "peer": "card"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            60
+          ],
+          "line": 29,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d0"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            195
+          ],
+          "line": 29,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d1"
+          }
+        },
+        {
+          "count": 3,
+          "expect": [
+            25,
+            153,
+            128
+          ],
+          "line": 29,
+          "op": "read",
+          "target": {
+            "stream": "_parallel_capture_d23"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

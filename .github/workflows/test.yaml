@@ -77,3 +77,20 @@ jobs:
             test/tb.fst
             test/results*.xml
             test/output/*
+
+  grid12-coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-02'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r test/requirements.txt
+      - name: Lower and replay all 14 GRID15 survey exceptions on GRID12
+        run: make -j2 temporal-coverage SIM=verilator

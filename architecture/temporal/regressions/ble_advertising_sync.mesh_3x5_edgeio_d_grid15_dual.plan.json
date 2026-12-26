@@ -1,0 +1,56 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "data": 0
+  },
+  "tests": [
+    {
+      "line": 14,
+      "name": "BLE 1M advertising synchronization prefix",
+      "peers": [
+        {
+          "args": {
+            "bit": 50,
+            "line": {
+              "pin": 0
+            }
+          },
+          "kind": "ble_sync_probe",
+          "line": 15,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            170,
+            214,
+            190,
+            137,
+            142
+          ],
+          "line": 16,
+          "op": "write_packet",
+          "target": {
+            "stream": "stream"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 17,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "calls": null,
+  "clock_hz": 1000000,
+  "invariants": [],
+  "pins": {
+    "cec": 0
+  },
+  "tests": [
+    {
+      "line": 14,
+      "name": "CEC directed poll header with released ACK",
+      "peers": [
+        {
+          "args": {
+            "line": {
+              "pin": 0
+            },
+            "slot": 300
+          },
+          "kind": "cec_header_probe",
+          "line": 15,
+          "name": "receiver"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            128,
+            7,
+            7,
+            7,
+            7,
+            63,
+            7,
+            7,
+            7,
+            7,
+            63,
+            63
+          ],
+          "line": 16,
+          "op": "write_packet",
+          "target": {
+            "stream": "waveform"
+          }
+        },
+        {
+          "count": 2,
+          "expect": [
+            16,
+            1
+          ],
+          "line": 17,
+          "op": "read",
+          "target": {
+            "peer": "receiver"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

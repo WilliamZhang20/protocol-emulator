@@ -1,0 +1,300 @@
+{
+  "calls": null,
+  "clock_hz": 50000000,
+  "invariants": [],
+  "pins": {
+    "scl": 0,
+    "sda": 1
+  },
+  "tests": [
+    {
+      "line": 54,
+      "name": "64 identity bits with no byte ACK slots and assignment",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 34,
+            "continuous": 1,
+            "half": 20,
+            "hold": 8,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 56,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            2,
+            68
+          ],
+          "line": 55,
+          "op": "write",
+          "target": {
+            "stream": "identity"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            2,
+            68
+          ],
+          "line": 57,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            70
+          ],
+          "line": 58,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 59,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            68
+          ],
+          "line": 60,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            0
+          ],
+          "line": 61,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 64,
+      "name": "bad assignment parity leaves the private address unclaimed",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 35,
+            "bad_assignment": 1,
+            "continuous": 1,
+            "half": 20,
+            "hold": 8,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 66,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            54,
+            0,
+            18,
+            165,
+            240,
+            255,
+            0,
+            66
+          ],
+          "line": 65,
+          "op": "write",
+          "target": {
+            "stream": "identity"
+          }
+        },
+        {
+          "expect": [
+            54,
+            0,
+            18,
+            165,
+            240,
+            255,
+            0,
+            66
+          ],
+          "line": 67,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            70
+          ],
+          "line": 68,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 69,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        }
+      ],
+      "wires": []
+    },
+    {
+      "line": 72,
+      "name": "assignment parity low",
+      "peers": [
+        {
+          "args": {
+            "assigned_address": 35,
+            "continuous": 1,
+            "half": 20,
+            "hold": 8,
+            "scl": {
+              "pin": 0
+            },
+            "sda": {
+              "pin": 1
+            }
+          },
+          "kind": "i3c_controller",
+          "line": 74,
+          "name": "ctl"
+        }
+      ],
+      "step_timeout_cycles": null,
+      "steps": [
+        {
+          "bytes": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            2,
+            68
+          ],
+          "line": 73,
+          "op": "write",
+          "target": {
+            "stream": "identity"
+          }
+        },
+        {
+          "expect": [
+            18,
+            52,
+            86,
+            120,
+            154,
+            188,
+            2,
+            68
+          ],
+          "line": 75,
+          "op": "entdaa",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            68
+          ],
+          "line": 76,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            1
+          ],
+          "line": 77,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "bytes": [
+            70
+          ],
+          "line": 78,
+          "op": "write",
+          "target": {
+            "peer": "ctl"
+          }
+        },
+        {
+          "count": 1,
+          "expect": [
+            0
+          ],
+          "line": 79,
+          "op": "read",
+          "target": {
+            "peer": "ctl"
+          }
+        }
+      ],
+      "wires": []
+    }
+  ]
+}

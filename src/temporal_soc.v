@@ -75,7 +75,11 @@ module temporal_soc (
   wire [1:0] tx_want;
   wire [7:0] tail_byte;
   wire tail_valid, checking, failed;
-  assign take={tx_want[1],tx_want[0] && !tail_valid};
+  wire [71:0] checksum;
+  wire equal_run=checksum[71:64]==8'h20;
+  wire consume;
+  wire [3:0] packed_width;
+  assign take={tx_want[1],equal_run ? consume : tx_want[0] && !tail_valid};
   wire [15:0] io_all;
   reg match, mismatch;
   wire primary_match, secondary_match, crc_serial;
@@ -239,8 +243,10 @@ module temporal_soc (
       // A two-bit prefix supports request-to-send followed by a start bit.
       assign tx_data[16*p+:16]=fmt[1] && fmt[3] ? {2'b00,payload,parity,5'h1f} :
                                   fmt[1] ? {1'b0,payload,fmt[4] ? parity : 1'b1,6'h3f} :
+                                  SIDE==0 && from_dma && equal_run ? {payload,4'd0,packed_width} :
                                   {payload,fmt[4] || (from_dma && !last[SIDE]),7'b0};
-      assign tx_valid[p]=from_dma ? (available[SIDE] || (SIDE==0 && tail_valid)) : full;
+      assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
+                       (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
       reg [2:0] alignment;
       always @(posedge clk)
@@ -282,9 +288,18 @@ module temporal_soc (
   wire [7:0] delimiter;
   config_block #(.BASE(294)) packet_config(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(delimiter));
-  wire delimiter_high=delimiter[7] ? tap_pool[delimiter[5:0]] :
+  // 01xxxxxx selects per-transfer packet metadata. Check the original
+  // trailer before it is stripped from the primary writer's byte.
+  wire [3:0] rx_id=bindings[11:8]-1'b1;
+  wire [191:0] selected_word=rx_data >> {rx_id,4'b0};
+  wire [1:0] trailer=selected_word[1:0];
+  wire tagged_word=delimiter[7:6]==2'b01;
+  wire word_error=tagged_word && transfer && !delimiter[1] &&
+    (delimiter[0] ? !(^incoming[7:0] ^ trailer[0]) :
+                     ((^incoming[7:0] ^ trailer[1]) || !trailer[0]));
+  wire delimiter_high=tagged_word ? transfer && (!delimiter[1] || !tap_pool[{rx_id,2'b11}]) :
+                      delimiter[7] ? tap_pool[delimiter[5:0]] :
                       delimiter[4] && io_all[delimiter[3:0]];
-  wire [71:0] checksum;
   config_block #(.BASE(295),.BYTES(9)) fcs_config(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(checksum));
   reg pending_end;
@@ -294,7 +309,6 @@ module temporal_soc (
   reg [7:0] buffered_byte;
   wire at_end=(delimiter_high || pending_end) && !checking;
   wire boundary=at_end && !wait_end;
-  wire [3:0] rx_id=bindings[11:8]-1'b1;
   // Compare exactly three bytes after a one-byte prefix. End-of-packet
   // results persist through the turnaround interval, even after CRC restart.
   wire [23:0] header;
@@ -341,13 +355,14 @@ module temporal_soc (
     assign crc_control[k]=tap_pool[crc_route[6*k+:6]];
   end
   temporal_fcs fcs(.control(crc_control),.serial(crc_serial),.clk(clk),.enabled(enabled),.rd_start(launch),.wr_start(wr_start),
+    .tx_valid(available[0]),.consume(consume),.packed_width(packed_width),
     .cfg(checksum),.tx_take(tx_want[0] && (available[0] || tail_valid)),
     .tx_last(last[0]),.tx_byte(outgoing[7:0]),.rx_take(transfer),.rx_byte(incoming[7:0]),
     .boundary(boundary),.tail_valid(tail_valid),.tail_byte(tail_byte),
     .checking(checking),.failed(failed));
   temporal_packets packets(.clk(clk),.reset(!enabled || wr_start),
     .accepted(transfer && !gated),.boundary(boundary),.blocked(offer[0] && !accept[0]),
-    .bad(packet_fault || (failed && !skip_crc) || |(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
+    .bad(word_error || packet_fault || (failed && !skip_crc) || |(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
     .error(pk_err),.overflow(pk_overflow));
 endmodule
 

@@ -49,9 +49,9 @@ def check_role(yosys, role):
               'work': 16, 'next_work': 16}
     flags = 'rst_n run clear active step sample'
     if role != 1:
-        flags += ' entering'
+        flags += ' entering din'
     if role != 0:
-        flags += ' beat issue room tx_valid last line next_line din'
+        flags += ' beat issue room tx_valid last line next_line din next_late_end'
         fields.update(ones=3, next_ones=3, dest=2, launch_data=16)
     fields.update(dict.fromkeys(flags.split(), 1))
     solver, s = transition(yosys, role, fields)
@@ -78,13 +78,16 @@ def check_role(yosys, role):
         sync = z.And(role == 0, s['sample'])
         # Expiry may reload the next interval. Test it separately when sync wins.
         tick = z.And(enabled, s['op'] == 4, s['active'], z.Not(s['entering']), s['step'])
-        prove(solver, z.And(tick, z.Or(work != 1, sync)),
+        prove(solver, z.And(tick, s['din']), s['next_work'] == work, 'clock hold')
+        prove(solver, z.And(tick, z.Not(s['din']), z.Or(work != 1, sync)),
               s['next_work'] == z.If(sync, corrected, work - 1), 'clock update')
     if role != 0:
         shift = s['op'] == 6
         frame = z.Or(shift, s['op'] == 7)
         launch = z.And(s['issue'], s['room'], z.Or(shift, s['tx_valid']),
                        z.Or(z.Not(s['active']), z.And(s['last'], s['dest'] == s['pc'])))
+        complete = z.And(enabled, s['op'] == 7, b(cfg, 42), s['last'], s['room'])
+        prove(solver, True, s['next_late_end'] == complete, 'reserve delayed sample only with room')
         beat = z.And(s['active'], s['beat'])
         line, ones = s['line'], s['ones']
         nrzi, man = b(cfg, 45), b(cfg, 46)

@@ -343,3 +343,14 @@ temporal-i3c:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12_cascade/Vtop
 	$(PYTHON) -m architecture.temporal.lower --frontend "$(SPATIAL)" $(BUILD_DIR)/grid12/private architecture/temporal/examples/i3c_sdr_12mhz.spt
 	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets
+
+# Replay the native survey exceptions through the same top-level host and pins.
+.PHONY: temporal-coverage
+temporal-coverage:
+	@set -eu; mkdir -p $(BUILD_DIR)/grid12; \
+	out=$$(mktemp -d "$(abspath $(BUILD_DIR))/grid12/coverage.XXXXXX"); \
+	$(PYTHON) -m architecture.temporal.corpus --require-all architecture/temporal/regressions "$$out/images"; \
+	test "$$(find "$$out/images" -name '*.plan.json' | wc -l)" -eq 14; \
+	CHIP_COMPILED="$$out/images" COCOTB_TEST_FILTER=chip_compiled_programs \
+	  $(MAKE) -C test GRID12=1 SIM=$(or $(SIM),verilator) COCOTB_RESULTS_FILE="$$out/results.xml"; \
+	test -s "$$out/results.xml" && ! grep -q '<failure' "$$out/results.xml"
