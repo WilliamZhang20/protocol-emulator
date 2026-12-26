@@ -3,8 +3,10 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from peak_build import generate
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from architecture.peak_build import generate
+from architecture.shifter.positions import positions
+from architecture.shifter.reservation import reservation
 
 
 # Host address, name, active width, write expression. Data (0) and the
@@ -38,4 +40,6 @@ def control():
 
 
 if __name__ == '__main__':
-    generate('shifter', 'positions.py', 'positions.v', control())
+    generate('shifter', positions, 'shifter_positions', control(), output_port='pair')
+    generate('shifter', reservation, 'reservation', (HERE / 'tile.v.in').read_text(),
+             output='tile_shifter.v', template='tile.v.in')

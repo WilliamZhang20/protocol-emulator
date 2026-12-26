@@ -1,0 +1,55 @@
+[tasks]
+prove reply safety
+cover reply reach
+reader_prove reader safety
+reader_cover reader reach
+deadline_prove latency safety
+deadline_cover latency reach
+tile_prove tile safety
+tile_cover tile reach
+
+[options]
+safety: mode prove
+reach: mode cover
+reach: depth 28
+
+[engines]
+safety: abc pdr
+reach: smtbmc boolector
+
+[script]
+reply: read -formal -sv stream_reader.v tile_shifter.v reply.sv properties.sv
+reply: prep -top properties
+reader: read -formal -sv stream_reader.v reader.sv
+reader: prep -top reader_properties
+tile: read -formal -sv tile.sv tile_shifter.v shifter_pe.v config_bank.v sink_mux.v fabric_tap.v
+tile: prep -flatten -top tile_properties
+tile: memory_map -formal
+tile: techmap
+tile: opt
+tile: setundef -anyseq
+latency: read -formal -sv sram_pin_ff.v sram_pin_buf.v sram_pin_dly.v sram_wrapper.v RM_IHPSG13_1P_1024x8_c2_bm_bist_formal.v
+latency: read -formal -sv stream_bank.v stream_reader.v tile_shifter.v reply.sv deadline.sv
+# Elaborate before selecting the macro. Its masked-write covers belong to sram_wrapper.sby.
+latency: hierarchy -top deadline
+latency: chformal -cover -remove RM_IHPSG13_1P_1024x8_c2_bm_bist
+latency: prep -top deadline
+
+[files]
+../../src/stream_reader.v
+../../src/tile_shifter.v
+../../experiments/transactions/reply.sv
+properties.sv
+reader.sv
+deadline.sv
+../../src/stream_bank.v
+../../src/sram_wrapper.v
+../models/RM_IHPSG13_1P_1024x8_c2_bm_bist_formal.v
+../../src/sram_pin_ff.v
+../../src/sram_pin_buf.v
+../../src/sram_pin_dly.v
+tile.sv
+../../src/shifter_pe.v
+../../src/config_bank.v
+../../src/sink_mux.v
+../../src/fabric_tap.v

@@ -1,5 +1,11 @@
 """Sweep the routing table with one source active at a time."""
-from datapath import datapath, family
+from pathlib import Path
+import sys
+
+from peak import family
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from architecture.grid.datapath import datapath
 
 py = family.PyFamily()
 track = datapath(py)()

@@ -63,7 +63,7 @@ module tt_um_protocol_emulator (
   wire [17:0] page_counts;
   wire rd2_start, wr2_start, rd2_active, rd2_done, wr2_active, wr2_done;
   wire [10:0] rd2_base, rd2_length, wr2_base, wr2_length, wr2_count;
-  wire          rd_start, rd_active, rd_done, wr_start, wr_active, wr_done;
+  wire          rd_start, rd_locked, rd_active, rd_done, wr_start, wr_active, wr_done;
   wire [10:0]   rd_base, rd_length, wr_base, wr_length, wr_count;
   wire [2:0]    pk_count;
   wire [10:0]   pk_end;
@@ -90,7 +90,7 @@ module tt_um_protocol_emulator (
     .mem_ready(mem_ready), .mem_rvalid(mem_rvalid), .mem_rdata(mem_rdata),
     .cfg_we(cfg_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cfg_clear(cfg_clear), .cfg_busy(cfg_busy),
     .mesh_hold(mesh_hold), .run_req(run_req), .ready(ready),
-    .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
+    .rd_locked(rd_locked), .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count),
     .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length),
@@ -127,7 +127,7 @@ module tt_um_protocol_emulator (
     .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
     .host_req(mem_req), .host_we(mem_we), .host_addr(mem_addr), .host_wdata(mem_wdata),
     .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
-    .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
+    .rd_locked(rd_locked), .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
     .wr_count(wr_count),
     .rd2_start(rd2_start), .rd2_base(rd2_base), .rd2_length(rd2_length),

@@ -1,36 +1,30 @@
 """Cascade logic PE. Source numbers follow the compiler's LUT30 encoding."""
-from pathlib import Path
-import sys
-
-import magma as m
 from peak import Peak, family, family_closure
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from peak_mux import select
+from architecture.peak_mux import select
+from architecture.logic.isa import BANKS, LUT_BITS, decode
 
-BANKS = ((1, 10, 17, 18), (2, 4, 9, 11),
-         (3, 5, 6, 7, 8, 11, 13, 14), (0, 7, 10, 12, 14, 15, 16, 19))
+
+def evaluate(pool, instruction):
+    """A is the low address bit, D the high bit."""
+    address = [select([pool[i] for i in bank], selector)
+               for bank, selector in zip(BANKS, instruction.selectors)]
+    return select(instruction.truth, address)
+
+
+def write_enable(bit, pins, instruction):
+    return select([bit(1), *pins[:6], bit(0)], instruction.enable)
 
 
 @family_closure
 def datapath(family):
     Pool = family.BitVector[20]
-    Field = family.BitVector[30]
+    Field = family.BitVector[LUT_BITS]
     Pair = family.BitVector[2]
 
     class Lut(Peak):
         def __call__(self, pool: Pool, field: Field) -> Pair:
-            addr = [select([pool[i] for i in bank], field[a:b])
-                    for bank, (a, b) in zip(BANKS, ((16, 18), (18, 20), (20, 23), (23, 26)))]
-            enable = select([family.Bit(1)] + list(pool[:6]) + [family.Bit(0)], field[26:29])
-            return Pair([select(field[:16], addr), enable])
+            instruction = decode(field)
+            enabled = write_enable(family.Bit, pool, instruction)
+            return Pair([evaluate(pool, instruction), enabled])
     return Lut
-
-
-class logic_lut(m.Circuit):
-    io = m.IO(pool=m.In(m.Bits[20]), field=m.In(m.Bits[30]), result=m.Out(m.Bits[2]))
-    io.result @= datapath(family.MagmaFamily())()(io.pool, io.field)
-
-
-if __name__ == '__main__':
-    m.compile('step', logic_lut, output='mlir-verilog')

@@ -3,9 +3,10 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from peak_build import generate
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from architecture.peak_build import generate
+from architecture.io.datapath import datapath
 
 
 if __name__ == '__main__':
-    generate('io', 'datapath.py', 'step.v', (HERE / 'control.v.in').read_text())
+    generate('io', datapath, 'io_event', (HERE / 'control.v.in').read_text())

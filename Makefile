@@ -218,15 +218,14 @@ AHA_RTL := $(addsuffix -rtl,$(AHA_COMPONENTS))
 AHA_CHECKS := $(addsuffix -check,$(AHA_COMPONENTS))
 .PHONY: aha-rtl aha-check peak-rtl peak-check $(AHA_RTL) $(AHA_CHECKS)
 .PHONY: $(addsuffix -equiv,$(AHA_COMPONENTS))
-aha-rtl peak-rtl: $(AHA_RTL)
-aha-check peak-check: $(AHA_CHECKS) peak-prove
+aha-rtl peak-rtl: $(AHA_RTL) chip-rtl
+aha-check peak-check: $(AHA_CHECKS) peak-prove chip-check
 
 $(AHA_RTL): %-rtl:
 	$(PEAK_PYTHON) architecture/$*/generate.py
 
-# The shifter runs its exhaustive model checks inside positions.py when lowered.
 $(AHA_CHECKS): %-check: %-equiv
-	$(if $(filter-out shifter,$*),$(PEAK_PYTHON) architecture/$*/check_model.py)
+	$(PEAK_PYTHON) architecture/$*/check_model.py
 	$(PEAK_PYTHON) architecture/$*/generate.py --check
 
 .PHONY: timer-differential timer-profile timer-audit stream-state-check
@@ -276,3 +275,11 @@ shifter-fifo-check:
 peak-prove:
 	$(PEAK_PYTHON) architecture/prove_steps.py
 	$(PEAK_PYTHON) architecture/logic/prove.py --yosys "$(YOSYS)" $(PROOF_IMAGES)
+
+.PHONY: chip-rtl chip-check
+chip-rtl:
+	$(PYTHON) -m architecture.chip $(if $(COMPILER_DIR),--compiler "$(COMPILER_DIR)")
+
+chip-check:
+	$(PYTHON) -m architecture.chip --check $(if $(COMPILER_DIR),--compiler "$(COMPILER_DIR)")
+	YOSYS="$(YOSYS)" $(PEAK_PYTHON) -m architecture.check_chip

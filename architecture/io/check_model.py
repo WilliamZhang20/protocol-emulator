@@ -1,5 +1,11 @@
 """Check every I/O configuration against pin levels, edges and host pulses."""
-from datapath import datapath, family
+from pathlib import Path
+import sys
+
+from peak import family
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from architecture.io.datapath import datapath
 
 
 def check():

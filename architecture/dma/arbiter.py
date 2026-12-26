@@ -1,5 +1,4 @@
 """PEak model of priority and wrap in the five-client SRAM banks."""
-import magma as m
 from peak import Peak, family, family_closure
 
 
@@ -28,13 +27,3 @@ def arbiter(family):
             nxt = [rst_n & any_grant.ite(above[i], upper[i]) for i in range(5)]
             return Result(grant + nxt)
     return Arbiter
-
-
-class dma_schedule(m.Circuit):
-    io = m.IO(req=m.In(m.Bits[5]), upper=m.In(m.Bits[5]), enable=m.In(m.Bit),
-              rst_n=m.In(m.Bit), result=m.Out(m.Bits[10]))
-    io.result @= arbiter(family.MagmaFamily())()(io.req, io.upper, io.enable, io.rst_n)
-
-
-if __name__ == '__main__':
-    m.compile('schedule', dma_schedule, output='mlir-verilog')

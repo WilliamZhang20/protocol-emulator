@@ -111,6 +111,7 @@ module mesh (
   input  wire [15:0]   rd_data,
   input  wire          rd_valid,
   output wire          rd_ready,
+  output wire          replay_enable, replay_retry, replay_commit,
   output wire [15:0]   wr_data,
   output wire          wr_valid,
   input  wire          wr_ready,
@@ -427,6 +428,29 @@ module mesh (
 
   assign rd2_ready = stream_ready[1];
 
+  wire packet_fault, packet_reject, wait_eop, skip_crc;
+  wire primary_ready = wn_rx_ready && !wait_eop;
+`ifdef GRID15
+  wire [7:0] policy_cfg;
+  config_block #(.BASE(1105), .MASK(8'h1f)) packet_cfg(
+    .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(policy_cfg));
+  wire [N-1:0] rx_busy;
+  genvar rb;
+  generate for (rb=0; rb<N; rb=rb+1) begin: rx_monitor
+    assign rx_busy[rb] = take_rx[0][rb] && local_out[rb][3];
+  end endgenerate
+  assign replay_enable = policy_cfg[2];
+  packet_policy monitor(
+    .clk(clk), .run(run), .policy(policy_cfg[4:0]), .pins(pins),
+    .rx_active(|rx_busy), .valid(stream_valid[0]), .ready(wn_rx_ready), .word(stream_rx[0]),
+    .tx_last(rd_valid && rd_ready && rd_data[8]),
+    .wait_eop(wait_eop), .skip_crc(skip_crc), .fault(packet_fault), .reject(packet_reject),
+    .retry(replay_retry), .commit(replay_commit));
+`else
+  assign {wait_eop, skip_crc} = 0;
+  assign {packet_fault,packet_reject,replay_enable,replay_retry,replay_commit} = 5'b0;
+`endif
+
   // ----------------------------------------------------------------- cells
   // Each cell is one tile (tile_*.v): its configuration, sink selectors, PE
   // and flags. Everything that depends on the cell number is decoded here
@@ -514,7 +538,8 @@ module mesh (
         .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(returns));
       wire [15:0] choices = {incoming[c], 2'b10};
       wire tail_in = choices[returns[3:0]];
-      wire ok_in = returns[7:4] == 0 || choices[returns[7:4]];
+      wire ok_in = returns[7:4] == 0 || choices[returns[7:4]] ||
+                   (take_rx[0][c] && skip_crc);
       tile_shifter #(.BYTE_ONLY(c != 7)) tile(
 `else
       // The linked CRC: the one east with link 01, or the one west with 11.
@@ -536,7 +561,7 @@ module mesh (
         .wn_tx_valid(take_tx[1][c] ? rd2_valid : wn_tx_valid),
         .wn_tx(take_tx[1][c] ? rd2_data : wn_tx[8:0]),
         .wn_rx_ready(take_rx[1][c] ? secondary_ready :
-                     page_mode && extra[c] ? page_ack[1] : wn_rx_ready),
+                     page_mode && extra[c] ? page_ack[1] : primary_ready),
         .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
         .held_full(held_full[c]), .host_valid(host_valid[c]), .rx_pop(rx_pop[c]),
@@ -639,12 +664,15 @@ module mesh (
   config_block #(.BASE(64*4+8), .BYTES(3*AUX_W/8)) aux_param_cfg(
     .strobe(cfg_strobe), .addr(cfg_addr), .data(cfg_data), .rn(cfg_rn), .q(aux_params));
   wire [2:0] aux_outputs;
+  wire aux_match, main_match;
+  assign aux_outputs[0] = aux_match && !packet_reject;
+  assign crc_outputs[0] = main_match && !packet_reject;
   crc_aux #(.W(AUX_W)) aux_crc(
     .clk(clk), .rst_n(rst_n), .run(run),
     .restart(aux_in[0]), .absorb(aux_in[1]), .emit(aux_in[2]), .data(aux_in[3]),
     .poly(aux_params[0 +: AUX_W]), .seed(aux_params[AUX_W +: AUX_W]),
     .residue(aux_params[2*AUX_W +: AUX_W]),
-    .match(aux_outputs[0]), .raw(aux_outputs[1]), .serial(aux_outputs[2]));
+    .match(aux_match), .raw(aux_outputs[1]), .serial(aux_outputs[2]));
 
   wire [31:0] cb_cfg;
   config_block #(.BASE(64*3+8), .BYTES(4), .MASK(32'h01ffffff)) cb_config(
@@ -661,7 +689,7 @@ module mesh (
     .cfg_addr(param_addr), .cfg_data(param_data),
     .lines({29'b0,ci[4:3],29'b0,ci[2:0],1'b0}),
     .link_absorb({2{ci[1]}}), .link_bit({2{ci[3]}}), .link_emit({2{ci[2]}}),
-    .out(crc_outputs[2]), .tail_out(crc_outputs[1]), .ok(crc_outputs[0]),
+    .out(crc_outputs[2]), .tail_out(crc_outputs[1]), .ok(main_match),
     .value(unused_crc));
 
 
@@ -939,13 +967,121 @@ module mesh (
     .split_msb_first(wc[104]), .tap_sel(wc[108:105]),
     .tap_match(tap_match), .tap_mismatch(tap_mismatch),
     .rd_data(rd_data), .rd_valid(rd_valid), .rd_ready(rd_ready),
-    .rx_data({6'd0, stream_rx[0]}), .rx_valid(stream_valid[0]),
+    .rx_data({6'd0, stream_rx[0][9] | packet_fault, stream_rx[0][8:0]}), .rx_valid(stream_valid[0] && !wait_eop),
     .rx_ready(wn_rx_ready),
     .st_data(16'd0), .st_valid(1'b0), .st_ready(st_ready),
     .cap_data(16'd0), .cap_valid(1'b0), .cap_ready(cap_ready),
     .wr_data(wr_data), .wr_valid(wr_valid), .wr_ready(wr_ready),
     .tx_data(wn_tx), .tx_valid(wn_tx_valid), .tx_ready(stream_ready[0]),
     .valid_config(valid_config));
+endmodule
+
+
+// Primary receive stream. Byte metadata stays in lockstep with the writer.
+// The decision is registered before it qualifies a programmable CRC match.
+module packet_policy(
+  input wire clk, run,
+  input wire [4:0] policy,
+  input wire [7:0] pins,
+  input wire rx_active, valid, ready,
+  input wire [9:0] word,
+  input wire tx_last,
+  output wire fault, wait_eop, skip_crc,
+  output reg reject,
+  output reg retry, commit
+);
+  // These stages are identical to the edge I/O sampling bank and merge
+  // during flattened synthesis. Never decode asynchronous pads directly.
+  reg [7:0] meta, sync;
+  always @(posedge clk) begin
+    meta <= pins;
+    sync <= meta;
+  end
+  wire [1:0] pair = sync[2*policy[4:3] +: 2];
+  wire illegal = policy[0] && rx_active && (&pair);
+  wire usb = policy[1];
+  wire [7:0] data = word[7:0];
+  wire last = word[8];
+  reg failed;
+  reg [3:0] count;
+  reg [1:0] pid;
+  localparam OTHER=0, DATA=1, HANDSHAKE=2, TOKEN=3;
+  // Low-speed USB at 50 MHz: normal SE0 lasts about 66 clocks.
+  // Wait for 48 before publishing EOP. SE0 seen for 16 clocks while the
+  // shifter is still assembling a byte indicates a truncated final word.
+  reg [5:0] low;
+  // Preserve the measured width if the writer stalls past the return to J.
+  wire holding_end = valid && last;
+  wire se0 = pair == 0;
+  always @(posedge clk)
+    if (!run || (!se0 && !holding_end)) low <= 0;
+    else if (se0 && low < 48) low <= low + 1'b1;
+  wire early_end = usb && rx_active && low >= 16;
+  assign wait_eop = usb && valid && last && se0 && low < 48;
+  wire take = valid && ready && !wait_eop;
+  assign skip_crc = usb && (count < 2 || pid != DATA);
+  wire header_bad = (count == 0 && data != 8'h80) ||
+                    (count == 1 && data[7:4] != ~data[3:0]);
+  // Count excludes the current byte. A handshake ends on the PID itself.
+  wire size_bad = count == 0 ||
+                  (count == 1 && data[1:0] != 2'b10) ||
+                  (count > 1 && (pid == HANDSHAKE || (pid == TOKEN && count != 3) ||
+                                (pid == DATA && (count < 3 || count > 11))));
+  wire invalid = failed || illegal || early_end || word[9] || (usb && header_bad);
+  assign fault = policy[0] && last && (invalid || (usb && (size_bad || low < 48)));
+
+  // The IN endpoint sees its own data on the receive pair. Only the next
+  // packet can acknowledge that transmission. Another IN triggers refill
+  // at token EOP, before the ordinary turnaround samples reader availability.
+  reg echo_pending, awaiting_ack;
+  wire ack = count == 1 && data == 8'hd2 && !fault;
+  always @(posedge clk) begin
+    retry <= 0;
+    commit <= 0;
+    if (!run) begin
+      failed <= 0;
+      count <= 0;
+      pid <= OTHER;
+      reject <= 0;
+      echo_pending <= 0;
+      awaiting_ack <= 0;
+    end else begin
+      if (illegal || early_end || (usb && valid && last && !se0 && low < 48))
+        failed <= 1;
+      // Suppress a reply until the final byte has actually transferred.
+      if (usb && holding_end) reject <= 1;
+      if (policy[2] && tx_last) echo_pending <= 1;
+      if (take) begin
+        if (count == 1) begin
+          case (data[1:0])
+            2'b01: pid <= TOKEN;
+            2'b11: pid <= DATA;
+            2'b10: pid <= HANDSHAKE;
+            default: pid <= OTHER;
+          endcase
+        end
+        if (last) begin
+          count <= 0;
+          failed <= 0;
+          reject <= usb && fault;
+          if (awaiting_ack) begin
+            commit <= ack;
+            retry <= !ack;
+            awaiting_ack <= 0;
+          end else if (echo_pending) begin
+            echo_pending <= 0;
+            awaiting_ack <= pid == DATA && !fault;
+            retry <= pid != DATA || fault;
+          end
+        end else begin
+          // Release the previous verdict before the next data CRC is read.
+          reject <= 0;
+          failed <= invalid;
+          if (count != 15) count <= count + 1;
+        end
+      end
+    end
+  end
 endmodule
 
 `default_nettype wire

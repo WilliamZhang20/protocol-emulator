@@ -946,6 +946,11 @@
    "value": 16
   },
   {
+   "addr": 5201,
+   "op": "write",
+   "value": 7
+  },
+  {
    "addr": 8192,
    "op": "write",
    "value": 0,

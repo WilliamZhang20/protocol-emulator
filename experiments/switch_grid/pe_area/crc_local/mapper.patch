@@ -1,0 +1,142 @@
+--- a/backend/native/grid15.cpp
++++ b/backend/native/grid15.cpp
+@@ -1,10 +1,18 @@
+ #include "target.h"
++#include <cstdlib>
+ namespace spatial {
+ void Window::buildGrid() {
+   // Host cell -> physical switch. IDs 15..17 are I/O, 18..19 are virtual CRC
+   // nodes.
+   const Ints pos = {0, 1, 6, 7, 3, 2, 10, 11, 5, 8, 4, 13, 12, 9, 14};
+   auto &g = graph;
++  const char *arg = std::getenv("CRC_STUDY");
++  Json variant = arg ? Json::parse(arg) : Json();
++  std::map<std::pair<int, int>, std::pair<int, int>> cb;
++  if (arg) {
++    for (auto &link : variant.at("out"))
++      cb[{link[0], link[1]}] = {link[2], link[3]};
++  }
+   auto node = [&](int cell, int off, int width, bool track = false) {
+     int id = g.nodes.size();
+     g.nodes.push_back({cell, track, !track, {}});
+@@ -55,9 +63,11 @@
+         node(c, -1, 0);
+     }
+     for (int c = 0; c < 15; c++)
+-      g.distance[18][c] = g.distance[c][18] = g.distance[3][c];
++      g.distance[18][c] = g.distance[c][18] =
++          g.distance[arg ? indexOf(pos, int(number(variant["main"]))) : 3][c];
+     for (int c = 0; c < 15; c++)
+-      g.distance[19][c] = g.distance[c][19] = g.distance[4][c];
++      g.distance[19][c] = g.distance[c][19] =
++          g.distance[arg ? indexOf(pos, int(number(variant["aux"]))) : 4][c];
+   }
+   statusBase = g.nodes.size();
+   for (int i = 0; i < 3; i++)
+@@ -96,7 +106,31 @@
+         int dst = track[p][s];
+         if (dst < 0)
+           continue;
+-        if (p == 3) {
++        if (arg) {
++          bool sh =
++              (p == 11 && d == 2) || (d < 2 && resources()[c] == "shifter");
++          if (sh) {
++            injection[dst] = 512 * c + 2 * s;
++            for (int i = 0; i < 3; i++)
++              edge(eventBase.at(c) + i, dst, 16 + i);
++          }
++          if (cb.count({p, s})) {
++            auto [crc, off] = cb.at({p, s});
++            if (sh) {
++              if (crc != 19)
++                throw std::logic_error("collision");
++              extraAux[dst] = off;
++              edge(g.base[19], dst, 19);
++            } else {
++              injection[dst] = off;
++              edge(g.base[crc], dst, 16);
++              if (crc == 18) {
++                edge(g.base[18] + 2, dst, 17);
++                edge(g.base[18] + 1, dst, 18);
++              }
++            }
++          }
++        } else if (p == 3) {
+           injection[dst] = 512 * c + 2 * s;
+           edge(g.base[19], dst, 16); // registered residue match
+         } else if ((p == 7 || (p == 11 && d == 2) ||
+@@ -132,7 +166,7 @@
+       for (int i = 0; i < 12; i++)
+         edge(g.base[15 + i / 4] + i % 4, dst, 20 + i);
+     }
+-    if (p == 3) {
++    if (!arg && p == 3) {
+       for (int k = 0; k < 4; k++) {
+         int dst = g.base[19] + 4 + k;
+         for (int i = 0; i < 4; i++)
+@@ -143,7 +177,7 @@
+           edge(g.base[15 + i / 4] + i % 4, dst, 20 + i);
+       }
+     }
+-    if ((p == 7 || c == 6)) {
++    if ((!arg && p == 7) || c == 6) {
+       for (int k = (p == 7 ? 0 : 5); k < (p == 7 ? 5 : 6); k++) {
+         int dst = g.base[18] + 4 + k;
+         if (k < 5)
+@@ -163,5 +197,22 @@
+         for (int i = 0; i < 4; i++)
+           edge(g.base[c] + i, g.base[u] + 4 + k, 2 + 4 * c + i);
+   }
++  if (arg)
++    for (int crc : {18, 19}) {
++      auto &sources = variant.at(crc == 18 ? "left" : "right");
++      for (int k = 0; k < (crc == 18 ? 5 : 4); k++) {
++        int dst = g.base[crc] + 4 + k;
++        int code = 2;
++        for (auto &pair : sources) {
++          int p = pair[0], s = pair[1];
++          edge(s >= 0 ? track.at(p).at(s) : g.base[indexOf(pos, p)] - 1 - s,
++               dst, code++);
++        }
++        if (code > 20)
++          throw std::logic_error("overfull pool");
++        for (int i = 0; i < 12; i++)
++          edge(g.base[15 + i / 4] + i % 4, dst, 20 + i);
++      }
++    }
+ }
+ } // namespace spatial
+--- a/backend/native/image.h
++++ b/backend/native/image.h
+@@ -255,7 +255,9 @@
+         if (idx < 0)
+           rules("nonexistent switch edge");
+         int code = w.graph.selectors.at(src).at(idx);
+-        if (w.injection.count(dst) && code >= 16)
++        if (code == 19 && w.extraAux.count(dst))
++          set(w.extraAux.at(dst), 2, 1);
++        else if (w.injection.count(dst) && code >= 16)
+           set(w.injection.at(dst), 2, code - 15);
+         else
+           set(w.offsets.at(dst), w.widths.at(dst), code);
+@@ -281,6 +283,8 @@
+             if (extra)
+               sel = 15 + extra;
+           }
++          if (w.extraAux.count(node) && read(w.extraAux.at(node), 2))
++            sel = 19;
+           if (!sel) {
+             node = -1;
+             break;
+--- a/backend/native/target.h
++++ b/backend/native/target.h
+@@ -35,7 +35,7 @@
+       "logic",   "logic", "logic",   "timer",   "timer", "timer", "shifter",
+       "shifter", "timer", "shifter", "shifter", "timer", "timer", "shifter",
+       "timer",   "io",    "io",      "io",      "crc",   "crc"};
+-  std::map<int, int> injection, eventBase;
++  std::map<int, int> extraAux, injection, eventBase;
+   int statusBase = -1;
+   void buildGrid();
+   const Strings &resources() const { return dualKinds; }

@@ -1,0 +1,16 @@
+  wire [4*EDGE-1:0] pad_sources;
+  genvar ps, pr, pc;
+  generate for (ps=0; ps<4*EDGE; ps=ps+1) begin: pad_sink
+    wire [5:0] sel = edge_cfg_q[80*(ps/4)+52+6*(ps%4) +: 6];
+    wire [5:0] addr = sel - 6'd2;
+    wire [2:0] partial;
+    for (pr=0; pr<3; pr=pr+1) begin: row
+      wire [4:0] selected;
+      for (pc=0; pc<5; pc=pc+1) begin: endpoint
+        localparam ID = owner(5*pr+pc);
+        assign selected[pc] = (addr[5:2]==ID[3:0]) && local_tap[ID][addr[1:0]];
+      end
+      fabric_tap tap(.a(|selected), .x(partial[pr]));
+    end
+    assign pad_sources[ps] = (sel==1) || (|partial);
+  end endgenerate

@@ -14,12 +14,39 @@ def state(w):
                 level=1, rise=1, fall=1, captured=w)
 
 
+def correct_phase(family, width, remaining, period, phase, max_jump, bounded):
+    """Choose the nearest phase, limit its movement, then saturate to [1, max]."""
+    word = family.BitVector[width]
+    wide = family.BitVector[width + 1]
+    unsigned = family.Unsigned[width + 1]
+
+    def extend(value):
+        return value.concat(family.BitVector[1](0))
+
+    # A phase more than half a period behind the counter refers to the
+    # following period. Keep the carry through both clamp comparisons.
+    phase = extend(phase)
+    half_period = period[1:].concat(family.BitVector[2](0))
+    late = unsigned(extend(remaining)) > unsigned(phase + half_period)
+    target = late.ite(phase + extend(period), phase)
+
+    jump = wide(list(max_jump) + [family.Bit(0)] * (width - 7))
+    limited = bounded & (jump != wide(0))
+    low = (unsigned(extend(remaining)) > unsigned(jump)).ite(extend(remaining) - jump, wide(0))
+    high = extend(remaining) + jump
+    below = unsigned(target) < unsigned(low)
+    above = unsigned(target) > unsigned(high)
+    clamped = below.ite(low, above.ite(high, target))
+    corrected = limited.ite(clamped, target)
+    saturated = corrected[width].ite(word((1 << width) - 1), corrected[:width])
+    return (saturated == word(0)).ite(word(1), saturated)
+
+
 def transition(family, w, q, i):
     """One rising edge outside reset. Return register inputs and current status."""
-    bit, bits = family.Bit, family.BitVector
-    word, wide = bits[w], bits[w+1]
+    bits = family.BitVector
+    word = bits[w]
     zero, one = word(0), word(1)
-    extend = lambda x: x.concat(bits[1](0))
     r, first, period = q['remaining'], q['first'], q['period']
     arm, start, stop, aux, mode = (i[k] for k in ('arm', 'start', 'stop', 'aux', 'mode'))
     actions = events(family)()(mode[:3], start, stop, aux, q['running'], q['valid'],
@@ -40,25 +67,13 @@ def transition(family, w, q, i):
     counted = restart_zero.ite(first, (operand == zero).ite(zero, dec))
     limit = write.ite(i['cfg_first'], first)
     count_step = arm & ~i['live_we'] & ~aux & start
-    counter_value = (~arm).ite(limit, i['live_we'].ite(i['live_first'],
-                    aux.ite(first, start.ite(counted, r))))
+    after_count = start.ite(counted, r)
+    after_reload = aux.ite(first, after_count)
+    while_armed = i['live_we'].ite(i['live_first'], after_reload)
+    counter_value = (~arm).ite(limit, while_armed)
     reached = count_step & (r != zero) & (counted == zero)
 
-    # Cyclic phase detector. Keep the carry through target selection and
-    # both bounds; clamp to the register width only after limiting the jump.
-    phase = extend(i['phase'])
-    half = period[1:].concat(bits[2](0))
-    unsigned = family.Unsigned[w+1]
-    late = unsigned(extend(r)) > unsigned(phase + half)
-    target = late.ite(phase + extend(period), phase)
-    jump = bits[w+1](list(mode[8:16]) + [bit(0)] * (w-7))
-    limited = i['bounded'] & (jump != wide(0))
-    low = (unsigned(extend(r)) > unsigned(jump)).ite(extend(r) - jump, wide(0))
-    high = extend(r) + jump
-    bounded = (unsigned(target) < unsigned(low)).ite(low, (unsigned(target) > unsigned(high)).ite(high, target))
-    corrected = limited.ite(bounded, target)
-    saturated = corrected[w].ite(word((1 << w)-1), corrected[:w])
-    resynced = (saturated == zero).ite(one, saturated)
+    resynced = correct_phase(family, w, r, period, i['phase'], mode[8:16], i['bounded'])
     advance = (adjust & i['resync']).ite(resynced, expire.ite(reload, dec))
     countdown = (~arm | stop).ite(zero, load.ite(active_first, step.ite(advance, r)))
 

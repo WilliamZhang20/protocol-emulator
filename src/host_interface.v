@@ -118,7 +118,7 @@ module host_interface (
   output wire         rd_start,
   output reg  [10:0]  rd_base,
   output reg  [10:0]  rd_length,
-  input  wire         rd_active,
+  input  wire         rd_active, rd_locked,
   input  wire         rd_done,
   // stream writer and its packet descriptors
   output wire         wr_start,
@@ -186,7 +186,7 @@ module host_interface (
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
   assign mesh_hold  = hold;
   assign run_req    = run && !hold;
-  assign rd_start   = ctl_wr && reg_a == 8'h06;
+  assign rd_start   = !rd_locked && ctl_wr && reg_a == 8'h06;
   assign wr_start   = ctl_wr && reg_a == 8'h0C;
   reg rd2_done_s, wr2_done_s;
   assign rd2_start = ctl_wr && reg_a == 8'h44;
@@ -385,7 +385,8 @@ module host_interface (
             addr <= addr + 16'd1;
             if (region == 4'd0) begin
               mem_req   <= 1;
-              mem_we    <= c_op == 3'd2;
+              mem_we    <= c_op == 3'd2 && !(rd_locked && addr[10:0] >= rd_base &&
+                           {1'b0,addr[10:0]} < {1'b0,rd_base} + {1'b0,rd_length});
               mem_addr  <= addr[10:0];
               mem_wdata <= c_data;
             end else if (c_op == 3'd3)
@@ -406,11 +407,11 @@ module host_interface (
             hold   <= c_data[1];
             narrow <= c_data[3];
           end
-          8'h02: rd_base[7:0]     <= c_data;
-          8'h03: rd_base[10:8]    <= c_data[2:0];
-          8'h04: rd_length[7:0]   <= c_data;
-          8'h05: rd_length[10:8]  <= c_data[2:0];
-          8'h06: rd_done_s        <= 0;
+          8'h02: if (!rd_locked) rd_base[7:0]     <= c_data;
+          8'h03: if (!rd_locked) rd_base[10:8]    <= c_data[2:0];
+          8'h04: if (!rd_locked) rd_length[7:0]   <= c_data;
+          8'h05: if (!rd_locked) rd_length[10:8]  <= c_data[2:0];
+          8'h06: if (!rd_locked) rd_done_s        <= 0;
           8'h08: wr_base[7:0]     <= c_data;
           8'h09: wr_base[10:8]    <= c_data[2:0];
           8'h0A: wr_length[7:0]   <= c_data;

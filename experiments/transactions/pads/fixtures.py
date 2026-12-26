@@ -6,7 +6,7 @@ import shutil
 from study import ROOT, VARIANTS, read, pack
 
 
-def convert(src, dest, mode):
+def convert(src, dest, mode, *, encode=pack):
     dest.mkdir()
     for path in src.glob('*.hex'):
         original = read(path)
@@ -25,7 +25,7 @@ def convert(src, dest, mode):
             payload[offset] = op['value']
         if int.from_bytes(payload, 'little') != original:
             raise ValueError(f'load and hex disagree in {path}')
-        encoded = pack(original,mode)
+        encoded = encode(original, mode)
         if encoded is None:
             raise ValueError(f'{mode} cannot encode {path.name}')
         for item in src.glob(path.stem+'.*'):

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 840" width="1220" height="840">
+<rect width="1220" height="840" fill="#f5f8fb"/>
+<text x="40" y="48" font-family="DejaVu Sans,sans-serif" font-size="31" fill="#18344d" font-weight="700" text-anchor="start">GRID15   /   How pins reach the fabric</text>
+<text x="40" y="83" font-family="DejaVu Sans,sans-serif" font-size="18" fill="#18344d" font-weight="400" text-anchor="start">Protocol signals use dedicated input and output wiring. The host programs their selectors separately.</text>
+<text x="40" y="132" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#006e68" font-weight="700" text-anchor="start">01    Receive   /   pads to PEs</text>
+<rect x="40" y="150" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="170.0" y="184" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Protocol pads</text>
+<text x="170.0" y="211" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">4 bidirectional + 4 optional</text>
+<path d="M300 192H322" stroke="#006e68" stroke-width="3"/><path d="M332 192l-11 -6v12Z" fill="#006e68"/>
+<rect x="333" y="150" width="260" height="84" rx="11" fill="#006e68"/>
+<text x="463.0" y="184" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">3 edge I/O units</text>
+<text x="463.0" y="211" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">2 sync flops + event register</text>
+<path d="M593 192H615" stroke="#006e68" stroke-width="3"/><path d="M625 192l-11 -6v12Z" fill="#006e68"/>
+<rect x="626" y="150" width="260" height="84" rx="11" fill="#006e68"/>
+<text x="756.0" y="184" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">12 event signals</text>
+<text x="756.0" y="211" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">4 per unit, copied to each row</text>
+<path d="M886 192H908" stroke="#006e68" stroke-width="3"/><path d="M918 192l-11 -6v12Z" fill="#006e68"/>
+<rect x="919" y="150" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="1049.0" y="184" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">15 PE input mux banks</text>
+<text x="1049.0" y="211" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Each can select all 12 events</text>
+<text x="40" y="264" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#18344d" font-weight="400" text-anchor="start">Events can report a level, rising edge, falling edge or host pulse. A second pin can qualify an event.</text>
+<text x="40" y="321" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#1b5796" font-weight="700" text-anchor="start">02    Transmit   /   PEs to pads</text>
+<rect x="40" y="339" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="170.0" y="373" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">15 PEs</text>
+<text x="170.0" y="400" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">4 local signals per PE</text>
+<path d="M300 381H322" stroke="#1b5796" stroke-width="3"/><path d="M332 381l-11 -6v12Z" fill="#1b5796"/>
+<rect x="333" y="339" width="260" height="84" rx="11" fill="#1b5796"/>
+<text x="463.0" y="373" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Banked selectors</text>
+<text x="463.0" y="400" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Pick a local signal or constant</text>
+<path d="M593 381H615" stroke="#1b5796" stroke-width="3"/><path d="M625 381l-11 -6v12Z" fill="#1b5796"/>
+<rect x="626" y="339" width="260" height="84" rx="11" fill="#1b5796"/>
+<text x="756.0" y="373" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">6 output channels</text>
+<text x="756.0" y="400" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Value + enable per channel</text>
+<path d="M886 381H908" stroke="#1b5796" stroke-width="3"/><path d="M918 381l-11 -6v12Z" fill="#1b5796"/>
+<rect x="919" y="339" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="1049.0" y="373" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Pad drivers</text>
+<text x="1049.0" y="400" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Host override has priority</text>
+<text x="40" y="453" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#18344d" font-weight="400" text-anchor="start">Each edge unit has two output channels. Any channel can target any pad. The four bidirectional pads support open drain.</text>
+<text x="40" y="510" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#97500c" font-weight="700" text-anchor="start">03    Configure   /   host to local latches</text>
+<rect x="40" y="528" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="170.0" y="562" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Host port</text>
+<text x="170.0" y="589" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Data + command + strobe</text>
+<path d="M300 570H322" stroke="#97500c" stroke-width="3"/><path d="M332 570l-11 -6v12Z" fill="#97500c"/>
+<rect x="333" y="528" width="260" height="84" rx="11" fill="#97500c"/>
+<text x="463.0" y="562" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Host interface</text>
+<text x="463.0" y="589" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Config writes require HOLD</text>
+<path d="M593 570H615" stroke="#97500c" stroke-width="3"/><path d="M625 570l-11 -6v12Z" fill="#97500c"/>
+<rect x="626" y="528" width="260" height="84" rx="11" fill="#97500c"/>
+<text x="756.0" y="562" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">config_store</text>
+<text x="756.0" y="589" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Stages address, byte, strobe</text>
+<path d="M886 570H908" stroke="#97500c" stroke-width="3"/><path d="M918 570l-11 -6v12Z" fill="#97500c"/>
+<rect x="919" y="528" width="260" height="84" rx="11" fill="#18344d"/>
+<text x="1049.0" y="562" font-family="DejaVu Sans,sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">Distributed latches</text>
+<text x="1049.0" y="589" font-family="DejaVu Sans,sans-serif" font-size="15" fill="white" font-weight="400" text-anchor="middle">Settings stay at the consumer</text>
+<text x="40" y="642" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#18344d" font-weight="400" text-anchor="start">The same staged bus reaches all four groups. Only the addressed byte changes. SRAM is a separate host destination.</text>
+<rect x="40" y="688" width="260" height="72" rx="10" fill="#f8e8d3"/>
+<text x="170" y="717" font-family="DejaVu Sans,sans-serif" font-size="17" fill="#97500c" font-weight="700" text-anchor="middle">PE + CRC settings</text>
+<text x="170" y="743" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#97500c" font-weight="400" text-anchor="middle">Tile configuration slots</text>
+<rect x="333" y="688" width="260" height="72" rx="10" fill="#f8e8d3"/>
+<text x="463" y="717" font-family="DejaVu Sans,sans-serif" font-size="17" fill="#97500c" font-weight="700" text-anchor="middle">Word network</text>
+<text x="463" y="743" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#97500c" font-weight="400" text-anchor="middle">Stream selection</text>
+<rect x="626" y="688" width="260" height="72" rx="10" fill="#f8e8d3"/>
+<text x="756" y="717" font-family="DejaVu Sans,sans-serif" font-size="17" fill="#97500c" font-weight="700" text-anchor="middle">Edge I/O settings</text>
+<text x="756" y="743" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#97500c" font-weight="400" text-anchor="middle">Bytes 996–1025</text>
+<rect x="919" y="688" width="260" height="72" rx="10" fill="#f8e8d3"/>
+<text x="1049" y="717" font-family="DejaVu Sans,sans-serif" font-size="17" fill="#97500c" font-weight="700" text-anchor="middle">Switch settings</text>
+<text x="1049" y="743" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#97500c" font-weight="400" text-anchor="middle">Bytes 1026–1104</text>
+<path d="M1049 612V622H1198V672H170V687 M463 672V687 M756 672V687 M1049 672V687" fill="none" stroke="#97500c" stroke-width="2"/>
+<text x="40" y="806" font-family="DejaVu Sans,sans-serif" font-size="16" fill="#18344d" font-weight="400" text-anchor="start">Nibble mode frees UI[7:4] and UO[7:4] as four split input/output pairs. Byte offsets above are relative to 0x1000.</text>
+</svg>

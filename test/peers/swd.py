@@ -1,7 +1,7 @@
 """Reference SW-DP: line reset, selection, requests, ACK, data and parity.
 
 Adapted from the hardware repository's reference target. Implements the
-successful DP path; AP accesses and WAIT/FAULT responses are outside this peer.
+DP reads and writes with optional scripted ACK and parity faults.
 """
 from cocotb.triggers import RisingEdge
 
@@ -34,6 +34,10 @@ class SwdTarget:
         self.swd = False
         self.writes: list[tuple[int, int]] = []
         self.select = 0
+        self.responses = []  # optional scripted ACKs for fault injection
+        self.bad_parity = False
+        self.ap_values = {}
+        self.posted = None
         self.errors = self.problems
 
 
@@ -98,9 +102,22 @@ class SwdTarget:
                 continue
             addr = (a2 << 2) | (a3 << 3)
             await self._edge()                      # turnaround
+            ack = self.responses.pop(0) if self.responses else 1
+            if ack != 1:
+                await self._drive(ack, 3)
+                await self._edge()
+                self.history, self.ones = [0], 0
+                continue
             if rnw:
                 value = IDCODE if addr == 0 else 0xC0FFEE00 | self.select
-                await self._drive(0b001 | (value << 3) | (parity(value) << 35), 36)
+                if ap:
+                    if addr not in self.ap_values:
+                        self.errors.append("unexpected AP read")
+                    value = self.posted or 0
+                    self.posted = self.ap_values.get(addr, 0)
+                elif addr == 12 and self.posted is not None:
+                    value, self.posted = self.posted, None
+                await self._drive(0b001 | (value << 3) | ((parity(value) ^ self.bad_parity) << 35), 36)
                 await self._edge()                  # turnaround back to the host
             else:
                 await self._drive(0b001, 3)         # ACK OK

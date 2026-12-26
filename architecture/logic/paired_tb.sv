@@ -28,6 +28,7 @@ module test;
       rst_n=i%113!=0;
       run=i%19!=0;
       enables={1'b0,in[5:0],1'b1};
+      if(cfg[248]) enables[6:5]=in[7:6];
       pool={in[7:6],h,q,in[5:0]};
       for(k=7;k>=0;k=k-1) begin
         f=cfg[30*k+:30];
@@ -47,7 +48,7 @@ module test;
       q=d;
       if(!rst_n || !run) h=0;
       else if(hw) h=(h&~hmask)|(hdata&hmask);
-      for(k=0;k<4;k=k+1) expected[k]=cfg[240+k]?q[k+4]:q[k];
+      for(k=0;k<4;k=k+1) expected[k]=cfg[240+k]?q[k+4]:cfg[244+k]?q[(k+1)%4]:q[k];
       if(dut.q!==q || dut.h!==h || loc!==expected) $fatal(1,"cycle %d",i);
     end
     $display("PASS 4096 randomized logic PE cycles");

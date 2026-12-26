@@ -25,6 +25,7 @@ class Ps2Keyboard:
         self.clk, self.data, self.half = clk, data, half
         self.bad_parity, self.bad_stop = bad_parity, bad_stop
         self.inhibit = inhibit
+        self.replies = []
         self.outbox, self.received, self.problems, self.requests = [], [], [], []
 
     def tasks(self):
@@ -84,7 +85,7 @@ class Ps2Keyboard:
         await ClockCycles(self.dut.clk, self.half // 2)
         self.drive(self.data, 1)
         self.received.append(byte)
-        self.outbox.append(0xFA)
+        self.outbox.append(self.replies.pop(0) if self.replies else 0xFA)
         await ClockCycles(self.dut.clk, 2 * self.half)
 
     async def run(self):
@@ -96,7 +97,7 @@ class Ps2Keyboard:
                 elif not data:
                     await self._command()
                 continue
-            if not self.outbox:
+            if not self.outbox or not self.bus.level(self.clk):
                 await ClockCycles(self.dut.clk, 1)
                 continue
             byte = self.outbox.pop(0)

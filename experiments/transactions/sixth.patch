@@ -1,0 +1,39 @@
+--- a/backend/native/grid15_layout.h
++++ b/backend/native/grid15_layout.h
+@@ -2,12 +2,12 @@
+ #pragma once
+ namespace spatial::grid15 {
+ inline constexpr int mainSite = 7, auxSite = 3, northTap = 11, wordPort = 6;
+-inline constexpr const char *kinds[] = {"logic", "logic", "logic", "timer", "timer", "timer", "shifter", "shifter", "timer", "shifter", "shifter", "timer", "timer", "shifter", "timer", "io", "io", "io", "crc", "crc"};
++inline constexpr const char *kinds[] = {"logic", "logic", "logic", "timer", "timer", "shifter", "shifter", "shifter", "timer", "shifter", "shifter", "timer", "timer", "shifter", "timer", "io", "io", "io", "crc", "crc"};
+ inline constexpr int pos[] = {0, 1, 6, 7, 3, 2, 10, 11, 5, 8, 4, 13, 12, 9, 14};
+ inline constexpr int owner[] = {0, 1, 5, 4, 10, 8, 2, 3, 9, 13, 6, 7, 12, 11, 14};
+ inline constexpr int step[] = {1, -1, -5, 5};
+ inline constexpr int start[] = {0, 3, 6, 10, 14};
+ inline constexpr int baseByte[] = {1026, 1030, 1035, 1040, 1045, 1049, 1055, 1062, 1069, 1076, 1082, 1086, 1091, 1096, 1101, 1105};
+-inline constexpr int insertMask[] = {0x0, 0x0, 0x0, 0xff00fff, 0xfc0, 0x0, 0x0, 0xfffffff, 0xfff, 0xfc0, 0x3f, 0xfffff, 0x0, 0x0, 0x0};
++inline constexpr int insertMask[] = {0x0, 0x0, 0xfff, 0xff00fff, 0xfc0, 0x0, 0x0, 0xfffffff, 0xfff, 0xfc0, 0x3f, 0xfffff, 0x0, 0x0, 0x0};
+ inline constexpr int directions[] = {9, 11, 11, 11, 10, 13, 15, 15, 15, 14, 5, 7, 7, 7, 6};
+ } // namespace spatial::grid15
+--- a/backend/native/netlist.h
++++ b/backend/native/netlist.h
+@@ -138,7 +138,7 @@
+     int n = target.resources().size();
+     p.adjacency.assign(n, Ints(n));
+     std::map<string, Ints> cells;
+-    for (int c : {6, 7, 9, 10, 13})
++    for (int c : {5, 6, 7, 9, 10, 13})
+       p.adjacency[18][c] = p.adjacency[19][c] = 1;
+     for (int c = 0; c < n; c++) {
+       cells[target.resources()[c]].push_back(c);
+--- a/backend/native/target.h
++++ b/backend/native/target.h
+@@ -26,7 +26,7 @@
+     return {{"ROWS", 3},
+             {"COLS", 5},
+             {"WORD_PORT", wordPort},
+-            {"KINDS", "30'd422094165"},
++            {"KINDS", "30'd422095189"},
+             {"CTX4", "15'd0"},
+             {"LOGIC", "15'd7"},
+             {"ACTOR", 2},

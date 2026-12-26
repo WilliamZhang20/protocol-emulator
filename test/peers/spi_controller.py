@@ -18,7 +18,9 @@ from cocotb.triggers import ClockCycles, RisingEdge
 
 
 class SpiController:
-    def __init__(self, bus, dut, name, cs, sck, mosi, miso, half, gap=8):
+    def __init__(self, bus, dut, name, cs, sck, mosi, miso, half, gap=8, truncate_first=0):
+        if truncate_first < 0:
+            raise ValueError("negative transfer length")
         if half < 2:
             raise ValueError("SPI controller: half must be at least 2 clocks")
         self.bus, self.dut, self.name = bus, dut, name
@@ -26,6 +28,7 @@ class SpiController:
         self.half, self.gap = half, gap
         self.queue, self.received, self.problems = [], [], []
         self.selected = False
+        self.truncate_first = truncate_first
 
     def tasks(self):
         return [self._run(), self._referee()]
@@ -46,16 +49,26 @@ class SpiController:
             data = self.queue.pop(0)
             self._set(self.cs, 0)
             self.selected = True
+            partial, self.truncate_first = self.truncate_first, 0
+            if partial > 8 * len(data):
+                self.problems.append("truncation exceeds transaction size")
+                return
             for byte in data:
                 got = 0
-                for k in range(7, -1, -1):
+                clocks = min(partial, 8) if partial else 8
+                for k in range(7, 7 - clocks, -1):
                     self._set(self.mosi, byte >> k & 1)
                     await ClockCycles(self.dut.clk, self.half)
                     self._set(self.sck, 1)
                     got = got << 1 | self.bus.level(self.miso)
                     await ClockCycles(self.dut.clk, self.half)
                     self._set(self.sck, 0)
-                self.received.append(got)
+                if clocks == 8:
+                    self.received.append(got)
+                if partial:
+                    partial -= clocks
+                    if not partial:
+                        break
             await ClockCycles(self.dut.clk, self.half)
             self._set(self.cs, 1)
             self.selected = False

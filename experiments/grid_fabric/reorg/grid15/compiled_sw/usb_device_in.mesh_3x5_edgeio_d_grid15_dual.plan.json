@@ -8,7 +8,7 @@
  },
  "tests": [
   {
-   "line": 87,
+   "line": 90,
    "name": "answers an IN token with the armed data packet and its CRC16",
    "peers": [
     {
@@ -23,7 +23,7 @@
       "timeout": 18
      },
      "kind": "usb_host",
-     "line": 88,
+     "line": 91,
      "name": "host"
     }
    ],
@@ -37,7 +37,7 @@
       2,
       3
      ],
-     "line": 89,
+     "line": 92,
      "op": "write_packet",
      "target": {
       "stream": "reply"
@@ -49,7 +49,7 @@
       5,
       1
      ],
-     "line": 90,
+     "line": 93,
      "op": "write",
      "target": {
       "peer": "host"
@@ -63,7 +63,7 @@
       2,
       3
      ],
-     "line": 91,
+     "line": 94,
      "op": "read",
      "target": {
       "peer": "host"
@@ -73,7 +73,7 @@
      "bytes": [
       210
      ],
-     "line": 92,
+     "line": 95,
      "op": "write",
      "target": {
       "peer": "host"
@@ -89,7 +89,7 @@
       ],
       "error": false
      },
-     "line": 93,
+     "line": 96,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -108,7 +108,7 @@
       ],
       "error": false
      },
-     "line": 94,
+     "line": 97,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -122,7 +122,7 @@
       ],
       "error": false
      },
-     "line": 95,
+     "line": 98,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -132,7 +132,7 @@
    "wires": []
   },
   {
-   "line": 98,
+   "line": 101,
    "name": "answers only IN, with stuffed data and an empty data packet",
    "peers": [
     {
@@ -147,7 +147,7 @@
       "timeout": 18
      },
      "kind": "usb_host",
-     "line": 99,
+     "line": 102,
      "name": "host"
     }
    ],
@@ -166,7 +166,7 @@
       255,
       255
      ],
-     "line": 100,
+     "line": 103,
      "op": "write_packet",
      "target": {
       "stream": "reply"
@@ -178,7 +178,7 @@
       5,
       1
      ],
-     "line": 101,
+     "line": 104,
      "op": "write",
      "target": {
       "peer": "host"
@@ -190,7 +190,7 @@
       5,
       1
      ],
-     "line": 102,
+     "line": 105,
      "op": "write",
      "target": {
       "peer": "host"
@@ -209,7 +209,7 @@
       255,
       255
      ],
-     "line": 103,
+     "line": 106,
      "op": "read",
      "target": {
       "peer": "host"
@@ -219,7 +219,7 @@
      "bytes": [
       210
      ],
-     "line": 104,
+     "line": 107,
      "op": "write",
      "target": {
       "peer": "host"
@@ -235,7 +235,7 @@
       ],
       "error": false
      },
-     "line": 105,
+     "line": 108,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -251,7 +251,7 @@
       ],
       "error": false
      },
-     "line": 106,
+     "line": 109,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -275,7 +275,7 @@
       ],
       "error": false
      },
-     "line": 107,
+     "line": 110,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -289,7 +289,7 @@
       ],
       "error": false
      },
-     "line": 108,
+     "line": 111,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -300,7 +300,7 @@
       128,
       195
      ],
-     "line": 109,
+     "line": 112,
      "op": "write_packet",
      "target": {
       "stream": "reply"
@@ -312,7 +312,7 @@
       5,
       1
      ],
-     "line": 110,
+     "line": 113,
      "op": "write",
      "target": {
       "peer": "host"
@@ -323,7 +323,7 @@
      "expect": [
       195
      ],
-     "line": 111,
+     "line": 114,
      "op": "read",
      "target": {
       "peer": "host"
@@ -339,7 +339,7 @@
       ],
       "error": false
      },
-     "line": 112,
+     "line": 115,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -355,7 +355,7 @@
       ],
       "error": false
      },
-     "line": 113,
+     "line": 116,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -365,7 +365,7 @@
    "wires": []
   },
   {
-   "line": 116,
+   "line": 119,
    "name": "NAK can repeat before firmware arms a data packet",
    "peers": [
     {
@@ -380,7 +380,7 @@
       "timeout": 18
      },
      "kind": "usb_host",
-     "line": 117,
+     "line": 120,
      "name": "host"
     }
    ],
@@ -392,56 +392,21 @@
       5,
       1
      ],
-     "line": 118,
-     "op": "write",
-     "target": {
-      "peer": "host"
-     }
-    },
-    {
-     "count": 1,
-     "expect": [
-      90
-     ],
-     "line": 119,
-     "op": "read",
-     "target": {
-      "peer": "host"
-     }
-    },
-    {
-     "bytes": [
-      105,
-      5,
-      1
-     ],
-     "line": 120,
-     "op": "write",
-     "target": {
-      "peer": "host"
-     }
-    },
-    {
-     "count": 1,
-     "expect": [
-      90
-     ],
      "line": 121,
-     "op": "read",
+     "op": "write",
      "target": {
       "peer": "host"
      }
     },
     {
-     "bytes": [
-      128,
-      75,
-      66
+     "count": 1,
+     "expect": [
+      90
      ],
      "line": 122,
-     "op": "write_packet",
+     "op": "read",
      "target": {
-      "stream": "reply"
+      "peer": "host"
      }
     },
     {
@@ -457,12 +422,47 @@
      }
     },
     {
+     "count": 1,
+     "expect": [
+      90
+     ],
+     "line": 124,
+     "op": "read",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
+     "bytes": [
+      128,
+      75,
+      66
+     ],
+     "line": 125,
+     "op": "write_packet",
+     "target": {
+      "stream": "reply"
+     }
+    },
+    {
+     "bytes": [
+      105,
+      5,
+      1
+     ],
+     "line": 126,
+     "op": "write",
+     "target": {
+      "peer": "host"
+     }
+    },
+    {
      "count": 2,
      "expect": [
       75,
       66
      ],
-     "line": 124,
+     "line": 127,
      "op": "read",
      "target": {
       "peer": "host"

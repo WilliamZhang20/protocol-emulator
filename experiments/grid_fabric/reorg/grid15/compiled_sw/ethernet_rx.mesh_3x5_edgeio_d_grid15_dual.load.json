@@ -381,14 +381,14 @@
    "value": 24
   },
   {
-   "addr": 4278,
-   "op": "write",
-   "value": 160
-  },
-  {
    "addr": 4279,
    "op": "write",
    "value": 26
+  },
+  {
+   "addr": 4280,
+   "op": "write",
+   "value": 3
   },
   {
    "addr": 4282,
@@ -674,6 +674,11 @@
    "addr": 5166,
    "op": "write",
    "value": 32
+  },
+  {
+   "addr": 5201,
+   "op": "write",
+   "value": 1
   },
   {
    "addr": 8192,

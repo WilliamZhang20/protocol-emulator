@@ -1,0 +1,25 @@
+  assign host_valid = !is_rx && rx_req;
+  reg [7:0] entries [0:3];
+  reg [1:0] head, tail;
+  reg [2:0] count;
+  wire pop = rx_pop && count != 0;
+  wire push = host_valid && (count < 4 || pop);
+  always @* begin
+    rx_full = count != 0;
+    rx_hold = entries[head];
+  end
+  always @(posedge clk)
+    if (!rst_n || !run) begin
+      count <= 0;
+      head <= 0;
+      tail <= 0;
+      rx_over <= 0;
+    end else begin
+      if (host_valid && !push) rx_over <= 1;
+      if (push) begin
+        entries[tail] <= rx_byte;
+        tail <= tail + 1'b1;
+      end
+      if (pop) head <= head + 1'b1;
+      if (push != pop) count <= push ? count + 1'b1 : count - 1'b1;
+    end

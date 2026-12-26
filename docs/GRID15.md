@@ -1,5 +1,7 @@
 # GRID15 interconnect
 
+![GRID15 switch and PE connections](GRID15_LOGICAL.svg)
+
 The default GDS and pin builds use `GRID15` and `LUT_CASCADE` together.
 Use only `mesh_3x5_edgeio_d_grid15_dual` images. The earlier single-CRC
 format is incompatible despite having the same 8,848-bit length.
@@ -20,6 +22,8 @@ The other four shifters support up to eight bits. The default
 seeds memory and stream control above the fabric and guides CRC registers
 above the two SRAMs. Guides are released after global placement.
 
+[Protocol pads, host port and distributed configuration latches](GRID15_IO.svg)
+
 ## Selectors
 
 The three horizontal and four vertical lanes per direction use straight
@@ -33,12 +37,14 @@ three bits. Code 0 disconnects, 1 through 4 select the owner's locals.
 Horizontal codes 5 through 7 continue straight. Vertical codes 5 through
 10 turn from E or W, and 11 through 14 continue straight. Missing inputs
 read as zero. There are 72 horizontal and 80 vertical tracks, with
-536 stored selector bits. Byte 1105 is spare.
+536 stored selector bits. Byte 1105 controls the primary packet path.
 
 All PE sinks use five bits. Codes 0 and 1 are constants, 2 through 5 are
 self feedback, 6 through 19 read arrivals in E/W/N/S order, and 20 through
-31 read the twelve row-buffered events. Each row contributes one bit per
-pad value or enable. Pad field codes still use logical PE IDs.
+31 read the twelve row-buffered events. Each pad value or enable selects one
+of eight banks of eight signals, then one bit. Codes 0 and 1 are constants,
+2–61 select logical PE locals, and 62–63 are zero. See the
+[area and routing comparison](../experiments/transactions/IO.md).
 
 The two DMA ports independently decode RX and TX at each shifter. Primary
 wins a duplicate assignment. The primary stream retains word operations
@@ -61,6 +67,34 @@ northbound tracks from switch 11. The auxiliary CRC samples switch 3.
 Both inject onto programmable tracks, which can also carry shifter
 events. A CRC route consumes track capacity. Each shifter independently
 selects return signals from incoming tracks.
+
+## Primary packet controls
+
+The compiler recognizes three optional integer constants. Set
+`GRID15_PAIR_FAULT` to 1–4 for logical pin pairs 0/1 through 6/7. Set
+`GRID15_USB_GUARD = 1` to add low-speed framing and optionally
+`GRID15_ACK_REPLAY = 1` for the IN endpoint. Old images have zero here.
+These features require the corresponding RTL revision.
+
+Byte 1105 defaults to zero. Bit 0 tags a packet if both pins of the
+selected pair were high during receive. Bits 4:3 select physical pads
+0/1, 2/3, 4/5 or 6/7. The compiler follows the selected logical pair
+through split mode. These controls apply to the primary stream only.
+
+Bit 1 selects the 50 MHz low-speed USB profile. It validates SYNC, PID
+complement, packet lengths and framing before permitting the CRC match
+outputs to trigger a reply. CRC tagging bypasses non-DATA packets.
+The width check waits for 48 clocks of SE0 and treats 16 clocks of SE0
+while RX is still assembling a byte as truncation. These are sampling
+thresholds for the current program. Do not apply them to a different rate.
+
+Bit 2 enables primary IN replay with local echo. Reader active includes
+the reserved region, and done indicates ACK. The host cannot overwrite
+the region or change reader parameters during that interval. Writer DMA
+regions must remain disjoint. An unrelated or malformed packet after
+echo restarts the reader. A new IN can therefore use the same data.
+Silence keeps the reservation without a separate deadline. Use reset
+and reload for cancellation. Firmware owns the endpoint and toggle.
 
 ## Local checks
 
@@ -133,27 +167,32 @@ Omit ETH_FRAME_BYTES for short checks. ETH_SEED defaults to 441.
 
 ### Other protocol examples
 
-* **UART** — The 64-clock 8N1 receiver now votes across three samples.
-  It recovered both test bytes with one inverted clock at the center of
-  every bit. Longer bursts and other UART configurations remain untested
-  by this check.
-* **I²C** — The read/write target and stretching firmware now stop
-  dequeuing after a controller NACK. A repeated START reads the remaining
-  bytes. The dynamic target still needs separate work. An attempted fix
-  required four logic tiles with the current mapper and GRID15 has three.
-  Controller clock stretching is covered. Multi-controller arbitration
-  remains unverified.
+* **UART** — The 64-clock 8N1 receiver tolerates one inverted sample at
+  each bit center. Separate flow-control firmware exercises CTS withdrawal,
+  manual and automatic RTS, break and receive periods of 62 and 66 clocks.
+  These are individual tests, not a guaranteed baud or noise envelope.
+* **I²C** — One target image supports delayed address ACK, early read NACK
+  with queued bytes preserved, and per-byte write grants. It derives
+  edges locally from SCL and SDA and fits the three logic tiles.
+  Host-driven register reads support repeated START and
+  bounded stretching. Multi-controller arbitration remains unverified.
 * **Low-speed USB** — The archived single-CRC images use CRC16 alone.
   The [dual-CRC target](GRID15_CRC_ENGINES.md#usb-at-the-chip-pins)
   matches the PID and encoded token for address 5, endpoint 1, checks
-  data CRC16 and sends NAK on an unarmed IN. Firmware still owns endpoint
-  configuration, retries and DATA0/DATA1 sequencing.
-* **SPI target** — The example exercises mode 0, MSB first. Maximum
-  asynchronous clock rate and skew tolerance remain uncharacterized.
-* **SWD** — The host example transfers raw chunks. The caller handles
-  WAIT retries, FAULT recovery and posted reads.
-* **CAN** — The held-out Window transmitter exercises an 11-bit ID,
-  zero payload, stuffing and CRC15. ACK handling, arbitration and error
-  recovery are outside that test.
+  data CRC16 and sends NAK on an unarmed IN. The IN sample replays from SRAM. Firmware owns
+  endpoint configuration and DATA0/DATA1 sequencing.
+* **SPI target** — The protocol experiment handles a mode-zero command and
+  an immediate queued response, including recovery after a partial command.
+  Maximum asynchronous clock rate and skew tolerance remain uncharacterized.
+* **SWD** — The raw primitives are unchanged. An optional host driver handles
+  bounded WAIT, sticky error clearing and parity. A scripted posted AP read
+  passes. Physical interoperability remains unverified.
+* **PS/2** — The flow-control image inhibits between frames. Host policy tests
+  cover RESEND, timeout cancellation and reconnection. Mid-frame inhibition remains open.
+* **CAN** — The TX probe checks DLC 0 through 8, stuffing and CRC15. A separate
+  fixed-rate monitor checks isolated feedback, one missing-ACK retry and
+  TX release on an injected dominant ID bit. No continuous bus tracking,
+  error confinement or active receiver ACK generation is claimed.
+
 * **I3C** — The single-target SDR example exercises ENTDAA. Separate
   firmware tests cover IBI and Hot-Join. HDR remains unverified.

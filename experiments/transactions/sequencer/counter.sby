@@ -1,0 +1,12 @@
+[options]
+mode prove
+depth 5
+[engines]
+smtbmc bitwuzla
+[script]
+read -formal -sv -DLUT_CASCADE timer_pe.v logic_pe.v counter.sv
+prep -top counter
+[files]
+../../../src/timer_pe.v
+../../../src/logic_pe.v
+counter.sv

@@ -1,3 +1,4 @@
+.DEFAULT_GOAL := all
 PROJECT_ROOT := $(abspath ..)
 EDA_BIN := $(PROJECT_ROOT)/.tools/oss-cad-suite/bin
 export PATH := $(EDA_BIN):$(PROJECT_ROOT)/.venv/bin:$(PATH)
@@ -5,12 +6,18 @@ PYTHON ?= $(if $(wildcard $(PROJECT_ROOT)/.venv/bin/python),$(PROJECT_ROOT)/.ven
 SBY ?= $(if $(wildcard $(EDA_BIN)/sby),$(EDA_BIN)/sby,sby)
 YOSYS ?= $(if $(wildcard $(EDA_BIN)/yosys),$(EDA_BIN)/yosys,yosys)
 BUILD_DIR ?= $(PROJECT_ROOT)/build/formal
-TARGETS := sram_wrapper shifter_pe crc_pe timer_pe word_network
+TARGETS := sram_wrapper shifter_pe crc_pe timer_pe word_network transactions
 sram_wrapper_TASKS := bmc prove cover
 shifter_pe_TASKS := bmc cover coder_bmc coder_cover manch_bmc manch_cover link_bmc link_cover
 crc_pe_TASKS := bmc prove cover add_prove add_cover
 timer_pe_TASKS := prove cover counter_prove counter_cover
 word_network_TASKS := prove cover slim_prove slim_cover
+transactions_TASKS := prove cover reader_prove reader_cover deadline_prove deadline_cover tile_prove tile_cover
+
+.PHONY: transactions-mutations
+transactions: transactions-mutations
+transactions-mutations:
+	$(PYTHON) transactions/mutations.py $(SBY)
 
 .PHONY: all modules timer_pe-mutations crc_pe-mutations shifter_pe-mutations $(TARGETS) mutation-check clean list
 

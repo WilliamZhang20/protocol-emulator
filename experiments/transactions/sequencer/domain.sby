@@ -1,0 +1,11 @@
+[options]
+mode prove
+[engines]
+abc pdr
+[script]
+read -formal -sv stream_bank.v domain_memory.v domain_formal.sv
+prep -top domain_formal
+[files]
+../../../src/stream_bank.v
+domain_memory.v
+domain_formal.sv

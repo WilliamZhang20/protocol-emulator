@@ -5,7 +5,7 @@ import cocotb
 from cocotb.triggers import RisingEdge
 import peers
 from peers.usb import UsbHost, packet_bytes, IN
-from cocotb_tests import test_chip as chip, test_mesh_compiled as mesh
+from cocotb_tests import test_chip as chip, runner as mesh
 
 
 class RetryHost(UsbHost):

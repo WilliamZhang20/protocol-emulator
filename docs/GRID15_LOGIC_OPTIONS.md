@@ -9,16 +9,21 @@ programs before use. Full-chip timing and routing remain to be verified.
 ## Hardware
 
 LUT k reads fabric data input (i+k) mod 6 in place of input i for i=0..5.
-It reads host flag (j+k) mod 4 in place of flag j. The remaining two inputs,
-feedback registers, clock enables and LUT truth table encoding stay fixed.
-Changing only the wires keeps 289 configuration latches in the logic tile.
-Rotating feedback too lost nine mappings in an exploratory sweep.
+It reads host flag (j+k) mod 4 in place of flag j. Feedback registers,
+the remaining data inputs and the truth table encoding stay fixed.
 
-Output j can select Qj or Q(j+4). A shared bank bit switches all four together.
-Independent pairs use four bits, adding three latches over the shared option.
-The compiler exchanges physical register assignments and remaps feedback.
-The fixed state-machine mode keeps its original outputs. Neither option
-increases the four-wire bandwidth or provides a full crossbar.
+| LUT configuration | Selection |
+|---|---|
+| 240+j | Expose Q[j+4] on output j. Highest priority. |
+| 244+j | Otherwise expose Q[(j+1) mod 4] instead of Q[j]. |
+| 248 | Enable codes 5 and 6 use inputs 6 and 7 instead of 4 and 5 across the tile. |
+
+The compiler tries the original pairs first. The extended search reserves
+distinct public registers and assigns the remaining registers to private
+state. It remaps feedback, enable codes and routed inputs together. Control
+mode retains fixed outputs. The four wires can expose 46 distinct sets of
+four registers at a fixed placement, up from 16. Existing paired images
+with bits 244–248 clear retain their original meaning.
 
 Cascade replaces the first choice of the fourth data mux of LUT j with
 the combinational result of LUT j+4 when enabled. The links go one way

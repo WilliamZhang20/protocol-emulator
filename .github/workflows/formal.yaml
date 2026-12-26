@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations, word_network]
+        target: [sram_wrapper, mutation-check, timer_pe, timer_pe-mutations, shifter_pe, shifter_pe-mutations, crc_pe, crc_pe-mutations, word_network, transactions]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

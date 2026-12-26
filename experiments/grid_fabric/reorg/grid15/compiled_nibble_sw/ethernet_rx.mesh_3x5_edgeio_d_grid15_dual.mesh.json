@@ -17,6 +17,11 @@
  },
  "logic_format": "lut30-paired-v2",
  "narrow": true,
+ "packet_policy": {
+  "ack_replay": false,
+  "pair": 3,
+  "usb": false
+ },
  "params": {
   "ACTOR": 2,
   "CFG_BITS": 8848,

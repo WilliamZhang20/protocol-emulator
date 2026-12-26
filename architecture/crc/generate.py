@@ -3,8 +3,9 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from peak_build import generate
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from architecture.peak_build import generate
+from architecture.crc.datapath import datapath
 
 # Host addresses increase in declaration order, low half first.
 REGISTERS = (('poly', 32), ('check', 32), ('absorb_cfg', 11),
@@ -34,4 +35,4 @@ def control():
 
 
 if __name__ == '__main__':
-    generate('crc', 'datapath.py', 'step.v', control())
+    generate('crc', datapath, 'crc_step', control())

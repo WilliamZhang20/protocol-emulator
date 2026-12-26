@@ -10,19 +10,37 @@ from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
 
 
 class UartDevice:
-    def __init__(self, bus, dut, name, from_chip, to_chip, bit, parity="none"):
+    def __init__(self, bus, dut, name, from_chip, to_chip, bit, parity="none", cts=None, rts=None, tx_period=None, break_clocks=0, bad_stop=False, pause_after=0):
         self.bus, self.dut, self.name = bus, dut, name
         # Spatial string arguments arrive as UTF-8 byte lists in the test plan.
         if isinstance(parity, list):
             parity = bytes(parity).decode("utf-8")
         if parity not in ("none", "even", "odd"):
             raise ValueError("UART parity must be none, even or odd")
+        self.pause_after = pause_after
+        self.bad_stop = bad_stop
+        self.break_clocks = break_clocks
+        self.cts, self.rts, self.period = cts, rts, tx_period or bit
         self.parity = parity
         self.rx_pad, self.tx_pad, self.bit = from_chip, to_chip, bit
         self.received, self.outbox, self.problems = [], [], []
 
     def tasks(self):
-        return [self._listen(), self._transmit()]
+        return [self._listen(), self._transmit()] + ([self._flow()] if self.cts is not None else [])
+
+    async def _flow(self):
+        # Stall before the first start and withdraw permission mid-frame.
+        key = (self.cts, self.name)
+        for frame in range(2):
+            self.bus.drive[key] = 1
+            for cycle in range(12 * self.bit):
+                await RisingEdge(self.dut.clk)
+                if not self.bus.level(self.rx_pad) and (frame == 0 or cycle >= 8 * self.bit):
+                    self.problems.append("unexpected start")
+            self.bus.drive[key] = 0
+            while self.bus.level(self.rx_pad):
+                await RisingEdge(self.dut.clk)
+            await ClockCycles(self.dut.clk, 3 * self.bit)
 
     def write(self, data):
         self.outbox.extend(data)
@@ -107,13 +125,25 @@ class UartDevice:
         self.received.append(byte)
 
     async def _transmit(self):
+        if self.break_clocks:
+            await ClockCycles(self.dut.clk, 3000)
+            self.bus.drive[(self.tx_pad, self.name)] = 0
+            await ClockCycles(self.dut.clk, self.break_clocks)
+            del self.bus.drive[(self.tx_pad, self.name)]
+        sent = 0
         while True:
             if not self.outbox:
                 await ClockCycles(self.dut.clk, 8)
                 continue
+            if self.rts is not None:
+                if sent == self.pause_after and not self.bus.level(self.rts):
+                    self.problems.append("expected RTS pause before terminal write")
+                while self.bus.level(self.rts):
+                    await RisingEdge(self.dut.clk)
+            sent += 1
             byte = self.outbox.pop(0)
             parity = [] if self.parity == "none" else [(byte.bit_count() & 1) ^ (self.parity == "odd")]
-            for level in [0, *((byte >> i) & 1 for i in range(8)), *parity, 1]:
+            for level in [0, *((byte >> i) & 1 for i in range(8)), *parity, int(not self.bad_stop)]:
                 self.bus.drive[(self.tx_pad, self.name)] = level
-                await ClockCycles(self.dut.clk, self.bit)
+                await ClockCycles(self.dut.clk, self.period)
             del self.bus.drive[(self.tx_pad, self.name)]

@@ -63,7 +63,7 @@ module mesh_soc (
   input  wire          rd_start,
   input  wire [10:0]   rd_base,
   input  wire [10:0]   rd_length,
-  output wire          rd_active,
+  output wire          rd_active, rd_locked,
   output wire          rd_done,
   input  wire          wr_start,
   input  wire [10:0]   wr_base,
@@ -99,12 +99,14 @@ module mesh_soc (
   wire [8:0] m_rd2_data;
   wire [7:0] m_wr2_data;
   wire m_rd2_valid, m_rd2_ready, m_wr2_valid, m_wr2_ready;
+  wire replay_enable, replay_retry, replay_commit;
 
   wire page_mode;
   wire [8:0] page_offset;
   reg page_armed;
   mesh fabric(.page_mode(page_mode), .page_armed(page_armed),
               .page_counts(page_counts), .page_offset(page_offset),
+    .replay_enable(replay_enable), .replay_retry(replay_retry), .replay_commit(replay_commit),
     .clk(clk), .rst_n(rst_n && !mesh_hold), .run_req(run_req), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
@@ -146,16 +148,28 @@ module mesh_soc (
   reg [1:0] sk_count;                   // entries held (0-2)
   wire      sk_full = sk_count[1];
   wire      rd_push = rd_valid && !sk_full;   // the reader's consume
+  // Replay uses the existing SRAM region. The host must keep its writer
+  // buffers disjoint from that region until the packet is acknowledged.
+  wire reader_busy, reader_done;
+  reg reserved;
+  wire launch = rd_start || (replay_retry && reserved && !reader_busy && !sk_valid);
+  always @(posedge clk)
+    if (!rst_n || mesh_hold || replay_commit) reserved <= 0;
+    else if (replay_enable && rd_start) reserved <= 1;
+    else if (rd_err) reserved <= 0;
+  assign rd_locked = reserved;
+  assign rd_active = reader_busy || reserved;
+  assign rd_done = replay_enable ? replay_commit : reader_done;
   stream_reader #(.DEPTH(2)) reader(
-    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd_start), .base(rd_base), .length(rd_length),
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(launch), .base(rd_base), .length(rd_length),
     .req(rd_req), .ready(m_ready[1]), .addr(rd_addr), .rvalid(m_rvalid[1]), .rdata(m_rdata[15:8]),
     .valid(rd_valid), .consume(rd_push), .data(rd_byte),
-    .active(rd_active), .done(rd_done), .error(rd_err), .queued(rd_queued), .outstanding(rd_outstanding));
+    .active(reader_busy), .done(reader_done), .error(rd_err), .queued(rd_queued), .outstanding(rd_outstanding));
   // The last byte of a region goes out tagged end-of-packet (bit 8).
   reg [10:0] rd_left;
   always @(posedge clk)
     if (!rst_n)                       rd_left <= 11'd0;
-    else if (rd_start)                rd_left <= rd_length;
+    else if (launch)                  rd_left <= rd_length;
     else if (rd_push && rd_left != 0) rd_left <= rd_left - 11'd1;
 
   // Register slice between the reader and the word network: a two-entry

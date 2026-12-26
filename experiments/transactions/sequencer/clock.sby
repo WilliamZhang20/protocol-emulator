@@ -1,0 +1,12 @@
+[options]
+mode prove
+depth 5
+[engines]
+smtbmc bitwuzla
+[script]
+read -formal -sv timer_pe.v local_clock.v clock_equiv.sv
+prep -top clock_equiv
+[files]
+../../../src/timer_pe.v
+local_clock.v
+clock_equiv.sv

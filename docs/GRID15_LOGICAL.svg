@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="725" viewBox="0 0 1220 725"><rect width="100%" height="100%" fill="#f6f8fc"/>
+<text x="43" y="49" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="700" font-size="30" fill="#172f47">GRID15   /   Logical interconnect</text>
+<text x="44" y="81" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="500" font-size="18" fill="#172f47">15 switches     •     3 logic PEs     •     7 timers     •     5 shifters     •     2 shared CRC engines</text>
+<path d="M216 220 L442 220" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M216 228 L442 228" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M212 224 L212 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M220 224 L220 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M45 224 L182 224" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<text x="65" y="213" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="13" fill="#172f47">events</text>
+<text x="89" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="26" fill="#172f47">›</text>
+<path d="M198 205 L171 141" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="181" y="202" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="216" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW0</text>
+<rect x="61" y="111" width="118" height="43" rx="9" fill="#6453b8"/>
+<text x="120" y="138" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Logic 0</text>
+<path d="M442 220 L668 220" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M442 228 L668 228" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M438 224 L438 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M446 224 L446 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M424 205 L397 141" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="407" y="202" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="442" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW1</text>
+<rect x="287" y="111" width="118" height="43" rx="9" fill="#6453b8"/>
+<text x="346" y="138" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Logic 1</text>
+<path d="M668 220 L894 220" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M668 228 L894 228" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M664 224 L664 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M672 224 L672 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M650 205 L623 141" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="633" y="202" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="668" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW2</text>
+<rect x="513" y="111" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="572" y="138" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 5</text>
+<path d="M894 220 L1120 220" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M894 228 L1120 228" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M890 224 L890 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M898 224 L898 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M876 205 L849 141" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="859" y="202" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="894" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW3</text>
+<rect x="739" y="111" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="798" y="138" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 4</text>
+<path d="M869 206 L833 185" fill="none" stroke="#ac5504" stroke-width="3" stroke-linecap="round"/>
+<rect x="727" y="164" width="106" height="32" rx="9" fill="#ffdfac"/>
+<text x="780" y="185" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="16" fill="#ac5504">CRC aux</text>
+<path d="M1116 224 L1116 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M1124 224 L1124 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M1102 205 L1075 141" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="1085" y="202" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="1120" y="230" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW4</text>
+<rect x="965" y="111" width="118" height="43" rx="9" fill="#2264ac"/>
+<text x="1024" y="138" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Shift 10</text>
+<path d="M216 383 L442 383" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M216 391 L442 391" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M212 387 L212 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M220 387 L220 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M45 387 L182 387" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<text x="65" y="376" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="13" fill="#172f47">events</text>
+<text x="89" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="26" fill="#172f47">›</text>
+<path d="M198 368 L171 304" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="181" y="365" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="216" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW5</text>
+<rect x="61" y="274" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="120" y="301" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 8</text>
+<path d="M442 383 L668 383" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M442 391 L668 391" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M438 387 L438 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M446 387 L446 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M424 368 L397 304" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="407" y="365" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="442" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW6</text>
+<rect x="287" y="274" width="118" height="43" rx="9" fill="#6453b8"/>
+<text x="346" y="301" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Logic 2</text>
+<path d="M668 383 L894 383" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M668 391 L894 391" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M664 387 L664 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M672 387 L672 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M650 368 L623 304" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="633" y="365" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="668" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW7</text>
+<rect x="513" y="274" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="572" y="301" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 3</text>
+<path d="M643 369 L607 348" fill="none" stroke="#ac5504" stroke-width="3" stroke-linecap="round"/>
+<rect x="501" y="327" width="106" height="32" rx="9" fill="#ffdfac"/>
+<text x="554" y="348" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="16" fill="#ac5504">CRC main</text>
+<path d="M894 383 L1120 383" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M894 391 L1120 391" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M890 387 L890 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M898 387 L898 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M876 368 L849 304" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="859" y="365" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="894" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW8</text>
+<rect x="739" y="274" width="118" height="43" rx="9" fill="#2264ac"/>
+<text x="798" y="301" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Shift 9</text>
+<path d="M1116 387 L1116 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M1124 387 L1124 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M1102 368 L1075 304" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="1085" y="365" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="1120" y="393" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW9</text>
+<rect x="965" y="274" width="118" height="43" rx="9" fill="#2264ac"/>
+<text x="1024" y="301" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Shift 13</text>
+<path d="M216 546 L442 546" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M216 554 L442 554" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M45 550 L182 550" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<text x="65" y="539" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="13" fill="#172f47">events</text>
+<text x="89" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="500" font-size="26" fill="#172f47">›</text>
+<path d="M198 531 L171 467" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="181" y="528" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="216" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW10</text>
+<rect x="61" y="437" width="118" height="43" rx="9" fill="#2264ac"/>
+<text x="120" y="464" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Shift 6</text>
+<path d="M442 546 L668 546" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M442 554 L668 554" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M424 531 L397 467" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="407" y="528" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="442" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW11</text>
+<rect x="287" y="437" width="118" height="43" rx="9" fill="#2264ac"/>
+<text x="346" y="464" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Shift 7</text>
+<path d="M438 526 L438 434" fill="none" stroke="#ac5504" stroke-width="4" stroke-linecap="round"/>
+<text x="458" y="493" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="22" fill="#ac5504">↑</text>
+<text x="463" y="509" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="700" font-size="13" fill="#ac5504">CRC tap</text>
+<path d="M668 546 L894 546" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M668 554 L894 554" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M650 531 L623 467" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="633" y="528" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="668" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW12</text>
+<rect x="513" y="437" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="572" y="464" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 12</text>
+<path d="M894 546 L1120 546" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M894 554 L1120 554" fill="none" stroke="#95aabe" stroke-width="3" stroke-linecap="round"/>
+<path d="M876 531 L849 467" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="859" y="528" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="894" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW13</text>
+<rect x="739" y="437" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="798" y="464" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 11</text>
+<path d="M1102 531 L1075 467" fill="none" stroke="#52677e" stroke-width="4" stroke-linecap="round"/>
+<rect x="1085" y="528" width="70" height="44" rx="9" fill="#19334c"/>
+<text x="1120" y="556" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">SW14</text>
+<rect x="965" y="437" width="118" height="43" rx="9" fill="#007b76"/>
+<text x="1024" y="464" font-family="DejaVu Sans,sans-serif" text-anchor="middle" font-weight="700" font-size="17" fill="white">Timer 14</text>
+<path d="M44 589 L1176 589" fill="none" stroke="#d3deea" stroke-width="2" stroke-linecap="round"/>
+<text x="44" y="623" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="700" font-size="17" fill="#172f47">Tracks per direction</text>
+<text x="273" y="623" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="500" font-size="17" fill="#172f47">3 horizontal    /    4 vertical</text>
+<text x="650" y="623" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="700" font-size="17" fill="#172f47">Turns</text>
+<text x="730" y="623" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="500" font-size="17" fill="#172f47">Horizontal → vertical only</text>
+<text x="44" y="662" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="500" font-size="17" fill="#172f47">Each PE drives its own switch and reads arriving tracks. CRCs share switch connections.</text>
+<text x="44" y="692" font-family="DejaVu Sans,sans-serif" text-anchor="start" font-weight="500" font-size="16" fill="#495e76">Main CRC also reads the four northbound tracks from SW11 to SW6. Shift 7 is the 16-bit shifter.</text>
+</svg>

@@ -2,13 +2,12 @@
 
 ## Chip regression (cocotb)
 
-`cocotb_tests/test_chip.py` runs every compiled program of the chip's
-contract (`experiments/grid_fabric/reorg/compiled/*.mesh_3x5_A3H_win.*`,
-produced by protocol-emulator-compiler) at the chip's pins: it writes the
-program's configuration and PE parameters over the host interface, runs
-it against a model of the device on the other end (`peers/`), and checks
-the program's own source tests. `test_mesh_compiled.py` holds the program
-runner and `test_compiled.py` the shared failure and invariant helpers.
+`cocotb_tests/test_chip.py` exercises compiled programs from
+`experiments/grid_fabric/reorg/grid15/` at the chip pins. It writes the
+configuration and PE parameters over the host interface, runs each program
+against a device model in `peers/`, and checks its source tests.
+`test_mesh_compiled.py` is the direct mesh entry point used by compiler tests.
+Both use `runner.py` for host plans and `invariants.py` for cycle assertions.
 
 ```sh
 make sim                               # from the repository root

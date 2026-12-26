@@ -1,12 +1,7 @@
 """Condition a synchronized input or a software event."""
-from pathlib import Path
-import sys
-
-import magma as m
 from peak import Peak, family, family_closure
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from peak_mux import select
+from architecture.peak_mux import select
 
 
 @family_closure
@@ -17,19 +12,15 @@ def datapath(family):
 
     class Event(Peak):
         def __call__(self, current: Pins, previous: Pins, field: Field, host: Bit) -> Bit:
-            level = select(current, field[:3])
-            old = select(previous, field[:3])
-            fired = select([level, level & ~old, ~level & old, host], field[3:5])
-            qualifier = select(current, field[5:8])
-            return fired & (~field[8] | (qualifier ^ field[9]))
+            pin, mode = field[:3], field[3:5]
+            qualifier_pin = field[5:8]
+            qualify, invert = field[8], field[9]
+
+            level = select(current, pin)
+            previous_level = select(previous, pin)
+            rising = level & ~previous_level
+            falling = ~level & previous_level
+            event = select([level, rising, falling, host], mode)
+            allowed = select(current, qualifier_pin) ^ invert
+            return event & (~qualify | allowed)
     return Event
-
-
-class io_event(m.Circuit):
-    io = m.IO(current=m.In(m.Bits[8]), previous=m.In(m.Bits[8]), field=m.In(m.Bits[10]),
-              host=m.In(m.Bit), result=m.Out(m.Bit))
-    io.result @= datapath(family.MagmaFamily())()(io.current, io.previous, io.field, io.host)
-
-
-if __name__ == '__main__':
-    m.compile('step', io_event, output='mlir-verilog')

@@ -1,0 +1,13 @@
+--- a/backend/native/netlist.h
++++ b/backend/native/netlist.h
+@@ -197,6 +197,10 @@
+                                                    : k];
+       if (k == "crc")
+         domain = {i == aux ? 19 : 18};
++      if (k == "shifter" && (flag(specs[i], "tx_port") ||
++                             flag(specs[i], "rx_port") ||
++                             !flag(get(specs[i], "io"), "auto_pull")))
++        domain.erase(std::remove(domain.begin(), domain.end(), 5), domain.end());
+       if (k == "shifter" && num(get(specs[i], "frame"), "length_minus_1") >= 8)
+         domain = {7}; // The other four byte shifters mask frame bit 3.
+       if (k == "crc" && flag(specs[i], "link")) {

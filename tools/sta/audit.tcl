@@ -7,9 +7,9 @@
 #    (see there).
 #  - the latch-enable gates (strobe AND address decode, possibly through a
 #    predecode) are gated-clock checks STA times at the same edge as the
-#    strobe's fall. config_store loads addr_q only while not busy (staged,
+#    strobe's fall. host_interface loads mem_addr only while not busy (staged,
 #    strobe, settle), so the address changes two clocks after the strobe
-#    falls at the earliest; the checks from cfg_addr_q are credited one
+#    falls at the earliest; the checks from fabric.cfg_addr are credited one
 #    clock (hold multicycle 4 on a gating pin puts the strobe edge 20 ns
 #    before the launch). Every other gating check keeps its default.
 set sta_preset_clear_arcs_enabled 1
@@ -18,13 +18,18 @@ set sta_preset_clear_arcs_enabled 1
 #    a register); a reset assertion is not a timed event, and its release
 #    does not change a latch (recovery/removal are still checked from the
 #    registered clear). The host's clear (store.clear_q) stays timed.
-set addr_regs [get_cells -of_objects [get_pins -of_objects [get_nets {cfg_addr_q*}] -filter "direction == output"]]
+set addr_regs [get_cells -of_objects [get_pins -of_objects [get_nets {fabric.cfg_addr*}] -filter "direction == output"]]
+# GRID15 drives fabric.cfg_addr with the shared memory payload register.
+# The old config_store.addr_q copy can be optimized away.
+if {[llength $addr_regs] != 11} { error "expected all 11 staged address registers" }
 set gate_pins {}
 foreach pe [find_timing_paths -path_delay min -path_group [list "gated clock"] -group_path_count 1000000 -endpoint_path_count 1 -unique_paths_to_endpoint] {
   lappend gate_pins [[$pe path] pin]
 }
-puts "audit: [llength $addr_regs] cfg_addr_q registers, [llength $gate_pins] gated-clock check pins"
-set_multicycle_path -hold 4 -from $addr_regs -to $gate_pins
+puts "audit: [llength $addr_regs] fabric.cfg_addr registers, [llength $gate_pins] gated-clock check pins"
+if {![llength $gate_pins]} { error "missing gated-clock checks" }
+# These are combinational enable inputs, not register endpoints.
+set_multicycle_path -hold 4 -from $addr_regs -through $gate_pins
 set_case_analysis 1 [get_ports {ena rst_n}]
 #  - the host's clear (store.clear_q) empties the latches through their
 #    clear arcs. host_interface applies it only in a write that leaves the

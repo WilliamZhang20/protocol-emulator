@@ -3,14 +3,19 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 from pysmt.shortcuts import Solver
 import z3 as z
 
-from datapath import datapath, family
+from peak import family
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from architecture.logic.isa import ADJACENT_BASE, ALT_ENABLE, assemble
+from architecture.logic.tile import lower, paired_tile, unpack
+
 bv = z.BitVecVal
 ite = z.If
 
@@ -33,48 +38,33 @@ def prove(solver, mismatch):
 
 
 def tile():
-    """One synchronous step. Use the actual PEak closure for each LUT."""
+    """Interpret the architecture symbolically, with no proof-only tile logic."""
     f = family.SMTFamily()
-    lut = datapath(f)()
-    cfg, pins, q, h, mask, data = [
-        f.BitVector[w](name=name) for name, w in
-        [('cfg', 344), ('pins', 8), ('q', 8), ('h', 4), ('hmask', 4), ('hdata', 4)]]
-    rst, run, hw = [f.Bit(name=n) for n in ('rst_n', 'run', 'hw')]
-    fields = [cfg[k:k+30] for k in range(0, 240, 30)]
-    values = []
-    for k, field in enumerate(fields):
-        pool = ([pins[(i+k) % 6] for i in range(6)] + list(q)
-                + [h[(i+k) % 4] for i in range(4)] + list(pins[6:]))
-        values.append(lut(f.BitVector[20](pool), field)[0])
-    enables = [f.Bit(1)] + list(pins[:6]) + [f.Bit(0)]
-    nxt = []
-    for k, field in enumerate(fields):
-        d = values[k]
-        if k in (4, 5):
-            d = (cfg[343] & q[4]).ite(values[k+2], d)
-        enabled = f.Bit(0)
-        for j, e in enumerate(enables):
-            enabled |= (field[26:29] == f.BitVector[3](j)) & e
-        normal = (rst & run).ite(enabled.ite(d, q[k]), field[29])
-        nxt.append(cfg[343].ite(rst & d, normal) if k < 4 else normal)
-    loc = [cfg[240+k].ite(q[k+4], q[k]) for k in range(4)]
-    host = (rst & run).ite(hw.ite((h & ~mask) | (data & mask), h), f.BitVector[4](0))
+    fields = [('cfg', 344), ('pins', 8), ('q', 8), ('h', 4), ('hmask', 4), ('hdata', 4)]
+    inputs = [f.BitVector[w](name=name) for name, w in fields]
+    controls = [f.Bit(name=n) for n in ('rst_n', 'run', 'hw')]
+    result = unpack(paired_tile(f)()(*inputs, *controls))
     with Solver(name='z3') as solver:
-        return tuple(solver.converter.convert(x.value) for x in
-                     (f.BitVector[8](nxt), f.BitVector[4](loc), host))
+        return tuple(solver.converter.convert(x.value) for x in result)
 
 
 def rtl(model, yosys):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / 'tile.smt2'
+        lower(Path(tmp) / 'paired')
+        generated = Path(tmp) / 'paired.smt2'
+        subprocess.run([yosys, '-q', '-p',
+                        f'read_verilog -sv "{tmp}/paired.v"; prep -top paired_step; '
+                        f'write_smt2 -wires "{generated}"'], check=True)
         subprocess.run([yosys, '-q', '-p',
                         'read_verilog -sv -DLUT_CASCADE src/logic_pe.v; '
                         'chparam -set PAIRED_LUTS 1 logic_pe; prep -top logic_pe -flatten; '
                         f'dffunmap; write_smt2 -wires "{path}"'], cwd=ROOT, check=True)
-        source = path.read_text()
+        source = path.read_text() + generated.read_text()
     source += """
 (declare-const s |logic_pe_s|)
 (declare-const t |logic_pe_s|)
+(declare-const comb |paired_step_s|)
 (assert (|logic_pe_t| s t))
 """
     for name, width in [('cfg', 344), ('in', 8), ('q', 8), ('h', 4), ('hw', 1),
@@ -85,13 +75,18 @@ def rtl(model, yosys):
         state = 't' if name.startswith('next_') else 's'
         source += f'(declare-const {var} {sort})\n'
         source += f'(assert (= {var} (|logic_pe_n {name.removeprefix("next_")}| {state})))\n'
+        if state == 's' and name != 'loc':
+            source += f'(assert (= {var} (|paired_step_n {var}| comb)))\n'
+    source += '(declare-const lowered (_ BitVec 16))\n'
+    source += '(assert (= lowered (|paired_step_n result| comb)))\n'
     solver = z.Solver()
     solver.from_string(source)
     if solver.check() != z.sat:
         raise RuntimeError('empty RTL transition relation')
-    prove(solver, z.Or(*(x != z.BitVec(name, x.size()) for x, name in
-                         zip(model, ('next_q', 'loc', 'next_h')))))
-    print('PASS paired logic RTL vs PEak (arbitrary configuration, state and inputs)')
+    shipped = z.Concat(z.BitVec('next_h', 4), z.BitVec('loc', 4), z.BitVec('next_q', 8))
+    expected = z.Concat(*reversed(model))
+    prove(solver, z.Or(shipped != expected, z.BitVec('lowered', 16) != expected))
+    print('PASS paired tile: PEak SMT, Magma/CIRCT and production RTL agree for arbitrary state, configuration and inputs')
 
 
 def lookup(table, address):
@@ -179,12 +174,35 @@ def images(model, paths):
     print(f'PASS {len(paths)} images, {3*len(paths)} tiles, {len(seen)} distinct proofs')
 
 
+def extended_bindings(model):
+    """Recheck the compiler's extended_feedback fixture from test_grid15_native."""
+    # Physical Q1, Q5, Q2, Q3 expose four logical parity registers.
+    cfg = assemble([0, 0x04cc6996, 0x0fcb6996, 0x1bcf6996, 0, 0x14486996],
+                   upper_outputs=2, adjacent_outputs=1, alternate=True)
+    functions = [([6, 8, 0, 7], 2), ([1, 2, 9, 8], 4),
+                 ([9, 4, 3, 8], 1), ([8, 7, 4, 3], 5)]
+    trace = dict(inputs=[2, 0, 5, 6, 7, 1, 3, 4], registers=[1, 5, 2, 3, 0, 4, 6, 7],
+                 wide=False, mirror=[], spec=[
+                     dict(truth=0x6996, select=pins, enable=enable)
+                     for pins, enable in functions])
+    check_tile(model, cfg, trace)
+    for offset in (ADJACENT_BASE, ALT_ENABLE):
+        try:
+            check_tile(model, cfg ^ (1 << offset), trace)
+        except ValueError as error:
+            if str(error).startswith('counterexample'):
+                continue
+            raise
+        raise RuntimeError(f'unobserved route change at bit {offset}')
+    print('PASS packed alternate enables and adjacent outputs')
+
+
 def negative_controls(model):
     # Empty LUTs clear every register. Each mutation must produce a witness.
     identity = list(range(8))
     trace = dict(inputs=identity, registers=identity, mirror=[], wide=False, spec=[])
     check_tile(model, 0, trace)
-    for offset in (0, 26, 29, 240):
+    for offset in (0, 26, 29, 240, 244):
         try:
             check_tile(model, 1 << offset, trace)
         except ValueError as error:
@@ -203,5 +221,6 @@ if __name__ == '__main__':
     model = tile()
     rtl(model, args.yosys)
     negative_controls(model)
+    extended_bindings(model)
     if args.images:
         images(model, args.images)

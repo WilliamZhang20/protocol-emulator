@@ -8,7 +8,7 @@
  },
  "tests": [
   {
-   "line": 43,
+   "line": 47,
    "name": "receives tokens, data and a handshake with their boundaries",
    "peers": [
     {
@@ -22,7 +22,7 @@
       }
      },
      "kind": "usb_host",
-     "line": 44,
+     "line": 48,
      "name": "host"
     }
    ],
@@ -34,7 +34,7 @@
       5,
       1
      ],
-     "line": 45,
+     "line": 49,
      "op": "write",
      "target": {
       "peer": "host"
@@ -50,7 +50,7 @@
       ],
       "error": false
      },
-     "line": 46,
+     "line": 50,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -63,7 +63,7 @@
       2,
       3
      ],
-     "line": 47,
+     "line": 51,
      "op": "write",
      "target": {
       "peer": "host"
@@ -82,7 +82,7 @@
       ],
       "error": false
      },
-     "line": 48,
+     "line": 52,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -92,7 +92,7 @@
      "bytes": [
       210
      ],
-     "line": 49,
+     "line": 53,
      "op": "write",
      "target": {
       "peer": "host"
@@ -106,7 +106,7 @@
       ],
       "error": false
      },
-     "line": 50,
+     "line": 54,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -116,7 +116,7 @@
    "wires": []
   },
   {
-   "line": 53,
+   "line": 57,
    "name": "a SETUP transaction and a stuffed data packet back to back",
    "peers": [
     {
@@ -130,7 +130,7 @@
       }
      },
      "kind": "usb_host",
-     "line": 54,
+     "line": 58,
      "name": "host"
     }
    ],
@@ -142,7 +142,7 @@
       0,
       0
      ],
-     "line": 55,
+     "line": 59,
      "op": "write",
      "target": {
       "peer": "host"
@@ -160,7 +160,7 @@
       255,
       255
      ],
-     "line": 56,
+     "line": 60,
      "op": "write",
      "target": {
       "peer": "host"
@@ -172,7 +172,7 @@
       5,
       1
      ],
-     "line": 57,
+     "line": 61,
      "op": "write",
      "target": {
       "peer": "host"
@@ -188,7 +188,7 @@
       ],
       "error": false
      },
-     "line": 58,
+     "line": 62,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -212,7 +212,7 @@
       ],
       "error": false
      },
-     "line": 59,
+     "line": 63,
      "op": "read_packet",
      "target": {
       "stream": "packets"
@@ -228,7 +228,7 @@
       ],
       "error": false
      },
-     "line": 60,
+     "line": 64,
      "op": "read_packet",
      "target": {
       "stream": "packets"

@@ -3,8 +3,8 @@
  "contract": "mesh_3x5_edgeio_d_grid15_dual",
  "dma_buffers": {
   "writer": {
-   "base": 1024,
-   "bytes": 1024
+   "base": 0,
+   "bytes": 2047
   }
  },
  "fabric": {
@@ -16,6 +16,11 @@
   "vertical_lanes": 4
  },
  "logic_format": "lut30-paired-v2",
+ "packet_policy": {
+  "ack_replay": false,
+  "pair": 1,
+  "usb": true
+ },
  "params": {
   "ACTOR": 2,
   "CFG_BITS": 8848,
