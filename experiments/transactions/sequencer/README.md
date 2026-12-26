@@ -1,8 +1,8 @@
-# GRID15 uniform sequencer
+# GRID15 sequencer candidates
 
 The production chip uses three logic PEs, seven timers and five shifters.
-This directory keeps one candidate for the next revision. It reuses the
-logic RTL unchanged and gives all eleven Q sites the same implementation.
+Both candidates reuse the logic RTL. The default gives all eleven Q sites
+the same implementation. The compact target specializes ten sites.
 The grid shows logical switch positions. CRC taps stay at switches 3 and 7.
 
 ```text
@@ -10,6 +10,55 @@ The grid shows logical switch positions. CRC taps stay at switches 3 and 7.
  Q8    Q12   Q3    Q9    Q13
  Q6    Q7    L2    Q11   L14
 ```
+
+## Compact target
+
+The uniform chip pays for eleven full-width framed datapaths, eleven live
+timer/counter paths and six sink selectors per Q. Sharing SRAM adapters
+removed replicated queues but left these costs at every site. The compact
+target uses the following [capabilities](capabilities.py) in RTL and placement.
+
+| Q sites | Capability |
+| --- | --- |
+| 3, 4, 8, 11, 12 | 16-bit timer or counter with live limit writes |
+| 5 | Full timer or framed serial operation, 16-bit pacing intervals |
+| 6, 7, 9, 10, 13 | Framed serial with 8-bit first and period intervals |
+
+Serial payload and frame width remain writable. Q5 handles the bridge.
+All eleven arbitrary serial rotations require the uniform chip. Compact
+placement rejects a role mismatch or an interval that would truncate.
+The mapper records timer and serial placement under `sequencer` in the
+mesh JSON and keeps the original chip parameters under `source_params`.
+The native compiler still places for the original GRID15 first. The
+compact pass can reject a placement even if another native seed would fit.
+
+Using the flattened SG13 flow below, the original chip mapped to 465,772
+µm² and compact to 450,141 µm² (3.36% smaller). Relative to the uniform
+554,812 µm² this saves 18.87%. The separate LibreLane synthesis reported
+470,171 µm² for compact. The uniform physical results below do not apply
+to compact. The 84 compact timing cases each constrain 3,449 latches.
+
+Run from this directory with the replay environment described below.
+
+```sh
+root=$(git rev-parse --show-toplevel)
+out=$root/build/compact-chip
+fixtures=$root/experiments/grid_fabric/reorg/grid15
+python3 uniform.py "$out" --compact
+python3 migrate.py --corpus "$IMAGES" "$out" "$fixtures/compiled_sw" "$fixtures/compiled_nibble_sw"
+python3 -m unittest test_grid test_uniform test_local test_domains test_compact
+python3 "$out/tools/precommit_sim.py" --jobs 6
+python3 replay_extra.py "$out"
+# Compile standalone .spt sources into a fresh directory.
+python3 compile_compact.py --frontend "$SPATIAL_FRONTEND" "$out/examples" "$COMPILER_ROOT/examples/spi.spt"
+CHIP_COMPILED="$out/examples" python3 "$out/tools/precommit_sim.py"
+```
+
+For a physical run tagged `cost`, run `python3 timing_cases.py "$out" "$physical"`
+after synthesis. Run `bash extracted.sh "$physical"` after extraction with
+the [STA environment](../../../tools/sta/run.sh). Missing SPEF or incomplete
+reports fail the sweep. Check the unconstrained run and physical verification
+separately before promotion.
 
 ## Data movement
 

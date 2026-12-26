@@ -7,6 +7,7 @@ from subprocess import TimeoutExpired
 
 from migrate import read, put, convert
 from clusters import GROUPS, HUB
+from capabilities import supports, validate, SERIAL, TIMERS
 from bindings import rebind_functions
 from local import EDGE
 from routing import decode_tracks, endpoint, injections, OFFSETS, POSITION, audit
@@ -67,7 +68,9 @@ def reroute(image, mapping, requests):
     return solve(image,moved,timeout=1)
 
 
-def choose(v, streams):
+def choose(v, streams, *, compact=False):
+    if compact:
+        validate(v)
     identity = {c:c for c in HUB}
     # The dynamic compare selector aliases the secondary endpoint field.
     if v >> 7807 & 1 or v >> 2640 & 0x00800080:
@@ -88,6 +91,8 @@ def choose(v, streams):
     candidates = []
     for order in permutations(sites):
         m = {**identity,**dict(zip(sites,order))}
+        if compact and any(not supports(v,c,m[c]) for c in sites):
+            continue
         if len({(HUB[m[c]],b) for c,b in clients}) != len(clients):
             continue
         # Held writes address an adapter directly.
@@ -179,14 +184,16 @@ def shorten_crc(v):
     return image
 
 
-def optimize(src, dest):
+def optimize(src, dest, *, compact=False):
     plans = {}
     before = after = changed = total = 0
     for path in sorted(src.glob('*.hex')):
         v = read(path)
         streams = json.loads(path.with_suffix('.mesh.json').read_text())['streams']
-        image,m = choose(v,streams)
+        image,m = choose(v,streams,compact=compact)
         image = shorten_crc(image)
+        if compact:
+            validate(image)
         if v in plans and plans[v] != (image,m):
             raise ValueError('identical vectors have conflicting endpoint metadata')
         plans[v] = image,m
@@ -199,6 +206,15 @@ def optimize(src, dest):
     for path in src.glob('*.hex'):
         v = read(path)
         image,m = plans[v]
+        if compact:
+            path_meta = dest/path.with_suffix('.mesh.json').name
+            meta = json.loads(path_meta.read_text())
+            meta['sequencer'] = dict(target='grid15-compact-v1', timers=TIMERS,
+                                     source_params=meta.pop('params', {}),
+                                     serial=SERIAL, serial_placement={c:m[c] for c in SERIAL
+                                     if not v >> (512*c+224) & 1},
+                                     timer_placement=meta.pop('timer_placement', {}))
+            path_meta.write_text(json.dumps(meta,indent=2))
         if v == image:
             continue
         for suffix in ('mesh','load'):

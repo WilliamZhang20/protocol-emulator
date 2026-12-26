@@ -1,7 +1,7 @@
 """Generate an isolated uniform GRID15 RTL build. No production files are edited."""
 from pathlib import Path
 import shutil
-import sys
+import argparse
 
 from paths import HERE, ROOT
 
@@ -17,10 +17,12 @@ def replace(text, before, after):
     return text.replace(before, after)
 
 
-def generate(dest):
+def generate(dest, *, compact=False):
     if ROOT/'build' not in dest.resolve().parents:
         raise ValueError('use a fresh build/ directory')
     dest.mkdir()
+    if compact:
+        (dest/'compact.target').write_text('grid15-compact-v1\n')
     src = dest/'src'
     shutil.copytree(ROOT/'src', src, ignore=shutil.ignore_patterns('runs'))
     for name in ('Makefile', '.venv', 'experiments'):
@@ -52,7 +54,9 @@ def generate(dest):
             + '      default: kind = LOGIC;\n    endcase\n' + mesh[end:])
     start = mesh.index('    if (kind(c) == TIMER)')
     mesh = mesh[:start] + mesh[mesh.index('    if (kind(c) == LOGIC)', start):]
-    mesh = replace(mesh, 'tile_shifter #(.BYTE_ONLY(c != 7))', 'tile_sequencer #(.BYTE_ONLY(0))')
+    from capabilities import tile_parameters
+    tile = 'tile_sequencer ' + (tile_parameters() if compact else '#(.TIMER(1), .SERIAL(1))')
+    mesh = replace(mesh, 'tile_shifter #(.BYTE_ONLY(c != 7))', tile)
     mesh = replace(mesh, '.BASE(64*c+4)', '.BASE(64*c+29)')
     start = mesh.index('    case (g)', mesh.index('function integer owner'))
     end = mesh.index('      default: owner', start)
@@ -79,4 +83,8 @@ def adapt_loader(dest):
 
 
 if __name__ == '__main__':
-    generate(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('dest', type=Path)
+    parser.add_argument('--compact', action='store_true')
+    args = parser.parse_args()
+    generate(args.dest, compact=args.compact)

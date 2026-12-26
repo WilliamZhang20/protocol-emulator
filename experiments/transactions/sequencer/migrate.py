@@ -73,7 +73,7 @@ def encode(v, _mode=None, *, mapping=None):
     return compact(image)
 
 
-def fixtures(src, dest):
+def fixtures(src, dest, *, specialized=False):
     placements = {}
 
     def lower(v, mode):
@@ -89,7 +89,9 @@ def fixtures(src, dest):
         original = read(src/path.name)
         meta_path = path.with_suffix('.mesh.json')
         meta = json.loads(meta_path.read_text())
-        if meta.get('functions'):
+        if specialized:
+            meta['timer_placement'] = placements[original]
+        if specialized or meta.get('functions'):
             rebind_functions(meta, placements[original])
             meta_path.write_text(json.dumps(meta,indent=2))
         if not original >> (328*8) & 1:
@@ -104,7 +106,7 @@ def fixtures(src, dest):
         load.write_text(json.dumps(obj,indent=2))
 
 
-def audit_corpus(directory):
+def audit_corpus(directory, *, specialized=False):
     paths = sorted(directory.glob('*.hex'))
     if not paths:
         raise ValueError(f'no images in {directory}')
@@ -112,6 +114,9 @@ def audit_corpus(directory):
         try:
             original = read(path)
             result = encode(original)
+            if specialized:
+                from capabilities import validate
+                validate(result)
             for cell in LOGIC[:3]:
                 # Check all LUT words, allowing the eight sink selectors to move.
                 mask = ((1 << 144)-1) << 48 | ((1 << 200)-1) << 312
@@ -128,13 +133,14 @@ if __name__ == '__main__':
     parser.add_argument('dest', type=Path)
     parser.add_argument('fixtures', type=Path, nargs='*')
     args = parser.parse_args()
+    specialized = (args.dest/'compact.target').is_file()
     if args.corpus:
-        audit_corpus(args.corpus)
+        audit_corpus(args.corpus, specialized=specialized)
     if args.fixtures:
         from locality import optimize
         from tempfile import TemporaryDirectory
         for src in args.fixtures:
             with TemporaryDirectory(dir=args.dest) as staging:
                 raw = Path(staging)/src.name
-                fixtures(src,raw)
-                optimize(raw,args.dest/src.name)
+                fixtures(src,raw,specialized=specialized)
+                optimize(raw,args.dest/src.name,compact=specialized)
