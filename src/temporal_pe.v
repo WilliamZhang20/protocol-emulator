@@ -208,27 +208,28 @@ module phase_control(
   output [13:0] result
 );
 
-  wire [1:0]      _GEN = {1'h1, 1'h0};
-  wire [1:0]      _GEN_0 = {{events[1]}, {events[0]}};
-  wire [1:0]      _GEN_1 = {{_GEN_0[word[14]]}, {_GEN[word[14]]}};
-  wire [1:0]      _GEN_2 = {{events[3]}, {events[2]}};
-  wire [1:0]      _GEN_3 = {{events[5]}, {events[4]}};
-  wire [1:0]      _GEN_4 = {{_GEN_3[word[14]]}, {_GEN_2[word[14]]}};
-  wire [1:0]      _GEN_5 = {{_GEN_4[word[15]]}, {_GEN_1[word[15]]}};
-  wire [1:0]      _GEN_6 = {{events[1]}, {events[0]}};
-  wire [1:0]      _GEN_7 = {{_GEN_6[word[11]]}, {_GEN[word[11]]}};
-  wire [1:0]      _GEN_8 = {{events[3]}, {events[2]}};
-  wire [1:0]      _GEN_9 = {{events[5]}, {events[4]}};
-  wire [1:0]      _GEN_10 = {{_GEN_9[word[11]]}, {_GEN_8[word[11]]}};
-  wire [1:0]      _GEN_11 = {{_GEN_10[word[12]]}, {_GEN_7[word[12]]}};
-  wire [1:0]      _GEN_12 = {{events[1]}, {events[0]}};
-  wire [1:0]      _GEN_13 = {{_GEN_12[word[8]]}, {_GEN[word[8]]}};
-  wire [1:0]      _GEN_14 = {{events[3]}, {events[2]}};
-  wire [1:0]      _GEN_15 = {{events[5]}, {events[4]}};
-  wire [1:0]      _GEN_16 = {{_GEN_15[word[8]]}, {_GEN_14[word[8]]}};
-  wire [1:0]      _GEN_17 = {{_GEN_16[word[9]]}, {_GEN_13[word[9]]}};
-  wire            _GEN_18 = _GEN_17[word[10]];
-  wire [1:0][1:0] _GEN_19 = {{word[7:6]}, {word[5:4]}};
+  wire [1:0] _GEN = {1'h1, 1'h0};
+  wire [1:0] _GEN_0 = {{events[1]}, {events[0]}};
+  wire [1:0] _GEN_1 = {{_GEN_0[word[14]]}, {_GEN[word[14]]}};
+  wire [1:0] _GEN_2 = {{events[3]}, {events[2]}};
+  wire [1:0] _GEN_3 = {{events[5]}, {events[4]}};
+  wire [1:0] _GEN_4 = {{_GEN_3[word[14]]}, {_GEN_2[word[14]]}};
+  wire [1:0] _GEN_5 = {{_GEN_4[word[15]]}, {_GEN_1[word[15]]}};
+  wire [1:0] _GEN_6 = {{events[1]}, {events[0]}};
+  wire [1:0] _GEN_7 = {{_GEN_6[word[11]]}, {_GEN[word[11]]}};
+  wire [1:0] _GEN_8 = {{events[3]}, {events[2]}};
+  wire [1:0] _GEN_9 = {{events[5]}, {events[4]}};
+  wire [1:0] _GEN_10 = {{_GEN_9[word[11]]}, {_GEN_8[word[11]]}};
+  wire [1:0] _GEN_11 = {{_GEN_10[word[12]]}, {_GEN_7[word[12]]}};
+  wire [1:0] _GEN_12 = {{events[1]}, {events[0]}};
+  wire [1:0] _GEN_13 = {{_GEN_12[word[8]]}, {_GEN[word[8]]}};
+  wire [1:0] _GEN_14 = {{events[3]}, {events[2]}};
+  wire [1:0] _GEN_15 = {{events[5]}, {events[4]}};
+  wire [1:0] _GEN_16 = {{_GEN_15[word[8]]}, {_GEN_14[word[8]]}};
+  wire [1:0] _GEN_17 = {{_GEN_16[word[9]]}, {_GEN_13[word[9]]}};
+  wire       _GEN_18 = _GEN_17[word[10]];
+  wire [1:0] _GEN_19 = {{word[6]}, {word[4]}};
+  wire [1:0] _GEN_20 = {{word[7]}, {word[5]}};
   assign result =
     {word[19:17],
      word[3:2],
@@ -236,6 +237,7 @@ module phase_control(
      word[1:0] == 2'h2,
      word[1:0] == 2'h1,
      word[1:0] == 2'h0,
+     _GEN_20[_GEN_18],
      _GEN_19[_GEN_18],
      _GEN_18,
      _GEN_11[word[13]],

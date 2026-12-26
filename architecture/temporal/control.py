@@ -17,8 +17,9 @@ def phase_control(family):
             launch = select(lines, word[START])
             advance = select(lines, word[STEP])
             predicate = select(lines, word[PRED])
-            target = predicate.ite(word[TRUE_PC], word[FALSE_PC])
+            # Bit muxes keep the emitted RTL compatible with single-dimension Verilog readers.
+            target = [predicate.ite(t, f) for t, f in zip(word[TRUE_PC], word[FALSE_PC])]
             tags = [word[TAG] == i for i in range(4)]
-            return Result([launch, advance, predicate] + list(target) + tags
+            return Result([launch, advance, predicate] + target + tags
                           + list(word[PARAM]) + list(word[OP]))
     return PhaseControl
