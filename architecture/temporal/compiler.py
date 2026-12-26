@@ -55,7 +55,7 @@ class Actor:
             if inst.op in ('SHIFT','XFER'):
                 if not 1 <= (arg & 31) <= 16:
                     raise ValueError('invalid serial width')
-                if arg & 32 and (len(self.constants)<3 or not self.constants[2]&255 or not arg>>8):
+                if arg & 32 and arg>>8 and (len(self.constants)<3 or not self.constants[2]&255):
                     raise ValueError('missing first interval or pace')
         for i, value in enumerate(self.constants):
             if value not in range(65536):

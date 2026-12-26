@@ -327,3 +327,10 @@ temporal-regression:
 	    { cat "$$out/$$suite/run.log"; exit 1; }; \
 	  cat "$$out/$$suite/run.log"; \
 	done
+
+.PHONY: temporal-i3c
+SPATIAL ?= spatial
+temporal-i3c:
+	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12_cascade/Vtop
+	$(PYTHON) -m architecture.temporal.lower --frontend "$(SPATIAL)" $(BUILD_DIR)/grid12/private architecture/temporal/examples/i3c_sdr_12mhz.spt
+	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets

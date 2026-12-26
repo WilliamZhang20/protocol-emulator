@@ -258,9 +258,56 @@ module temporal_soc (
   assign rx_over={3'd0,fault};
   assign host_valid=rx_full;
   assign host_byte=rx_hold;
-  assign pk_count=0;
-  assign pk_end=0;
-  assign pk_err=0;
-  assign pk_overflow=0;
+  // An external packet delimiter is sampled independently of byte traffic.
+  // Count accepted bytes, including the local writer FIFO. Host readback
+  // waits for wr_count to reach the descriptor before accessing SRAM.
+  wire [7:0] delimiter;
+  config_block #(.BASE(294),.MASK(8'h1f)) packet_config(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(delimiter));
+  wire boundary=delimiter[4] && io_all[delimiter[3:0]];
+  temporal_packets packets(.clk(clk),.reset(!enabled || wr_start),
+    .accepted(transfer && !gated),.boundary(boundary),.blocked(offer[0] && !accept[0]),
+    .bad(|(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
+    .error(pk_err),.overflow(pk_overflow));
+endmodule
+
+module temporal_packets(
+  input wire clk, reset, accepted, boundary, blocked, bad, pop,
+  output reg [2:0] count, output wire [10:0] last,
+  output wire error, output reg overflow
+);
+  reg [10:0] bytes;
+  reg nonempty, closing, damaged;
+  reg [11:0] queue [0:3];
+  assign {error,last}=queue[0];
+  wire remove=pop && count!=0;
+  wire [2:0] kept=count-{2'b0,remove};
+  wire [10:0] next_bytes=bytes+{10'b0,accepted};
+  wire finish=(boundary || closing) && !blocked && (accepted || nonempty);
+  wire push=finish && kept<4;
+  always @(posedge clk) begin
+    if (reset) begin
+      count<=0;
+      overflow<=0;
+      bytes<=0;
+      nonempty<=0;
+      damaged<=0;
+      closing<=0;
+      queue[0]<=0;
+    end else begin
+      count<=kept+{2'b0,push};
+      bytes<=next_bytes;
+      nonempty<=(nonempty || accepted) && !finish;
+      closing<=(boundary || closing) && blocked;
+      damaged<=(damaged || bad) && !finish;
+      if (finish && !push) overflow<=1;
+      if (remove) begin
+        queue[0]<=count==1 ? 0 : queue[1];
+        queue[1]<=queue[2];
+        queue[2]<=queue[3];
+      end
+      if (push) queue[kept[1:0]]<={damaged || bad,next_bytes};
+    end
+  end
 endmodule
 `default_nettype wire

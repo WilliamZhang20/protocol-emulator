@@ -13,14 +13,14 @@ from .buffers import allocate
 from .compiler import Actor, compile_array
 from .fabric import forward
 from .isa import Step
-from .packing import pack_samples
+from .packing import guard_receiver, pack_samples
 
 CONTRACT = 'mesh_3x4_temporal'
 NATIVE = 'mesh_3x5_edgeio_d_grid15_dual'
 BYTES = 896
 
 
-def lower(v, interface):
+def lower(v, interface, profile=None):
     def bits(offset, width):
         return (v >> offset) & ((1 << width)-1)
 
@@ -124,13 +124,14 @@ def lower(v, interface):
         actors.append(Actor(str(c),'L',events=inputs,lut=lut))
     fused=set()
     formats={}
+    delimiter=0
     live_frames={step['cell'] for f in interface.get('functions',{}).values()
                  for step in f['steps'] if step.get('reg')=='frame'}
     for c,(frame,step,port,burst,coder,extra,data) in serial.items():
-        if burst not in (0,384) or coder or extra or data:
+        if burst not in (0,384,0x2022,0x1a2) or coder or extra or data:
             raise ValueError('extended frame')
         start,advance,sample,abort,din,end=sources[c]
-        if (abort and not burst) or end:
+        if (abort and not burst) or (end and not burst & 32):
             raise ValueError('serial control')
         side=home.get(c)
         transmitting=bool(port & 2048)
@@ -179,6 +180,15 @@ def lower(v, interface):
                 fmt|=1
         else:
             raise ValueError(f'frame {frame:#x}')
+        if burst & 32:
+            if end not in range(20,32) or (abort and abort!=end):
+                raise ValueError('unsupported burst delimiter')
+            args=(args[0],0,0x8000)
+            abort=end
+            if receiving:
+                if c!=endpoints[1] or delimiter:
+                    raise ValueError('packet requires the primary writer')
+                delimiter=16|(end-20)
         formats[c]=fmt | (128 if c in live_frames else 0)
         actors.append(Actor(str(c),'S',(Step('frame',op,'start','advance',param=3 if c in live_frames else 0),),args,
                       (('start',start),('advance',advance)),clear=abort,data=din,sample=sample,
@@ -199,9 +209,16 @@ def lower(v, interface):
                                 clear=aux,data=stop,exports=('level','pulse0')))
         else:
             raise ValueError(f'timer mode {mode}')
+    burst_cfg = (profile or {}).get('offset_burst')
+    if burst_cfg:
+        if move_reader or any(interface['streams'][burst_cfg[key]]['port'] != port
+                               for key,port in [('receive','writer'),('transmit','reader')]):
+            raise ValueError('offset burst requires paired primary streams')
+        guard_receiver(actors,str(endpoints[1]))
     raw,placement=compile_array(actors)
     image=bytearray(BYTES)
     image[:len(raw)]=raw
+    image[294]=delimiter
     def tap(ref):
         name,index=resolve(ref)
         return 4*placement[name]+index
@@ -256,15 +273,24 @@ def lower(v, interface):
             if 'flag' in inst and inst['flag']<60:
                 c,k=divmod(inst['flag'],4)
                 inst['flag']=tap((str(c),k))
+    if burst_cfg:
+        steps=result['functions'][burst_cfg['function']]['steps']
+        updates=[step for step in steps if step.get('reg')=='descriptor'
+                 and step['cell']==placement[str(endpoints[0])]]
+        if len(updates)!=1 or updates[0]['value']!=8:
+            raise ValueError('expected a single 8-bit frame update')
+        updates[0]['value']=32 | 9
+        steps.append(dict(op='param',cell=placement['samples'],reg='flags',
+                          addr=0,value=0x44,tile='samples'))
     return image,result
 
 
-def emit(path, out):
+def emit(path, out, profile=None):
     words=path.read_text().split()
     if len(words)!=277:
         raise ValueError('invalid native image size')
     v=sum(int(w,16)<<(32*i) for i,w in enumerate(words))
-    data,meta=lower(v,json.loads(path.with_suffix('.mesh.json').read_text()))
+    data,meta=lower(v,json.loads(path.with_suffix('.mesh.json').read_text()),profile)
     stem=path.name.removesuffix('.'+NATIVE+'.hex')+'.'+CONTRACT
     mode=8 if meta.get('narrow') else 0
     def write(addr,value):
@@ -294,7 +320,9 @@ def main():
             with TemporaryDirectory() as wd:
                 src=Path(shutil.copy(path,wd))
                 subprocess.run([args.frontend,'build',src],check=True)
-                emit(src.parent/'target'/(src.stem+'.'+NATIVE+'.hex'),args.out)
+                options=path.with_suffix('.temporal.json')
+                profile=json.loads(options.read_text()) if options.exists() else None
+                emit(src.parent/'target'/(src.stem+'.'+NATIVE+'.hex'),args.out,profile)
         else:
             emit(path,args.out)
 

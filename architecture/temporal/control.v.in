@@ -47,18 +47,28 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire [7:0] pace=format[15:8];
   reg lead;
   wire beat=pace!=0 ? divider==1 : step;
-  wire advance=beat && !lead;
+  // Externally clocked offset mode holds the launch bit through a
+  // coincident edge and registers subsequent data transitions.
+  reg started;
+  wire offset_phase=format[5] && pace==0;
+  wire advance=beat && !lead && !(offset_phase && started);
   wire capture=op==XFER ? sample : advance;
   wire [15:0] sampled=capture ? {receive[14:0],din} : receive;
   // Descriptor bit 7 terminates a frame on its last sample (opposite clock phase).
   wire terminal=format[7] ? (sample && !lead) : advance;
   wire last=frame && active && terminal && bits_left==1;
+  // P2[15] enables a continuous frame until clear. Offset bursts repeat
+  // on the same PC while their prefetched input is valid.
+  wire issue=launch || (last && (offset_phase || constants[47]));
   wire room=!rx_valid || rx_ready;
   // SHIFT is receive-only. XFER takes one prefetched word on launch.
   // Never stretch a bit already on the wire for downstream backpressure.
-  assign tx_ready=run && rst_n && !clear && frame && op==XFER && launch &&
+  assign tx_ready=run && rst_n && !clear && frame && op==XFER && issue &&
                   (!active || (last && dest==pc)) && room;
-  assign serial=frame && active ? tx[15] : 1'b1;
+  wire raw_serial=frame && active ? tx[15] : 1'b1;
+  reg serial_q;
+  always @(posedge clk) serial_q<=raw_serial;
+  assign serial=(offset_phase && !started) ? serial_q : raw_serial;
   assign near_limit=timed && counter && (level || (active && work==1));
   // A CLOCK-to-CLOCK transition starts the next interval without a fetch edge.
   reg entering;
@@ -72,6 +82,7 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire [15:0] dec=count_from-1'b1;
   always @(posedge clk) begin
     pulse<=0;
+    started<=0;
     entering<=0;
     if (!rst_n || !run) begin
       pc<=0; work<=0; active<=0; level<=rst_n && counter && arg==0; rx_valid<=0; fault<=0;
@@ -97,10 +108,11 @@ module temporal_pe #(parameter integer ROLE=2)(
             else fault<=1;
           end
         end
-        if ((!active || (last && dest==pc)) && launch) begin
+        if ((!active || (last && dest==pc)) && issue) begin
           if ((op==SHIFT || tx_valid) && room) begin
             active<=1; receive<=0; bits_left<=arg[4:0]; format<=arg;
             lead<=arg[6];
+            started<=!active;
             divider<=arg[5] ? constants[39:32] : arg[15:8];
             work<=tx_data;
           end else if (op==SHIFT) fault<=1;

@@ -10,39 +10,22 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 
 
-def replay(chip):
+def replay(chip, compiled=None, logs=None):
     chip=chip.resolve()
-    if ROOT/'build' not in chip.parents:
-        raise ValueError('expected isolated overlay')
+    if chip != ROOT and ROOT/'build' not in chip.parents:
+        raise ValueError('expected the repository or an isolated overlay')
     peer=chip/'test/peers/i3c_controller.py'
-    if peer.is_symlink() or not peer.resolve().is_relative_to(chip):
-        raise ValueError('expected copied peer')
-    original=(ROOT/'test/peers/i3c_controller.py').read_text()
-    modified=original.replace('    def tasks(self):','''    def _extra(self):
-        if self.half != 2 or self._phase < 0:
-            return 0
-        self._phase = (self._phase+1)%12
-        return int(self._phase == 0)
-
-    def tasks(self):''').replace('        self.payload_half = payload_half',
-        '        self._phase = -1\n        self.payload_half = payload_half').replace(
-        '                        self.half = data_half',
-        '                        self._phase = int(__import__("os").environ.get("I3C_OFFSET","-1"))\n                        self.half = data_half')
-    for term in ('self.half - self.hold','self.half - self.half // 2'):
-        modified=modified.replace('self.dut.clk, '+term+')','self.dut.clk, '+term+' + self._extra())')
-    if modified.count('self._extra()')!=7:
-        raise ValueError('peer changed')
-    if peer.read_text() not in (original,modified):
-        raise ValueError('unexpected local peer edits')
-    compile(modified,str(peer),'exec')
-    peer.write_text(modified)
-    logs=chip/('fractional_base' if len(sys.argv)>2 else 'fractional')
-    logs.mkdir(exist_ok=True)
+    if 'I3C_OFFSET' not in peer.read_text():
+        raise ValueError('the test peer lacks fractional clock support')
+    if logs is None:
+        logs=chip/('fractional_base' if compiled else 'fractional')
+    logs=logs.resolve()
+    logs.mkdir(parents=True,exist_ok=True)
     cores=sorted(os.sched_getaffinity(0))
     def run(offset):
         xml=logs/f'{offset}.xml'
         xml.unlink(missing_ok=True)
-        env=dict(os.environ,CHIP_PROGRAM='i3c_sdr_12mhz',CHIP_COMPILED=str(Path(sys.argv[2]).resolve() if len(sys.argv)>2 else chip/'target'),
+        env=dict(os.environ,CHIP_PROGRAM='i3c_sdr_12mhz',CHIP_COMPILED=str(compiled.resolve() if compiled else chip/'target'),
                  I3C_OFFSET=str(offset))
         with (logs/f'{offset}.log').open('w') as log:
             r=subprocess.run(['make','-s','-C',chip/'test','SIM=verilator',
@@ -57,4 +40,4 @@ def replay(chip):
 
 
 if __name__=='__main__':
-    replay(Path(sys.argv[1]))
+    replay(Path(sys.argv[1]), *(Path(p) for p in sys.argv[2:]))

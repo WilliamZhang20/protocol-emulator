@@ -43,3 +43,20 @@ def pack_samples(timers, serial, sources, uses, protected):
         events = tuple((str(i),aliases.get(pin,pin)) for i,pin in enumerate(pins))
         return Actor('samples','L',events=events,lut=sample_program()), aliases
     return None, {}
+
+
+def guard_receiver(actors, receiver):
+    """Use Q6 to clear RX on abort or a host-enabled sampled direction."""
+    from dataclasses import replace
+
+    packed = next((a for a in actors if a.name == 'samples'), None)
+    rx = next((a for a in actors if a.name == receiver), None)
+    if not packed or packed.events[3][1] or not rx or rx.program[0].op != 'SHIFT':
+        raise ValueError('offset burst requires a free sampled-state output and a receiver')
+    # Input rotation by six preserves in4. Host rotation by two puts H2 on h0.
+    word = encode(truth_table(lambda a,b,c,d: b or (c and d)),
+                  pins=['in1','in4','h0','q1'])
+    events = packed.events[:4] + (('4',rx.clear),) + packed.events[5:]
+    actors[actors.index(packed)] = replace(packed, events=events,
+        lut=packed.lut | (word << 180) | (4 << 240))
+    actors[actors.index(rx)] = replace(rx, clear=('samples',2))

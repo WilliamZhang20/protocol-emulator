@@ -1,5 +1,7 @@
 """I3C SDR controller peer for ENTDAA and private writes to one target."""
 
+import os
+
 from cocotb.triggers import ClockCycles, RisingEdge
 
 
@@ -18,6 +20,7 @@ class I3cController:
         self.write_half = write_half
         self.corrupt_word = corrupt_word
         self.word_count = 0
+        self._phase = -1
         self.payload_half = payload_half
         self.private_sdr = private_sdr
         self.continuous = continuous
@@ -30,6 +33,15 @@ class I3cController:
         self.queue, self.received = [], []
         self.read_trace = []
         self.starts = self.repeated_starts = 0
+
+    def _extra(self):
+        # 12 MHz on a 50 MHz clock takes 25 cycles per 12 half-bits.
+        # Vary the position of the extra cycle without moving the sample.
+
+        if self.half != 2 or self._phase < 0:
+            return 0
+        self._phase = (self._phase+1)%12
+        return int(self._phase == 0)
 
     def tasks(self):
         return [self._run()]
@@ -55,14 +67,14 @@ class I3cController:
     async def _bit(self, level, *, check_edge=False):
         await ClockCycles(self.dut.clk, self.hold)
         self._drive(self.sda, level)
-        await ClockCycles(self.dut.clk, self.half - self.hold)
+        await ClockCycles(self.dut.clk, self.half - self.hold + self._extra())
         at_rise = self.bus.level(self.sda) if check_edge else None
         await self._high()
         await ClockCycles(self.dut.clk, self.half // 2)
         value = self.bus.level(self.sda)
         if check_edge and at_rise != value:
             self.problems.append('SDA changed after the ACK or T-bit sampling edge')
-        await ClockCycles(self.dut.clk, self.half - self.half // 2)
+        await ClockCycles(self.dut.clk, self.half - self.half // 2 + self._extra())
         self._drive(self.scl, 0)
         return value
 
@@ -71,7 +83,7 @@ class I3cController:
             self.repeated_starts += 1
             await ClockCycles(self.dut.clk, self.hold)
             self._drive(self.sda, 1)
-            await ClockCycles(self.dut.clk, self.half - self.hold)
+            await ClockCycles(self.dut.clk, self.half - self.hold + self._extra())
         else:
             self.starts += 1
         self._drive(self.scl, 1)
@@ -108,13 +120,13 @@ class I3cController:
             if self.bus.chip_driven(self.sda):
                 self.problems.append(f'target still drives SDA at private write takeover, bit {index}')
             self.bus.drive[self.sda, self.name] = bit
-            await ClockCycles(self.dut.clk, self.half - self.hold)
+            await ClockCycles(self.dut.clk, self.half - self.hold + self._extra())
             await self._high()
             await ClockCycles(self.dut.clk, self.half // 2)
             if self.bus.chip_driven(self.sda):
                 slot = 'parity' if not index else f'data bit {index - 1}'
                 self.problems.append(f'target drives SDA during controller {slot} of 0x{value:02x}')
-            await ClockCycles(self.dut.clk, self.half - self.half // 2)
+            await ClockCycles(self.dut.clk, self.half - self.half // 2 + self._extra())
             self._drive(self.scl, 0)
 
     async def _read_byte(self, ack, private=False):
@@ -126,7 +138,7 @@ class I3cController:
             # high (a STOP).
             await ClockCycles(self.dut.clk, self.hold)
             self._drive(self.sda, 1)
-            await ClockCycles(self.dut.clk, self.half - self.hold)
+            await ClockCycles(self.dut.clk, self.half - self.hold + self._extra())
             if private:
                 at_rise = self.bus.level(self.sda)
                 if not self.bus.chip_driven(self.sda):
@@ -137,7 +149,7 @@ class I3cController:
                 self.problems.append('target changed or released SDA during push-pull read data')
             value = (value << 1) | self.bus.level(self.sda)
             self.read_trace.append(self.bus.level(self.sda))
-            await ClockCycles(self.dut.clk, self.half - self.half // 2)
+            await ClockCycles(self.dut.clk, self.half - self.half // 2 + self._extra())
             self._drive(self.scl, 0)
         if private:
             # The test arms the exact response length. Expect the target
@@ -260,6 +272,7 @@ class I3cController:
                         break
                     data_half = self.payload_half if value & 1 else self.write_half or self.payload_half
                     if index == 0 and data_half is not None:
+                        self._phase = int(os.environ.get("I3C_OFFSET", "-1"))
                         self.half = data_half
                         self.hold = max(1, self.half // 4)
                     if index == 0 and value & 1:

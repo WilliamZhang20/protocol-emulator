@@ -1,0 +1,7 @@
+{
+  "offset_burst": {
+    "function": "arm",
+    "transmit": "reply",
+    "receive": "data"
+  }
+}

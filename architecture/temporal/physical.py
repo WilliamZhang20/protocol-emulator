@@ -14,6 +14,15 @@ RTL = ('project host_interface config_store config_latch config_block temporal_s
 
 def profile(template):
     cfg = json.loads(template.read_text())
+    # The standalone flow needs the same Tiny Tapeout wrapper fields that
+    # the submission tooling normally adds to the checked-in source manifest.
+    wrapper = dict(DESIGN_NAME='tt_um_protocol_emulator', VDD_PIN='VPWR', GND_PIN='VGND',
+                   DIE_AREA='0 0 1724.16 710.64', RT_MAX_LAYER='Metal4',
+                   FP_DEF_TEMPLATE='dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def',
+                   GPL_BLOCKAGES_AS_CELLS=False, MESH_REGION_MARGIN=4.0,
+                   MESH_REGION_CELL_LIMIT=0.85)
+    for key,value in wrapper.items():
+        cfg.setdefault(key,value)
     cfg.update(VERILOG_DEFINES=['GRID12','LUT_CASCADE'],
                VERILOG_FILES=[f'dir::{name}.v' for name in RTL],
                MESH_ROWS=3, MESH_COLS=4, MESH_SEED_AREA_SLOTS=False,
@@ -65,13 +74,48 @@ def audit(cfg, mapped):
           len(cfg['MANUAL_GLOBAL_PLACEMENTS']),'SRAM pin cells')
 
 
+def audit_anchors(run):
+    """Verify per-site anchors in the actual GPL DEF and their release."""
+    def components(step):
+        path, = run.glob(f'*-{step}/*.def')
+        pattern = re.compile(
+            r'^\s*- (fabric\.array\.(cell_block|grid\.site)\[(\d+)\][^ ]*) '
+            r'\S+ \+ (FIXED|PLACED) \( (\d+) (\d+) \)')
+        with path.open() as src:
+            for line in src:
+                match = pattern.match(line.replace('\\',''))
+                if match:
+                    yield match.groups()
+
+    fixed = {}
+    groups = set()
+    for name, kind, site, status, x, y in components('openroad-globalplacement'):
+        if status == 'FIXED':
+            groups.add((kind,int(site)))
+            fixed[name] = (x,y)
+    expected = {(kind,i) for kind in ('cell_block','grid.site') for i in range(12)}
+    if groups != expected:
+        raise ValueError(f'wrong anchor groups {groups ^ expected}')
+    for name, _, _, status, x, y in components('project-restoreobstructions'):
+        if name in fixed:
+            if status != 'PLACED' or fixed[name] != (x,y):
+                raise ValueError(f'anchor moved or remained fixed {name}')
+            del fixed[name]
+    if fixed:
+        raise ValueError(f'{len(fixed)} missing anchors after release')
+    print('Verified GPL anchors and release for all 12 PEs and 12 switches')
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--template',type=Path,default=ROOT/'src/config.json')
     parser.add_argument('--mapped',type=Path)
+    parser.add_argument('--run',type=Path,help='LibreLane run directory after anchor release')
     parser.add_argument('output',type=Path)
     args=parser.parse_args()
     config=profile(args.template)
     if args.mapped:
         audit(config,args.mapped)
+    if args.run:
+        audit_anchors(args.run)
     args.output.write_text(json.dumps(config,indent=2)+'\n')

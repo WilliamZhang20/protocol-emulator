@@ -1,0 +1,236 @@
+// I3C SDR target with ENTDAA address capture and private transfers.
+//
+// Private writes pass bytes to the host; private reads send host-armed bytes.
+// Repeated START is supported. Target-initiated IBI / Hot-Join need a generic
+// programmable event-to-TX-start path that this fabric does not currently expose.
+// HDR-DDR is not implemented (it needs 20-bit word framing and a two-byte
+// data path; the chip's network shifter currently transfers byte words).
+//
+// Use the pin_rx target. The peer models simplified, single-target
+// discovery followed by private SDR transfers. After discovery, call arm(n)
+// before queuing n private read bytes. Use arm(0) for writes alone.
+// SDA is open-drain for discovery and push-pull during private read data.
+// The target leaves write parity to the controller. It does not check parity.
+
+clock 50 MHz
+// Discovery and address slots use 5 MHz. Time private data separately.
+const HALF = 5
+const DYNAMIC_ADDRESS = 0x22
+
+pin scl: in
+pin sda: out = if ack.DRIVE { 0 } else { tx.out } while if ack.DRIVE { pull } else { driving || !tx.out }
+
+// Count the eight identity bytes. Keep capture enabled through assignment,
+// then clear it before the next address so private data cannot overwrite it.
+// This single-target experiment uses the compare tap, without capture_match
+// (bit 125 selects a second DMA pair on the current switch grid).
+counter daa_ids { count: tx.done, limit: 8, clear: sda.fall && scl }
+compare addressed on rx { value: 0xFC, mask: 0xFE, dynamic: 1, capture: daa_ids.at_least }
+
+// Latch R/W only on the address match. Payload bytes can also equal the
+// assigned address. They must never change the direction or replace the assigned address.
+flag private_mode = 0
+counter rw_bit { count: scl.rise, streak: ones(sda), limit: 1 }
+counter direction { count: if bus.ADDRESS { addressed.match } else { 0 }, streak: ones(rw_bit.at_least), limit: 1, clear: sda.fall && scl }
+counter payload { count: scl.rise, limit: 10, clear: sda.fall && scl }
+
+// The companion GRID12 profile changes the frame to an offset burst here.
+// The reader's remaining length supplies the ninth bit. Keep n in the API
+// for existing callers. The queued response length determines termination.
+// Disable address recapture before sending private data.
+export fn arm(n: u8 in 0..=254) {
+    // ENTDAA must finish before this call. Consume its sticky TX event.
+    wait tx.done
+    tx.set { lead: 0 }
+    daa_ids.limit = 255
+    set_flags(private_mode)
+}
+
+// START is SDA falling while SCL is high, STOP is SDA rising while SCL is high.
+machine bus {
+    state IDLE { on sda.fall && scl -> STARTED }
+    state STARTED {                         // after a START, before the first bit
+        on scl.fall -> ADDRESS
+        on sda.rise && scl -> IDLE
+    }
+    state ADDRESS {
+        on addressed.match -> SELECTED
+        on addressed.mismatch -> IDLE
+    }
+    state SELECTED {
+        on sda.fall && scl -> STARTED       // a repeated START
+        on sda.rise && scl -> IDLE          // STOP
+    }
+}
+
+// The address and discovery ACKs use open drain. Each private TX
+// operation supplies its own continuation bit from the stream descriptor.
+reg data_gate = !direction.at_least && private_mode
+reg pull = !private_mode || !payload.at_least
+
+machine ack {
+    state RELEASED {
+        on if bus.ADDRESS { addressed.match } else { if bus.SELECTED { rx.word } else { 0 } } -> DRIVE
+    }
+    state DRIVE { on scl.rise -> HOLD }
+    state HOLD { on scl.fall -> RELEASED }
+}
+
+// A received byte starts at the first SCL fall after a START, or as the
+// acknowledge bit ends. The next START abandons a byte in progress (one
+// started by the last acknowledge). The armed sample guard inhibits RX
+// during reads.
+shifter rx {
+    frame: [data(8, msb_first)],
+    // The word gate discards bytes outside SELECTED. Framing and turnaround
+    // are expressed by program events; the shifter has no protocol-specific
+    // word-port controls.
+    start: if ack.HOLD { scl.fall } else { if bus.STARTED { scl.fall } else { 0 } },
+    shift: scl.rise,
+    sample: sda at scl.rise,
+    abort: sda.fall && scl,
+}
+
+// At four fabric clocks per data bit the previous falling edge advances
+// TX in the next low phase. Delay the start request by one clock to
+// avoid advancing the new byte at the end of the preceding T-bit.
+// Discovery is slower and needs one extra falling edge before shifting.
+reg armed on scl.fall = direction.at_least
+reg driving = private_mode && direction.at_least && (!payload.at_least || tx.busy)
+counter delayed { count: scl.rise, clear: scl.fall, limit: 1 }
+reg send_private = delayed.reached && armed && direction.at_least && !tx.busy
+shifter tx {
+    frame: [data(8, msb_first)],
+    idle: 1,
+    start: send_private,
+    lead: 1,
+    shift: scl.fall,
+}
+
+// Bytes written while addressed reach the host; the host arms the bytes to read.
+export stream data: rx -> host { gate { open: if bus.SELECTED { data_gate } else { 0 } } }
+export stream reply: host -> tx
+
+// ─── tests ───────────────────────────────────────────────
+
+test "ENTDAA assigns the private address before writes" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(0)
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x11, 0x22])
+    expect ctl.read(3) == [0, 0, 0]
+    expect data.read(2) == [0x11, 0x22]
+}
+
+test "private reads send the armed bytes to the controller" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(3)
+    reply.write([0xA5, 0x3C, 0x81])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0, 0, 0])
+    expect ctl.read(4) == [0, 0xA5, 0x3C, 0x81]
+}
+
+test "a repeated START begins a private read" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(2)
+    reply.write([0x5A, 0xFF])
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x07])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0, 0])
+    expect ctl.read(5) == [0, 0, 0, 0x5A, 0xFF]
+    expect data.read(1) == [0x07]
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x42])
+    expect ctl.read(2) == [0, 0]
+    expect data.read(1) == [0x42]
+}
+
+test "other addresses are not acknowledged" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(0)
+    ctl.write([0x93, 0])
+    expect ctl.read(1) == [1]
+    ctl.write([0x92, 0x33])
+    expect ctl.read(1) == [1]
+    ctl.write([DYNAMIC_ADDRESS << 1, 0x44])
+    expect ctl.read(2) == [0, 0]
+    expect data.read(1) == [0x44]
+}
+
+test "assignment overrides the original address and the last identity byte" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0xA1])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: 0x31) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0xA1]
+    arm(0)
+    ctl.write([DYNAMIC_ADDRESS << 1, 0])
+    expect ctl.read(1) == [1]
+    ctl.write([0x31 << 1, 0x55])
+    expect ctl.read(2) == [0, 0]
+    expect data.read(1) == [0x55]
+}
+
+test "long read preserves address and address-like data preserves direction" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(10)
+    reply.write([0x00, 0xFF, 0x44, 0x45, 0x80, 0x01, 0x55, 0xAA, 0x33, 0x99])
+    ctl.write([0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect ctl.read(11) == [0, 0x00, 0xFF, 0x44, 0x45, 0x80, 0x01, 0x55, 0xAA, 0x33, 0x99]
+    ctl.write([0x44, 0xFF, 0x45, 0x00])
+    expect ctl.read(4) == [0, 0, 0, 0]
+    expect data.read(3) == [0xFF, 0x45, 0x00]
+}
+
+test "fast private writes preserve consecutive bytes and a repeated START" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(0)
+    ctl.write([0x44, 0x00, 0xFF, 0xAA, 0x55, 0x44, 0x45, 0xFC, 0xFD,
+               0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80,
+               0xFE, 0xFD, 0xFB, 0xF7, 0xEF, 0xDF, 0xBF, 0x7F,
+               0x81, 0x7E, 0x93, 0x69, 0x12, 0x34, 0x56, 0x78])
+    ctl.write([0x44, 0xA5, 0x5A])
+    expect ctl.read(36) == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    expect data.read(34) == [0x00, 0xFF, 0xAA, 0x55, 0x44, 0x45, 0xFC, 0xFD,
+                             0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80,
+                             0xFE, 0xFD, 0xFB, 0xF7, 0xEF, 0xDF, 0xBF, 0x7F,
+                             0x81, 0x7E, 0x93, 0x69, 0x12, 0x34, 0x56, 0x78, 0xA5, 0x5A]
+}
+
+test "fast private read of single zero" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(1)
+    reply.write([0x0])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0])
+    expect ctl.read(2) == [0, 0x0]
+}
+
+test "fast private read of single high" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(1)
+    reply.write([0xff])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0])
+    expect ctl.read(2) == [0, 0xff]
+}
+
+test "fast private read of 32 mixed bytes" {
+    reply.write([0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44])
+    attach i3c_controller(scl: scl, sda: sda, half: HALF, hold: 1, private_sdr: 1, payload_half: 2, assigned_address: DYNAMIC_ADDRESS) as ctl
+    expect ctl.entdaa() == [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0x07, 0x44]
+    arm(32)
+    reply.write([0x0, 0x0, 0xff, 0xff, 0xaa, 0x55, 0x80, 0x1, 0xfe, 0x7f, 0x44, 0x45, 0x81, 0x80, 0x1, 0x0, 0x0, 0x0, 0xff, 0xff, 0xaa, 0x55, 0x80, 0x1, 0xfe, 0x7f, 0x44, 0x45, 0x81, 0x80, 0x1, 0x0])
+    ctl.write([(DYNAMIC_ADDRESS << 1) | 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect ctl.read(33) == [0, 0x0, 0x0, 0xff, 0xff, 0xaa, 0x55, 0x80, 0x1, 0xfe, 0x7f, 0x44, 0x45, 0x81, 0x80, 0x1, 0x0, 0x0, 0x0, 0xff, 0xff, 0xaa, 0x55, 0x80, 0x1, 0xfe, 0x7f, 0x44, 0x45, 0x81, 0x80, 0x1, 0x0]
+}

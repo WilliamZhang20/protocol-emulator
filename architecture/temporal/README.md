@@ -66,8 +66,8 @@ CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
 For a coverage inventory, use a fresh output directory. The report includes
 all input images, including explicit lowering failures. A successful mapping
 still requires pin replay. Run `make temporal-regression` to build and replay both host formats.
-The regression reports the rejected images separately. Packet descriptors
-and coded serial formats remain incomplete. Use `--vectors` only for a
+The regression reports the rejected images separately. Externally delimited bursts support four queued packet descriptors.
+Coded serial formats remain incomplete. Use `--vectors` only for a
 placement inventory of bare images with no host API or DMA reservations.
 
 ## Receive path and placement
@@ -89,3 +89,28 @@ d=$PWD/build/grid12/run
 python -m architecture.temporal.corpus experiments/grid_fabric/reorg/grid15/compiled_sw "$d"
 GRID12=1 CHIP_COMPILED="$d" CHIP_CONTRACT=mesh_3x4_temporal python tools/precommit_sim.py --jobs 8
 ```
+
+## Offset bursts and fractional clocks
+
+Run `make temporal-i3c SPATIAL=/path/to/spatial` to compile the checked-in
+Spatial example and its companion profile. The peer sweeps all twelve starting
+offsets of a 25-cycle, six-bit clock pattern at 50 MHz. The tests observe the
+pins at the sampling edge and again during the high interval. Discovery uses
+the slower clock in the source program.
+
+An externally clocked serial descriptor with bit 5 set holds the first bit
+through the launch edge, registers subsequent output transitions and repeats
+on a ready word. With an internal pace, bit 5 selects the first interval in P2.
+P2 bit 15 independently enables a continuous burst until clear. Byte 294
+selects the external packet boundary in bits 0–3 and enables it in bit 4.
+
+The example starts with ordinary eight-bit discovery frames. Its arm function
+writes a nine-bit burst descriptor and enables the receiver guard on the
+same LUT PE that samples direction. TX appends the stream's more-data bit
+to each byte. The queued byte count determines when TX stops. The n argument
+remains for source compatibility. This example models single-target discovery
+and private SDR transfers. It does not check write parity or implement HDR.
+
+Use `--run <LibreLane run directory>` with the physical profile generator to
+check fixed PE and switch anchors in the global placement DEF and their
+release in the following restore step.
