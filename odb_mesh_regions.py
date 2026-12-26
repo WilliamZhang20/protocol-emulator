@@ -34,10 +34,10 @@ import click
 import odb
 from reader import click_odb
 
-CELL = re.compile(r"(?:^|[./])cells\[(\d+)\]\.")
+CELL = re.compile(r"(?:^|[./])(?:cells|cell_block)\[(\d+)\]\.")
 CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
 STORE = re.compile(r"^store\.byte_\[(\d+)\]\.")           # configuration byte b's storage
-SWITCH = re.compile(r"(?:^|[./])switch_\[(\d+)\]\.")      # switch-grid switch g (mesh.v SWITCH_GRID)
+SWITCH = re.compile(r"(?:^|[./])(?:switch_|grid\.site)\[(\d+)\]\.")      # switch-grid switch g (mesh.v SWITCH_GRID)
 OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
 
 
@@ -319,9 +319,14 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         inset = json.loads(seed_pe_inset)
         # The 15-router image keeps logical IDs stable, so permute slots
         # before computing row areas and pin each router inside its own box.
-        grid15 = any(n+8 <= k < ZONE0 for k in members)
+        grid12 = (rows, cols) == (3, 4)
+        per_tile = grid12 or any(n+8 <= k < ZONE0 for k in members)
+        if grid12 and seed_switches:
+            missing = [p for p in range(n) if not members.get(p) or not members.get(n+p)]
+            if missing:
+                raise click.BadParameter(f"missing GRID12 tile or switch groups {missing}")
         order = list(range(n))
-        if grid15:
+        if per_tile and not grid12:
             if (rows, cols) != (3, 5):
                 raise click.BadParameter("GRID15 requires a 3x5 fabric")
             order = [0, 1, 5, 4, 10, 8, 2, 3, 9, 13, 6, 7, 12, 11, 14]
@@ -338,12 +343,12 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         slot = {}
         columns = inset.get("columns")
         if columns is not None:
-            if not grid15 or len(columns) != cols or seed_area_slots:
-                raise click.BadParameter("explicit columns require GRID15 with uniform rows")
+            if not per_tile or len(columns) != cols or seed_area_slots:
+                raise click.BadParameter("explicit columns require one switch per tile with uniform rows")
             last = cx0
             for left, right in columns:
                 if not last <= left < right <= cx1:
-                    raise click.BadParameter("invalid GRID15 column bounds")
+                    raise click.BadParameter("invalid mesh column bounds")
                 last = right
         y_top = cy1 - inset.get("top", 0)
         available = y_top - py0
@@ -381,7 +386,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             g = k - n
             sa = sum(i.getMaster().getWidth() * i.getMaster().getHeight() for i in members[k]) / dbu / dbu
             side = math.sqrt(sa / seed_switch_util)
-            if grid15:
+            if per_tile:
                 x, y, w, h = slot[order[g]]
                 jx, jy = x + w - side/2, y - h + side/2
                 if g // cols == rows-1 and "bottom_x" in inset:

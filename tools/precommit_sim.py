@@ -73,7 +73,7 @@ def main():
     names = [(d, n) for d in DIRS for n in sorted({p.name.split('.')[0] for p in d.glob(f'*.{c}.plan.json')})]
     assert names, f'no compiled programs for {c}'
     names = [(d, n) for d, n in names if n not in skip]
-    logdir = TEST / 'sim_build/precommit'
+    logdir = TEST / 'sim_build' / ('precommit_grid12' if c == 'mesh_3x4_temporal' else 'precommit')
     logdir.mkdir(parents=True, exist_ok=True)
     print(f'{len(names)} programs of {c} ({", ".join(sorted({d.name for d, _ in names}))}) in parallel ({a.jobs} jobs); skipped: {", ".join(sorted(skip)) or "none"}',
           flush=True)

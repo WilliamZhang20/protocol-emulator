@@ -21,8 +21,7 @@ and F each have a local PC and four persistent words. Bytes 0–9 contain
 a little-endian 80-bit integer, with PC 0 in its least significant 20 bits.
 Bytes 24–30 hold nine six-bit source selectors in order (six local event
 names, clear, data, sample). Bytes 31–32 contain four output indices
-from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 is writable
-during execution. Configuration writes are gated off while running.
+from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Configuration writes are gated off while running.
 
 | Bits | Field |
 |---|---|
@@ -66,8 +65,24 @@ CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
 
 For a coverage inventory, use a fresh output directory. The report includes
 all input images, including explicit lowering failures. A successful mapping
-still requires pin replay. Packet, page, coded serial and compare paths
-are incomplete in this checkpoint.
+still requires pin replay. Run `make temporal-regression` to build and replay both host formats.
+The regression reports the rejected images separately. Packet descriptors
+and coded serial formats remain incomplete. Use `--vectors` only for a
+placement inventory of bare images with no host API or DMA reservations.
+
+## Receive path and placement
+
+The primary receive stream can compare each accepted byte before a one-entry
+gate. Bytes 290–293 hold the value, mask, gate tap and capture tap. The latter
+two bytes use bit 6 to enable the function and bits 0–5 to select a PE output.
+Selectors 50 and 51 carry registered match and mismatch events. An optional
+second page endpoint occupies the upper nibble of byte 855. The two pages
+reserve the last 512 bytes of bank 1.
+
+`python -m architecture.temporal.physical --mapped build/grid12/mapped.v build/grid12/physical.json`
+checks the region names, island zones and SRAM pin placements against a mapped
+netlist from `make temporal-area LIBERTY=...`. This checks membership before
+placement. Actual region occupancy and timing require the physical flow.
 
 ```sh
 d=$PWD/build/grid12/run

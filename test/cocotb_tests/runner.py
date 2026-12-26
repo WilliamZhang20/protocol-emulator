@@ -369,7 +369,7 @@ async def run_test(dut, port, interface, plan, test, delay=0):
             tx2_base, tx2_capacity = region_for('reader2', tx2_base, tx2_capacity)
             rx_base, rx_capacity = region_for('writer', rx_base, rx_capacity)
             rx2_base, rx2_capacity = region_for('writer2', rx2_base, rx2_capacity)
-        if 'page' in ports and (rx_base, rx_capacity) != (1024, 512):
+        if 'page' in ports and (rx2_base, rx2_capacity) != (1536, 512):
             raise Failure('paged receivers require the upper 512 bytes of SRAM')
         if writer2:
             await port.open_writer2(rx2_base, rx2_capacity)
@@ -382,12 +382,16 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         # race the host link.
         staged = None
         first = test['steps'][0] if test['steps'] else None
-        if first and first['op'] in ('write', 'write_packet') and 'stream' in first['target'] and \
-                interface['streams'].get(first['target']['stream'], {}).get('port') == 'reader':
-            if len(first['bytes']) > tx_capacity:
+        staged_port = None
+        if first and first['op'] in ('write', 'write_packet') and 'stream' in first['target']:
+            staged_port = interface['streams'].get(first['target']['stream'], {}).get('port')
+        if staged_port == 'reader' or (staged_port == 'reader2' and
+                                        interface.get('contract') == 'mesh_3x4_temporal'):
+            base, capacity = (tx_base, tx_capacity) if staged_port == 'reader' else (tx2_base, tx2_capacity)
+            if len(first['bytes']) > capacity:
                 raise Failure('the first reader region is too small')
             for i, b in enumerate(first['bytes']):
-                await port.mem(tx_base + i, b)
+                await port.mem(base + i, b)
             staged = first
         await port.run()
         attached = {}
@@ -404,7 +408,10 @@ async def run_test(dut, port, interface, plan, test, delay=0):
         # bit and misframed what followed. Peers cannot attach before `run`:
         # the pads settle to the program's idle levels then.
         if staged:
-            await port.send(tx_base, len(staged['bytes']))
+            if staged_port == 'reader2':
+                await port.send2(tx2_base, len(staged['bytes']))
+            else:
+                await port.send(tx_base, len(staged['bytes']))
         invariants = Invariants(dut, bus, plan['invariants'])
         tasks.append(cocotb.start_soon(invariants.run()))
         timeout = test.get('step_timeout_cycles') or STEP_TIMEOUT_CYCLES
@@ -438,6 +445,9 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                     check_rules(line)
                     continue
                 if s.get('port') == 'reader2':
+                    if step is staged:
+                        check_rules(line)
+                        continue
                     if not await until(dut, clock_ns, port.reader2_finished, timeout):
                         raise Failure(f'line {line}: stream {name}: the previous write never left')
                     if len(step['bytes']) > tx2_capacity:

@@ -22,7 +22,7 @@ module temporal_pe #(parameter integer ROLE=2)(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(constants));
   reg [15:0] live;
   always @(posedge clk)
-    if (!rst_n) live <= 0;
+    if (!rst_n) live <= constants[15:0];
     else if (param_we) live <= param_data;
   reg [1:0] pc;
   assign pc_out = {2'b0,pc};
@@ -51,7 +51,9 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire advance=beat && !lead;
   wire capture=op==XFER ? sample : advance;
   wire [15:0] sampled=capture ? {receive[14:0],din} : receive;
-  wire last=frame && active && advance && bits_left==1;
+  // Descriptor bit 7 terminates a frame on its last sample (opposite clock phase).
+  wire terminal=format[7] ? (sample && !lead) : advance;
+  wire last=frame && active && terminal && bits_left==1;
   wire room=!rx_valid || rx_ready;
   // SHIFT is receive-only. XFER takes one prefetched word on launch.
   // Never stretch a bit already on the wire for downstream backpressure.

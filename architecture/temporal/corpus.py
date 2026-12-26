@@ -3,16 +3,29 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-from .lower import NATIVE, emit
+from .lower import NATIVE, emit, lower
 
 
-def build(root, out):
+def map_vector(path):
+    """Check physical fit only. Bare vectors have no host API or reservations."""
+    words=path.read_text().split()
+    if len(words)!=277:
+        raise ValueError('invalid native image size')
+    value=sum(int(w,16) << (32*i) for i,w in enumerate(words))
+    lower(value,dict(contract=NATIVE,logic_format='lut30-paired-v2',fabric={}))
+
+
+def build(root, out, vectors=False):
     out.mkdir(parents=True,exist_ok=False)
     report={}
-    for path in sorted(root.glob('*.'+NATIVE+'.hex')):
+    pattern='*.hex' if vectors else '*.'+NATIVE+'.hex'
+    for path in sorted(root.glob(pattern)):
         name=path.name.split('.')[0]
         try:
-            emit(path,out)
+            if vectors:
+                map_vector(path)
+            else:
+                emit(path,out)
             report[name]='mapped'
         except ValueError as exc:
             report[name]=str(exc)
@@ -26,5 +39,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('root',type=Path)
     p.add_argument('out',type=Path)
+    p.add_argument('--vectors',action='store_true',help='placement only for bare native vectors')
     args=p.parse_args()
-    build(args.root,args.out)
+    build(args.root,args.out,args.vectors)

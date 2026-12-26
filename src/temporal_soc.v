@@ -73,7 +73,8 @@ module temporal_soc (
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
   wire [15:0] io_all;
-  wire [41:0] events={8'b0,io_all[15:12],write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
+  reg match, mismatch;
+  wire [41:0] events={6'b0,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
                       space,last,available,host_ev,io_events};
   temporal_array array(.clk(clk),.rst_n(enabled),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
@@ -103,33 +104,102 @@ module temporal_soc (
   assign io_events=io_all[11:0];
   assign seen[71:60]=io_seen[11:0];
 
-  temporal_memory memory(.clk(clk),.rst_n(rst_n),.host_req(host_req),.host_we(host_we),
+  wire page_valid, page_ready;
+  wire [8:0] page_offset;
+  wire [7:0] page_data;
+  wire page_mode;
+  wire linear_active,linear_done;
+  wire [10:0] linear_count;
+  // Compare the accepted RX byte before filtering. The one-entry gate
+  // absorbs DMA stalls and a closed gate consumes the word without a write.
+  wire [31:0] filter_cfg;
+  config_block #(.BASE(290),.BYTES(4),.MASK(32'h7f7fffff)) filter_config(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(filter_cfg));
+  wire [63:0] tap_pool={16'd0,taps};
+  wire gated=filter_cfg[22];
+  wire gate_open=tap_pool[filter_cfg[21:16]];
+  wire learn=filter_cfg[30] && tap_pool[filter_cfg[29:24]];
+  reg pending, learned, capture;
+  reg [7:0] buffered, captured, reference;
+  wire [1:0] accept={space[1],gated ? !pending : space[0]};
+  wire transfer=offer[0] && accept[0];
+  wire [7:0] expected=learned ? reference : filter_cfg[7:0];
+  wire equal=((incoming[7:0]^expected) & filter_cfg[15:8])==0;
+  always @(posedge clk) begin
+    match<=run && transfer && equal;
+    mismatch<=run && transfer && !equal;
+    capture<=run && transfer && learn;
+    if (!run) begin
+      pending<=0;
+      learned<=0;
+    end else begin
+      if (space[0]) pending<=0;
+      if (transfer && gated && gate_open) begin
+        buffered<=incoming[7:0];
+        pending<=1;
+      end
+      if (transfer && learn) captured<=incoming[7:0];
+      if (capture) begin
+        learned<=1;
+        reference<=captured;
+      end
+    end
+  end
+  temporal_memory memory(.page_valid(page_valid),.page_ready(page_ready),
+    .page_offset(page_offset),.page_data(page_data),.clk(clk),.rst_n(rst_n),.host_req(host_req),.host_we(host_we),
     .host_addr(host_addr),.host_wdata(host_wdata),.host_ready(host_ready),
     .host_rvalid(host_rvalid),.host_rdata(host_rdata),
-    .rd_start({rd2_start,rd_start}),.wr_start({wr2_start,wr_start}),
+    .rd_start({rd2_start,rd_start}),.wr_start({wr2_start && !page_mode,wr_start}),
     .rd_base({rd2_base,rd_base}),.rd_length({rd2_length,rd_length}),
     .wr_base({wr2_base,wr_base}),.wr_length({wr2_length,wr_length}),
     .rd_active({rd2_active,rd_active}),.rd_done({rd2_done,rd_done}),.rd_error(read_error),
-    .wr_active({wr2_active,wr_active}),.wr_done({wr2_done,wr_done}),.wr_error(write_error),
+    .wr_active({linear_active,wr_active}),.wr_done({linear_done,wr_done}),.wr_error(write_error),
     .rd_valid(available),.rd_ready(take),.rd_data(outgoing),.rd_last(last),
-    .wr_valid(offer),.wr_ready(space),.wr_data(incoming),.wr_count({wr2_count,wr_count}));
+    .wr_valid({offer[1],gated ? pending : offer[0]}),.wr_ready(space),
+    .wr_data({incoming[15:8],gated ? buffered : incoming[7:0]}),.wr_count({linear_count,wr_count}));
   assign rd_locked=rd_active;
   // Each island binds one reader and one writer to local serial-capable sites.
   // A zero endpoint disables the stream. Other values are one-based site IDs.
   wire [31:0] bindings;
   config_block #(.BASE(852),.BYTES(4)) endpoints(.strobe(cfg_strobe && !run),
     .addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(bindings));
+  // The high nibble of RX1 selects a second independently backpressured page.
+  wire [3:0] page0=bindings[27:24], page1=bindings[31:28];
+  assign page_mode=|page1;
+  reg armed;
+  always @(posedge clk)
+    if (!enabled || !page_mode) armed<=0;
+    else if (wr2_start) armed<=wr2_base==1536 && wr2_length==512;
+  wire [1:0] page_grant;
   wire [11:0] sending, receiving;
   wire [11:0] tx_match, rx_match;
   wire [7:0] rx_bytes [0:11];
+  wire [7:0] page_bytes [0:15];
+  for (genvar n=0;n<16;n=n+1) begin: page_source
+    if (n>0 && n<=12 && ((n-1)%4)>=2) assign page_bytes[n]=rx_bytes[n-1];
+    else assign page_bytes[n]=0;
+  end
+  wire [15:0] page_requests={3'b0,rx_valid & 12'hccc,1'b0};
+  page_rx pages(.clk(clk),.run(armed && enabled),
+    .request({page_requests[page1],page_requests[page0]}),
+    .bytes({page_bytes[page1],page_bytes[page0]}),.grant(page_grant),.counts(page_counts),
+    .valid(page_valid),.ready(page_ready),.data(page_data),.offset(page_offset));
+  assign wr2_done=page_mode ? armed && page_counts[8] && page_counts[17] : linear_done;
+  assign wr2_active=page_mode ? armed && !wr2_done : linear_active;
+  assign wr2_count=page_mode ? {2'b0,page_counts[8:0]}+{2'b0,page_counts[17:9]} : linear_count;
   localparam [95:0] ROLES="LTSLSFFTTLLS";
   for (genvar p=0;p<12;p=p+1) begin: port
     localparam integer SIDE=(p%4)/2;
     localparam [7:0] ROLE=ROLES[8*(11-p)+:8];
     if (ROLE=="F" || ROLE=="S") begin: serial
       wire [7:0] tx_cfg=bindings[16*SIDE+:8], rx_cfg=bindings[16*SIDE+8+:8];
+      // Byte format belongs to the site, including host-fed streams.
+      wire [7:0] fmt;
+      config_block #(.BASE(64*p+33)) framing(.strobe(cfg_strobe && !run),
+        .addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(fmt));
       wire from_dma=tx_cfg[3:0]==p+1;
-      wire to_dma=rx_cfg[3:0]==p+1;
+      wire paged=SIDE==1 && page_mode && (page0==p+1 || page1==p+1);
+      wire to_dma=rx_cfg[3:0]==p+1 && !paged;
       reg full;
       reg [7:0] mailbox;
       wire put=param_we && param_cell==p && param_addr==7;
@@ -138,22 +208,32 @@ module temporal_soc (
         else if (put) begin full<=1; mailbox<=param_data[7:0]; end
         else if (!from_dma && tx_ready[p]) full<=0;
       wire [7:0] byte_in=from_dma ? outgoing[8*SIDE+:8] : mailbox;
-      wire [7:0] byte_out=rx_cfg[6] ? rx_data[16*p+1+:8] : rx_data[16*p+:8];
+      wire [7:0] byte_out=fmt[3] ? rx_data[16*p+2+:8] :
+                          fmt[2] ? rx_data[16*p+1+:8] : rx_data[16*p+:8];
       wire [7:0] reverse_in, reverse_out;
       for (genvar k=0;k<8;k=k+1) begin: reverse
         assign reverse_in[k]=byte_in[7-k];
         assign reverse_out[k]=byte_out[7-k];
       end
-      wire [7:0] payload=tx_cfg[4] ? reverse_in : byte_in;
-      assign tx_data[16*p+:16]=tx_cfg[5] ? {1'b0,payload,7'h7f} :
-                                  {payload,from_dma && !last[SIDE],7'b0};
+      wire [7:0] payload=fmt[0] ? reverse_in : byte_in;
+      wire parity=(^payload) ^ fmt[5];
+      // A fixed high trailer releases the line during a peer-owned slot.
+      // A two-bit prefix supports request-to-send followed by a start bit.
+      assign tx_data[16*p+:16]=fmt[1] && fmt[3] ? {2'b00,payload,parity,5'h1f} :
+                                  fmt[1] ? {1'b0,payload,fmt[4] ? parity : 1'b1,6'h3f} :
+                                  {payload,fmt[4] || (from_dma && !last[SIDE]),7'b0};
       assign tx_valid[p]=from_dma ? available[SIDE] : full;
       assign tx_match[p]=from_dma && tx_ready[p];
-      assign rx_bytes[p]=rx_cfg[4] ? reverse_out : byte_out;
-      assign rx_ready[p]=to_dma ? space[SIDE] : from_dma || rx_cfg[5] || rx_pop[p];
+      reg [2:0] alignment;
+      always @(posedge clk)
+        if (!enabled) alignment<=0;
+        else if (param_we && param_cell==p && param_addr==0)
+          alignment<= -param_data[2:0];
+      assign rx_bytes[p]=fmt[0] ? (reverse_out >> (fmt[7] ? alignment : 3'd0)) : byte_out;
+      assign rx_ready[p]=paged ? page_grant[page1==p+1] : to_dma ? accept[SIDE] : fmt[6] || rx_pop[p];
       assign rx_match[p]=to_dma && rx_valid[p];
       assign sending[p]=full;
-      assign receiving[p]=!to_dma && rx_valid[p];
+      assign receiving[p]=!paged && !to_dma && !fmt[6] && rx_valid[p];
     end else begin: unused
       assign {tx_data[16*p+:16],tx_valid[p],rx_ready[p],tx_match[p],rx_match[p],
               rx_bytes[p],sending[p],receiving[p]}=30'b0;
@@ -178,7 +258,6 @@ module temporal_soc (
   assign rx_over={3'd0,fault};
   assign host_valid=rx_full;
   assign host_byte=rx_hold;
-  assign page_counts=0;
   assign pk_count=0;
   assign pk_end=0;
   assign pk_err=0;

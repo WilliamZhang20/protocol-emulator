@@ -36,7 +36,7 @@ def check():
     with tempfile.TemporaryDirectory() as name:
         wd = Path(name)
         (wd/'image').write_text(''.join(f'{v:02x}\n' for v in image))
-        subprocess.run([TOOLS/'iverilog','-g2012','-DGRID15','-DLUT_CASCADE','-s','array_tb',
+        subprocess.run([TOOLS/'iverilog','-g2012','-DGRID12','-DLUT_CASCADE','-s','array_tb',
                         '-o',wd/'sim',Path(__file__).with_name('array_tb.sv'),
                         *(ROOT/'src'/f'{s}.v' for s in SOURCES)],check=True)
         data = subprocess.check_output([TOOLS/'vvp',wd/'sim',f'+image={wd}/image'],text=True)
