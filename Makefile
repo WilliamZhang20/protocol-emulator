@@ -299,6 +299,7 @@ temporal-check:
 	$(PEAK_PYTHON) architecture/temporal/check_model.py
 	$(PYTHON) -m architecture.temporal.check_array
 	$(PYTHON) -m architecture.temporal.check_packing
+	$(PYTHON) -m architecture.temporal.check_phases
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)
 

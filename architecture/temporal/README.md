@@ -331,3 +331,44 @@ design measures 445,786 µm² excluding SRAM. That adds 5,707 µm² over
 440,079 and remains 4,355 µm² below compact GRID15 and 19,986 µm² below
 the original chip. This is a synthesis comparison. Physical timing and
 post-route area have not been remeasured.
+
+## Conditional transfer scheduling
+
+[phases.py](phases.py) owns the one-shot lifetime checks and the optional
+cross-role schedule. Native decoding supplies the actor graph, host effects,
+DMA endpoints and output uses. Placement tries the fused graph first. Only
+a physical placement or routing conflict selects the original graph again.
+The program, tap aliases and host flag mapping are selected together.
+
+For a function-owned duplex transfer of *n* bytes, an existing counter
+saturates after *n* − 1 word completions. Its level is already high at the
+last word edge, including a one-byte transfer. The compiler checks the limit,
+launch, receive length, finish event and both waits in every caller. It
+requires exclusive primary endpoints, an unmodified serial descriptor, no
+abort and an unobserved final delay output apart from the host. The second
+delay must fit in eight bits since the high byte of P2 controls line coding.
+
+| PC | Operation | Transition | Tag |
+|---|---|---|---|
+| 0 | XFER with P0 | Loop until the counter level is high, then go to 1 | 0 |
+| 1 | Wait for finish, DELAY P1 | Go to 2 | 1 |
+| 2 | DELAY P2 | Return to 0 | 2 |
+
+The transfer and delays use the same F work register. F byte 30 bit 6 limits
+the routed active signal to PC 0. Bit 7 selects completion tags for sticky
+host flags independently of the four routed outputs. Both default to zero.
+Reusing the duplicate word/done tap for hold completion leaves the serial
+pin and clock consumers connected throughout. The final gap needs no route.
+
+On the standard suite 17 ordinary and one split-pad image use this branch.
+Together they use 272 programmable PE instances across 84 images, down from
+290. The other 66 images are byte-identical. Bare vectors lack host effects
+and retain the conservative placement. The two F controls bring flattened
+typical standard-cell area to 445,822 µm². Freeing a site in a mapped program
+does not remove a site from the manufactured grid.
+
+Run `python -m architecture.temporal.check_phases` for eligibility, encoding
+and fallback checks. `make temporal-prove` checks the emitted F transitions
+against the compiled words. The register proof assumes the supplied last-word
+event and the codec exclusion above. The host schedule and wire behavior are
+checked separately by the compiler tests and the two pin replays.

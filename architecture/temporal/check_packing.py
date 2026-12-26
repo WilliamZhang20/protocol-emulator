@@ -5,7 +5,7 @@ import unittest
 from .compiler import Actor, compile_array
 from .fabric import Congestion, TILES
 from .isa import Step
-from .packing import delay_pairs
+from .phases import delay_pairs
 
 
 class DelayPairTests(unittest.TestCase):

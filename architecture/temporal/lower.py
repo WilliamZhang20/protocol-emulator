@@ -9,11 +9,12 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from architecture import fabric as old
+from . import phases
 from .buffers import allocate
-from .compiler import Actor, compile_array
+from .compiler import Actor
 from .fabric import TILES, forward
 from .isa import Step
-from .packing import delay_pairs, guard_receiver, pack_samples
+from .packing import guard_receiver, pack_samples
 
 CONTRACT = 'mesh_3x4_temporal'
 REVISION = 2  # CLOCK correction requires T.
@@ -125,7 +126,7 @@ def lower(v, interface, profile=None):
         if (field>>3)&3==3 and not field & 256:
             return field & 3
         return None
-    pairs=dict(delay_pairs(timers,sources,uses,interface.get('functions',{}),writes,event_number))
+    pairs=dict(phases.delay_pairs(timers,sources,uses,interface.get('functions',{}),writes,event_number))
     intervals={first:timers[second][0] for first,second in pairs.items()}
     for first,second in pairs.items():
         aliases[str(second),0]=(str(first),1)
@@ -350,10 +351,7 @@ def lower(v, interface, profile=None):
             continue
         start,stop,aux=sources[c]
         if c in intervals:
-            steps=(Step('hold','DELAY','start',yes='gap'),
-                   Step('gap','DELAY',param=1,emit=1,yes='hold'))
-            actors.append(Actor(str(c),'T',steps,(first,intervals[c]),(('start',start),),
-                                exports=('pulse0','pulse1')))
+            actors.append(phases.delay_actor(str(c), start, first, intervals[c]))
         elif mode in (0,3):
             steps=(Step('clock','CLOCK','start'),) if first==period else (
                 Step('first','CLOCK','start',yes='repeat'), Step('repeat','CLOCK',param=1))
@@ -373,7 +371,8 @@ def lower(v, interface, profile=None):
                                for key,port in [('receive','writer'),('transmit','reader')]):
             raise ValueError('offset burst requires paired primary streams')
         guard_receiver(actors,str(endpoints[1]))
-    raw,placement=compile_array(actors)
+    candidates = phases.schedules(actors, endpoints, interface, pairs, event_number, uses)
+    raw, placement, schedule = phases.place(candidates)
     image=bytearray(BYTES)
     image[:len(raw)]=raw
     image[310]=bits(1105*8,5) | (check_header<<5)
@@ -382,7 +381,7 @@ def lower(v, interface, profile=None):
         image[290:292]=bytes((bits(7752,8),bits(7768,8)))
     image[295:304]=checksum.to_bytes(9,"little")
     def tap(ref):
-        name,index=resolve(ref)
+        name,index=schedule.route(resolve(ref))
         return 4*placement[name]+index
     image[294]=(128 | tap(delimiter)) if isinstance(delimiter,tuple) else delimiter
     if bits(3408,16)==0x42f:
@@ -447,7 +446,8 @@ def lower(v, interface, profile=None):
                 inst['cell']=placement[str(inst['cell'])]
             if 'flag' in inst and inst['flag']<60:
                 c,k=divmod(inst['flag'],4)
-                inst['flag']=tap((str(c),k))
+                name,index=schedule.flag(resolve((str(c),k)))
+                inst['flag']=4*placement[name]+index
     if burst_cfg:
         steps=result['functions'][burst_cfg['function']]['steps']
         updates=[step for step in steps if step.get('reg')=='descriptor'

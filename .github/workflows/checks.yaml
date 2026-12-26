@@ -21,6 +21,7 @@ jobs:
           make temporal-rtl-proof temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
           python3 -m architecture.temporal.check_array
           python3 -m architecture.temporal.check_packing
+          python3 -m architecture.temporal.check_phases
           for suite in compiled_sw compiled_nibble_sw; do
             python3 -m architecture.temporal.corpus --require-all \
               "experiments/grid_fabric/reorg/grid15/$suite" "$RUNNER_TEMP/$suite"

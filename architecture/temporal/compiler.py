@@ -24,6 +24,8 @@ class Actor:
     lut: int = 0
     island: Optional[int] = None
     site: Optional[int] = None
+    entry_busy: bool = False
+    observe_tags: bool = False
 
     def bindings(self):
         lines = [src for _, src in self.events]
@@ -39,6 +41,8 @@ class Actor:
         return kind != 'F' or not needs_sync
 
     def encode(self):
+        if (self.entry_busy or self.observe_tags) and self.role != 'F':
+            raise ValueError('phase output controls require F')
         image = bytearray(64)
         if self.role == 'L':
             if self.program or self.constants or self.exports or self.clear or self.data or self.sample:
@@ -123,6 +127,9 @@ def compile_array(actors):
             result[base:base+64] = cells[name]
             width = 8 if TILES[p]=='L' else 9
             sel = sum(selectors.get((p,k),0) << (6*k) for k in range(width))
+            if TILES[p] == 'F':
+                actor = by_name[name]
+                sel |= actor.entry_busy << 54 | actor.observe_tags << 55
             result[base+24:base+24+(width*6+7)//8] = sel.to_bytes((width*6+7)//8,'little')
         return bytes(result), dict(assigned)
 

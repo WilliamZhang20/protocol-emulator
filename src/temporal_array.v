@@ -12,7 +12,10 @@ module temporal_tile #(parameter integer ROLE=2)(
   output wire fault
 );
   wire [71:0] bindings;
-  config_block #(.BASE(24),.BYTES(9),.MASK(72'hffff_3fffffffffffff)) selectors(
+  // F can scope busy to the entry row and observe completion tags
+  // independently of the four routed outputs. Both modes default off.
+  localparam [71:0] MASK=ROLE==2 ? {72{1'b1}} : 72'hffff_3fffffffffffff;
+  config_block #(.BASE(24),.BYTES(9),.MASK(MASK)) selectors(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(bindings));
   wire [8:0] s;
   // Use the same bank decode as the logic tiles for all nine input taps.
@@ -28,14 +31,16 @@ module temporal_tile #(parameter integer ROLE=2)(
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
     .serial(serial),.pulse(pulse),.level(level),.active(active),.near_limit(near_limit),.pc_out(pc));
   // Only registered state may feed back into the event network.
+  wire busy=active && (ROLE!=2 || !bindings[54] || pc[1:0]==0);
+  wire [3:0] observed=ROLE==2 && bindings[55] ? pulse : locals;
   wire [15:0] results={pulse[0] && !level,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
-                       near_limit,active,level,pulse,1'b0};
+                       near_limit,busy,level,pulse,1'b0};
   for (genvar k=0;k<4;k=k+1) begin: output_tap
     fabric_tap tap(.a(results[bindings[56+4*k+:4]]),.x(locals[k]));
   end
   always @(posedge clk)
     if (!rst_n || !run || seen_clear) seen<=0;
-    else seen<=seen | locals;
+    else seen<=seen | observed;
 endmodule
 
 module temporal_array(

@@ -5,6 +5,9 @@ import tempfile
 
 import z3 as z
 
+from .isa import assemble
+from .phases import transfer_program
+
 
 def transition(yosys, role, fields):
     # Treat configuration latch outputs as free inputs. This includes every
@@ -44,6 +47,32 @@ def prove(solver, condition, result, name):
     solver.pop()
 
 
+def prove_handoff(solver, s, enabled):
+    """Check the compiler's actual row encoding against the F register updates."""
+    code = assemble('F', ['start', 'advance', 'last', 'finish'], transfer_program())
+    # Same codec exclusion as the scheduler: P2 is a delay of at most 255.
+    running = z.And(enabled, s['instructions.q'] == int.from_bytes(code, 'little'),
+                    z.Extract(47, 40, s['constants']) == 0)
+    terminal = z.Extract(2, 2, s['events']) == 1
+    finish = z.Extract(3, 3, s['events']) == 1
+    final = z.And(running, s['pc'] == 0, s['last'])
+    prove(solver, z.And(final, terminal),
+          z.And(s['next_pc'] == 1, z.Not(s['next_active']), s['next_pulse'] == 1,
+                z.Not(s['tx_ready'])), 'last word cannot consume another byte')
+    prove(solver, z.And(final, z.Not(terminal)), s['next_pc'] == 0, 'word loop')
+    waiting = z.And(running, s['pc'] == 1, z.Not(s['active']))
+    prove(solver, waiting, z.And(s['next_pc'] == 1, s['next_active'] == finish,
+                                 s['next_pulse'] == 0), 'wait for host release')
+    for pc, dest in ((1, 2), (2, 0)):
+        tick = z.And(running, s['pc'] == pc, s['active'], z.Not(s['entering']))
+        prove(solver, z.And(tick, s['work'] == 1),
+              z.And(s['next_pc'] == dest, s['next_pulse'] == 1 << pc,
+                    z.Not(s['next_active'])), f'phase {pc} handoff')
+        prove(solver, z.And(tick, z.UGT(s['work'], 1)),
+              z.And(s['next_work'] == s['work'] - 1, s['next_pc'] == pc,
+                    s['next_pulse'] == 0), f'phase {pc} countdown')
+
+
 def check_role(yosys, role):
     fields = {'instructions.q': 80, 'pc': 2, 'ins': 20, 'op': 3, 'constants': 48,
               'work': 16, 'next_work': 16}
@@ -53,6 +82,9 @@ def check_role(yosys, role):
     if role != 0:
         flags += ' beat issue room tx_valid last line next_line din next_late_end'
         fields.update(ones=3, next_ones=3, dest=2, launch_data=16)
+    if role == 2:
+        flags += ' next_active tx_ready'
+        fields.update(events=6, next_pc=2, next_pulse=4)
     fields.update(dict.fromkeys(flags.split(), 1))
     solver, s = transition(yosys, role, fields)
 
@@ -68,6 +100,8 @@ def check_role(yosys, role):
         prove(solver, s['pc'] == pc, s['ins'] == word, f'role {role} row {pc}')
 
     enabled = z.And(s['rst_n'], s['run'], z.Not(s['clear']))
+    if role == 2:
+        prove_handoff(solver, s, enabled)
     cfg, work = s['constants'], s['work']
     if role != 1:
         phase = z.ZeroExt(1, z.Extract(47, 32, cfg))
