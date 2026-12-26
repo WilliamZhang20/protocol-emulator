@@ -40,6 +40,7 @@ project:
     - "config_bank.v"
     - "stream_reader.v"
     - "stream_writer.v"
+    - "page_rx.v"
     - "stream_memory.v"
     - "stream_bank.v"
     - "sram_wrapper.v"

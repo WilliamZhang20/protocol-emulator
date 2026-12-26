@@ -8,7 +8,7 @@ from unittest.mock import patch
 import cocotb
 from cocotb.triggers import ClockCycles
 
-from cocotb_tests import test_chip as chip, test_mesh_compiled as mesh
+from cocotb_tests import test_chip as chip, runner as mesh
 from peers.ethernet import EthernetStation
 from peers.uart import UartDevice
 

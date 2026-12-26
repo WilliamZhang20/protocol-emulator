@@ -28,7 +28,7 @@ combine generated datapaths with Verilog control templates.
 | `io_pe.v`, `timer_pe.v`, `shifter_pe.v`, `crc_pe.v`, `crc_aux.v`, `logic_pe.v` | the PEs |
 | `config_bank.v` | a PE configuration register |
 | `word_network.v` | 16-bit stream switch and word stages |
-| `stream_reader.v`, `stream_writer.v` | SRAM stream engines |
+| `stream_reader.v`, `stream_writer.v`, `page_rx.v` | SRAM stream engines |
 | `stream_memory.v`, `stream_bank.v` | two SRAM banks, round-robin per bank |
 | `sram_wrapper.v`, `sram_pin_*.v` | the SRAM macro with its pin flops, delay chains and buffers |
 

@@ -74,7 +74,8 @@ module mesh_soc (
   input  wire          rd2_start, wr2_start,
   input  wire [10:0]  rd2_base, rd2_length, wr2_base, wr2_length,
   output wire          rd2_active, rd2_done, wr2_active, wr2_done,
-  output wire [10:0]   wr2_count,
+  output wire [17:0]  page_counts,
+  output wire [10:0]  wr2_count,
 
   // packet descriptors
   output wire [2:0]    pk_count,
@@ -98,7 +99,12 @@ module mesh_soc (
   wire [8:0] m_rd2_data;
   wire [7:0] m_wr2_data;
   wire m_rd2_valid, m_rd2_ready, m_wr2_valid, m_wr2_ready;
-  mesh fabric(
+
+  wire page_mode;
+  wire [8:0] page_offset;
+  reg page_armed;
+  mesh fabric(.page_mode(page_mode), .page_armed(page_armed),
+              .page_counts(page_counts), .page_offset(page_offset),
     .clk(clk), .rst_n(rst_n && !mesh_hold), .run_req(run_req), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
@@ -217,6 +223,24 @@ module mesh_soc (
   wire [7:0] rd2_byte, wr2_byte;
   wire [1:0] rd2_queued, rd2_outstanding;
   wire rd2_take = m_rd2_valid && m_rd2_ready;
+  // Both page writers share the existing secondary memory client.
+  // Arming requires an exact reservation of the upper 512 bytes.
+  wire linear_req, linear_ready, linear_active, linear_done;
+  wire [10:0] linear_addr;
+  wire [7:0] linear_byte;
+  wire pages_full = page_counts[8] && page_counts[17];
+  always @(posedge clk) begin
+    if (!rst_n || mesh_hold || !page_mode) page_armed <= 0;
+    else if (wr2_start && !page_armed)
+      page_armed <= wr2_base == 11'd1536 && wr2_length == 11'd512;
+  end
+  assign m_wr2_ready = page_mode ? page_armed && m_ready[4] : linear_ready;
+  assign wr2_req = page_mode ? page_armed && !mesh_hold && m_wr2_valid : linear_req;
+  assign wr2_addr = page_mode ? {2'b11,page_offset} : linear_addr;
+  assign wr2_byte = page_mode ? m_wr2_data : linear_byte;
+  assign wr2_active = page_mode ? page_armed && !pages_full : linear_active;
+  assign wr2_done = page_mode ? page_armed && pages_full : linear_done;
+
   reg [10:0] written2;
   always @(posedge clk) begin
     if (!rst_n || (wr2_start && !wr2_active)) written2 <= 0;
@@ -227,7 +251,7 @@ module mesh_soc (
   // byte iff the region continues. Only valid beats carry an end tag.
   wire rd2_last = m_rd2_valid && rd2_queued == 1 && rd2_outstanding == 0 && !rd2_req;
   assign m_rd2_data = {rd2_last, rd2_byte};
-  assign wr2_count = written2;
+  assign wr2_count = page_mode ? {2'b0,page_counts[8:0]} + {2'b0,page_counts[17:9]} : written2;
 
   stream_reader #(.DEPTH(2)) reader2(
     .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(rd2_start), .base(rd2_base), .length(rd2_length),
@@ -235,10 +259,10 @@ module mesh_soc (
     .valid(m_rd2_valid), .consume(rd2_take), .data(rd2_byte),
     .active(rd2_active), .done(rd2_done), .error(), .queued(rd2_queued), .outstanding(rd2_outstanding));
   stream_writer #(.DEPTH(2)) writer2(
-    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(wr2_start), .base(wr2_base), .length(wr2_length),
-    .valid(m_wr2_valid), .accept_ready(m_wr2_ready), .data(m_wr2_data),
-    .req(wr2_req), .ready(m_ready[4]), .addr(wr2_addr), .wdata(wr2_byte),
-    .active(wr2_active), .done(wr2_done), .error(), .queued());
+    .clk(clk), .rst_n(rst_n), .enable(1'b1), .start(wr2_start && !page_mode), .base(wr2_base), .length(wr2_length),
+    .valid(m_wr2_valid && !page_mode), .accept_ready(linear_ready), .data(m_wr2_data),
+    .req(linear_req), .ready(m_ready[4] && !page_mode), .addr(linear_addr), .wdata(linear_byte),
+    .active(linear_active), .done(linear_done), .error(), .queued());
 
   stream_memory #(.CLIENTS(5)) memory(
     .clk(clk), .rst_n(rst_n), .enable(!mem_off), .cfg_we(mem_off),
@@ -267,7 +291,7 @@ module mesh_soc (
   wire grant = wr_req && m_ready[2];
   reg        pk_bad;
   // The registered host head is slot zero of the four-entry FIFO.
-  reg [11:0] pk_q [0:2];
+  reg [35:0] pk_q;
   reg [2:0]  pk_n;
   reg [11:0] pk_head;          // the oldest entry, 0 while the queue is empty
   wire accept = m_wr_valid && m_wr_ready;
@@ -293,11 +317,12 @@ module mesh_soc (
         pk_bad   <= m_wr_data[8] ? 1'b0 : pk_bad || m_wr_data[9];
       end
       if (pk_in && pk_kept == 0) pk_head <= pk_new;
-      else if (pk_out) pk_head <= pk_n == 1 ? 12'd0 : pk_q[0];
-      for (integer j = 0; j < 3; j = j + 1) begin
-        if (pk_in && pk_kept == 3'(j+1)) pk_q[j] <= pk_new;
-        else if (pk_out && j < 2) pk_q[j] <= pk_q[j+1];
-      end
+      else if (pk_out) pk_head <= pk_n == 1 ? 12'd0 : pk_q[11:0];
+      if (pk_in && pk_kept == 1) pk_q[11:0] <= pk_new;
+      else if (pk_out) pk_q[11:0] <= pk_q[23:12];
+      if (pk_in && pk_kept == 2) pk_q[23:12] <= pk_new;
+      else if (pk_out) pk_q[23:12] <= pk_q[35:24];
+      if (pk_in && pk_kept == 3) pk_q[35:24] <= pk_new;
       if (accept && m_wr_data[8] && pk_n == 3'd4 && !pk_out) pk_overflow <= 1'b1;
       pk_n    <= pk_n_nx;
     end

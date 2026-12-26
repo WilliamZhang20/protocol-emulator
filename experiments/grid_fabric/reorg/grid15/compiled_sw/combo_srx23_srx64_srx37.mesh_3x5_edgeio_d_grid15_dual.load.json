@@ -31,6 +31,11 @@
    "value": 37
   },
   {
+   "addr": 4425,
+   "op": "write",
+   "value": 6
+  },
+  {
    "addr": 4568,
    "op": "write",
    "value": 61

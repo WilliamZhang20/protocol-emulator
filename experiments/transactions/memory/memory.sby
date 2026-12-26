@@ -1,0 +1,22 @@
+[tasks]
+pair
+log
+
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read -formal -sv shared_rx.sv page_rx.v memory_properties.sv log_properties.sv
+pair: prep -top memory_properties -flatten
+log: prep -top log_properties -flatten
+memory_map -formal
+opt
+
+[files]
+shared_rx.sv
+../../../src/page_rx.v
+memory_properties.sv
+log_properties.sv

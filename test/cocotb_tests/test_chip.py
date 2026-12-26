@@ -3,7 +3,7 @@
 the Tiny Tapeout pins only, so the same test runs on the RTL and on the
 gate-level netlist (AGENTS.md).
 
-The host side is test_mesh_compiled's runner with a port that speaks the
+The host side is runner's runner with a port that speaks the
 chip's host link (src/host_interface.v): ui = data, uio[4:2] = command, uio[1]
 = strobe, uo = the last read byte. Configuration bytes, SRAM, stream
 descriptors, flags, events and parameters are all addresses. The protocol
@@ -21,8 +21,8 @@ from pathlib import Path
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, Lock, RisingEdge, Timer
 
-from cocotb_tests.test_compiled import Failure
-from cocotb_tests.test_mesh_compiled import run_program
+from cocotb_tests.invariants import Failure
+from cocotb_tests.runner import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled_sw'))
@@ -216,7 +216,7 @@ class Link:
 
 
 class ChipPort:
-    """test_mesh_compiled's host port, over the chip's pins."""
+    """runner's host port, over the chip's pins."""
 
     def __init__(self, dut, vector, interface):
         self.dut, self.vector, self.interface = dut, vector, interface
@@ -371,6 +371,12 @@ class ChipPort:
     async def reader2_finished(self):
         return not (await self.read(CTL + 0x45) & 0x40)
 
+
+    async def page_count(self, index):
+        address = CTL + 0x50 + 2 * index
+        low = await self.read(address)
+        return 256 if await self.read(address+1) else low
+
     async def written2(self):
         while True:
             hi = await self.read(CTL + 0x4E)
@@ -412,7 +418,7 @@ class ChipPort:
             await self._write(CTL + 0x1B, value >> 8 & 0xff)    # this write writes the parameter
 
     def held(self, name, cell, data):
-        """A host-fed stream (test_mesh_compiled MeshPort.held) over the
+        """A host-fed stream (runner MeshPort.held) over the
         pins: poll the holding registers' occupancy (CTL 0x20/0x21) and
         write the next byte to parameter register 7 when it is clear."""
         if name not in self.held_queues:
@@ -641,3 +647,47 @@ async def chip_bitbang_registers(dut):
         assert await port.read(CTL + BB_OE) == 0 and await port.read(CTL + BB_OD) == 0x08
     finally:
         runner.cancel(); clock.cancel()
+
+
+@cocotb.test()
+async def chip_eight_outputs(dut):
+    """Drive every protocol output simultaneously while keeping the host live."""
+    from cocotb.clock import Clock
+    clock = cocotb.start_soon(Clock(dut.clk, 20, unit='ns').start())
+    port = ChipPort(dut, 0, {'streams': {}})
+    bus = port.bus([])
+    task = cocotb.start_soon(bus.run())
+    try:
+        dut.ena.value = 1
+        dut.rst_n.value = 0
+        port.link.apply()
+        await ClockCycles(dut.clk, 4)
+        await FallingEdge(dut.clk)
+        dut.rst_n.value = 1
+        await ClockCycles(dut.clk, 2)
+        for pattern in (0, 255, 0x55, 0xaa, *(1 << i for i in range(8))):
+            await port.write(CTL, NARROW | 6)
+            port.link.narrow = True
+            for unit in range(3):
+                cfg = 0
+                for j in range(2):
+                    pad = 2*unit + j
+                    cfg |= (17 | (pad << 1)) << (40 + 6*j)
+                    cfg |= (64 | ((pattern >> pad) & 1)) << (52 + 12*j)
+                for offset in range(5, 10):
+                    await port.write(CFG + 996 + unit*10 + offset, (cfg >> (offset*8)) & 255)
+            for lane in range(2):
+                await port.write(CFG + 330 + 2*lane, 128 | ((pattern >> (6+lane)) & 1))
+                await port.write(CFG + 331 + 2*lane, 1)
+            await port.write(CTL, NARROW | 1)
+            await ClockCycles(dut.clk, 15)
+            assert await port.read(CTL) & 9 == 9
+            assert int(dut.uio_oe.value) == 0xe1
+            actual = sum(bus.level(pin) << i for i, pin in enumerate((0, 1, 2, 3, 8, 9, 10, 11)))
+            assert actual == pattern, (actual, pattern)
+        await port.write(CTL, NARROW | 2)
+        assert int(dut.uio_oe.value) == 0
+        assert int(dut.uo_out.value) >> 4 == 15
+    finally:
+        task.cancel()
+        clock.cancel()

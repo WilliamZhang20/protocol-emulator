@@ -70,9 +70,10 @@ def find_latches(text: str) -> dict[str, int]:
         # owner's slot, while the switch selectors use physical indices.
         owners = (0, 1, 5, 4, 10, 8, 2, 3, 9, 13, 6, 7, 12, 11, 14)
         bases = {'aux_inputs_cfg': 260, 'aux_param_cfg': 264,
-                 'cb_config': 200, 'word_port.gate_config': 392}
+                 'page_cfg': 329, 'split_config': 330,
+                 'cb_config': 200, 'packet_cfg': 1105, 'word_port.gate_config': 392}
         extra = re.compile(
-            r"\\(\S*?(aux_inputs_cfg|aux_param_cfg|cb_config|word_port\.gate_config|"
+            r"\\(\S*?(aux_inputs_cfg|aux_param_cfg|page_cfg|split_config|cb_config|packet_cfg|word_port\.gate_config|"
             r"cells\[(\d+)\]\.shifter\.return_cfg|switch_\[(\d+)\]\.cb\.config_)"
             r"\.byte_q\[(\d+)\]\.stored\.bit_\[(\d+)\]\.latch_\.latch\.u) ")
         for name, block, cell, switch, byte, bit in extra.findall(text):

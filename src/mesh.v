@@ -82,6 +82,9 @@
 //              bytes do not go to the word network
 // =============================================================================
 module mesh (
+  output wire page_mode,
+  input  wire page_armed,
+  output wire [8:0] page_offset, output wire [17:0] page_counts,
   input  wire          clk,
   input  wire          rst_n,
   input  wire          run_req,
@@ -389,8 +392,39 @@ module mesh (
     assign stream_valid[port] = |(take_rx[port] & rx_req);
     assign stream_ready[port] = |(take_tx[port] & tx_req);
   end endgenerate
-  assign wr2_valid = stream_valid[1];
-  assign wr2_data = stream_rx[1][7:0];
+
+  // Byte 329 belongs to the otherwise unused low configuration of T5.
+  // Mask bits name shifters 6, 7, 9, 10 and 13 in ascending order.
+  wire [7:0] rx_mask;
+  config_block #(.BASE(329), .MASK(8'h1f)) page_cfg(
+    .strobe(cfg_strobe), .rn(cfg_rn), .addr(cfg_addr), .data(cfg_data), .q(rx_mask));
+  // Page zero is the existing secondary endpoint. Exactly one more
+  // non-primary receiver may be assigned to page one.
+  wire [14:0] members = {1'b0,rx_mask[4],2'b0,rx_mask[3:2],1'b0,rx_mask[1:0],6'b0};
+  wire [14:0] extra = members & ~take_rx[0] & ~take_rx[1];
+  assign page_mode = |(members & take_rx[1]) && !(|(members & take_rx[0])) &&
+                     |extra && (extra & (extra-1'b1)) == 0;
+  reg [7:0] other;
+  always @* begin
+    other = 0;
+    for (integer i=0; i<15; i=i+1)
+      if (extra[i]) other = other | rx_byte[i];
+  end
+  wire [1:0] page_ack;
+  wire secondary_ready = page_mode ? page_ack[0] : wr2_ready;
+  wire [7:0] page_byte;
+  wire page_valid;
+  page_rx #(.N(2), .W(8)) pages(
+    // Stopping the fabric closes admission. A reserved byte can still
+    // commit and the host can read the final counts until mesh hold.
+    .clk(clk), .run(rst_n && page_mode && page_armed),
+    .request(run ? {|(rx_req & extra), stream_valid[1]} : 2'b00),
+    .bytes({other,stream_rx[1][7:0]}), .grant(page_ack),
+    .counts(page_counts), .valid(page_valid), .ready(wr2_ready),
+    .data(page_byte), .offset(page_offset));
+  assign wr2_valid = page_mode ? page_valid : stream_valid[1];
+  assign wr2_data = page_mode ? page_byte : stream_rx[1][7:0];
+
   assign rd2_ready = stream_ready[1];
 
   // ----------------------------------------------------------------- cells
@@ -498,10 +532,11 @@ module mesh (
         .param_here(param_here), .param_addr(param_addr), .param_data(param_data),
         .source(source), .narrow(NARROW), .locals(local_out[c]),
         .seen_clear(seen_clear), .seen(seen[4*c +: 4]),
-        .is_tx(take_tx[0][c] || take_tx[1][c]), .is_rx(take_rx[0][c] || take_rx[1][c]),
+        .is_tx(take_tx[0][c] || take_tx[1][c]), .is_rx(take_rx[0][c] || take_rx[1][c] || (page_mode && extra[c])),
         .wn_tx_valid(take_tx[1][c] ? rd2_valid : wn_tx_valid),
         .wn_tx(take_tx[1][c] ? rd2_data : wn_tx[8:0]),
-        .wn_rx_ready(take_rx[1][c] ? wr2_ready : wn_rx_ready),
+        .wn_rx_ready(take_rx[1][c] ? secondary_ready :
+                     page_mode && extra[c] ? page_ack[1] : wn_rx_ready),
         .tx_req(tx_req[c]), .rx_req(rx_req[c]),
         .rx_byte(rx_byte[c]), .rx_eop(rx_eop[c]), .rx_err(rx_err[c]),
         .held_full(held_full[c]), .host_valid(host_valid[c]), .rx_pop(rx_pop[c]),
@@ -775,23 +810,25 @@ module mesh (
   wire [80*EDGE-1:0] edge_cfg_q = cfg_top[288 +: 80*EDGE];
 `endif
 `ifdef GRID15
-  // Each row exports only one partial result per pad value or enable.
-  // Keep logical selector codes stable across physical permutations.
+  // Native PE order keeps the pad selector ABI independent of placement.
   wire [4*EDGE-1:0] pad_sources;
-  genvar ps, pr, pc;
-  generate for (ps=0; ps<4*EDGE; ps=ps+1) begin: pad_sink
+  wire [63:0] pad_inputs;
+  assign pad_inputs[1:0] = 2'b10;
+  assign pad_inputs[63:62] = 2'b00;
+  genvar ps, pc;
+  generate for (pc=0; pc<15; pc=pc+1) begin: pad_bank
+    assign pad_inputs[2+4*pc +: 4] = local_tap[pc];
+  end
+  for (ps=0; ps<4*EDGE; ps=ps+1) begin: pad_sink
     wire [5:0] sel = edge_cfg_q[80*(ps/4)+52+6*(ps%4) +: 6];
-    wire [5:0] addr = sel - 6'd2;
-    wire [2:0] partial;
-    for (pr=0; pr<3; pr=pr+1) begin: row
-      wire [4:0] selected;
-      for (pc=0; pc<5; pc=pc+1) begin: endpoint
-        localparam ID = owner(5*pr+pc);
-        assign selected[pc] = (addr[5:2]==ID[3:0]) && local_tap[ID][addr[1:0]];
-      end
-      fabric_tap tap(.a(|selected), .x(partial[pr]));
+    reg [7:0] lane;
+    integer bank;
+    always @* begin
+      lane = 0;
+      for (bank=0; bank<8; bank=bank+1)
+        lane = lane | ({8{sel[5:3]==bank[2:0]}} & pad_inputs[8*bank +: 8]);
     end
-    assign pad_sources[ps] = (sel==1) || (|partial);
+    assign pad_sources[ps] = lane[sel[2:0]];
   end endgenerate
 `endif
   edge_io #(.UNITS(EDGE)) edge_(
@@ -804,9 +841,34 @@ module mesh (
     .locals(edge_locals),
     .seen_clear(seen_clear), .seen(seen[60 +: 4*EDGE]),
     .pins(pins), .host_ev(host_ev), .pad_oe(edge_oe), .pad_out(edge_out));
+`ifdef GRID15
+  // Two fixed split outputs complete the eight-pad nibble interface.
+  // Each takes data and enable from one northwest connection block.
+  // The original six programmable drivers remain available on any pad.
+  wire [31:0] split_cfg;
+  config_block #(.BASE(330), .BYTES(4), .MASK(32'h1fdf1fdf)) split_config(
+    .strobe(cfg_strobe), .rn(cfg_rn), .addr(cfg_addr), .data(cfg_data), .q(split_cfg));
+  wire [1:0] split_use, split_data, split_enable;
+  for (genvar lane=0; lane<2; lane=lane+1) begin: split_driver
+    localparam CELL_ID = owner(lane);
+    wire [31:0] sources = {12'd0, incoming[CELL_ID], local_tap[CELL_ID], 2'b10};
+    wire [15:0] cfg = split_cfg[16*lane+:16];
+    assign split_use[lane] = cfg[7];
+    assign split_data[lane] = sources[cfg[4:0]] ^ cfg[6];
+    assign split_enable[lane] = run && sources[cfg[12:8]];
+  end
+`endif
   always @* begin
     pad_oe  = edge_oe;
     pad_out = edge_out;
+`ifdef GRID15
+    for (integer j=0; j<2; j=j+1) begin
+      if (split_use[j]) begin
+        pad_oe[6+j]  = split_enable[j];
+        pad_out[6+j] = split_data[j];
+      end
+    end
+`endif
   end
 
   // Word-network endpoint. The gate keeps the former sixth sink's address

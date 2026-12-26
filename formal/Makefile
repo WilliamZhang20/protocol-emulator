@@ -15,6 +15,12 @@ word_network_TASKS := prove cover slim_prove slim_cover
 .PHONY: all modules timer_pe-mutations crc_pe-mutations shifter_pe-mutations $(TARGETS) mutation-check clean list
 
 all: $(TARGETS) mutation-check
+all: page-rx
+
+.PHONY: page-rx
+page-rx:
+	mkdir -p $(BUILD_DIR)/page-rx
+	cd ../experiments/transactions/memory && $(SBY) -f -d $(abspath $(BUILD_DIR))/page-rx/pair memory.sby pair
 
 list:
 	@printf '%s\n' $(TARGETS)

@@ -32,6 +32,7 @@ RTL_SOURCES := \
 	src/word_network.v \
 	src/config_bank.v \
 	src/stream_reader.v \
+	src/page_rx.v \
 	src/stream_writer.v \
 	src/stream_memory.v \
 	src/stream_bank.v \

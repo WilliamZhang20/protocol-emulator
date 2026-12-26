@@ -80,6 +80,7 @@
 // Second DMA pair control offsets: 40/41 TX base, 42/43 TX length,
 // 44 TX start, 45 status (same stream bits as 01), 48/49 RX base,
 // 4A/4B RX length, 4C RX start, 4D/4E RX byte count.
+// 50/51, 52/53 committed counts for two independent secondary RX pages.
 module host_interface (
   input  wire         clk,
   input  wire         rst_n,
@@ -129,6 +130,7 @@ module host_interface (
   output wire          rd2_start, wr2_start,
   output reg  [10:0]  rd2_base, rd2_length, wr2_base, wr2_length,
   input  wire          rd2_active, rd2_done, wr2_active, wr2_done,
+  input  wire [17:0]   page_counts,
   input  wire [10:0]   wr2_count,
 
   input  wire [2:0]   pk_count,
@@ -291,6 +293,11 @@ module host_interface (
       8'h4B: ctl_q = {5'b0, wr2_length[10:8]};
       8'h4D: ctl_q = wr2_count[7:0];
       8'h4E: ctl_q = {5'b0, wr2_count[10:8]};
+
+      8'h50: ctl_q = page_counts[7:0];
+      8'h51: ctl_q = {7'b0,page_counts[8]};
+      8'h52: ctl_q = page_counts[16:9];
+      8'h53: ctl_q = {7'b0,page_counts[17]};
       default: ctl_q = rx_byte;
     endcase
   end

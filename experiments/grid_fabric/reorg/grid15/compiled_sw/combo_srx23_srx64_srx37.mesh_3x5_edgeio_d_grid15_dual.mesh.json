@@ -36,11 +36,13 @@
    "port": "writer"
   },
   "u1_recv": {
-   "port": "writer2"
+   "page": 0,
+   "port": "page"
   },
   "u2_recv": {
    "cell": 9,
-   "port": "host"
+   "page": 1,
+   "port": "page"
   }
  }
 }

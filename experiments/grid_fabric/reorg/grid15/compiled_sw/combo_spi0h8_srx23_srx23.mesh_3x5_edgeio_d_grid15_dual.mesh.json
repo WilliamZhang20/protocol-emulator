@@ -98,11 +98,13 @@
  },
  "streams": {
   "u1_recv": {
-   "port": "writer2"
+   "page": 0,
+   "port": "page"
   },
   "u2_recv": {
    "cell": 13,
-   "port": "host"
+   "page": 1,
+   "port": "page"
   }
  }
 }
