@@ -72,9 +72,14 @@ module temporal_soc (
   wire [191:0] tx_data, rx_data;
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
+  wire [1:0] tx_want;
+  wire [7:0] tail_byte;
+  wire tail_valid, checking, failed;
+  assign take={tx_want[1],tx_want[0] && !tail_valid};
   wire [15:0] io_all;
   reg match, mismatch;
-  wire [41:0] events={6'b0,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
+  wire primary_match, secondary_match, crc_serial;
+  wire [41:0] events={3'b0,crc_serial,secondary_match,primary_match,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
                       space,last,available,host_ev,io_events};
   temporal_array array(.clk(clk),.rst_n(enabled),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
@@ -145,14 +150,26 @@ module temporal_soc (
       end
     end
   end
+  wire [7:0] policy;
+  wire packet_fault, reject, wait_end, skip_crc, retry, commit_packet;
+  // Keep the descriptor and its SRAM range locked through acknowledgement.
+  // A retry reuses the existing DMA engine after the previous byte drains.
+  wire reader_busy, reader_done;
+  reg reserved;
+  wire launch = rd_start || (retry && reserved && !reader_busy && !available[0]);
+  always @(posedge clk)
+    if (!enabled || commit_packet || read_error[0]) reserved <= 0;
+    else if (policy[2] && rd_start) reserved <= 1;
+  assign rd_active = reader_busy || reserved;
+  assign rd_done = policy[2] ? commit_packet : reader_done;
   temporal_memory memory(.page_valid(page_valid),.page_ready(page_ready),
     .page_offset(page_offset),.page_data(page_data),.clk(clk),.rst_n(rst_n),.host_req(host_req),.host_we(host_we),
     .host_addr(host_addr),.host_wdata(host_wdata),.host_ready(host_ready),
     .host_rvalid(host_rvalid),.host_rdata(host_rdata),
-    .rd_start({rd2_start,rd_start}),.wr_start({wr2_start && !page_mode,wr_start}),
+    .rd_start({rd2_start,launch}),.wr_start({wr2_start && !page_mode,wr_start}),
     .rd_base({rd2_base,rd_base}),.rd_length({rd2_length,rd_length}),
     .wr_base({wr2_base,wr_base}),.wr_length({wr2_length,wr_length}),
-    .rd_active({rd2_active,rd_active}),.rd_done({rd2_done,rd_done}),.rd_error(read_error),
+    .rd_active({rd2_active,reader_busy}),.rd_done({rd2_done,reader_done}),.rd_error(read_error),
     .wr_active({linear_active,wr_active}),.wr_done({linear_done,wr_done}),.wr_error(write_error),
     .rd_valid(available),.rd_ready(take),.rd_data(outgoing),.rd_last(last),
     .wr_valid({offer[1],gated ? pending : offer[0]}),.wr_ready(space),
@@ -187,7 +204,7 @@ module temporal_soc (
   assign wr2_done=page_mode ? armed && page_counts[8] && page_counts[17] : linear_done;
   assign wr2_active=page_mode ? armed && !wr2_done : linear_active;
   assign wr2_count=page_mode ? {2'b0,page_counts[8:0]}+{2'b0,page_counts[17:9]} : linear_count;
-  localparam [95:0] ROLES="LTSLSFFTTLLS";
+  localparam [95:0] ROLES="LTSLSLFTTFLS";
   for (genvar p=0;p<12;p=p+1) begin: port
     localparam integer SIDE=(p%4)/2;
     localparam [7:0] ROLE=ROLES[8*(11-p)+:8];
@@ -207,7 +224,8 @@ module temporal_soc (
         if (!enabled) begin full<=0; mailbox<=0; end
         else if (put) begin full<=1; mailbox<=param_data[7:0]; end
         else if (!from_dma && tx_ready[p]) full<=0;
-      wire [7:0] byte_in=from_dma ? outgoing[8*SIDE+:8] : mailbox;
+      wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
+      wire [7:0] byte_in=from_dma ? stream_byte : mailbox;
       wire [7:0] byte_out=fmt[3] ? rx_data[16*p+2+:8] :
                           fmt[2] ? rx_data[16*p+1+:8] : rx_data[16*p+:8];
       wire [7:0] reverse_in, reverse_out;
@@ -222,7 +240,7 @@ module temporal_soc (
       assign tx_data[16*p+:16]=fmt[1] && fmt[3] ? {2'b00,payload,parity,5'h1f} :
                                   fmt[1] ? {1'b0,payload,fmt[4] ? parity : 1'b1,6'h3f} :
                                   {payload,fmt[4] || (from_dma && !last[SIDE]),7'b0};
-      assign tx_valid[p]=from_dma ? available[SIDE] : full;
+      assign tx_valid[p]=from_dma ? (available[SIDE] || (SIDE==0 && tail_valid)) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
       reg [2:0] alignment;
       always @(posedge clk)
@@ -242,7 +260,7 @@ module temporal_soc (
   end
   for (genvar b=0;b<2;b=b+1) begin: island
     localparam [11:0] MEMBERS=b==0 ? 12'h333 : 12'hccc;
-    assign take[b]=|(tx_match & MEMBERS);
+    assign tx_want[b]=|(tx_match & MEMBERS);
     assign offer[b]=|(rx_match & MEMBERS);
     reg [7:0] data;
     always @* begin
@@ -262,12 +280,74 @@ module temporal_soc (
   // Count accepted bytes, including the local writer FIFO. Host readback
   // waits for wr_count to reach the descriptor before accessing SRAM.
   wire [7:0] delimiter;
-  config_block #(.BASE(294),.MASK(8'h1f)) packet_config(
+  config_block #(.BASE(294)) packet_config(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(delimiter));
-  wire boundary=delimiter[4] && io_all[delimiter[3:0]];
+  wire delimiter_high=delimiter[7] ? tap_pool[delimiter[5:0]] :
+                      delimiter[4] && io_all[delimiter[3:0]];
+  wire [71:0] checksum;
+  config_block #(.BASE(295),.BYTES(9)) fcs_config(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(checksum));
+  reg pending_end;
+  config_block #(.BASE(310),.MASK(8'h3f)) packet_rules(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(policy));
+  reg buffered_valid;
+  reg [7:0] buffered_byte;
+  wire at_end=(delimiter_high || pending_end) && !checking;
+  wire boundary=at_end && !wait_end;
+  wire [3:0] rx_id=bindings[11:8]-1'b1;
+  // Compare exactly three bytes after a one-byte prefix. End-of-packet
+  // results persist through the turnaround interval, even after CRC restart.
+  wire [23:0] header;
+  config_block #(.BASE(311),.BYTES(3)) header_config(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(header));
+  reg [2:0] position;
+  reg different, header_ok, check_ok;
+  wire [7:0] wanted=position==1 ? header[7:0] :
+                    position==2 ? header[15:8] : header[23:16];
+  always @(posedge clk) begin
+    if (!run || wr_start) begin
+      position<=0; different<=0; header_ok<=0; check_ok<=0;
+    end else if (boundary && buffered_valid) begin
+      header_ok<=policy[5] && position==4 && !different;
+      check_ok<=checksum[70] && !failed;
+      position<=0; different<=0;
+    end else if (transfer) begin
+      if (position!=5) position<=position+1'b1;
+      if (position!=0 && incoming[7:0]!=wanted) different<=1;
+    end
+  end
+  assign primary_match=!reject && (checksum[71] ? check_ok : header_ok);
+  assign secondary_match=!reject && (checksum[71] ? header_ok : check_ok);
+  packet_policy monitor(.clk(clk),.run(run),.policy(policy[4:0]),.pins(pins),
+    .rx_active(tap_pool[{rx_id,2'b11}]),.valid(buffered_valid && (transfer || at_end)),
+    .ready(1'b1),.word({1'b0,at_end,buffered_byte}),
+    .tx_last(take[0] && last[0]),.fault(packet_fault),.wait_eop(wait_end),
+    .skip_crc(skip_crc),.reject(reject),.retry(retry),.commit(commit_packet));
+  always @(posedge clk) begin
+    if (!run || boundary) buffered_valid<=0;
+    else if (transfer) begin
+      buffered_valid<=1;
+      buffered_byte<=incoming[7:0];
+    end
+  end
+  always @(posedge clk)
+    if (!enabled || wr_start) pending_end<=0;
+    else pending_end<=(delimiter_high || pending_end) && (checking || wait_end);
+  wire [23:0] crc_route;
+  wire [3:0] crc_control;
+  config_block #(.BASE(314),.BYTES(3)) direct_routes(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(crc_route));
+  for (genvar k=0;k<4;k=k+1) begin: direct_route
+    assign crc_control[k]=tap_pool[crc_route[6*k+:6]];
+  end
+  temporal_fcs fcs(.control(crc_control),.serial(crc_serial),.clk(clk),.enabled(enabled),.rd_start(launch),.wr_start(wr_start),
+    .cfg(checksum),.tx_take(tx_want[0] && (available[0] || tail_valid)),
+    .tx_last(last[0]),.tx_byte(outgoing[7:0]),.rx_take(transfer),.rx_byte(incoming[7:0]),
+    .boundary(boundary),.tail_valid(tail_valid),.tail_byte(tail_byte),
+    .checking(checking),.failed(failed));
   temporal_packets packets(.clk(clk),.reset(!enabled || wr_start),
     .accepted(transfer && !gated),.boundary(boundary),.blocked(offer[0] && !accept[0]),
-    .bad(|(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
+    .bad(packet_fault || (failed && !skip_crc) || |(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
     .error(pk_err),.overflow(pk_overflow));
 endmodule
 
@@ -299,7 +379,7 @@ module temporal_packets(
       bytes<=next_bytes;
       nonempty<=(nonempty || accepted) && !finish;
       closing<=(boundary || closing) && blocked;
-      damaged<=(damaged || bad) && !finish;
+      damaged<=(damaged || (bad && accepted)) && !finish;
       if (finish && !push) overflow<=1;
       if (remove) begin
         queue[0]<=count==1 ? 0 : queue[1];

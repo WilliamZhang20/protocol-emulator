@@ -5,8 +5,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-RTL = ('project host_interface config_store config_latch config_block temporal_soc '
-       'temporal_memory temporal_pe temporal_array temporal_grid grid_track fabric_tap '
+RTL = ('project host_interface config_store config_latch config_block mesh temporal_soc '
+       'temporal_memory temporal_fcs temporal_pe temporal_array temporal_grid grid_track fabric_tap '
        'switch_track_buf edge_io io_pe tile_logic logic_pe cell_config sink_mux '
        'page_rx stream_reader stream_writer stream_bank sram_wrapper sram_pin_buf sram_pin_ff '
        'sram_pin_dly').split()

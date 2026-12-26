@@ -95,6 +95,8 @@ def load_sequence(stem, vector, interface):
     if seq.get('format') != LOAD_FORMAT:
         raise Failure(f'{where}: format {seq.get("format")!r}, not {LOAD_FORMAT}')
     if TEMPORAL and (seq.get('contract') != CONTRACT or interface.get('contract') != CONTRACT
+                     or seq.get('layout') != 'LTSLSLFTTFLS'
+                     or interface.get('layout') != seq['layout']
                      or seq.get('config_bits') != 896*8 or vector.bit_length() > 896*8):
         raise Failure(f'{where}: invalid GRID12 configuration')
     narrow = bool(interface.get('narrow'))

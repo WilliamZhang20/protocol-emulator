@@ -49,11 +49,24 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire beat=pace!=0 ? divider==1 : step;
   // Externally clocked offset mode holds the launch bit through a
   // coincident edge and registers subsequent data transitions.
-  reg started;
+  reg started, second_half;
+  wire manchester=frame && constants[46];
+  always @(posedge clk)
+    if (!rst_n || !run || !active || clear) second_half<=0;
+    else if (manchester && beat) second_half<=!second_half;
   wire offset_phase=format[5] && pace==0;
-  wire advance=beat && !lead && !(offset_phase && started);
+  // Run-length coding is local to the serial datapath. Stuffing consumes
+  // a wire beat without consuming a payload bit or changing the local PC.
+  wire nrzi=frame && constants[45];
+  wire immediate=nrzi && constants[43];
+  wire [15:0] launch_data=immediate ? constants[31:16] : tx_data;
+  reg line;
+  reg [2:0] ones;
+  wire stuffed=nrzi && constants[44] && ones==6;
+  wire input_bit=nrzi ? line==din : din;
+  wire advance=beat && !stuffed && (!manchester || second_half) && !lead && !(offset_phase && started);
   wire capture=op==XFER ? sample : advance;
-  wire [15:0] sampled=capture ? {receive[14:0],din} : receive;
+  wire [15:0] sampled=capture ? {receive[14:0],input_bit} : receive;
   // Descriptor bit 7 terminates a frame on its last sample (opposite clock phase).
   wire terminal=format[7] ? (sample && !lead) : advance;
   wire last=frame && active && terminal && bits_left==1;
@@ -68,7 +81,9 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire raw_serial=frame && active ? tx[15] : 1'b1;
   reg serial_q;
   always @(posedge clk) serial_q<=raw_serial;
-  assign serial=(offset_phase && !started) ? serial_q : raw_serial;
+  assign serial=nrzi ? active && line :
+                manchester ? active && (tx[15] ^ !second_half) :
+                (offset_phase && !started) ? serial_q : raw_serial;
   assign near_limit=timed && counter && (level || (active && work==1));
   // A CLOCK-to-CLOCK transition starts the next interval without a fetch edge.
   reg entering;
@@ -86,16 +101,29 @@ module temporal_pe #(parameter integer ROLE=2)(
     entering<=0;
     if (!rst_n || !run) begin
       pc<=0; work<=0; active<=0; level<=rst_n && counter && arg==0; rx_valid<=0; fault<=0;
+      line<=0; ones<=0;
       receive<=0; rx_data<=0; bits_left<=0; divider<=0; format<=0; lead<=0;
     end else begin
       if (rx_ready) rx_valid<=0;
       if (clear) begin
+        if (nrzi && active) pulse<=4'b0010;
+        line<=0; ones<=0;
         active<=0; level<=counter && arg==0; work<=0; pc<=0;
       end else if (op==WAIT_EVT) begin
         if (launch) begin pc<=dest; pulse<=tag; end
       end else if (frame) begin
         if (active) begin
           receive<=sampled;
+          if (nrzi && beat) begin
+            if (op==SHIFT && !immediate) begin
+              line<=din;
+              ones<=stuffed || !input_bit ? 0 : ones+1'b1;
+              if (stuffed && input_bit) fault<=1;
+            end else begin
+              line<=line ^ (stuffed || !tx[14]);
+              ones<=stuffed || !tx[14] ? 0 : ones+1'b1;
+            end
+          end
           if (beat) lead<=0;
           if (pace!=0) divider<=beat ? pace : divider-1'b1;
           if (advance) begin
@@ -103,7 +131,8 @@ module temporal_pe #(parameter integer ROLE=2)(
             bits_left<=bits_left-1'b1;
           end
           if (last) begin
-            active<=0; pc<=dest; pulse<=tag;
+            active<=0; pc<=dest;
+            pulse<=manchester && !tx_valid ? tag | 4'b0010 : tag;
             if (room) begin rx_data<=sampled; rx_valid<=1; end
             else fault<=1;
           end
@@ -114,7 +143,13 @@ module temporal_pe #(parameter integer ROLE=2)(
             lead<=arg[6];
             started<=!active;
             divider<=arg[5] ? constants[39:32] : arg[15:8];
-            work<=tx_data;
+            work<=launch_data;
+            if (nrzi && (op==XFER || immediate)) begin
+              line<=(active && line) ^ !launch_data[15];
+              ones<=launch_data[15] ? (active ? ones+1'b1 : 3'd1) : 0;
+            end else if (!active) begin
+              line<=0; ones<=0;
+            end
           end else if (op==SHIFT) fault<=1;
         end
       end else if (timed) begin
@@ -124,7 +159,7 @@ module temporal_pe #(parameter integer ROLE=2)(
           end else if (active || launch) begin
             active<=1;
             if (!active) begin work<=arg; level<=arg==0; end
-            if (step && op==STREAK && !din) begin work<=arg; level<=arg==0; end
+            if (step && op==STREAK && (din==constants[31])) begin work<=arg; level<=arg==0; end
             else if (step && count_from!=0) begin
               work<=dec;
               if (count_from==1) begin

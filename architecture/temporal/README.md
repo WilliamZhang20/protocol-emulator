@@ -3,7 +3,8 @@
 Run `make temporal-rtl` to emit the PEak controller and register wrapper.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
 and a configuration-bus traversal of the 12-site array. The 3×5 chip
-remains the compatibility reference while host and memory integration proceeds.
+remains the default compatibility reference. Select the 3×4 chip explicitly
+with the temporal targets below.
 
 ## Physical addresses
 
@@ -12,8 +13,8 @@ starting at zero in the northwest. Columns 0–1 and 2–3 are separate islands.
 
 ```
 L T | S L
-S F | F T
-T L | L S
+S L | F T
+T F | L S
 ```
 
 Each site owns 64 bytes. L uses the existing paired LUT30 layout. T, S
@@ -30,7 +31,9 @@ from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from 
 | 7–6, 5–4 | True and false target PC |
 | 3–2, 1–0 | Operand index and pulse tag |
 
-The switch at site p owns seven bytes at 768 + 7p. Each lane takes
+The 12 switch boxes drive 118 one-bit track muxes. Nine horizontal links
+carry three lanes each way (54 muxes), and eight vertical links carry
+four lanes each way (64 muxes). The switch at site p owns seven bytes at 768 + 7p. Each lane takes
 one nibble in east, west, north, south order. Absent lanes have no
 storage. Horizontal-first routing has no reverse turns or combinational
 cycles. Global selectors 0 and 1 are constants, 2–5 local outputs, 6–19
@@ -66,8 +69,24 @@ CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
 For a coverage inventory, use a fresh output directory. The report includes
 all input images, including explicit lowering failures. A successful mapping
 still requires pin replay. Run `make temporal-regression` to build and replay both host formats.
-The regression reports the rejected images separately. Externally delimited bursts support four queued packet descriptors.
-Coded serial formats remain incomplete. Use `--vectors` only for a
+The regression fails on any rejected input and runs the two experimental
+programs alongside the ordinary tests. Use `make temporal-full` to include
+the long real-time Ethernet TX sessions in both host formats. The loader
+checks the layout string in both metadata files. Regenerate older images
+when the site order changes.
+
+Externally delimited bursts support four queued packet descriptors. Serial
+PEs can Manchester encode, apply NRZI and insert or consume stuffed bits.
+A shared checksum unit accepts bytes from one stream or follows routed
+bit events. It handles 16- and 32-bit reflected checksums. The primary
+reader can reserve its SRAM range through acknowledgement and replay it
+on a retry. Bytes 295–303 configure the checksum, byte 310 selects packet
+policy, bytes 311–313 hold the header match and bytes 314–316 select taps.
+
+The compiler folds two fixed one-shots into one local program when every
+host launch waits for both completion flags in order. SPI uses this to
+hold for eight clocks and then enforce a four-clock gap. Remaining native
+formats outside the fixture set can still be rejected. Use `--vectors` only for a
 placement inventory of bare images with no host API or DMA reservations.
 
 ## Receive path and placement

@@ -1,7 +1,7 @@
 """Physical GRID12 topology, configuration offsets and deterministic event routes."""
 from dataclasses import dataclass
 
-ROWS = ('LTSL', 'SFFT', 'TLLS')
+ROWS = ('LTSL', 'SLFT', 'TFLS')
 TILES = ''.join(ROWS)
 COLS = len(ROWS[0])
 SITES = range(len(TILES))

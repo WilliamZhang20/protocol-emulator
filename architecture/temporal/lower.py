@@ -11,9 +11,9 @@ from tempfile import TemporaryDirectory
 from architecture import fabric as old
 from .buffers import allocate
 from .compiler import Actor, compile_array
-from .fabric import forward
+from .fabric import TILES, forward
 from .isa import Step
-from .packing import guard_receiver, pack_samples
+from .packing import delay_pairs, guard_receiver, pack_samples
 
 CONTRACT = 'mesh_3x4_temporal'
 NATIVE = 'mesh_3x5_edgeio_d_grid15_dual'
@@ -33,6 +33,11 @@ def lower(v, interface, profile=None):
         prev = p-old.STEP[d]
         cell = old.OWNER[prev]
         if bits(512*cell,32) & old.injection_mask(prev) & (3 << (2*k)):
+            link=bits(512*cell+2*k,2)
+            if link==1 and prev in (old.MAIN,old.AUX):
+                return 56 if prev==old.MAIN else 57
+            if prev==old.MAIN and link==3 and bits(3408,16)==0x42f:
+                return 58
             raise ValueError('coded event')
         code = bits(8*old.BASE[prev]+4*old.active(prev).index(k), 3 if d<2 else 4)
         if code in (0,15):
@@ -103,14 +108,34 @@ def lower(v, interface, profile=None):
     writes = {step['cell'] for fn in interface.get('functions',{}).values()
               for step in fn['steps'] if step.get('op')=='param'}
     packed, aliases = pack_samples(timers,serial,sources,uses,writes | set(home))
+    # Adjacent thresholds of the same saturated streak share one decrementer.
+    for hi,(n,_,mode,_) in timers.items():
+        if hi in writes or mode not in (5,6) or n<2:
+            continue
+        for lo,args in timers.items():
+            if (args==[n-1,1,mode,0] and lo not in writes and sources[hi]==sources[lo]
+                    and not uses[str(lo),1] and (str(hi),0) not in aliases):
+                aliases[str(lo),0]=(str(hi),2)
+    def event_number(pin):
+        if not isinstance(pin,int) or pin not in range(20,32):
+            return None
+        unit,index=divmod(pin-20,4)
+        field=io>>(80*unit+10*index)
+        if (field>>3)&3==3 and not field & 256:
+            return field & 3
+        return None
+    pairs=dict(delay_pairs(timers,sources,uses,interface.get('functions',{}),writes,event_number))
+    intervals={first:timers[second][0] for first,second in pairs.items()}
+    for first,second in pairs.items():
+        aliases[str(second),0]=(str(first),1)
     def resolve(ref):
         return aliases.get(ref,ref)
     if packed:
         actors.append(packed)
-        for name,_ in aliases:
-            timers.pop(int(name),None)
-            serial.pop(int(name),None)
-        sources={c:list(map(resolve,pins)) for c,pins in sources.items()}
+    for name,_ in aliases:
+        timers.pop(int(name),None)
+        serial.pop(int(name),None)
+    sources={c:list(map(resolve,pins)) for c,pins in sources.items()}
     # Two serial actors on the west island consume a flexible site.
     # Give an independent reader to the east DMA when both F sites must time.
     move_reader = (len(timers)>4 and endpoints[0]!=15 and endpoints[1]!=15
@@ -125,10 +150,58 @@ def lower(v, interface, profile=None):
     fused=set()
     formats={}
     delimiter=0
+    checksum=0
+    header=0
+    check_header=False
     live_frames={step['cell'] for f in interface.get('functions',{}).values()
                  for step in f['steps'] if step.get('reg')=='frame'}
     for c,(frame,step,port,burst,coder,extra,data) in serial.items():
-        if burst not in (0,384,0x2022,0x1a2) or coder or extra or data:
+        coded_tx=(frame,step,port,burst,coder)==(7,2,0x801,0x60,0xc000)
+        coded_rx=(frame,step,port,burst,coder)==(7,130,0x3041,0x2022,32)
+        nrzi_rx=(frame,step,port,burst,coder) in ((7,130,0x3041,0x2022,62),(7,130,0x1041,0x2022,62))
+        nrzi_tx=(frame,step,port,burst,coder) in ((7,2,0x801,0x60,30),(7,2,0x801,0x60,0x201e))
+        inline=(frame,step,port,burst,coder)==(15,2,1,0,16)
+        if (frame,step,port,burst,coder,extra)==(7,130,0x41,0x1a2,62,512):
+            # A redundant header decoder may observe the same accepted bytes.
+            primary=endpoints[1]
+            if (primary not in serial or serial[primary][4]!=coder or
+                    any(sources[c][i]!=sources[primary][i] for i in (0,1,4,5)) or
+                    any(uses[str(c),i] for i in range(4))):
+                raise ValueError('incompatible header decoder')
+            continue
+        if nrzi_rx:
+            if data or extra & ~0x1e00:
+                raise ValueError('unsupported receive check')
+            shape=bits(6*512+240+96,16)
+            if shape==0x6f and port & 0x2000:
+                checksum=(bits(6*512+240,16)<<16 | bits(6*512+272,16)<<48 |
+                          (96 | (extra>>9))<<64)
+            elif shape in (0x77,0x6f):
+                # A 24-bit x^24+1 syndrome over three octets is equality
+                # against the complemented residue after bit reversal.
+                main=shape==0x77
+                poly=bits(3312,32) if main else bits(4*512+64,32)>>8
+                if poly!=1:
+                    raise ValueError('unsupported header polynomial')
+                residue=bits(3344,24) if main else bits(4*512+128+8,24)
+                header=int(f'{residue^0xffffff:024b}'[::-1],2)
+                check_header=True
+                if main:
+                    checksum=bits(4*512+64,32) | bits(4*512+128,32)<<32 | (96|extra>>9)<<64
+            else:
+                raise ValueError('unsupported serial checksum')
+        elif nrzi_tx:
+            if coder & 0x2000:
+                checksum=(bits(3312,16)<<16) | (160|extra>>9)<<64
+        elif inline:
+            pass
+        elif coded_tx or coded_rx:
+            if checksum or data or extra & ~0x1e00 or bits(6*512+240+96,16)!=0x7f:
+                raise ValueError('unsupported checksum parameters')
+            if c!=endpoints[int(coded_rx)]:
+                raise ValueError('checksum requires primary stream')
+            checksum=bits(6*512+240,64) | ((128 if coded_tx else 64) | (extra>>9))<<64
+        elif burst not in (0,384,0x2022,0x1a2) or coder or extra or data:
             raise ValueError('extended frame')
         start,advance,sample,abort,din,end=sources[c]
         if (abort and not burst) or (end and not burst & 32):
@@ -139,17 +212,27 @@ def lower(v, interface, profile=None):
         op='XFER' if transmitting else 'SHIFT'
         fmt=0 if receiving else 64
         args=(8,)
-        if frame in (0x8297,0x297,0x8697,0x697) and step in (2,130):
+        if coded_tx or coded_rx or nrzi_rx or nrzi_tx or inline:
+            fmt|=1
+        elif frame in (0x8297,0x297,0x8697,0x697) and step in (2,130):
             if not isinstance(advance,tuple):
                 raise ValueError('missing private clock')
             t=int(advance[0])
             first,period,mode,_=timers[t]
-            if (mode or advance[1] or sum(uses[str(t),k] for k in range(4))!=1 or
-                    sources[t] != [(str(c),3) if transmitting else start,(str(c),1),0] or
-                    not 0<period<256 or not 0<first<256):
-                raise ValueError('nonprivate pace')
-            fused.add(t)
-            advance=0
+            private = (
+                not mode and not advance[1] and sum(uses[str(t), k] for k in range(4)) == 1
+                and sources[t] == [(str(c), 3) if transmitting else start, (str(c), 1), 0]
+                and 0 < period < 256 and 0 < first < 256 and t not in writes
+            )
+            if private:
+                fused.add(t)
+                advance = 0
+            elif transmitting:
+                # Keep shared pacing on the event network. Zero selects
+                # the routed advance input instead of the local divider.
+                period = 0
+            else:
+                raise ValueError('nonprivate receive pace')
             parity=bool(frame & 0x400)
             width=10+int(parity)
             if transmitting:
@@ -160,8 +243,12 @@ def lower(v, interface, profile=None):
             else:
                 fmt|=1 | (8 if parity else 4)
                 args=(period<<8|32|width,0,first+1)
-        elif frame==0x1007 and step==130 and port==0x1041:
-            args=(8,)
+        elif (frame,step,port)==(7,2,0x800):
+            start=1
+            fmt|=1
+        elif frame in (7, 0x1007) and step == 130 and port == 0x1041:
+            fmt |= int(not (frame & 0x1000))
+            args = (8,)
         elif frame in (0x9007,0xb007) and step==2 and port==0x801:
             args=(8 | ((frame>>7)&64),)
         elif frame==0x9287 and step==2 and port==0x801:
@@ -180,7 +267,17 @@ def lower(v, interface, profile=None):
                 fmt|=1
         else:
             raise ValueError(f'frame {frame:#x}')
-        if burst & 32:
+        if nrzi_tx:
+            args=(8,0,0xb000)
+        elif inline:
+            args=(16,int(f'{data:016b}'[::-1],2),0x2800)
+        elif coded_tx:
+            args=(8,0,0xc000)
+        elif coded_rx or nrzi_rx:
+            args=(8,0,0xb000 if nrzi_rx else 0x8000)
+            abort=end
+            delimiter=end
+        elif burst & 32:
             if end not in range(20,32) or (abort and abort!=end):
                 raise ValueError('unsupported burst delimiter')
             args=(args[0],0,0x8000)
@@ -192,21 +289,26 @@ def lower(v, interface, profile=None):
         formats[c]=fmt | (128 if c in live_frames else 0)
         actors.append(Actor(str(c),'S',(Step('frame',op,'start','advance',param=3 if c in live_frames else 0),),args,
                       (('start',start),('advance',advance)),clear=abort,data=din,sample=sample,
-                      exports=('pulse0','pulse0','serial','active'),island=side))
+                      exports=('pulse0','pulse1' if coded_tx or nrzi_rx else 'pulse0','serial','active'),island=side))
     for c,(first,period,mode,phase) in timers.items():
         if c in fused:
             continue
         start,stop,aux=sources[c]
-        if mode==0 and not aux:
+        if c in intervals:
+            steps=(Step('hold','DELAY','start',yes='gap'),
+                   Step('gap','DELAY',param=1,emit=1,yes='hold'))
+            actors.append(Actor(str(c),'T',steps,(first,intervals[c]),(('start',start),),
+                                exports=('pulse0','pulse1')))
+        elif (mode==0 and not aux) or mode==3:
             steps=(Step('clock','CLOCK','start'),) if first==period else (
                 Step('first','CLOCK','start',yes='repeat'), Step('repeat','CLOCK',param=1))
             actors.append(Actor(str(c),'T',steps,(first,period,phase),(('start',start),),
-                                clear=stop,exports=('pulse0','level','rise','fall')))
-        elif mode in (4,5):
+                                clear=stop,sample=aux,exports=('pulse0','level','rise','fall')))
+        elif mode in (4,5,6):
             op='COUNT' if mode==4 else 'STREAK'
             inst=Step('count',op,step='edge',param=3 if c in writes or not first else 0)
-            actors.append(Actor(str(c),'T',(inst,),(first,), (('edge',start),),
-                                clear=aux,data=stop,exports=('level','pulse0')))
+            actors.append(Actor(str(c),'T',(inst,),(first,0x8000 if mode==6 else 0), (('edge',start),),
+                                clear=aux,data=stop,exports=('level','pulse0','near')))
         else:
             raise ValueError(f'timer mode {mode}')
     burst_cfg = (profile or {}).get('offset_burst')
@@ -218,10 +320,27 @@ def lower(v, interface, profile=None):
     raw,placement=compile_array(actors)
     image=bytearray(BYTES)
     image[:len(raw)]=raw
-    image[294]=delimiter
+    image[310]=bits(1105*8,5) | (check_header<<5)
+    image[311:314]=header.to_bytes(3,'little')
+    if check_header:
+        image[290:292]=bytes((bits(7752,8),bits(7768,8)))
+    image[295:304]=checksum.to_bytes(9,"little")
     def tap(ref):
         name,index=resolve(ref)
         return 4*placement[name]+index
+    image[294]=(128 | tap(delimiter)) if isinstance(delimiter,tuple) else delimiter
+    if bits(3408,16)==0x42f:
+        # In direct mode, four static event routes drive the same LFSR
+        # used by the buffered streams. The old north tap selects a lane.
+        control=0
+        for i in range(4):
+            sel=bits(3*512+64+5*i,5)
+            ref=arrival(old.NORTH_TAP-old.COLS,sel+4) if 2<=sel<6 else source(3,sel)
+            if not isinstance(ref,tuple):
+                raise ValueError('invalid direct CRC source')
+            control|=tap(ref)<<(6*i)
+        image[295:304]=((bits(3312,16)<<16) | (0xe0<<64)).to_bytes(9,'little')
+        image[314:317]=control.to_bytes(3,'little')
     for pos,c,index in pads:
         io=(io & ~(63<<pos)) | (2+tap((str(c),index)))<<pos
     image[856:886]=io.to_bytes(30,'little')
@@ -255,7 +374,7 @@ def lower(v, interface, profile=None):
         if any(name!='writer2' and buf['base']+buf['bytes']>1536
                for name,buf in result['dma_buffers'].items()):
             raise ValueError('page allocation overlap')
-    result.update(contract=CONTRACT,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
+    result.update(contract=CONTRACT,layout=TILES,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
                   placement=placement)
     result['fabric'].update(switches=12,aux_crc_bits=0)
     for stream in result.get('streams',{}).values():
@@ -300,7 +419,7 @@ def emit(path, out, profile=None):
         load[0]['link']='nibble'
     load.extend(write(4096+i,x) for i,x in enumerate(data) if x)
     load.extend([write(8192,mode),dict(op='poll',addr=8193,mask=128,tries=16)])
-    seq=dict(format='spatial.load.v1',contract=CONTRACT,config_bits=8*len(data),
+    seq=dict(format='spatial.load.v1',contract=CONTRACT,layout=TILES,config_bits=8*len(data),
              narrow=bool(mode),load=load,pe_held=[],run=[dict(write(8192,mode|1),what='run')])
     out.mkdir(parents=True,exist_ok=True)
     (out/(stem+'.hex')).write_text(''.join(data[i:i+4][::-1].hex()+'\n' for i in range(0,len(data),4)))

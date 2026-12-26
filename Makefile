@@ -292,10 +292,11 @@ temporal-check:
 	$(PEAK_PYTHON) architecture/temporal/generate.py --check
 	$(PEAK_PYTHON) architecture/temporal/check_model.py
 	$(PYTHON) -m architecture.temporal.check_array
+	$(PYTHON) -m architecture.temporal.check_packing
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)
 
-TEMPORAL_RTL := src/temporal_soc.v src/temporal_memory.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
+TEMPORAL_RTL := src/temporal_soc.v src/temporal_memory.v src/temporal_fcs.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
 TEMPORAL_SOURCES := $(TEMPORAL_RTL) $(RTL_SOURCES)
 .PHONY: temporal-memory-test temporal-synth-check temporal-lint
 temporal-check: temporal-memory-test temporal-lint
@@ -314,16 +315,18 @@ temporal-area:
 	mkdir -p $(BUILD_DIR)/grid12
 	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS -DGRID12 -DLUT_CASCADE $(TEMPORAL_SOURCES) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY); write_verilog -noattr -noexpr $(BUILD_DIR)/grid12/mapped.v'
 
-.PHONY: temporal-regression
+.PHONY: temporal-regression temporal-full
+temporal-full: TEMPORAL_SIM_ARGS := --skip=
+temporal-full: temporal-regression
 temporal-regression:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12_cascade/Vtop
 	@set -eu; mkdir -p $(BUILD_DIR)/grid12; \
 	out=$$(mktemp -d "$(abspath $(BUILD_DIR))/grid12/regression.XXXXXX"); \
 	echo "GRID12 reports in $$out"; \
 	for suite in compiled_sw compiled_nibble_sw; do \
-	  $(PYTHON) -m architecture.temporal.corpus experiments/grid_fabric/reorg/grid15/$$suite "$$out/$$suite"; \
+	  $(PYTHON) -m architecture.temporal.corpus --require-all experiments/grid_fabric/reorg/grid15/$$suite "$$out/$$suite"; \
 	  GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal CHIP_COMPILED="$$out/$$suite" \
-	    $(PYTHON) tools/precommit_sim.py --jobs 8 >"$$out/$$suite/run.log" 2>&1 || \
+	    $(PYTHON) tools/precommit_sim.py --jobs 8 --include-experimental $(TEMPORAL_SIM_ARGS) >"$$out/$$suite/run.log" 2>&1 || \
 	    { cat "$$out/$$suite/run.log"; exit 1; }; \
 	  cat "$$out/$$suite/run.log"; \
 	done

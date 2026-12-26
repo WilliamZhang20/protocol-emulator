@@ -67,8 +67,12 @@ def main():
     ap.add_argument('--jobs', type=int, default=min(48, len(os.sched_getaffinity(0))))
     ap.add_argument('--sim', default='verilator')
     ap.add_argument('--skip', default='ethernet_tx_coded')
+    ap.add_argument('--include-experimental', action='store_true',
+                    help='also replay programs outside the reference chip regression')
     a = ap.parse_args()
-    skip = set(filter(None, a.skip.split(','))) | experimental()
+    skip = set(filter(None, a.skip.split(',')))
+    if not a.include_experimental:
+        skip |= experimental()
     c = contract()
     names = [(d, n) for d in DIRS for n in sorted({p.name.split('.')[0] for p in d.glob(f'*.{c}.plan.json')})]
     assert names, f'no compiled programs for {c}'

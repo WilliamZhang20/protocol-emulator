@@ -48,7 +48,7 @@ module temporal_array(
   output wire [11:0] tx_ready, rx_valid, fault, output wire [191:0] rx_data
 );
   // Row-major physical roles. Each island has two L sites and four programmable sites.
-  localparam [95:0] ROLES="LTSLSFFTTLLS";
+  localparam [95:0] ROLES="LTSLSLFTTFLS";
   wire [719:0] sources;
   wire write_cfg=cfg_strobe && !run;
   temporal_grid grid(.cfg_strobe(write_cfg),.cfg_rn(cfg_rn),.cfg_addr(cfg_addr),
