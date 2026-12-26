@@ -279,3 +279,24 @@ feedback.ROOT = feedback.WORK = Path(sys.argv[1]).resolve()
 print(feedback.map_chip('local', Path(sys.argv[2]).resolve()))
 PY
 ```
+
+## Compact physical comparison
+
+The optional `floorplan.py --lean CHIP TEMPLATE OUT` profile reduces setup
+and hold repair margins, limits the fraction of setup endpoints repaired
+and increases the wire length threshold. It preserves the clock, PDK, SDCs
+and routing layers. Both runs below used the same synthesized netlist.
+At the first global route, before post-route repair, the results were
+
+| Metric | Default | Lean |
+| --- | ---: | ---: |
+| Timing repair buffers (µm²) | 120,081 | 75,982 |
+| Total instance area including SRAM (µm²) | 704,278 | 660,303 |
+| Global routing overflow | 35 | 8 |
+| Worst configured setup (ns) | +3.5948 | +2.2748 |
+| Worst configured hold (ns) | +0.1273 | +0.0476 |
+
+Each column covers 84 configured images across three corners at 20 ns,
+using propagated clocks and estimated parasitics. Lean trades some of the
+timing margin for 43,975 µm² less instance area. Neither column establishes
+detailed routing or extracted timing closure.

@@ -2,12 +2,22 @@
 import json
 from pathlib import Path
 import shutil
-import sys
+import argparse
 from uniform import ROOT, LAYOUT, replace
 from clusters import GROUPS
 
 
-def configure(config):
+def configure(config, *, lean=False):
+    if lean:
+        # Reduce speculative buffering during layout. Keep both SDCs unchanged.
+        config.update(PL_RESIZER_HOLD_SLACK_MARGIN=0.08,
+                      GRT_RESIZER_HOLD_SLACK_MARGIN=0.15,
+                      PL_RESIZER_SETUP_SLACK_MARGIN=0.25,
+                      GRT_RESIZER_SETUP_SLACK_MARGIN=1.5,
+                      DESIGN_REPAIR_MAX_WIRE_LENGTH=800,
+                      GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=800,
+                      PL_RESIZER_SETUP_REPAIR_TNS_PCT=2,
+                      GRT_RESIZER_SETUP_REPAIR_TNS_PCT=3)
     if "dir::page_rx.v" not in config["VERILOG_FILES"]:
         config["VERILOG_FILES"].append("dir::page_rx.v")
     # Preserve both macro orientations and every manual pin coordinate.
@@ -55,7 +65,7 @@ def plugin():
                 bx0, by0, bx1, by1 = zone["box"]''')
 
 
-def prepare(chip, template, out):
+def prepare(chip, template, out, *, lean=False):
     if ROOT/'build' not in out.resolve().parents:
         raise ValueError('physical run must be inside build/')
     out.mkdir()
@@ -66,8 +76,12 @@ def prepare(chip, template, out):
     shutil.copytree(chip/'src',out/'src',ignore=shutil.ignore_patterns('runs'))
     (out/'word_plugins/odb_mesh_regions.py').write_text(plugin())
     cfg = json.loads((template/'src/run.json').read_text())
-    (out/'src/run.json').write_text(json.dumps(configure(cfg),indent=2))
+    (out/'src/run.json').write_text(json.dumps(configure(cfg, lean=lean),indent=2))
 
 
 if __name__ == '__main__':
-    prepare(*map(Path,sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('chip', 'template', 'out'):
+        parser.add_argument(name, type=Path)
+    parser.add_argument('--lean', action='store_true', help='reduce timing repair margins during layout')
+    prepare(**vars(parser.parse_args()))

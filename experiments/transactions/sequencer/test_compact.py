@@ -1,4 +1,5 @@
 """Compact GRID15 constraints and firmware-visible placement."""
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -27,6 +28,15 @@ class CompactTests(unittest.TestCase):
         for path in FIXTURES.glob('*.hex'):
             with self.subTest(name=path.name):
                 validate(encode(read(path)))
+
+    def test_physical_profile(self):
+        from floorplan import configure
+        src = json.loads((ROOT/'src/config.json').read_text())
+        src['VERILOG_FILES'] = []
+        lean = configure(src, lean=True)
+        self.assertEqual(lean['GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH'], 800)
+        self.assertEqual(lean['PL_RESIZER_HOLD_SLACK_MARGIN'], 0.08)
+        self.assertEqual(lean['GRT_RESIZER_HOLD_SLACK_MARGIN'], 0.15)
 
     def test_generated_profile(self):
         with TemporaryDirectory(dir=ROOT/'build') as stage:
