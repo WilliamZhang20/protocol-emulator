@@ -1,0 +1,75 @@
+"""Check PEak selection and compare packed RTL to the original port traces."""
+from pathlib import Path
+import random
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+REF = ROOT/'experiments/transactions/temporal'
+sys.path[:0] = [str(ROOT), str(REF)]
+from peak import family
+from architecture.temporal.isa import assemble, Step
+from architecture.temporal.control import phase_control
+from verify import EXAMPLES, cases, inputs, simulate, TOOLS, OUT
+from wire_cases import bursts, stress
+
+
+def check_decode():
+    f = family.PyFamily()
+    decoder = phase_control(f)()
+    rng = random.Random(1220)
+    for _ in range(1024):
+        word, events = rng.randrange(1 << 20), rng.randrange(64)
+        lines = 2 | events << 2
+        flags = sum(((lines >> ((word >> shift) & 7)) & 1) << i
+                    for i, shift in enumerate([14, 11, 8]))
+        target = (word >> (6 if flags & 4 else 4)) & 3
+        expected = flags | target << 3 | 32 << (word & 3) | (word & 12) << 7 | (word >> 17) << 11
+        assert int(decoder(f.BitVector[20](word), f.BitVector[6](events))) == expected
+    for args in [('T', [], [Step('x','SHIFT')]), ('S', [], [Step('x','CLOCK')]),
+                 ('F', [], [Step('x','WAIT',yes='bad')]), ('F', [], [Step('x','WAIT')]*5)]:
+        try:
+            assemble(*args)
+        except ValueError:
+            continue
+        raise AssertionError(args)
+
+
+def check_traces(work, role):
+    items = [(n, EXAMPLES[n], v) for n, v in cases() if role in ('F', EXAMPLES[n][0])]
+    if role != 'T':
+        items.extend((n, prog, v) for n, prog, v, _ in [*bursts(inputs), *stress(inputs)])
+    OUT.mkdir(parents=True, exist_ok=True)
+    expected = simulate(role, 4, items)
+    vectors = []
+    for _, (_, signals, params, steps), trace in items:
+        code = assemble(role, signals, steps)
+        cfg = dict(enumerate(code))
+        for i, value in enumerate(params):
+            cfg.update(enumerate(value.to_bytes(2, 'little'), 48+2*i))
+        vectors.extend([inputs(0, 0), inputs(run=0)])
+        vectors.extend(inputs(run=0, strobe=s, addr=a, data=b)
+                       for a, b in cfg.items() for s in (0, 1, 0))
+        vectors.extend(trace)
+    path = work/'stim'
+    path.write_text(''.join(f'{v:016x}\n' for v in vectors))
+    bench = work/'trace_tb.sv'
+    bench.write_text((REF/'trace_tb.sv').read_text().replace('phase_pe','temporal_pe')
+                     .replace(',.DEPTH(`DEPTH),.SPLIT(`SPLIT)',''))
+    subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TSF".index(role)}',
+                    '-o',work/'sim',bench,ROOT/'src/temporal_pe.v', ROOT/'src/config_latch.v',
+                    ROOT/'src/config_block.v'],check=True)
+    data = subprocess.check_output([TOOLS/'vvp',work/'sim',f'+in={path}'],text=True)
+    actual = [[int(x,16) for x in row.split()] for row in data.splitlines()]
+    assert len(actual) == len(expected)
+    for i, (got, want) in enumerate(zip(actual,expected)):
+        assert got == want, (role,i,got,want)
+    print(role, len(actual), 'edges agree')
+
+
+if __name__ == '__main__':
+    check_decode()
+    with tempfile.TemporaryDirectory() as tmp:
+        for role in 'TSF':
+            check_traces(Path(tmp),role)

@@ -283,3 +283,14 @@ chip-rtl:
 chip-check:
 	$(PYTHON) -m architecture.chip --check $(if $(COMPILER_DIR),--compiler "$(COMPILER_DIR)")
 	YOSYS="$(YOSYS)" $(PEAK_PYTHON) -m architecture.check_chip
+
+.PHONY: temporal-rtl temporal-check
+temporal-rtl:
+	$(PEAK_PYTHON) architecture/temporal/generate.py
+
+temporal-check:
+	$(PEAK_PYTHON) architecture/temporal/generate.py --check
+	$(PEAK_PYTHON) architecture/temporal/check_model.py
+	$(PYTHON) -m architecture.temporal.check_array
+	$(VERILATOR) --lint-only -DGRID15 -DLUT_CASCADE --top-module temporal_array \
+		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)

@@ -1,0 +1,120 @@
+"""GRID12 placement and byte emission for independent local programs."""
+from dataclasses import dataclass
+from typing import Optional
+
+from .fabric import TILES, SITES, ISLAND, SWITCH_BASE, route, Tap, Congestion
+from .isa import assemble
+
+OUTPUTS = ('zero', 'pulse0', 'pulse1', 'pulse2', 'pulse3', 'level', 'active',
+           'near', 'serial', 'bit', 'valid', 'fault', 'pc0', 'pc1')
+
+
+@dataclass(frozen=True)
+class Actor:
+    name: str
+    role: str
+    program: tuple = ()
+    constants: tuple = ()
+    # Each event maps a local name to an external selector or (actor, output).
+    events: tuple = ()
+    clear: object = 0
+    data: object = 0
+    sample: object = 0
+    exports: tuple = ()
+    lut: int = 0
+    island: Optional[int] = None
+    site: Optional[int] = None
+
+    def bindings(self):
+        lines = [src for _, src in self.events]
+        if self.role == 'L':
+            return lines
+        return lines + [0]*(6-len(lines)) + [self.clear, self.data, self.sample]
+
+    def encode(self):
+        image = bytearray(64)
+        if self.role == 'L':
+            if self.program or self.constants or self.exports or self.clear or self.data or self.sample:
+                raise ValueError('logic requires LUT configuration and inputs only')
+            if len(self.events)>8 or not 0 <= self.lut < 1<<344:
+                raise ValueError('logic configuration overflow')
+            bits = self.lut.to_bytes(43, 'little')
+            image[46:64], image[6:24], image[39:46] = bits[:18], bits[18:36], bits[36:]
+            return image
+        if self.lut or len(self.exports)>4 or len(self.constants)>3:
+            raise ValueError('temporal configuration overflow')
+        image[:10] = assemble(self.role, [key for key,_ in self.events], self.program)
+        for inst in self.program:
+            if inst.op == 'WAIT' or inst.param == 3:
+                continue
+            if inst.param >= len(self.constants):
+                raise ValueError(f'{self.name} missing P{inst.param}')
+            arg = self.constants[inst.param]
+            if inst.op in ('CLOCK','DELAY','TIMEOUT') and not arg:
+                raise ValueError('zero interval')
+            if inst.op in ('SHIFT','XFER'):
+                if not 1 <= (arg & 31) <= 16:
+                    raise ValueError('invalid serial width')
+                if arg & 32 and (len(self.constants)<3 or not self.constants[2]&255 or not arg>>8):
+                    raise ValueError('missing first interval or pace')
+        for i, value in enumerate(self.constants):
+            if value not in range(65536):
+                raise ValueError('operand overflow')
+            image[48+2*i:50+2*i] = value.to_bytes(2,'little')
+        mux = sum(OUTPUTS.index(name) << (4*i) for i,name in enumerate(self.exports))
+        image[31:33] = mux.to_bytes(2,'little')
+        return image
+
+
+def compile_array(actors):
+    by_name = {a.name:a for a in actors}
+    if len(by_name)!=len(actors) or not actors:
+        raise ValueError('expected distinct actors')
+    cells = {a.name:a.encode() for a in actors}
+    choices = {}
+    for a in actors:
+        choices[a.name] = sorted((p for p in SITES
+            if (a.site is None or p==a.site) and (a.island is None or ISLAND[p]==a.island)
+            and (TILES[p]==a.role or TILES[p]=='F' and a.role in 'TS')),
+            key=lambda p:TILES[p]!=a.role)
+        for src in a.bindings():
+            if isinstance(src, int):
+                continue
+            name, index = src
+            if name not in by_name or index not in range(4 if by_name[name].role=='L'
+                                                        else len(by_name[name].exports)):
+                raise ValueError(f'unbound output {src}')
+    order = sorted(actors, key=lambda a:(len(choices[a.name]),-len(a.events)))
+    assigned = {}
+
+    def solve(i):
+        if i < len(order):
+            name = order[i].name
+            for p in choices[name]:
+                if p in assigned.values():
+                    continue
+                assigned[name] = p
+                found = solve(i+1)
+                if found is not None:
+                    return found
+                del assigned[name]
+            return None
+        nets = {(assigned[a.name], k):src if isinstance(src,int) else Tap(assigned[src[0]],src[1])
+                for a in actors for k,src in enumerate(a.bindings())}
+        try:
+            switches, selectors = route(nets)
+        except Congestion:
+            return None
+        result = bytearray(SWITCH_BASE) + switches
+        for name, p in assigned.items():
+            base = 64*p
+            result[base:base+64] = cells[name]
+            width = 8 if TILES[p]=='L' else 9
+            sel = sum(selectors.get((p,k),0) << (6*k) for k in range(width))
+            result[base+24:base+24+(width*6+7)//8] = sel.to_bytes((width*6+7)//8,'little')
+        return bytes(result), dict(assigned)
+
+    found = solve(0)
+    if found is None:
+        raise Congestion('no legal placement and XY routes')
+    return found
