@@ -9,6 +9,7 @@ the hardware hierarchy. Edit the PEak sources and templates for generated RTL.
 | Hardware | Design source | RTL integration |
 |---|---|---|
 | Chip, host and pads | [Top level](../src/project.v), [host interface](../src/host_interface.v) | [GRID12 SoC](../src/temporal_soc.v) |
+| Configuration | [Stream loader](grid12/config/README.md) | [Generated loader](../src/grid12_loader.v) |
 | Array and site roles | [Fabric layout](grid12/interconnect/fabric.py) | [Array](../src/temporal_array.v) |
 | Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
 | Timer, serial and flexible PEs | [Local control](grid12/pe/control.py), [datapaths](grid12/pe/datapath.py), [registers](grid12/pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |

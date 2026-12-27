@@ -1,5 +1,15 @@
 # GRID12 event delivery and progress
 
+## Configuration before execution
+
+[The host proof](verification/prove_loader.py) checks the generated PEak
+loader and the host state transition. Reset invalidates the image. A held
+clear arms the first byte. During loading, accepted writes increment the
+address, stalls preserve the staged payload and seeks abort the prefix.
+Only the last write can seal the image. Invalid images force mesh hold and
+suppress run. The proof covers command ordering, not payload integrity or
+physical latch timing. See the [programming contract](config/README.md).
+
 ## What is guaranteed
 
 A launch on one edge updates a producer's registered tap after that edge.

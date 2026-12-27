@@ -95,7 +95,7 @@ def load_sequence(stem, vector, interface):
     if seq.get('format') != LOAD_FORMAT:
         raise Failure(f'{where}: format {seq.get("format")!r}, not {LOAD_FORMAT}')
     if TEMPORAL and (seq.get('contract') != CONTRACT or interface.get('contract') != CONTRACT
-                     or seq.get('revision') != 2 or interface.get('revision') != 2
+                     or seq.get('revision') != 3 or interface.get('revision') != 3
                      or seq.get('layout') != 'LTSLSLFTTFLS'
                      or interface.get('layout') != seq['layout']
                      or seq.get('config_bits') != 896*8 or vector.bit_length() > 896*8):
@@ -109,6 +109,8 @@ def load_sequence(stem, vector, interface):
         raise Failure(f'{where}: does not start by holding and clearing the mesh')
     cfg = [(st['addr'] - CFG, st['value']) for st in load if st['op'] == 'write' and CFG <= st['addr'] < CTL]
     want = [(b, vector >> (8 * b) & 0xff) for b in range((vector.bit_length() + 7) // 8) if vector >> (8 * b) & 0xff]
+    if TEMPORAL:
+        want = list(enumerate(vector.to_bytes(896, 'little')))
     if cfg != want:
         raise Failure(f'{where}: configuration bytes differ from the vector')
     release = next((i for i, st in enumerate(load) if st['op'] == 'write' and st['addr'] == CTL and i), None)
@@ -681,13 +683,16 @@ async def chip_eight_outputs(dut):
         for pads, pattern in ((pads, value) for pads in groups for value in patterns):
             await port.write(CTL, NARROW | 6)
             port.link.narrow = True
+            if TEMPORAL:
+                for offset in range(856):
+                    await port.write(CFG + offset, 0)
             for unit in range(4 if TEMPORAL else 3):
                 cfg = 0
                 for j in range(2):
                     pad = pads[2*unit + j]
                     cfg |= (17 | (pad << 1)) << (40 + 6*j)
                     cfg |= (64 | ((pattern >> pad) & 1)) << (52 + 12*j)
-                for offset in range(5, 10):
+                for offset in range(0 if TEMPORAL else 5, 10):
                     await port.write(CFG + (856 if TEMPORAL else 996) + unit*10 + offset, (cfg >> (offset*8)) & 255)
             for lane in range(2 if DUAL else 0):
                 await port.write(CFG + 330 + 2*lane, 128 | ((pattern >> (6+lane)) & 1))
@@ -705,4 +710,56 @@ async def chip_eight_outputs(dut):
         assert int(dut.uo_out.value) >> 4 == 15
     finally:
         task.cancel()
+        clock.cancel()
+
+
+@cocotb.test(skip=not TEMPORAL)
+async def chip_configuration_interlock(dut):
+    """Reprogram without power cycling and exercise invalid prefixes at the pins."""
+    from cocotb.clock import Clock
+    clock = cocotb.start_soon(Clock(dut.clk, 20, unit='ns').start())
+    port = ChipPort(dut, 0, {'streams': {}})
+
+    async def reset():
+        dut.ena.value = 1
+        dut.rst_n.value = 0
+        port.addr = None
+        port.link.apply()
+        await ClockCycles(dut.clk, 4)
+        await FallingEdge(dut.clk)
+        dut.rst_n.value = 1
+        await ClockCycles(dut.clk, 2)
+
+    async def release(valid, oe=0):
+        await port.write(CTL, 1)
+        status = await port.read(CTL + 1)
+        assert bool(status & 128) == valid
+        assert int(dut.uio_oe.value) == oe
+
+    async def load(length, drive=False):
+        await port.write(CTL, 6)
+        for offset in range(length):
+            # First pad enabled, output selected from constant high.
+            data = {861: 17, 862: 0x10, 863: 4}.get(offset, 0) if drive else 0
+            await port.write(CFG + offset, data)
+
+    try:
+        await reset()
+        await release(False)
+        await load(896, True)
+        await release(True, 1)
+        await load(895, True)
+        await release(False)
+        await load(1)
+        await port.write(CFG + 895, 0)
+        await release(False)
+        await load(5)
+        await reset()
+        await port.write(CFG + 895, 0)
+        await release(False)
+        await load(897)
+        await release(False)
+        await load(896)
+        await release(True)
+    finally:
         clock.cancel()

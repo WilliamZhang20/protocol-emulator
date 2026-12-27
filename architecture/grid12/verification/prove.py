@@ -84,14 +84,14 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
                         f'read_verilog -sv "{rtl}"; prep -top {module}; '
                         f'write_smt2 -wires "{path}"'], check=True)
         source = path.read_text()
-    source += f'(declare-const state |{module}_s|)\n'
+    source += f'(declare-const dut_state |{module}_s|)\n'
     for name, arg in inputs.items():
         sort = 'Bool' if isinstance(arg, f.Bit) else f'(_ BitVec {len(arg)})'
         source += f'(declare-const {name} {sort})\n'
-        source += f'(assert (= {name} (|{module}_n {name}| state)))\n'
+        source += f'(assert (= {name} (|{module}_n {name}| dut_state)))\n'
     output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
     source += f'(declare-const emitted {output.sort().sexpr()})\n'
-    source += f'(assert (= emitted (|{module}_n result| state)))\n'
+    source += f'(assert (= emitted (|{module}_n result| dut_state)))\n'
     solver = z.Solver()
     solver.from_string(source)
     if solver.check() != z.sat:

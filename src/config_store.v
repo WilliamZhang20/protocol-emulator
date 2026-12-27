@@ -23,7 +23,8 @@
 //   clock 2  strobe falls; the latches close on the still-held data
 //   clock 3  busy falls: the next write may change address and data
 // The host holds a write while busy. Reset and `clear` (registered first)
-// empty the store (latch_rn). The host writes it only while the mesh is
+// empty legacy stores (latch_rn). GRID12 instead invalidates the image
+// and requires a complete rewrite before release. The host writes it only while the mesh is
 // held, so the PEs load from a complete configuration when the hold is
 // released.
 //

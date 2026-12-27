@@ -102,6 +102,13 @@ module tt_um_protocol_emulator (
     .rx_full(rx_full), .rx_over(rx_over), .rx_hold(rx_hold), .rx_pop(rx_pop),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data));
 
+  // GRID12 overwrites every byte before execution. Tie off the compact
+  // resettable latch cells locally instead of routing a fabric-wide clear.
+`ifdef GRID12
+  wire fabric_rn = 1'b1;
+`else
+  wire fabric_rn = cfg_rn;
+`endif
   config_store store(
     .clk(clk), .rst_n(reset_n), .clear(cfg_clear),
     .we(cfg_we), .addr(cfg_addr), .data(cfg_data), .busy(cfg_busy),
@@ -125,9 +132,9 @@ module tt_um_protocol_emulator (
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
-    // store still owns strobe_ff and reset. In the switch grid its duplicate
+    // The store still owns strobe_ff. In the switch grid its duplicate
     // payload flops have no consumers and synthesis can remove them.
-    .cfg_strobe(cfg_strobe), .cfg_addr(mem_addr), .cfg_data(mem_wdata), .cfg_rn(cfg_rn),
+    .cfg_strobe(cfg_strobe), .cfg_addr(mem_addr), .cfg_data(mem_wdata), .cfg_rn(fabric_rn),
     .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
     .host_req(mem_req), .host_we(mem_we), .host_addr(mem_addr), .host_wdata(mem_wdata),
     .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
@@ -145,6 +152,6 @@ module tt_um_protocol_emulator (
   assign uo_out  = narrow ? {split_out, read_nibble} : read_data;
   assign uio_out = {chip_out[3], chip_out[2], chip_out[1], 4'b0, chip_out[0]};
   assign uio_oe  = {chip_oe[3],  chip_oe[2],  chip_oe[1],  4'b0, chip_oe[0]};
-  wire unused = &{1'b0, host_valid, host_byte, cfg_addr_q, cfg_data_q};
+  wire unused = &{1'b0, host_valid, host_byte, cfg_rn, cfg_addr_q, cfg_data_q};
 endmodule
 `default_nettype wire

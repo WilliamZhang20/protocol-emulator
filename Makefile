@@ -304,7 +304,7 @@ temporal-check:
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)
 
-TEMPORAL_RTL := src/temporal_soc.v src/temporal_memory.v src/temporal_fcs.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
+TEMPORAL_RTL := src/grid12_loader.v src/temporal_soc.v src/temporal_memory.v src/temporal_fcs.v src/temporal_pe.v src/temporal_grid.v src/temporal_array.v
 TEMPORAL_SOURCES := $(TEMPORAL_RTL) $(RTL_SOURCES)
 .PHONY: temporal-memory-test temporal-synth-check temporal-lint
 temporal-check: temporal-memory-test temporal-lint temporal-prove
@@ -317,11 +317,16 @@ temporal-memory-test:
 temporal-synth-check:
 	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(TEMPORAL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
 
-.PHONY: temporal-area
+.PHONY: temporal-area temporal-loader-area
+temporal-loader-area:
+	YOSYS="$(YOSYS)" PEAK_PYTHON="$(PEAK_PYTHON)" LIBERTY="$(LIBERTY)" bash architecture/grid12/config/area.sh
+
+# Keep the trial netlist on the production mapping recipe.
+AREA_SOURCES = $(foreach file,$(TEMPORAL_SOURCES),$(if $(filter $(file),$(AREA_REPLACE)),$(BUILD_DIR)/$(notdir $(file)),$(file)))
 temporal-area:
 	test -f "$(LIBERTY)"
 	mkdir -p $(BUILD_DIR)/grid12
-	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS -DGRID12 -DLUT_CASCADE $(TEMPORAL_SOURCES) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY); write_verilog -noattr -noexpr $(BUILD_DIR)/grid12/mapped.v'
+	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS -DGRID12 -DLUT_CASCADE $(AREA_SOURCES) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY); write_verilog -noattr -noexpr $(BUILD_DIR)/grid12/mapped.v'
 
 .PHONY: temporal-regression temporal-full
 temporal-full: TEMPORAL_SIM_ARGS := --skip=
@@ -379,6 +384,7 @@ rows-area: rows-prove
 .PHONY: temporal-safety
 temporal-safety:
 	$(PYTHON) -m architecture.grid12.verification.check_dependencies
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_loader --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_switch --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_events --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_memory --yosys "$(YOSYS)"

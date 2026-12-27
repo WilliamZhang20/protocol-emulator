@@ -20,7 +20,7 @@ ifeq ($(GRID12),1)
 ifneq ($(GRID15):$(LUT_CASCADE),0:1)
 $(error GRID12 requires paired LUTs and a distinct GRID12 image)
 endif
-PROJECT_SOURCES += temporal_pe.v temporal_grid.v temporal_array.v temporal_soc.v temporal_memory.v temporal_fcs.v
+PROJECT_SOURCES += grid12_loader.v temporal_pe.v temporal_grid.v temporal_array.v temporal_soc.v temporal_memory.v temporal_fcs.v
 endif
 
 ifneq ($(GATES),yes)

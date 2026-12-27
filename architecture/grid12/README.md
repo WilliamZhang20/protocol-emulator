@@ -16,9 +16,12 @@ with the temporal targets below.
 See the [PEak row-memory investigation](memory/README.md) for the isolated
 controller comparisons, workload traces and service guarantees.
 
-## Revision 2 programming rules
+## Revision 3 programming rules
 
-Recompile images for revision 2. The host replay checks the revision in
+Recompile images for revision 3. [Load all 896 bytes](config/README.md)
+in order, including zeros. Clear invalidates the previous image and arms
+the loader. A partial image cannot release the array.
+The host replay checks the revision in
 both the mesh and load files. A T tile supports external phase correction.
 An F tile has a full-width counter, ordinary clock generation, delay,
 timeout, counting and serial instructions. Its CLOCK instruction has no
@@ -64,7 +67,8 @@ The proofs cover the following boundaries.
   traces, placement rules, memory stalls and the array traversal.
   `make peak-prove` includes the temporal checks and legacy PE proofs.
 
-These properties leave configuration loading, arbitrary sequences of host
+The [loader proof](verification/prove_loader.py) covers contiguous writes and release.
+These properties leave arbitrary sequences of host
 transactions and whole-protocol timing to the chip tests. They do not
 establish equivalence of the entire chip for arbitrary programs.
 

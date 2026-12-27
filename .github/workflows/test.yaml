@@ -82,6 +82,9 @@ jobs:
       - name: Lower and replay all 14 GRID15 survey exceptions on GRID12
         run: make -j2 temporal-coverage SIM=verilator
 
+      - name: Check GRID12 configuration interlock at chip pins
+        run: COCOTB_TEST_FILTER=chip_configuration_interlock make -C test GRID12=1 SIM=verilator
+
       - name: Replay conditional F programs with both host interfaces
         run: |
           for suite in compiled_sw compiled_nibble_sw; do

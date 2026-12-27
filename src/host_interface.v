@@ -45,7 +45,7 @@
 //                  [8b, 8b+8)); written only while the mesh is held; read 0
 //   0x2000-       control registers:
 //     00 CTRL      [0] run [1] hold (reset 1) [3] nibble mode (reset 0);
-//                  writing [2]=1 clears the
+//                  writing [2]=1 invalidates and arms GRID12 or clears the legacy
 //                  configuration, only in a write that also sets [1] (the
 //                  mesh stays held: what the latches feed is quiescent, as
 //                  for configuration writes). The mesh runs while
@@ -180,12 +180,24 @@ module host_interface (
   wire rd     = go && c_op == 3'd3;
   wire ctl_wr = wr && region == 4'd2;
 
+`ifdef GRID12
+  // The auto-incrementing host cursor serializes the entire image. A
+  // successful last write is still held through store.strobe_ff and settle.
+  reg [1:0] load_state;
+  wire [1:0] load_next;
+  grid12_loader loader(.state(load_state), .address(addr), .command(c_op),
+    .go(go), .held(hold), .clear(cfg_clear), .rst_n(rst_n), .result({cfg_we,load_next}));
+  always @(posedge clk) load_state <= load_next;
+  wire image_valid = &load_state;
+`else
+  wire image_valid = 1'b1;
   assign cfg_we     = wr && region == 4'd1 && hold;
+`endif
   assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
-  assign mesh_hold  = hold;
-  assign run_req    = run && !hold;
+  assign mesh_hold  = hold || !image_valid;
+  assign run_req    = run && !mesh_hold;
   assign rd_start   = !rd_locked && ctl_wr && reg_a == 8'h06;
   assign wr_start   = ctl_wr && reg_a == 8'h0C;
   reg rd2_done_s, wr2_done_s;
