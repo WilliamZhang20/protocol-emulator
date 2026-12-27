@@ -1,6 +1,27 @@
 # Reading and running the PEak architecture
 
-## Chip and fabric
+## GRID12 hardware blocks
+
+[GRID12](grid12/README.md) uses the `GRID12` build define. The
+`grid12/` directory groups the 3×4 variant and its tools. The table follows
+the hardware hierarchy. Edit the PEak sources and templates for generated RTL.
+
+| Hardware | Design source | RTL integration |
+|---|---|---|
+| Chip, host and pads | [Top level](../src/project.v), [host interface](../src/host_interface.v) | [GRID12 SoC](../src/temporal_soc.v) |
+| Array and site roles | [Fabric layout](grid12/interconnect/fabric.py) | [Array](../src/temporal_array.v) |
+| Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
+| Timer, serial and flexible PEs | [Local control](grid12/pe/control.py), [datapaths](grid12/pe/datapath.py), [registers](grid12/pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
+| Event switch | [Switch kernel](grid12/interconnect/switch.py), [wiring](grid12/interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
+| SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [reader](../src/stream_reader.v), [writer](../src/stream_writer.v) | [Production memory](../src/temporal_memory.v) |
+| Stream checksum | [Shared CRC and framing](../src/temporal_fcs.v) | [SoC connections](../src/temporal_soc.v) |
+| Experimental row network and edge CRCs | [Controllers and lanes](grid12/memory/model.py), [edge CRC](grid12/crc/edge.py) | [Prototype](grid12/memory/rows.sv) · [diagram](grid12/memory/sram.svg) |
+
+The [compiler](grid12/compiler/mapping.py), [safety checks](grid12/SAFETY.md)
+and [placement profile](grid12/placement/profile.py) operate across blocks.
+See the [measured anchor locations](grid12/placement/anchors.svg).
+
+## GRID15 reference chip and fabric
 
 [The layout](fabric.py) lists the physical rows from west to east. Each label
 combines a tile type with its stable host cell number. The two CRC engines

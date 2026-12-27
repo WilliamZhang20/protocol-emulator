@@ -8,7 +8,7 @@ SRAM banks through the chip pins.
 
 ## GRID12 spatiotemporal branch
 
-The [GRID12 implementation and programming guide](architecture/temporal/README.md)
+The [GRID12 implementation and programming guide](architecture/grid12/README.md)
 covers the 3×4 array, PEak controller, local program format, compiler and
 physical flow. Four logic, three timer, three serial and two flexible PEs
 share 12 switch boxes. Pin events use fixed routes. Stream traffic uses

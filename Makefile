@@ -273,10 +273,10 @@ shifter-fifo-check:
 
 .PHONY: peak-prove temporal-prove temporal-rtl-proof
 temporal-rtl-proof:
-	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/temporal/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
+	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/grid12/verification/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
 
 temporal-prove: temporal-rtl-proof temporal-safety
-	$(PEAK_PYTHON) -m architecture.temporal.prove --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove --yosys "$(YOSYS)"
 
 peak-prove: temporal-prove
 	$(PEAK_PYTHON) architecture/prove_steps.py
@@ -292,14 +292,15 @@ chip-check:
 
 .PHONY: temporal-rtl temporal-check
 temporal-rtl:
-	$(PEAK_PYTHON) architecture/temporal/generate.py
+	$(PEAK_PYTHON) architecture/grid12/generate.py
 
 temporal-check:
-	$(PEAK_PYTHON) architecture/temporal/generate.py --check
-	$(PEAK_PYTHON) architecture/temporal/check_model.py
-	$(PYTHON) -m architecture.temporal.check_array
-	$(PYTHON) -m architecture.temporal.check_packing
-	$(PYTHON) -m architecture.temporal.check_phases
+	$(PEAK_PYTHON) architecture/grid12/generate.py --check
+	$(PEAK_PYTHON) architecture/grid12/verification/check_model.py
+	$(PYTHON) -m architecture.grid12.verification.check_array
+	$(PYTHON) -m architecture.grid12.verification.check_packing
+	$(PYTHON) -m architecture.grid12.verification.check_phases
+	$(PYTHON) -m architecture.grid12.verification.check_physical
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		src/temporal_array.v src/temporal_grid.v src/temporal_pe.v $(RTL_SOURCES)
 
@@ -311,7 +312,7 @@ temporal-lint:
 	$(VERILATOR) --lint-only -DFUNCTIONAL -DGRID12 -DLUT_CASCADE --top-module tt_um_protocol_emulator $(TEMPORAL_SOURCES) $(SRAM_MODELS)
 temporal-memory-test:
 	mkdir -p $(BUILD_DIR)/grid12
-	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/temporal/memory_tb.sv $(TEMPORAL_SOURCES) $(SRAM_MODELS)
+	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/grid12/verification/memory_tb.sv $(TEMPORAL_SOURCES) $(SRAM_MODELS)
 	$(EDA_BIN)/vvp $(BUILD_DIR)/grid12/mem
 temporal-synth-check:
 	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(TEMPORAL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
@@ -331,7 +332,7 @@ temporal-regression:
 	out=$$(mktemp -d "$(abspath $(BUILD_DIR))/grid12/regression.XXXXXX"); \
 	echo "GRID12 reports in $$out"; \
 	for suite in compiled_sw compiled_nibble_sw; do \
-	  $(PYTHON) -m architecture.temporal.corpus --require-all experiments/grid_fabric/reorg/grid15/$$suite "$$out/$$suite"; \
+	  $(PYTHON) -m architecture.grid12.compiler.corpus --require-all experiments/grid_fabric/reorg/grid15/$$suite "$$out/$$suite"; \
 	  GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal CHIP_COMPILED="$$out/$$suite" \
 	    $(PYTHON) tools/precommit_sim.py --jobs 8 --include-experimental $(TEMPORAL_SIM_ARGS) >"$$out/$$suite/run.log" 2>&1 || \
 	    { cat "$$out/$$suite/run.log"; exit 1; }; \
@@ -342,7 +343,7 @@ temporal-regression:
 SPATIAL ?= spatial
 temporal-i3c:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12_cascade/Vtop
-	$(PYTHON) -m architecture.temporal.lower --frontend "$(SPATIAL)" $(BUILD_DIR)/grid12/private architecture/temporal/examples/i3c_sdr_12mhz.spt
+	$(PYTHON) -m architecture.grid12.compiler.lower --frontend "$(SPATIAL)" $(BUILD_DIR)/grid12/private architecture/grid12/examples/i3c_sdr_12mhz.spt
 	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets
 
 # Replay the native survey exceptions through the same top-level host and pins.
@@ -350,7 +351,7 @@ temporal-i3c:
 temporal-coverage:
 	@set -eu; mkdir -p $(BUILD_DIR)/grid12; \
 	out=$$(mktemp -d "$(abspath $(BUILD_DIR))/grid12/coverage.XXXXXX"); \
-	$(PYTHON) -m architecture.temporal.corpus --require-all architecture/temporal/regressions "$$out/images"; \
+	$(PYTHON) -m architecture.grid12.compiler.corpus --require-all architecture/grid12/regressions "$$out/images"; \
 	test "$$(find "$$out/images" -name '*.plan.json' | wc -l)" -eq 14; \
 	CHIP_COMPILED="$$out/images" COCOTB_TEST_FILTER=chip_compiled_programs \
 	  $(MAKE) -C test GRID12=1 SIM=$(or $(SIM),verilator) COCOTB_RESULTS_FILE="$$out/results.xml"; \
@@ -359,26 +360,26 @@ temporal-coverage:
 # Experimental PEak byte plane. Keep it outside the production file lists.
 .PHONY: temporal-progress rows-prove rows-test rows-area
 temporal-progress:
-	$(PEAK_PYTHON) -m architecture.temporal.prove_progress --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_progress --yosys "$(YOSYS)"
 
 rows-prove:
-	$(PEAK_PYTHON) -m architecture.temporal.rows.generate --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.temporal.rows.check_crc
-	$(PEAK_PYTHON) -m architecture.temporal.rows.prove --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.memory.generate --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.check_streams
+	$(PEAK_PYTHON) -m architecture.grid12.memory.prove --yosys "$(YOSYS)"
 
 rows-test: rows-prove
-	$(PYTHON) -m architecture.temporal.rows.survey experiments/grid_fabric/reorg/grid15 build/rows/plans.json
-	$(PYTHON) -m architecture.temporal.rows.survey architecture/temporal/regressions build/rows/extra.json
-	$(if $(ROW_IMAGES),$(PYTHON) -m architecture.temporal.rows.survey --check-profiles "$(ROW_IMAGES)" build/rows/images.json)
-	PYTHON="$(PYTHON)" bash architecture/temporal/rows/test.sh build/rows/plans.json build/rows/extra.json $(if $(ROW_IMAGES),build/rows/images.json,architecture/temporal/rows/profiles.json)
+	$(PYTHON) -m architecture.grid12.memory.survey experiments/grid_fabric/reorg/grid15 build/rows/plans.json
+	$(PYTHON) -m architecture.grid12.memory.survey architecture/grid12/regressions build/rows/extra.json
+	$(if $(ROW_IMAGES),$(PYTHON) -m architecture.grid12.memory.survey --check-profiles "$(ROW_IMAGES)" build/rows/images.json)
+	PYTHON="$(PYTHON)" bash architecture/grid12/memory/test.sh build/rows/plans.json build/rows/extra.json $(if $(ROW_IMAGES),build/rows/images.json,architecture/grid12/memory/profiles.json)
 
 rows-area: rows-prove
-	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/temporal/rows/area.sh
+	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/grid12/memory/area.sh
 
 .PHONY: temporal-safety
 temporal-safety:
-	$(PYTHON) -m architecture.temporal.check_dependencies
-	$(PEAK_PYTHON) -m architecture.temporal.prove_switch --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.temporal.prove_events --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.temporal.prove_memory --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.temporal.check_contracts --yosys "$(YOSYS)"
+	$(PYTHON) -m architecture.grid12.verification.check_dependencies
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_switch --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_events --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_memory --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.grid12.verification.check_contracts --yosys "$(YOSYS)"

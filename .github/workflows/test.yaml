@@ -86,7 +86,7 @@ jobs:
         run: |
           for suite in compiled_sw compiled_nibble_sw; do
             out="$RUNNER_TEMP/$suite"
-            python -m architecture.temporal.corpus --require-all "experiments/grid_fabric/reorg/grid15/$suite" "$out"
+            python -m architecture.grid12.compiler.corpus --require-all "experiments/grid_fabric/reorg/grid15/$suite" "$out"
             CHIP_COMPILED="$out" CHIP_PROGRAM=spi COCOTB_TEST_FILTER=chip_compiled_programs \
               make -C test GRID12=1 SIM=verilator
           done
