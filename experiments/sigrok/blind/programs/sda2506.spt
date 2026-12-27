@@ -1,0 +1,17 @@
+clock 1 MHz
+flag no_end = 0
+pin clock_out: out = gated
+pin data_out: out = bits.out
+pin select_out: out = !selected
+
+timer clk { every: 25 cycles, idle: 0, run: 1 }
+shifter bits {
+    frame: [data(8, msb_first)], idle: 1,
+    start: clk.fall, shift: clk.fall,
+    burst, end: no_end, end_on_packet,
+}
+export packets payload: host -> bits
+
+reg gated = bits.busy && clk.out
+timer width { every: 100 cycles, pulse, run: bits.done until width.tick }
+reg selected = bits.done || (selected && !width.tick)

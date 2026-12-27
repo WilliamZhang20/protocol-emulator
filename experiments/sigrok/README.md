@@ -1,5 +1,7 @@
 # Protocol-family coverage
 
+See the [GRID12 randomized trials](blind/README.md) for the follow-up to this pilot.
+
 The 1,354 mapped images measure regression coverage. For generalization,
 count distinct new wire protocols once each. Following the
 [Nuntius trial](https://github.com/AKLN0401/Nuntius/blob/main/docs/flexibility_trial.md),

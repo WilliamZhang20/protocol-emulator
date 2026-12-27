@@ -1,0 +1,16 @@
+clock 50 MHz
+flag no_end = 0
+pin bclk: out = clk.out
+pin ws: out = right
+pin sd: out = bits.out
+
+timer clk { every: 16 cycles, idle: 0, run: 1 }
+shifter bits {
+    frame: [data(8, msb_first)], idle: 1,
+    start: clk.fall, shift: clk.fall,
+    burst, end: no_end, end_on_packet,
+}
+export packets payload: host -> bits
+
+counter word { count: clk.fall, limit: 16, clear: word.reached }
+reg right on word.reached = !right
