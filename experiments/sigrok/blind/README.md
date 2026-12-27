@@ -60,15 +60,14 @@ forward progress for arbitrary traffic.
 
 ## Reproduce
 
-Run from the repository root with the spatial CLI, Verilator, Yosys, Icarus,
-and sigrok-cli with libsigrokdecode 0.5.3 installed. Set SPATIAL,
-SPATIAL_WINDOW and SIGROK_CLI when using local binaries. Set LIBERTY to
+Run from the repository root with Python, Verilator, Yosys, Icarus,
+and sigrok-cli with libsigrokdecode 0.5.3 installed. Set SIGROK_CLI when using local binaries. Set LIBERTY to
 the SG13 standard-cell typical library. The gate build generates functional
 cell models from that same library. Both simulations use the SRAM model.
 
 ```sh
 d=experiments/sigrok/blind
-bash "$d/compile.sh"
+python3 -m architecture.compiler.lower build/blind/images "$d/programs.jsonl"
 bash "$d/build.sh"
 python3 "$d/run.py" --count 1
 make temporal-area BUILD_DIR=build/blind LIBERTY="$LIBERTY"
@@ -110,7 +109,7 @@ After building the simulators above, run the following from the repository root.
 
 ```sh
 d=experiments/sigrok/blind
-PYTHONPATH=. python3 "$d/stress_compile.py"
+python3 -m architecture.compiler.lower build/blind/images "$d/stress.jsonl"
 logs=$(mktemp -d)
 mkdir -p "$logs/stress" "$logs/smoke"
 python3 "$d/stress_run.py" >"$logs/stress/0.log"

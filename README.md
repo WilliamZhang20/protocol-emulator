@@ -16,7 +16,7 @@ two memory islands with ready/valid byte transfers.
 
 Run `make temporal-check temporal-synth-check`, then `make temporal-regression`
 for both host formats. Use `make temporal-full` for the long Ethernet cases
-and `make temporal-i3c SPATIAL=/path/to/spatial` for fractional clocks.
+and `make temporal-i3c` for fractional clocks.
 GRID12 needs its own compiled images and placement profile.
 
 ## Running the chip

@@ -88,10 +88,8 @@ and test plans. The compiler builds 896-byte images on demand and encodes host l
 They run without the Spatial toolchain. [mapping.py](compiler/mapping.py)
 places actors directly on all twelve sites, including all four logic PEs.
 
-For fresh `.spt` source, the external Spatial frontend still exports a
-three-logic-site packet format. The [input decoder](../tools/spatial/spatial_input.py)
-is confined to importing that format. A frontend resource rejection is
-inconclusive about GRID12 fit. Additional GRID12 actors can enter after import.
+Each JSONL record contains a name, a logical program and a host interface.
+Use [the I³C example](examples/programs.jsonl) as a starting point.
 A sibling `.temporal.json` with `{"qualify_outputs":[1]}` requests a logic
 site for pad 1. The [qualification pass](compiler/outputs.py) delays a change
 until two consecutive samples agree. Use it only on always-enabled open-drain
@@ -205,17 +203,16 @@ for writers. The runtime must honor the allocated ranges to guarantee
 forward progress with indefinitely stalled streams.
 
 From the repository root run the following with the virtual environment
-active. Supply the native Spatial tool with `--frontend` if it is off PATH.
+active.
 
 ```sh
 make temporal-check temporal-synth-check
-python -m tools.spatial.importer build/grid12/compiled_sw ../protocol-emulator-compiler/examples/{uart,spi}.spt
+python -m architecture.compiler.lower build/grid12/compiled_sw architecture/fixtures/compiled_sw/programs.jsonl
 CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
 ```
 
-For a coverage inventory, use a fresh output directory. The report includes
-all input images, including explicit lowering failures. A successful mapping
-still requires pin replay. Run `make temporal-regression` to build and replay both host formats.
+Run `python -m architecture.fixtures` to verify all 98 compiled images and interfaces.
+Run `make temporal-regression` to build and replay both host formats.
 The regression fails on any rejected input and runs the two experimental
 programs alongside the ordinary tests. Use `make temporal-full` to include
 the long real-time Ethernet TX sessions in both host formats. The loader
@@ -272,8 +269,8 @@ make temporal-regression
 
 ## Offset bursts and fractional clocks
 
-Run `make temporal-i3c SPATIAL=/path/to/spatial` to compile the checked-in
-Spatial example and its companion profile. The peer sweeps all twelve starting
+Run `make temporal-i3c` to compile the checked-in
+GRID12 example and its companion profile. The peer sweeps all twelve starting
 offsets of a 25-cycle, six-bit clock pattern at 50 MHz. The tests observe the
 pins at the sampling edge and again during the high interval. Discovery uses
 the slower clock in the source program.
@@ -400,13 +397,13 @@ initially placed 1,340. All 1,289 combination images passed, leaving 14
 rejections among 65 other images. All 14 were rejected during decoding
 or lowering, before the placer could measure resource pressure.
 
-The compiler places 1,354/1,354. See the [recovered pin contracts](SAFETY.md#recovered-pin-contracts)
+The final survey placed 1,354/1,354. See the [recovered pin contracts](SAFETY.md#recovered-pin-contracts)
 for current behavioral coverage and the [SRAM drawing](memory/sram.svg) for the
 separate row-network experiment. To check behavior, we rebuilt the 14 exceptions from
 Spatial sources, compared their hex files byte for byte with the survey,
 and replayed their host operations and pin assertions on both fabrics.
-The [native fixtures](regressions/) include the original load sequence,
-mesh metadata, hex image and test plan. No protocol names select compiler
+The [native fixtures](fixtures/regressions/) preserve the programs and pin plans.
+The regression checks the compiled image and interface against saved digests. No protocol names select compiler
 rules. The four digital probes in test/peers/digital.py come from the
 companion compiler's experiments/heldout suite.
 
@@ -423,9 +420,8 @@ companion compiler's experiments/heldout suite.
 
 Run `make temporal-coverage` for all 14 GRID12 plans.
 
-For the full placement census, run
-`python -m tools.spatial.corpus --vectors --require-all IMAGES NEW_OUTPUT`
-with the original survey directory. The 1,340 other inputs are outside
+The 1,354-image census is historical. The GRID15 packet importer was retired.
+The 1,340 other inputs are outside
 the 14-plan replay. The CAN monitor plan checks the ID only. It leaves
 arbitration loss, retry and full-frame capture unverified.
 

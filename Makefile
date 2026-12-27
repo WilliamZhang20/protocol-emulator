@@ -121,10 +121,9 @@ temporal-regression:
 	$(PYTHON) tools/precommit_sim.py --jobs 8 --include-experimental $(TEMPORAL_SIM_ARGS)
 
 .PHONY: temporal-i3c
-SPATIAL ?= spatial
 temporal-i3c:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12/Vtop
-	$(PYTHON) -m tools.spatial.importer --frontend "$(SPATIAL)" $(BUILD_DIR)/grid12/private architecture/examples/i3c_sdr_12mhz.spt
+	$(PYTHON) -m architecture.compiler.lower $(BUILD_DIR)/grid12/private architecture/examples/programs.jsonl
 	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets
 
 

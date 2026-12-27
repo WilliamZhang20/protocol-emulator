@@ -1,6 +1,5 @@
-"""Prove the production paired logic tile and optionally check packed images."""
+"""Prove the production paired logic tile."""
 import argparse
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -143,37 +142,6 @@ def check_tile(model, cfg, trace):
                        *[bit(nxt, regs[i]) != e for i, e in enumerate(expected)]))
 
 
-def images(model, paths):
-    seen = set()
-    for path in paths:
-        words = path.read_text().split()
-        if len(words) != 277 or any(len(w) != 8 for w in words):
-            raise ValueError(f'{path}: expected 8848-bit image')
-        bits = int(''.join(reversed(words)), 16)
-        if bits.bit_length() > 8848:
-            raise ValueError(f'{path}: nonzero image padding')
-        traces = json.loads(path.with_suffix('.proof.json').read_text())
-        if len(traces) != 3:
-            raise ValueError(f'{path}: missing tile')
-        for cell, trace in enumerate(traces):
-            tile_bits = bits >> (512 * cell)
-            selectors = trace.pop('selectors')
-            for k, dest in enumerate(trace['inputs']):
-                if (selectors >> (5*k)) & 31 != (tile_bits >> (192+5*dest)) & 31:
-                    raise ValueError(f'{path} cell {cell}: sink {k} mismatch')
-            cfg = ((tile_bits >> 368) & ((1 << 144)-1)
-                   | ((tile_bits >> 48) & ((1 << 144)-1)) << 144
-                   | ((tile_bits >> 312) & ((1 << 56)-1)) << 288)
-            key = cfg, json.dumps(trace, sort_keys=True)
-            if key not in seen:
-                try:
-                    check_tile(model, cfg, trace)
-                except ValueError as error:
-                    raise ValueError(f'{path} cell {cell}: {error}') from error
-                seen.add(key)
-    print(f'PASS {len(paths)} images, {3*len(paths)} tiles, {len(seen)} distinct proofs')
-
-
 def extended_bindings(model):
     """Recheck the compiler's extended_feedback fixture from the native compiler."""
     # Physical Q1, Q5, Q2, Q3 expose four logical parity registers.
@@ -216,11 +184,8 @@ def negative_controls(model):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--yosys', default='yosys')
-    parser.add_argument('images', nargs='*', type=Path)
     args = parser.parse_args()
     model = tile()
     rtl(model, args.yosys)
     negative_controls(model)
     extended_bindings(model)
-    if args.images:
-        images(model, args.images)

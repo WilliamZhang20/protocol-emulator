@@ -69,9 +69,7 @@ provide seeds. The cycle check is intentionally incomplete for those graphs.
 For a finite actor, `compile_array(actors, goals={'worker': 'finish'})`
 requires every control-flow path from entry to reach the named PC assuming
 each operation completes. A polling loop needs a more specific external
-contract. Ordinary streaming actors are allowed to loop. To reproduce the
-bare-image audit, use a new output path with
-`python -m tools.spatial.corpus /path/to/images output --vectors --require-all`.
+contract. Ordinary streaming actors are allowed to loop.
 The 1,354 bare images have no host plans, payload schedules or required
 responses. Their static checks cannot establish end-to-end progress.
 
@@ -110,37 +108,17 @@ does not include placement or routing.
 
 ## Recovered pin contracts
 
-The original bare-image check remains a placement test. To recover the
-host and peer behavior, rebuild the 65 base programs and three frozen combo
-families with the companion compiler. Its arch_study/corpus.py checks each
-generated family against its seed digest. Use separate target directories
-because identical names can represent different parity and test data.
-The original SD four-shifter resource probe had no tests. Build
-[the supplemented source](examples/replay/sd_4bit_rx.spt) in its place.
-All native image bytes must match the frozen inputs before lowering.
+The historical GRID15 survey matched frozen images with host plans and peer
+schedules before mapping to GRID12. The packet importer has been removed.
+The original sweep covered 4,783 named tests. The checked-in GRID12 programs
+are a separate regression suite.
 
-For the fractional sweep, build [the offset-burst version](examples/i3c_sdr_12mhz.spt)
-in a separate directory. Put its companion temporal.json file beside the
-resulting native hex, preserving the full filename. The recovery tool
-requires equality of the entire original and alternate plan except source
-line numbers. It records both image hashes and the explicit profile hash.
-The frozen implementation alone passes the ordinary schedule and fails
-all twelve fractional offsets. The offset-burst version passes the same ten
-tests at all twelve offsets with no DMA output stalls. The compiler does
-not infer that substitution from a protocol name.
+Run `make temporal-i3c` to compile [the offset-burst program](examples/programs.jsonl)
+and replay its ten tests at all twelve clock offsets. The original implementation
+failed all twelve offsets. The compiler selects offset bursts from the explicit
+[profile](examples/i3c_sdr_12mhz.temporal.json).
 
-```sh
-python -m tools.spatial.recover "$IMAGES" build/recovered \
-  "$BASE" "$COMBOS" "$COMBOS2" "$COMBOS3" \
-  --implementation "$ALT/i3c_sdr_12mhz.temporal.json"
-make rows-prove
-bash architecture/memory/test.sh build/recovered/manifest.json
-python -m architecture.memory.replay build/recovered/[0-9]*/
-```
-
-Each numbered directory contains the GRID12 program and pin plan. Replay
-checks execution of every named test and rejects empty or skipped suites.
-The corpus has 4,783 named tests. A passing replay demonstrates progress
+A passing replay demonstrates progress
 under the supplied schedules. It cannot prove termination for every external
 device, runtime parameter, host-service gap or order of concurrent events.
 

@@ -401,7 +401,9 @@ def main():
     args = parser.parse_args()
     for name, program, host, _ in programs(args.programs):
         stem = name + '.' + CONTRACT
-        data, meta = lower_program(program, host)
+        options = args.programs.with_name(name + '.temporal.json')
+        profile = json.loads(options.read_text()) if options.is_file() else None
+        data, meta = lower_program(program, host, profile)
         write_image(args.out, stem, data, meta, args.programs.with_name(stem + '.plan.json'))
 
 
