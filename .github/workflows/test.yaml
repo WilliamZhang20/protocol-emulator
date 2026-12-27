@@ -4,7 +4,7 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     env:
-      IMAGES: architecture/grid12/fixtures
+      IMAGES: architecture/fixtures
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -75,7 +75,7 @@ jobs:
       - name: Replay conditional F programs with both host interfaces
         run: |
           for suite in compiled_sw compiled_nibble_sw; do
-            out="$PWD/architecture/grid12/fixtures/$suite"
+            out="$PWD/architecture/fixtures/$suite"
             CHIP_COMPILED="$out" CHIP_PROGRAM=spi COCOTB_TEST_FILTER=chip_compiled_programs \
               make -C test GRID12=1 SIM=verilator
           done

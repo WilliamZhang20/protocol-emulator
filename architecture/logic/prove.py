@@ -58,7 +58,7 @@ def rtl(model, yosys):
                         f'write_smt2 -wires "{generated}"'], check=True)
         subprocess.run([yosys, '-q', '-p',
                         'read_verilog -sv -DLUT_CASCADE src/logic_pe.v; '
-                        'chparam -set PAIRED_LUTS 1 logic_pe; prep -top logic_pe -flatten; '
+                        'prep -top logic_pe -flatten; '
                         f'dffunmap; write_smt2 -wires "{path}"'], cwd=ROOT, check=True)
         source = path.read_text() + generated.read_text()
     source += """

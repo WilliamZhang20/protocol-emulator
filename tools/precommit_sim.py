@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
-REORG = ROOT / 'architecture/grid12/fixtures'
+REORG = ROOT / 'architecture/fixtures'
 DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') else \
     [REORG / 'compiled_sw', REORG / 'compiled_nibble_sw']
 

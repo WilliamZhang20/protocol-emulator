@@ -7,12 +7,12 @@ FST ?= -fst
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
 COCOTB_CONFIG := $(if $(wildcard $(CURDIR)/../.venv/bin/cocotb-config),$(CURDIR)/../.venv/bin/cocotb-config,cocotb-config)
-export PYTHONPATH := $(CURDIR):$(PYTHONPATH)
+export PYTHONPATH := $(CURDIR)/..:$(CURDIR):$(PYTHONPATH)
 
 ifeq ($(SIM),verilator)
 COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
 endif
-PROJECT_SOURCES = project.v host_interface.v grid12_loader.v config_store.v config_latch.v config_block.v packet_policy.v temporal_soc.v temporal_memory.v temporal_fcs.v temporal_pe.v temporal_array.v temporal_grid.v fabric_tap.v switch_track_buf.v edge_io.v io_pe.v tile_logic.v logic_pe.v cell_config.v sink_mux.v page_rx.v stream_reader.v stream_writer.v stream_bank.v sram_wrapper.v sram_pin_buf.v sram_pin_ff.v sram_pin_dly.v
+PROJECT_SOURCES := $(shell python3 ../architecture/sources.py)
 
 ifneq ($(GATES),yes)
 SIM_BUILD = sim_build/rtl
@@ -33,7 +33,7 @@ COMPILE_ARGS += -DGRID12 -DLUT_CASCADE
 SIM_BUILD := $(SIM_BUILD)_grid12
 export CHIP_CONTRACT = mesh_3x4_temporal
 export LUT_CASCADE = 1
-export CHIP_COMPILED ?= $(abspath $(CURDIR)/../architecture/grid12/fixtures/compiled_sw)
+export CHIP_COMPILED ?= $(abspath $(CURDIR)/../architecture/fixtures/compiled_sw)
 export PYTHONPATH := $(CURDIR)/..:$(PYTHONPATH)
 
 VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPSG13_1P_1024x8_c2_bm_bist.v

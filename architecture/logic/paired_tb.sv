@@ -5,7 +5,7 @@ module test;
   reg [7:0] in;
   reg [3:0] hdata, hmask;
   wire [3:0] loc;
-  logic_pe #(.PAIRED_LUTS(1)) dut(.*);
+  logic_pe dut(.*);
   reg [7:0] q=0, d, result;
   reg [3:0] h=0, expected;
   reg [19:0] pool;

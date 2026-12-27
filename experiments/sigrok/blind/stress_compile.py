@@ -9,7 +9,8 @@ from pathlib import Path
 
 from sim import ROOT
 
-from architecture.grid12.compiler.lower import NATIVE, emit
+from tools.spatial.importer import emit
+from tools.spatial.spatial_input import NATIVE
 
 HERE = Path(__file__).parent
 

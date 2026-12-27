@@ -3,7 +3,7 @@
 ## Chip regression (cocotb)
 
 `cocotb_tests/test_chip.py` exercises compiled programs from
-`architecture/grid12/fixtures/` at the chip pins. It writes the
+`architecture/fixtures/` at the chip pins. It writes the
 configuration and PE parameters over the host interface, runs each program
 against a device model in `peers/`, and checks its source tests.
 The runner checks plans and cycle assertions.

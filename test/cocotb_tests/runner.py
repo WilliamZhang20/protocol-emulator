@@ -589,6 +589,11 @@ async def run_test(dut, port, interface, plan, test, delay=0):
 
 def load(stem):
     """A compiled program: its configuration vector, interface and plan."""
+    from architecture.fixtures import ROOT, read
+    plan = Path(stem + '.plan.json')
+    if ROOT in plan.resolve().parents:
+        data, interface = read(plan)
+        return int.from_bytes(data, 'little'), interface, json.loads(plan.read_text())
     words = [int(x, 16) for x in Path(stem + '.hex').read_text().split()]
     vector = sum(w << (32 * i) for i, w in enumerate(words))
     return vector, json.loads(Path(stem + '.mesh.json').read_text()), json.loads(Path(stem + '.plan.json').read_text())

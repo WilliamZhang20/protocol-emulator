@@ -15,15 +15,15 @@ jobs:
           iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/logic/paired_tb.sv
           vvp /tmp/paired
       - name: Test SRAM wrapper
-        run: make memory-test
+        run: make memory-test stream-test
       - name: Check GRID12 synthesis, memory islands and compiler coverage
         run: |
           make temporal-rtl-proof temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
-          python3 -m architecture.grid12.verification.check_array
-          python3 -m architecture.grid12.verification.check_packing
-          python3 -m architecture.grid12.verification.check_phases
-          python3 -m architecture.grid12.verification.check_physical
-          python3 -m architecture.grid12.fixtures
+          python3 -m architecture.verification.check_array
+          python3 -m architecture.verification.check_packing
+          python3 -m architecture.verification.check_phases
+          python3 -m architecture.verification.check_physical
+          python3 -m architecture.fixtures
 
   temporal-peak:
     runs-on: ubuntu-22.04
