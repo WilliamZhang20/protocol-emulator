@@ -6,8 +6,20 @@ The [PE](pe/), [event network](interconnect/), [row memory](memory/) and
 [verification](verification/) and [placement](placement/) directories contain
 the supporting tools. Logic PEs use the [shared LUT implementation](../logic/).
 
-Run `make temporal-rtl` to emit the PEak controller, switch, line and timer kernels
-and their register wrapper. Run `make temporal-prove` for the symbolic checks.
+## Editing the chip
+
+Change the PEak models listed in the [block index](../README.md), then run
+`make peak-rtl` to rebuild shared and GRID12 RTL. Use `make temporal-rtl` for
+GRID12 alone. [The generator](generate.py) and [block registry](blocks.py)
+pair the kernels with their wrappers. Never edit generated files under `src/`.
+
+A protocol change normally needs only a new compiler image. A new hardware
+operation can also require changes to the register or interface templates.
+These still describe wiring, storage, FIFO pointers and handshake logic.
+The chip shell, configuration latches and masks, physical buffers and SRAM
+wrappers are separate integration sources. GRID15 has its own mesh.
+
+Run `make temporal-prove` for the symbolic checks.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
 and a configuration-bus traversal of the 12-site array. The 3×5 chip
 remains the default compatibility reference. Select the 3×4 chip explicitly

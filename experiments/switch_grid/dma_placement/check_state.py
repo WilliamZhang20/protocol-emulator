@@ -23,12 +23,12 @@ def prove(work, top, source, extra=''):
 def check(work):
     for top in ('stream_reader', 'stream_writer'):
         source = (SRC / f'{top}.v').read_text()
-        assert source.count('endmodule') == 1 and 'fifo[tail]' in source
+        assert 'fifo[tail]' in source and source.index('fifo[tail]') < source.index('endmodule')
         # The old explicit write pointer remains in the generic controller.
         # Prove the new two-slot expression agrees at every clock.
         prove(work, top, source.replace('endmodule', '''
   always @* assert(tail == wr);
-endmodule'''))
+endmodule''', 1))
 
     # Cut at the writer's valid/data and memory grant inputs. Keep the
     # production writer and all packet accounting, including busy starts.

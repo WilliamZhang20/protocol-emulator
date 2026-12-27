@@ -11,13 +11,13 @@ from architecture.peak_lower import lower
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def generate(name, model, module_name, control, *, output=None, output_port='result', template='control.v.in'):
+def generate(name, model, module_name, control, *, output=None, output_port='result', template='control.v.in', scalar=False):
     if sys.argv[1:] not in ([], ['--check']):
         sys.exit('usage: generate.py [--check]')
     out = ROOT / 'src' / (output or name + '_pe.v')
-    with tempfile.TemporaryDirectory(dir=ROOT) as work:
+    with tempfile.TemporaryDirectory() as work:
         path = Path(work) / module_name
-        lower(model, module_name, path, output_port=output_port)
+        lower(model, module_name, path, output_port=output_port, scalar=scalar)
         module = path.with_suffix('.v').read_text().strip()
     source = Path(inspect.getfile(model(family.PyFamily()))).name
     inputs = f'{template} and {source}' if control else source

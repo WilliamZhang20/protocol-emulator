@@ -1,0 +1,41 @@
+`default_nettype none
+// Secondary SRAM page writer. One aligned page per stream. Sinks use
+// committed, not reserved, counts. Full pages do not block other sources.
+// One registered request keeps address and data stable across bank stalls.
+module page_rx #(parameter N=2, parameter W=8) (
+  input wire clk, run,
+  input wire [N-1:0] request, input wire [8*N-1:0] bytes,
+  output wire [N-1:0] grant, output reg [N*(W+1)-1:0] counts,
+  output reg valid, input wire ready, output reg [7:0] data,
+  output reg [8:0] offset
+);
+  reg [N-1:0] upper, owner;
+  wire [N-1:0] eligible;
+  wire [N-1:0] commit, next_owner;
+  wire [N-1:0] high = eligible & upper;
+  wire [N-1:0] choices = |high ? high : eligible;
+  wire [N-1:0] selected = choices & -choices;
+  for (genvar i=0; i<N; i=i+1) begin: slot
+    temporal_page step(run,ready,valid,owner[i],request[i],counts[(W+1)*i+W],selected[i],
+      {next_owner[i],commit[i],grant[i],eligible[i]});
+  end
+  always @(posedge clk) begin
+    owner <= next_owner;
+    valid <= run && ((valid && !ready) || |grant);
+    if (!run) begin
+      upper <= 0;
+      counts <= 0;
+    end else begin
+      for (integer i=0; i<N; i=i+1) begin
+        if (commit[i]) counts[(W+1)*i+:W+1] <= counts[(W+1)*i+:W+1] + 1'b1;
+        if (grant[i]) begin
+          offset <= {i[8-W:0],counts[(W+1)*i+:W]};
+          data <= bytes[8*i+:8];
+          upper <= {N{1'b1}} << (i+1);
+        end
+      end
+    end
+  end
+endmodule
+
+`default_nettype wire

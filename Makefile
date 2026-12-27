@@ -16,6 +16,7 @@ RTL_SOURCES := \
 	src/config_latch.v \
 	src/mesh_soc.v \
 	src/mesh.v \
+	src/packet_policy.v \
 	src/edge_io.v \
 	src/tile_timer.v \
 	src/tile_shifter.v \
@@ -218,8 +219,8 @@ AHA_RTL := $(addsuffix -rtl,$(AHA_COMPONENTS))
 AHA_CHECKS := $(addsuffix -check,$(AHA_COMPONENTS))
 .PHONY: aha-rtl aha-check peak-rtl peak-check $(AHA_RTL) $(AHA_CHECKS)
 .PHONY: $(addsuffix -equiv,$(AHA_COMPONENTS))
-aha-rtl peak-rtl: $(AHA_RTL) chip-rtl
-aha-check peak-check: $(AHA_CHECKS) peak-prove chip-check
+aha-rtl peak-rtl: $(AHA_RTL) chip-rtl temporal-rtl
+aha-check peak-check: $(AHA_CHECKS) peak-prove chip-check temporal-generated-check
 
 $(AHA_RTL): %-rtl:
 	$(PEAK_PYTHON) architecture/$*/generate.py
@@ -290,12 +291,17 @@ chip-check:
 	$(PYTHON) -m architecture.chip --check $(if $(COMPILER_DIR),--compiler "$(COMPILER_DIR)")
 	YOSYS="$(YOSYS)" $(PEAK_PYTHON) -m architecture.check_chip
 
-.PHONY: temporal-rtl temporal-check
+.PHONY: temporal-rtl temporal-check temporal-generated-check temporal-migration-check
 temporal-rtl:
 	$(PEAK_PYTHON) architecture/grid12/generate.py
 
-temporal-check:
+temporal-migration-check:
+	$(PYTHON) -m architecture.grid12.verification.prove_migration --yosys "$(YOSYS)"
+
+temporal-generated-check:
 	$(PEAK_PYTHON) architecture/grid12/generate.py --check
+
+temporal-check: temporal-generated-check
 	$(PEAK_PYTHON) architecture/grid12/verification/check_model.py
 	$(PYTHON) -m architecture.grid12.verification.check_array
 	$(PYTHON) -m architecture.grid12.verification.check_packing
@@ -383,6 +389,7 @@ rows-area: rows-prove
 
 .PHONY: temporal-safety
 temporal-safety:
+	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_blocks --yosys "$(YOSYS)"
 	$(PYTHON) -m architecture.grid12.verification.check_dependencies
 	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_loader --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.grid12.verification.prove_switch --yosys "$(YOSYS)"

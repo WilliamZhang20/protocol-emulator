@@ -8,14 +8,14 @@ the hardware hierarchy. Edit the PEak sources and templates for generated RTL.
 
 | Hardware | Design source | RTL integration |
 |---|---|---|
-| Chip, host and pads | [Top level](../src/project.v), [host interface](../src/host_interface.v) | [GRID12 SoC](../src/temporal_soc.v) |
-| Configuration | [Stream loader](grid12/config/README.md) | [Generated loader](../src/grid12_loader.v) |
-| Array and site roles | [Fabric layout](grid12/interconnect/fabric.py) | [Array](../src/temporal_array.v) |
+| Chip, host and pads | [Top level](../src/project.v), [host commands](grid12/host/command.py), [stream control](grid12/soc/streams.py), [packet policy](grid12/soc/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
+| Configuration | [Stream loader](grid12/config/README.md), [write staging](grid12/config/stage.py) | [Generated loader](../src/grid12_loader.v) |
+| Array and site roles | [Fabric layout](grid12/interconnect/fabric.py), [feedback](grid12/pe/feedback.py), [ports](grid12/interconnect/ports.py) | [Array](../src/temporal_array.v) |
 | Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
-| Timer, serial and flexible PEs | [Local control](grid12/pe/control.py), [datapaths](grid12/pe/datapath.py), [registers](grid12/pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
+| Timer, serial and flexible PEs | [Local control](grid12/pe/control.py), [execution](grid12/pe/execute.py), [datapaths](grid12/pe/datapath.py), [registers](grid12/pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
 | Event switch | [Switch kernel](grid12/interconnect/switch.py), [wiring](grid12/interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
-| SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [reader](../src/stream_reader.v), [writer](../src/stream_writer.v) | [Production memory](../src/temporal_memory.v) |
-| Stream checksum | [Shared CRC and framing](../src/temporal_fcs.v) | [SoC connections](../src/temporal_soc.v) |
+| SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [transfers](grid12/memory/dma.py), [segments](grid12/memory/segments.py) | [Production memory](../src/temporal_memory.v) |
+| Stream checksum | [Shared CRC and framing](grid12/crc/stream.py) | [SoC connections](../src/temporal_soc.v) |
 | Experimental row network and edge CRCs | [Controllers and lanes](grid12/memory/model.py), [edge CRC](grid12/crc/edge.py) | [Prototype](grid12/memory/rows.sv) · [diagram](grid12/memory/sram.svg) |
 
 The [compiler](grid12/compiler/mapping.py), [safety checks](grid12/SAFETY.md)

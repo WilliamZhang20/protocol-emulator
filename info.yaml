@@ -23,6 +23,7 @@ project:
     - "config_latch.v"
     - "mesh_soc.v"
     - "mesh.v"
+    - "packet_policy.v"
     - "edge_io.v"
     - "tile_timer.v"
     - "tile_shifter.v"

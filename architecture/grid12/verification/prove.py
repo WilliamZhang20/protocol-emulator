@@ -10,6 +10,7 @@ from peak import family
 
 from architecture.prove_steps import check
 from architecture.grid12.pe.control import phase_control
+from architecture.grid12.pe.execute import execute
 from architecture.grid12.pe.datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
 from architecture.grid12.verification.prove_state import check_role
 
@@ -74,7 +75,7 @@ def timer(f):
 def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
     """Compare the shipped module directly to the symbolic PEak interpretation."""
     step = model(f)
-    inputs = {name: kind(name=name) for name, kind in step.input_t.field_dict.items()}
+    inputs = {name: kind(name=f"{module}_{name}") for name, kind in step.input_t.field_dict.items()}
     value = step()(*inputs.values())
     with Solver(name='z3') as bridge:
         expected = bridge.converter.convert(value.value)
@@ -87,8 +88,8 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
     source += f'(declare-const dut_state |{module}_s|)\n'
     for name, arg in inputs.items():
         sort = 'Bool' if isinstance(arg, f.Bit) else f'(_ BitVec {len(arg)})'
-        source += f'(declare-const {name} {sort})\n'
-        source += f'(assert (= {name} (|{module}_n {name}| dut_state)))\n'
+        source += f'(declare-const {module}_{name} {sort})\n'
+        source += f'(assert (= {module}_{name} (|{module}_n {name}| dut_state)))\n'
     output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
     source += f'(declare-const emitted {output.sort().sexpr()})\n'
     source += f'(assert (= emitted (|{module}_n result| dut_state)))\n'
@@ -109,7 +110,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     for proof in (decoder, serial, timer):
         proof(family.SMTFamily())
-    for kernel, name in [(phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
+    for kernel, name in [(execute, 'temporal_execute'), (phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
                          (timer_step, 'temporal_timer_step'), (frame_admission, 'temporal_frame_admission'),
                          (uart_trailer, 'temporal_uart_trailer'), (host_capture, 'temporal_host_capture')]:
         lowered(family.SMTFamily(), kernel, name, args.yosys)

@@ -27,9 +27,6 @@ module temporal_pe #(parameter integer ROLE=2)(
   config_block #(.BASE(48),.BYTES(6)) operands(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(constants));
   reg [15:0] live;
-  always @(posedge clk)
-    if (!rst_n) live <= constants[15:0];
-    else if (param_we) live <= param_data;
   reg [1:0] pc;
   assign pc_out = {2'b0,pc};
   // Share a row decode across all bits of each local store.
@@ -117,105 +114,15 @@ module temporal_pe #(parameter integer ROLE=2)(
   wire [15:0] dec;
   temporal_timer_step arithmetic(.count(count_from),.phase(constants[47:32]),
     .period(constants[31:16]),.correct(resync),.result(dec));
-  always @(posedge clk) begin
-    pulse<=0;
-    late_bit<=rst_n && run && !clear && frame && active && delayed && advance && !last;
-    late_end<=rst_n && run && !clear && delayed && last && room;
-    started<=0;
-    entering<=0;
-    if (!rst_n || !run) begin
-      pc<=0; work<=0; active<=0; level<=rst_n && counter && arg==0; rx_valid<=0; fault<=0;
-      line<=0; ones<=0;
-      receive<=0; rx_data<=0; bits_left<=0; divider<=0; format<=0; lead<=0;
-    end else begin
-      if (rx_ready) rx_valid<=0;
-      if (late_end) begin
-        rx_data<={rx_data[14:0],din};
-        rx_valid<=1;
-      end
-      if (clear) begin
-        if (nrzi && active) pulse<=4'b0010;
-        line<=0; ones<=0;
-        active<=0; level<=counter && arg==0; work<=0; pc<=0;
-      end else if (op==WAIT_EVT) begin
-        if (launch) begin pc<=dest; pulse<=tag; end
-      end else if (frame) begin
-        if (active) begin
-          receive<=sampled;
-          if (manchester && beat) line<=!line;
-          if (nrzi && beat) begin
-            line<=next_line;
-            ones<=next_ones;
-            if (code_fault) fault<=1;
-          end
-          if (beat) lead<=0;
-          if (pace!=0) divider<=beat ? pace : divider-1'b1;
-          if (advance) begin
-            work<={tx[14:0],1'b0};
-            bits_left<=bits_left-1'b1;
-          end
-          if (last) begin
-            active<=0; pc<=dest;
-            pulse<=(end_word || (manchester && !tx_valid)) ? tag | 4'b0010 : tag;
-            if (room) begin rx_data<=sampled; rx_valid<=!delayed; end
-            else fault<=1;
-          end
-        end
-        if ((!active || (last && dest==pc)) && issue) begin
-          if (admit) begin
-            active<=1; receive<=0; format<=arg;
-            bits_left<=op==XFER && constants[40] ? {1'b0,tx_data[3:0]} : arg[4:0];
-            lead<=arg[6];
-            started<=!active;
-            divider<=arg[5] ? constants[39:32] : arg[15:8];
-            work<=launch_data;
-            if (nrzi && (op==XFER || immediate)) begin
-              line<=(active && line) ^ !launch_data[15];
-              ones<=launch_data[15] ? (active ? ones+1'b1 : 3'd1) : 0;
-            end else if (!active) begin
-              line<=0; ones<=0;
-            end
-          end
-        end
-      end else if (timed) begin
-        if (counter) begin
-          if (param_we && operand==3) begin
-            active<=1; work<=param_data; level<=param_data==0;
-          end else if (active || launch) begin
-            active<=1;
-            if (!active) begin work<=arg; level<=arg==0; end
-            if (step && op==STREAK && (din==constants[31])) begin work<=arg; level<=arg==0; end
-            else if (step && count_from!=0) begin
-              work<=dec;
-              if (count_from==1) begin
-                level<=1; pulse<=tag; pc<=dest;
-                if (dest!=pc) begin active<=0; level<=0; end
-              end
-            end
-          end
-        end else if (op==TIMEOUT && pred && (active || launch)) begin
-          pc<=dest; active<=0; pulse<=tag;
-        end else if (!active && !(entering && op==CLOCK)) begin
-          if (launch) begin active<=1; work<=arg; end
-        end else if (step && !(op==CLOCK && din)) begin
-          active<=1; work<=dec;
-          if (count_from==1) begin
-            pc<=dest; active<=0; pulse<=tag;
-            if (op==CLOCK) begin
-              level<=!level;
-              if (dest!=pc) entering<=!resync;
-            end
-            if (dest==pc && (op==CLOCK || (op==DELAY && launch))) begin
-              active<=1; work<=arg;
-              if (op==DELAY && ins[16:14]!=1) pulse<=0;
-            end
-          end
-          if (resync) begin work<=dec; active<=1; end
-        end else if (entering && op==CLOCK) begin
-          active<=1; work<=arg;
-        end
-      end
-    end
-  end
+  wire [111:0] next_state;
+  temporal_execute execute(rst_n,run,clear,din,param_we,param_data,constants,
+    op,operand,dest,tag,ins[16:14],launch,step,pred,arg,frame,timed,counter,resync,
+    count_from,dec,tx_valid,tx_data,rx_ready,room,admit,issue,beat,advance,last,
+    end_word,delayed,sampled,manchester,nrzi,immediate,launch_data,next_line,
+    next_ones,code_fault,pc,work,active,level,rx_data,rx_valid,fault,receive,
+    bits_left,divider,format,lead,line,ones,entering,late_end,live,next_state);
+  always @(posedge clk)
+    {live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,
+     receive,fault,rx_valid,rx_data,pulse,level,active,work,pc}<=next_state;
 endmodule
 `default_nettype wire

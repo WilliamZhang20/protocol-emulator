@@ -2,6 +2,8 @@
 import argparse
 from pathlib import Path
 import tempfile
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from lower import core
 from spec import ports, state
 
@@ -20,7 +22,7 @@ def render(widths):
               '  assign f_state = {first, period, remaining, next_first, next_period, elapsed, valid, pending};',
               '  assign f_last = last;', '`endif', '  generate']
     constants = dict(live='LIVE != 0', resync='RESYNC != 0', bounded='RESYNC == 2')
-    with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+    with tempfile.TemporaryDirectory() as directory:
         cores = []
         for w in widths:
             cores.append(core(w, directory))

@@ -5,6 +5,7 @@ import re
 from magma.backend.mlir.mlir_to_verilog import mlir_to_verilog
 import magma as m
 from peak import family
+from architecture.peak_lower import scalar_muxes
 from spec import ports, state, transition
 
 
@@ -51,19 +52,7 @@ def core(w, directory):
     for (key, n), value in zip(regs.items(), values):
         reset = '%off' if n == 1 else '%zero'
         body.append(f'%q_{key} = seq.compreg {value}, %clock reset %reset, {reset} : i{n}')
-    # Magma encodes a mux as a two-entry array. Use scalar Verilog muxes.
-    arrays = {}
-    for line in lines[2:-3]:
-        create = re.fullmatch(r' *(%\w+) = hw.array_create (%\w+, %\w+ : i\d+)', line)
-        get = re.fullmatch(r' *(%\w+) = hw.array_get (%\w+)\[(%\w+)\] : !hw.array<2xi\d+>, i1', line)
-        if create:
-            arrays[create[1]] = create[2]
-        elif get:
-            body.append(f'{get[1]} = comb.mux {get[3]}, {arrays[get[2]]}')
-        elif 'hw.array' in line:
-            raise ValueError(line)
-        else:
-            body.append(line)
+    body.extend(scalar_muxes(lines[2:-3]))
     result = ['%q_'+k for k in regs] + [values[-1]]
     body.extend(['hw.output ' + ', '.join(result) + ' : ' + outputs[1], '}', '}'])
     stream = StringIO()

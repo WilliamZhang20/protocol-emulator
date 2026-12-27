@@ -1,0 +1,32 @@
+`default_nettype none
+module packet_policy(
+  input wire clk, run,
+  input wire [4:0] policy,
+  input wire [7:0] pins,
+  input wire rx_active, valid, ready,
+  input wire [9:0] word,
+  input wire tx_last,
+  output wire fault, wait_eop, skip_crc,
+  output reg reject,
+  output reg retry, commit
+);
+  // These stages are identical to the edge I/O sampling bank and merge
+  // during flattened synthesis. Never decode asynchronous pads directly.
+  reg [7:0] meta, sync;
+  always @(posedge clk) begin
+    meta <= pins;
+    sync <= meta;
+  end
+  wire [1:0] pair = sync[2*policy[4:3] +: 2];
+  reg failed, echo_pending, awaiting_ack;
+  reg [3:0] count;
+  reg [1:0] pid;
+  reg [5:0] low;
+  wire [17:0] next_policy;
+  temporal_verdict step(run,policy[0],policy[1],policy[2],pair,rx_active,valid,ready,
+    word[7:0],word[8],word[9],tx_last,low,failed,count,pid,reject,echo_pending,
+    awaiting_ack,{next_policy,skip_crc,wait_eop,fault});
+  always @(posedge clk)
+    {commit,retry,awaiting_ack,echo_pending,reject,pid,count,failed,low}<=next_policy;
+endmodule
+`default_nettype wire

@@ -155,3 +155,15 @@ width updates select 8N1 or 8E1 and preserve the programmed divider.
 Matched SG13 typical synthesis with the temporal-area target measured
 446,315 µm² at fa1b311 and 449,453 µm² with these changes, excluding
 SRAM macros. The separate row-lane and CRC prototypes are outside both runs.
+
+## Migration equivalence
+
+Run `make temporal-migration-check` in a checkout containing commit
+`f8994dc`. The [SAT harness](verification/prove_migration.py) compares
+the previous and current RTL with shared arbitrary register state and inputs.
+It checks the next state and outputs of each selected specialization, including
+the three PE roles. At a cut instance both sides get the same child outputs
+and must drive equal child inputs. This checks the parent independently of
+the child. Physical cells, timing and untested parameter choices are outside
+this comparison. Shallow checkouts can run `make temporal-generated-check`
+without the historical sources.

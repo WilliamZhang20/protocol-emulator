@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[3]
-RTL = ('project host_interface grid12_loader config_store config_latch config_block mesh temporal_soc '
+RTL = ('project host_interface grid12_loader config_store config_latch config_block packet_policy temporal_soc '
        'temporal_memory temporal_fcs temporal_pe temporal_array temporal_grid fabric_tap '
        'switch_track_buf edge_io io_pe tile_logic logic_pe cell_config sink_mux '
        'page_rx stream_reader stream_writer stream_bank sram_wrapper sram_pin_buf sram_pin_ff '

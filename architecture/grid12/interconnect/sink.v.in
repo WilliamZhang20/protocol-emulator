@@ -1,0 +1,27 @@
+`default_nettype none
+module sink_mux #(
+  parameter SINKS = 6,
+  parameter USED  = SINKS     // sinks the tile reads: each passes a kept cell
+) (
+  input  wire [(SINKS > 8 ? 6*SINKS : 48)-1:0] sel,  // six bits per sink, at least 48 bits
+  input  wire             narrow,
+  input  wire [59:0]      source,
+  output wire [SINKS-1:0] sinks
+);
+  wire [63:0] value = {2'd0, source, 2'b10};
+
+  genvar k;
+  generate for (k = 0; k < SINKS; k = k + 1) begin: sink
+    wire [5:0] wide  = sel[6*k +: 6];
+    wire [5:0] five  = {1'b0, sel[5*k +: 5]};
+    wire [5:0] v     = narrow ? five : wide;
+    wire selected;
+    temporal_sink select_tap(v,value,selected);
+    if (k < USED) begin: used        // a named routing-graph node (fabric_tap.v)
+      fabric_tap tap(.a(selected), .x(sinks[k]));
+    end else begin: unused
+      assign sinks[k] = selected;
+    end
+  end endgenerate
+endmodule
+`default_nettype wire
