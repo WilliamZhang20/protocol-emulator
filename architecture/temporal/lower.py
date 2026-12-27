@@ -12,6 +12,7 @@ from architecture import fabric as old
 from . import phases
 from .buffers import allocate
 from .compiler import Actor
+from .dependencies import check_streams
 from .fabric import TILES, forward
 from .isa import Step
 from .packing import guard_receiver, pack_samples
@@ -429,6 +430,7 @@ def lower(v, interface, profile=None):
         if any(name!='writer2' and buf['base']+buf['bytes']>1536
                for name,buf in result['dma_buffers'].items()):
             raise ValueError('page allocation overlap')
+    check_streams(image,result['dma_buffers'])
     result.update(contract=CONTRACT,layout=TILES,revision=REVISION,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
                   placement=placement)
     result['fabric'].update(switches=12,aux_crc_bits=0)

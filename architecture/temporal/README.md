@@ -1,6 +1,6 @@
 # GRID12 local execution
 
-Run `make temporal-rtl` to emit the PEak controller, line and timer kernels
+Run `make temporal-rtl` to emit the PEak controller, switch, line and timer kernels
 and their register wrapper. Run `make temporal-prove` for the symbolic checks.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
 and a configuration-bus traversal of the 12-site array. The 3×5 chip
@@ -29,6 +29,10 @@ legal S words and saves twelve physical latches across the array.
 
 ## Verification
 
+See [event delivery and progress](SAFETY.md) for proof boundaries, compiler
+contracts and counterexamples. The entire 14-output switch function is one
+PEak closure with twelve physical instances.
+
 `make temporal-progress` specializes the production array for all 18 standard
 phased SPI images and checks an inductive word boundary, including a symbolic
 16-bit remaining count, TX stalls, RX sampling, CS release and the return to
@@ -42,7 +46,7 @@ the same PEak family closures run as Python functions, produce SMT formulas
 and lower through Magma/CIRCT. The sequential wrapper is still Verilog.
 The proofs cover the following boundaries.
 
-- `make temporal-prove` compares the three symbolic kernels with independent
+- `make temporal-prove` compares the three PE execution kernels with independent
   Z3 equations and the actual emitted Verilog via Yosys SMT2. It also checks
   instruction selection at all PCs, clock updates outside ordinary expiry,
   sync priority on expiry, serial polarity, stuffing state, reset and

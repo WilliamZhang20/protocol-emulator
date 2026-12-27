@@ -8,6 +8,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from architecture.peak_build import generate
 from architecture.peak_lower import lower
 from architecture.temporal.control import phase_control
+from architecture.temporal.switch import switch
 from architecture.temporal.datapath import line_step, timer_step
 
 if __name__ == '__main__':
@@ -19,3 +20,5 @@ if __name__ == '__main__':
             parts.append(path.with_suffix('.v').read_text().strip())
     generate('temporal', phase_control, 'phase_control', '\n\n'.join(parts),
              template='control.v.in, datapath.py')
+    generate('temporal', switch, 'temporal_switch_kernel', (HERE/'grid.v.in').read_text(),
+             output='temporal_grid.v', template='grid.v.in')

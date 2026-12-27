@@ -4,6 +4,7 @@ from typing import Optional
 
 from .fabric import TILES, SITES, ISLAND, SWITCH_BASE, route, Tap, Congestion
 from .isa import assemble
+from .dependencies import check_dependencies, check_goal, verify_routes
 
 OUTPUTS = ('zero', 'pulse0', 'pulse1', 'pulse2', 'pulse3', 'level', 'active',
            'near', 'serial', 'bit', 'valid', 'fault', 'pc0', 'pc1', 'rise', 'fall')
@@ -82,7 +83,7 @@ class Actor:
         return image
 
 
-def compile_array(actors):
+def compile_array(actors, *, goals=None):
     by_name = {a.name:a for a in actors}
     if len(by_name)!=len(actors) or not actors:
         raise ValueError('expected distinct actors')
@@ -100,6 +101,11 @@ def compile_array(actors):
             if name not in by_name or index not in range(4 if by_name[name].role=='L'
                                                         else len(by_name[name].exports)):
                 raise ValueError(f'unbound output {src}')
+    check_dependencies(by_name)
+    for name, goal in (goals or {}).items():
+        if name not in by_name or by_name[name].role == 'L':
+            raise ValueError(f'no local program for {name}')
+        check_goal(by_name[name], goal)
     order = sorted(actors, key=lambda a:(len(choices[a.name]),-len(a.events)))
     assigned = {}
 
@@ -131,6 +137,7 @@ def compile_array(actors):
                 actor = by_name[name]
                 sel |= actor.entry_busy << 54 | actor.observe_tags << 55
             result[base+24:base+24+(width*6+7)//8] = sel.to_bytes((width*6+7)//8,'little')
+        verify_routes(result, nets)
         return bytes(result), dict(assigned)
 
     found = solve(0)

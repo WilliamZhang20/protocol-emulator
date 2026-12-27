@@ -17,7 +17,7 @@ def tool(name):
     return local if local.is_file() else name
 
 
-SOURCES = ('temporal_array temporal_grid temporal_pe grid_track switch_track_buf '
+SOURCES = ('temporal_array temporal_grid temporal_pe switch_track_buf '
            'config_block config_latch tile_logic logic_pe cell_config sink_mux fabric_tap').split()
 
 

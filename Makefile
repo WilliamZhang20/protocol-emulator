@@ -275,7 +275,7 @@ shifter-fifo-check:
 temporal-rtl-proof:
 	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/temporal/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
 
-temporal-prove: temporal-rtl-proof
+temporal-prove: temporal-rtl-proof temporal-safety
 	$(PEAK_PYTHON) -m architecture.temporal.prove --yosys "$(YOSYS)"
 
 peak-prove: temporal-prove
@@ -373,3 +373,11 @@ rows-test: rows-prove
 
 rows-area: rows-prove
 	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/temporal/rows/area.sh
+
+.PHONY: temporal-safety
+temporal-safety:
+	$(PYTHON) -m architecture.temporal.check_dependencies
+	$(PEAK_PYTHON) -m architecture.temporal.prove_switch --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.temporal.prove_events --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.temporal.prove_memory --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.temporal.check_contracts --yosys "$(YOSYS)"

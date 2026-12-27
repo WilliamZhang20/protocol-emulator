@@ -46,3 +46,5 @@ jobs:
         run: |
           python architecture/temporal/generate.py --check
           make temporal-prove rows-test PEAK_PYTHON=python YOSYS=yosys
+      - name: Prove routed SPI handoffs for all standard phased images
+        run: make temporal-progress PEAK_PYTHON=python YOSYS=yosys
