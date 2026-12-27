@@ -9,12 +9,14 @@ from architecture.peak_build import generate
 from architecture.peak_lower import lower
 from architecture.temporal.control import phase_control
 from architecture.temporal.switch import switch
-from architecture.temporal.datapath import line_step, timer_step
+from architecture.temporal.datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
 
 if __name__ == '__main__':
     parts = [(HERE/'control.v.in').read_text().rstrip()]
     with tempfile.TemporaryDirectory() as tmp:
-        for name, model in [('temporal_line_step', line_step), ('temporal_timer_step', timer_step)]:
+        for name, model in [('temporal_line_step', line_step), ('temporal_timer_step', timer_step),
+                            ('temporal_frame_admission', frame_admission), ('temporal_uart_trailer', uart_trailer),
+                            ('temporal_host_capture', host_capture)]:
             path = Path(tmp) / name
             lower(model, name, path)
             parts.append(path.with_suffix('.v').read_text().strip())

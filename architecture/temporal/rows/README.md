@@ -6,14 +6,7 @@ row and a one-byte TX holding register at each PE. Keep the single 8-bit
 time-shared lane as a routing alternative. Both variants have nearly identical
 mapped cell area. Routing demand and timing still need an integrated comparison.
 
-```text
-                 west edge                       east edge
-                ┌─────────┐                     ┌─────────┐
-                │         ├── L ── T ── S ── L ─┤         │
-1 KiB SRAM ──── │ 1R + 2W ├── S ── L ── F ── T ─┤ 1R + 2W │ ──── 1 KiB SRAM
-                │         ├── T ── F ── L ── S ─┤         │
-                └─────────┘                     └─────────┘
-```
+![GRID12 row lanes and optional edge CRC taps](sram.svg)
 
 Each horizontal line represents a row mux with four taps and two edge ports.
 A read can come from either edge and a write can go to either edge. The dual
@@ -22,7 +15,70 @@ direction. The RTL models the byte muxes, without imposing physical wire
 tracks or modifying any event switch. Control fanout and placement of each
 edge mux remain physical design questions.
 
-## What the data supports
+## Recovered workload contracts
+
+The [recovery audit](../SAFETY.md#recovered-pin-contracts) joins each frozen
+image to its native interface and host plan. These results supersede the
+bare-image sizing estimate for integration. The two groups have the same
+1,354 workloads but different information available during placement.
+
+| Maximum demand on one row | Recovered plans |
+|---|---:|
+| No DMA | 4 |
+| One client | 629 |
+| Two clients, opposite directions | 543 |
+| Two clients, same direction | 38 |
+| Three clients, two in one direction | 140 |
+
+With separate read and write lanes, 178 plans need two slots. The shared
+lane needs three slots for 140 plans. These are static reservations.
+Both buffered lane variants passed all 1,354 full-reservation data tests
+and 24 ownership and routing cases each. These tests use synthetic payloads,
+host contention and periodic consumer stalls at the prototype boundary.
+
+Of 1,354 plans, 1,184 reserve all 2,048 bytes, 666 have a buffer larger
+than 512 bytes, and 531 originally cross a bank boundary. Repacking with
+two writers per bank fits 1,083 unsplit and all 1,354 with continuation.
+Only 96 use one bank, four use none, and 1,254 use both. Ping-pong alone
+would constrain most plans. One writer per bank fits this corpus with
+continuation but misses six of the separate 84 standard fixtures.
+
+## Edge checksum experiment
+
+Production has one shared programmable CRC state. Nine recovered images
+configure it. Two of those also use a fixed three-byte header comparison.
+That comparison preserves the special equality check without another
+general polynomial engine. It cannot track a second arbitrary stream.
+
+The dashed blocks in the drawing are optional PEak checksum observers.
+With two writers per edge, each two-bit selector chooses off, local reader,
+writer 0 or writer 1. A read is sampled once on row acceptance and writes
+on local SRAM grant. Holding valid does not repeat a byte. Both edges can
+advance independently without a vertical byte bus or an event-network hop.
+
+Each engine has 45 state bits, including a 32-bit remainder, eight pending
+bits, four count bits and a sticky collision flag. Configure polynomial
+and seed before clear. Clear dominates input. The next byte may arrive on
+the eighth bit clock. Earlier arrivals set the flag and discard the new
+byte. Keep routes fixed until drain. The observations below do not bound
+prefetch bursts or guarantee that an arbitrary descriptor meets that rate.
+An integrated design needs credit gating or a proved spacing constraint,
+plus explicit handling of continuation across banks, tails and packet aborts.
+
+| Buffered dual lanes, two writers per edge | Cell area (µm²) |
+|---|---:|
+| No CRC | 31,027 |
+| West CRC | 35,382 |
+| Independent west and east CRCs | 39,780 |
+
+These matched runs include the observers and exclude configuration storage
+and SRAM macros. The two-observer version adds 8,752 µm². It does not
+replace production direct-bit, stuffing, verify or append functions.
+The tests check the generated RTL against PEak SMT, the recurrence for
+symbolic polynomials and seeds, CRC-32 against zlib, and simultaneous
+two-bank transfers through each descriptor in the SRAM testbench.
+
+## Earlier bare-image and fixture surveys
 
 The 1,354 original bare images lower to 21 distinct binding patterns
 ([histogram](profiles.json)). They lack host plans and reservations.
@@ -97,7 +153,7 @@ With a permanently stalled sink, only its local buffers fill. A bank read
 completion here means delivery into the TX buffer. The host must distinguish
 that event from actual consumption and protocol completion.
 
-`make rows-prove` runs PEak in Python, compares each of six generated kernels
+`make rows-prove` runs PEak in Python, compares each of seven generated kernels
 to its symbolic interpretation, and checks descriptor retirement, slot
 recurrence, routing, credit and buffer properties. The production round-robin
 arbiter grants a continuously asserted request within four cycles for the

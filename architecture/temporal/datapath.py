@@ -40,3 +40,44 @@ def timer_step(family):
             mask = Word([correct] * 16)
             return (mask & corrected) | (~mask & (count - Word(1)))
     return TimerStep
+
+
+@family_closure
+def frame_admission(family):
+    Bit = family.Bit
+
+    class FrameAdmission(Peak):
+        def __call__(self, receive_only: Bit, valid: Bit, room: Bit) -> Bit:
+            # SHIFT has independent capture and output registers. Only
+            # completion consumes output space. XFER also consumes a TX word.
+            return receive_only | (valid & room)
+    return FrameAdmission
+
+
+@family_closure
+def uart_trailer(family):
+    Bit = family.Bit
+    Offset = family.BitVector[3]
+
+    class UARTTrailer(Peak):
+        def __call__(self, dynamic: Bit, offset: Offset, initial_even: Bit, parity: Bit) -> Bit:
+            # Offset is -width modulo 8. Reset selects the initial descriptor.
+            even = (dynamic & (offset != 0)).ite(offset[0], initial_even)
+            return ~even | parity
+    return UARTTrailer
+
+
+@family_closure
+def host_capture(family):
+    """Fall-through front register before the PE result register."""
+    Bit = family.Bit
+    Result = family.BitVector[3]
+
+    class HostCapture(Peak):
+        def __call__(self, enabled: Bit, host: Bit, held: Bit, valid: Bit, pop: Bit) -> Result:
+            ready = ~held | pop
+            # A pop of the bypassed word consumes it without buffering.
+            capture = host & valid & ready & (held | ~pop)
+            occupied = enabled & host & ((held & ~pop) | capture)
+            return Result([ready, capture, occupied])
+    return HostCapture

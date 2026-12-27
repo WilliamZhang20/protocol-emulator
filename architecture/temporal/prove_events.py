@@ -17,7 +17,7 @@ def local(yosys, role):
     if role != 1:
         flags += ' sample entering param_we'
     if role != 0:
-        flags += ' issue room tx_valid tx_ready advance last next_fault rx_valid rx_ready late_end next_rx_valid'
+        flags += ' issue room tx_valid tx_ready advance last fault next_fault rx_valid rx_ready late_end next_rx_valid'
         fields.update(bits_left=5, next_bits_left=5, rx_data=16, next_rx_data=16)
     fields.update(dict.fromkeys(flags.split(),1))
     solver, s = transition(yosys,role,fields)
@@ -66,6 +66,10 @@ def local(yosys, role):
               z.And(z.Not(s['tx_ready']),z.Not(s['next_active'])),'no false reload')
         prove(solver,z.And(serial,s['rx_valid'],z.Not(s['rx_ready']),z.Not(s['late_end'])),
               z.And(s['next_rx_valid'],s['next_rx_data']==s['rx_data']),'preserve unread byte')
+        prove(solver,z.And(serial,s['op']==6,z.Not(s['active']),s['issue'],
+                           z.Not(s['room']),z.Not(s['fault'])),
+              z.And(s['next_active'],z.Not(s['next_fault'])),
+              'capture next frame while the previous result is held')
         prove(solver,z.And(active,s['last'],z.Not(s['room'])),s['next_fault'],
               'overflow is observable')
     print('PASS conditional operation progress and event priority','TSF'[role],flush=True)

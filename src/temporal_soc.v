@@ -239,30 +239,44 @@ module temporal_soc (
       end
       wire [7:0] payload=fmt[0] ? reverse_in : byte_in;
       wire parity=(^payload) ^ fmt[5];
+      reg [2:0] alignment;
+      wire trailer;
+      temporal_uart_trailer uart_stop(fmt[7], alignment, fmt[4], parity, trailer);
       // A fixed high trailer releases the line during a peer-owned slot.
       // A two-bit prefix supports request-to-send followed by a start bit.
       assign tx_data[16*p+:16]=fmt[1] && fmt[3] ? {2'b00,payload,parity,5'h1f} :
-                                  fmt[1] ? {1'b0,payload,fmt[4] ? parity : 1'b1,6'h3f} :
+                                  fmt[1] ? {1'b0,payload,trailer,6'h3f} :
                                   SIDE==0 && from_dma && equal_run ? {payload,4'd0,packed_width} :
                                   {payload,fmt[4] || (from_dma && !last[SIDE]),7'b0};
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
-      reg [2:0] alignment;
       always @(posedge clk)
         if (!enabled) alignment<=0;
         else if (param_we && param_cell==p && param_addr==0)
           alignment<= -param_data[2:0];
       assign rx_bytes[p]=fmt[0] ? (reverse_out >> (fmt[7] ? alignment : 3'd0)) : byte_out;
-      assign rx_ready[p]=paged ? page_grant[page1==p+1] : to_dma ? accept[SIDE] : fmt[6] || rx_pop[p];
+      wire host_rx=!paged && !to_dma && !fmt[6];
+      reg held;
+      reg [7:0] front;
+      wire front_ready, capture, next_held;
+      temporal_host_capture queue(enabled,host_rx,held,rx_valid[p],rx_pop[p],
+                                  {next_held,capture,front_ready});
+      always @(posedge clk) begin
+        held<=next_held;
+        if (capture) front<=rx_bytes[p];
+      end
+      assign rx_hold[8*p+:8]=held ? front : rx_bytes[p];
+      assign rx_ready[p]=paged ? page_grant[page1==p+1] : to_dma ? accept[SIDE] : fmt[6] || front_ready;
       assign rx_match[p]=to_dma && rx_valid[p];
       assign sending[p]=full;
-      assign receiving[p]=!paged && !to_dma && !fmt[6] && rx_valid[p];
+      assign receiving[p]=host_rx && (held || rx_valid[p]);
     end else begin: unused
+      assign rx_hold[8*p+:8]=0;
       assign {tx_data[16*p+:16],tx_valid[p],rx_ready[p],tx_match[p],rx_match[p],
               rx_bytes[p],sending[p],receiving[p]}=30'b0;
     end
-    assign rx_hold[8*p+:8]=rx_bytes[p];
+
   end
   for (genvar b=0;b<2;b=b+1) begin: island
     localparam [11:0] MEMBERS=b==0 ? 12'h333 : 12'hccc;

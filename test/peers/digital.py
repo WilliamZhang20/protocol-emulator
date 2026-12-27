@@ -158,3 +158,83 @@ class SdCmdProbe:
             self.problems.append(f'expected CMD0 argument 0, got CMD{cmd} {argument:#x}')
         else:
             self.received.append(cmd)
+
+
+class CecStartProbe:
+    """Measure the start pulse in system clocks on the open-drain pad."""
+    def __init__(self, bus, dut, name, line):
+        self.bus, self.dut, self.line = bus, dut, line
+        self.received, self.problems = [], []
+
+    def tasks(self):
+        return [self.listen()]
+
+    async def listen(self):
+        width = 0
+        while True:
+            await RisingEdge(self.dut.clk)
+            if not self.bus.level(self.line):
+                width += 1
+            elif width:
+                # GRID15 baseline: 37000 timer cycles plus the registered tick.
+                if width != 37001:
+                    self.problems.append(f'CEC low lasted {width} clocks, expected 37001')
+                self.received.append(1)
+                return
+
+
+class SdFourLaneProbe:
+    def __init__(self, bus, dut, name, clock, d0, d1, d2, d3, observed=None):
+        self.bus, self.dut, self.name = bus, dut, name
+        self.clock, self.data, self.observed = clock, [d0, d1, d2, d3], observed
+        self.queue, self.received, self.problems = [], [], []
+
+    def tasks(self):
+        return [self.run()]
+
+    def write(self, data):
+        self.queue.append(data)
+
+    def set(self, pin, value):
+        self.bus.drive[(pin, self.name)] = value
+
+    async def run(self):
+        self.set(self.clock, 0)
+        while True:
+            while not self.queue:
+                await RisingEdge(self.dut.clk)
+            data = self.queue.pop(0)
+            if len(data) != 4:
+                self.problems.append('expected exactly four lane bytes')
+                return
+            # The first edge arms the shifters; the next eight edges sample
+            # payload. The logic chain discards this initial zero naturally.
+            for pin in self.data:
+                self.set(pin, 0)
+            await ClockCycles(self.dut.clk, 20)
+            self.set(self.clock, 1)
+            await ClockCycles(self.dut.clk, 20)
+            self.set(self.clock, 0)
+            for i in range(7, -1, -1):
+                for p, b in zip(self.data, data):
+                    self.set(p, (b >> i) & 1)
+                await ClockCycles(self.dut.clk, 20)
+                self.set(self.clock, 1)
+                await ClockCycles(self.dut.clk, 20)
+                self.set(self.clock, 0)
+            await ClockCycles(self.dut.clk, 12)
+            if self.observed is None:
+                continue
+            # q7 is the oldest bit. Shift seven zeroes in to observe the
+            # complete captured byte, independently of the test input.
+            captured = self.bus.level(self.observed)
+            for _ in range(7):
+                for pin in self.data:
+                    self.set(pin, 0)
+                await ClockCycles(self.dut.clk, 20)
+                self.set(self.clock, 1)
+                await ClockCycles(self.dut.clk, 20)
+                self.set(self.clock, 0)
+                await ClockCycles(self.dut.clk, 12)
+                captured = (captured << 1) | self.bus.level(self.observed)
+            self.received.append(captured)

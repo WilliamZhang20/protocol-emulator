@@ -95,6 +95,8 @@ module temporal_pe #(parameter integer ROLE=2)(
   // on the same PC while their prefetched input is valid.
   wire issue=(launch || (last && (offset_phase || constants[47]))) && !(last && end_word);
   wire room=!rx_valid || rx_ready;
+  wire admit;
+  temporal_frame_admission admission(op==SHIFT, tx_valid, room, admit);
   // SHIFT is receive-only. XFER takes one prefetched word on launch.
   // Never stretch a bit already on the wire for downstream backpressure.
   assign tx_ready=run && rst_n && !clear && frame && op==XFER && issue &&
@@ -160,7 +162,7 @@ module temporal_pe #(parameter integer ROLE=2)(
           end
         end
         if ((!active || (last && dest==pc)) && issue) begin
-          if ((op==SHIFT || tx_valid) && room) begin
+          if (admit) begin
             active<=1; receive<=0; format<=arg;
             bits_left<=op==XFER && constants[40] ? {1'b0,tx_data[3:0]} : arg[4:0];
             lead<=arg[6];
@@ -173,7 +175,7 @@ module temporal_pe #(parameter integer ROLE=2)(
             end else if (!active) begin
               line<=0; ones<=0;
             end
-          end else if (op==SHIFT) fault<=1;
+          end
         end
       end else if (timed) begin
         if (counter) begin

@@ -15,14 +15,14 @@ def routes(bindings):
             if value & 15]
 
 
-def audit(path):
+def audit(path, profile=None):
     words = path.read_text().split()
     assert len(words) == 277
     value = sum(int(w,16) << (32*i) for i,w in enumerate(words))
     interface = path.with_suffix('.mesh.json')
     meta = (json.loads(interface.read_text()) if interface.exists() else
             dict(contract=NATIVE, logic_format='lut30-paired-v2', fabric={}))
-    image, meta = lower(value, meta)
+    image, meta = lower(value, meta, profile)
     links = routes(image[852:856])
     rows = Counter(site//4 for _,site in links)
     directed = Counter((site//4, name.startswith('r')) for name,site in links)

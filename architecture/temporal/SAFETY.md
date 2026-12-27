@@ -97,3 +97,51 @@ Matched `make temporal-area` runs with SG13 typical 1.20 V at 25 °C gave
 445,821.78 µm² before and 446,315.49 µm² after migration, excluding the SRAM
 macros. The 493.71 µm² increase is 0.11% of mapped cell area. This comparison
 does not include placement or routing.
+
+## Recovered pin contracts
+
+The original bare-image check remains a placement test. To recover the
+host and peer behavior, rebuild the 65 base programs and three frozen combo
+families with the companion compiler. Its arch_study/corpus.py checks each
+generated family against its seed digest. Use separate target directories
+because identical names can represent different parity and test data.
+The original SD four-shifter resource probe had no tests. Build
+[the supplemented source](examples/replay/sd_4bit_rx.spt) in its place.
+All native image bytes must match the frozen inputs before lowering.
+
+For the fractional sweep, build [the offset-burst version](examples/i3c_sdr_12mhz.spt)
+in a separate directory. Put its companion temporal.json file beside the
+resulting native hex, preserving the full filename. The recovery tool
+requires equality of the entire original and alternate plan except source
+line numbers. It records both image hashes and the explicit profile hash.
+The frozen implementation alone passes the ordinary schedule and fails
+all twelve fractional offsets. The offset-burst version passes the same ten
+tests at all twelve offsets with no DMA output stalls. The compiler does
+not infer that substitution from a protocol name.
+
+```sh
+python -m architecture.temporal.recover "$IMAGES" build/recovered \
+  "$BASE" "$COMBOS" "$COMBOS2" "$COMBOS3" \
+  --implementation "$ALT/i3c_sdr_12mhz.temporal.json"
+make rows-prove
+bash architecture/temporal/rows/test.sh build/recovered/manifest.json
+python -m architecture.temporal.rows.replay build/recovered/[0-9]*/
+```
+
+Each numbered directory contains the GRID12 program and pin plan. Replay
+checks execution of every named test and rejects empty or skipped suites.
+The corpus has 4,783 named tests. A passing replay demonstrates progress
+under the supplied schedules. It cannot prove termination for every external
+device, runtime parameter, host-service gap or order of concurrent events.
+
+The PE now captures a receive-only frame while its previous result is held.
+The formal transition checks cover launch, retention of an unread result,
+and fault on completion without space. XFER still requires output credit.
+A fall-through host register and the PE result register hold two bytes.
+A pop may drain the bypass or replace the front byte on the same edge.
+Unbounded host starvation still causes observable overrun. Runtime UART
+width updates select 8N1 or 8E1 and preserve the programmed divider.
+
+Matched SG13 typical synthesis with the temporal-area target measured
+446,315 µm² at fa1b311 and 449,453 µm² with these changes, excluding
+SRAM macros. The separate row-lane and CRC prototypes are outside both runs.

@@ -1,5 +1,6 @@
 """Instrument an isolated RTL copy. Each fixture writes a separate event log."""
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import shutil
@@ -30,7 +31,12 @@ def run(job):
                                 I3C_OFFSET=str(offset if offset is not None else -1)),
                        stdout=log,stderr=subprocess.STDOUT,check=True)
     xml = ElementTree.parse(report)
-    assert xml.findall('.//testcase') and not xml.findall('.//failure'), path
+    test, = xml.findall(".//testcase[@name='chip_compiled_programs']")
+    assert test.find('skipped') is None and not xml.findall('.//failure'), path
+    planned = json.loads(path.read_text())['tests']
+    log = (dest/(tag+'.log')).read_text()
+    if not planned or not all(f'test "{case["name"]}" passed' in log for case in planned):
+        raise ValueError(f'missing pin check for {path}')
     print('PASS',dest.name,tag,flush=True)
 
 

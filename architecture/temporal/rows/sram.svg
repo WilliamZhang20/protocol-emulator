@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="950" viewBox="0 0 1440 950" role="img" aria-labelledby="title description">
+<title id="title">GRID12 • Horizontal SRAM endpoints</title>
+<desc id="description">Two banks, one controller per edge and a read and write bus across each of three rows. All four sites per row have taps. Dashed CRC blocks are optional prototypes.</desc>
+<style>text{font-family:DejaVu Sans,sans-serif;fill:#132e44} .b{font-weight:700} .white{fill:white} .blue{fill:#006ea5} .rust{fill:#ad4709} .green{fill:#207656} .mute{fill:#546b7e}</style>
+<defs>
+<g id="tap">
+<path d="M-14 79V49" stroke="#007baa" stroke-width="3"/><path d="M-20 52l6 -10 6 10" fill="#007baa"/>
+<path d="M14 42V101" stroke="#c45916" stroke-width="3"/><path d="M8 98l6 10 6 -10" fill="#c45916"/>
+<circle cy="79" cx="-14" r="5" fill="#007baa"/><circle cy="108" cx="14" r="5" fill="#c45916"/>
+</g>
+</defs>
+<rect x="0" y="0" width="1440" height="950" rx="0" fill="#f6f9fc" stroke="none" stroke-width="2" />
+<text x="44" y="47" text-anchor="start" font-size="17" class="b blue">GRID12    /    MEMORY PROTOTYPE</text>
+<text x="42" y="99" text-anchor="start" font-size="40" class="b">Two edge SRAMs, three horizontal byte paths</text>
+<text x="44" y="137" text-anchor="start" font-size="21" class="mute">Every site can reach either bank. A separate event network carries clocks, sampling and feedback.</text>
+<rect x="44" y="167" width="1352" height="52" rx="12" fill="#e0eaf2" stroke="none" stroke-width="2" />
+<text x="720" y="200" text-anchor="middle" font-size="20" class="b">HOST    ·    2 KiB address space    ·    bank access controlled independently</text>
+<path d="M277 219L277 251" stroke="#73899a" stroke-width="3"/>
+<rect x="44" y="249" width="136" height="524" rx="12" fill="#16364f" stroke="none" stroke-width="2" />
+<text x="112" y="462" text-anchor="middle" font-size="18" class="white b">WEST</text>
+<text x="112" y="507" text-anchor="middle" font-size="30" class="white b">1 KiB</text>
+<text x="112" y="541" text-anchor="middle" font-size="20" class="white">SRAM</text>
+<text x="112" y="581" text-anchor="middle" font-size="16" class="white">1 port</text>
+<path d="M180 511L199 511" stroke="#16364f" stroke-width="6"/>
+<rect x="199" y="249" width="157" height="524" rx="12" fill="white" stroke="#a3b9c9" stroke-width="2" />
+<text x="277" y="284" text-anchor="middle" font-size="20" class="b">Controller</text>
+<text x="277" y="314" text-anchor="middle" font-size="17" class="blue b">1 reader</text>
+<text x="277" y="339" text-anchor="middle" font-size="17" class="rust b">2 writers</text>
+<text x="277" y="461" text-anchor="middle" font-size="16" class="b">Local address</text>
+<text x="277" y="484" text-anchor="middle" font-size="16" class="">+ byte count</text>
+<text x="277" y="528" text-anchor="middle" font-size="16" class="b">Round-robin</text>
+<text x="277" y="551" text-anchor="middle" font-size="16" class="">arbitration</text>
+<rect x="211" y="614" width="133" height="60" rx="8" fill="#eef9f2" stroke="#29815f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="277" y="640" text-anchor="middle" font-size="17" class="green b">CRC tap</text>
+<text x="277" y="661" text-anchor="middle" font-size="15" class="green">prototype</text>
+<path d="M1162 219L1162 251" stroke="#73899a" stroke-width="3"/>
+<rect x="1260" y="249" width="136" height="524" rx="12" fill="#16364f" stroke="none" stroke-width="2" />
+<text x="1328" y="462" text-anchor="middle" font-size="18" class="white b">EAST</text>
+<text x="1328" y="507" text-anchor="middle" font-size="30" class="white b">1 KiB</text>
+<text x="1328" y="541" text-anchor="middle" font-size="20" class="white">SRAM</text>
+<text x="1328" y="581" text-anchor="middle" font-size="16" class="white">1 port</text>
+<path d="M1241 511L1260 511" stroke="#16364f" stroke-width="6"/>
+<rect x="1084" y="249" width="157" height="524" rx="12" fill="white" stroke="#a3b9c9" stroke-width="2" />
+<text x="1162" y="284" text-anchor="middle" font-size="20" class="b">Controller</text>
+<text x="1162" y="314" text-anchor="middle" font-size="17" class="blue b">1 reader</text>
+<text x="1162" y="339" text-anchor="middle" font-size="17" class="rust b">2 writers</text>
+<text x="1162" y="461" text-anchor="middle" font-size="16" class="b">Local address</text>
+<text x="1162" y="484" text-anchor="middle" font-size="16" class="">+ byte count</text>
+<text x="1162" y="528" text-anchor="middle" font-size="16" class="b">Round-robin</text>
+<text x="1162" y="551" text-anchor="middle" font-size="16" class="">arbitration</text>
+<rect x="1096" y="614" width="133" height="60" rx="8" fill="#eef9f2" stroke="#29815f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1162" y="640" text-anchor="middle" font-size="17" class="green b">CRC tap</text>
+<text x="1162" y="661" text-anchor="middle" font-size="15" class="green">prototype</text>
+<rect x="375" y="249" width="690" height="162" rx="9" fill="#ebf1f6" stroke="none" stroke-width="2" />
+<path d="M343 372L1097 372" stroke="#007baa" stroke-width="4"/>
+<rect x="338" y="367" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<rect x="1092" y="367" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<path d="M343 401L1097 401" stroke="#c45916" stroke-width="4"/>
+<rect x="338" y="396" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="1092" y="396" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="395" y="262" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="465" y="294" text-anchor="middle" font-size="23" class="b">L 00</text>
+<text x="465" y="319" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(465 293)"/>
+<rect x="565" y="262" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="635" y="294" text-anchor="middle" font-size="23" class="b">T 01</text>
+<text x="635" y="319" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(635 293)"/>
+<rect x="735" y="262" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="805" y="294" text-anchor="middle" font-size="23" class="b">S 02</text>
+<text x="805" y="319" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(805 293)"/>
+<rect x="905" y="262" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="975" y="294" text-anchor="middle" font-size="23" class="b">L 03</text>
+<text x="975" y="319" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(975 293)"/>
+<rect x="375" y="426" width="690" height="162" rx="9" fill="#ebf1f6" stroke="none" stroke-width="2" />
+<path d="M343 549L1097 549" stroke="#007baa" stroke-width="4"/>
+<rect x="338" y="544" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<rect x="1092" y="544" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<path d="M343 578L1097 578" stroke="#c45916" stroke-width="4"/>
+<rect x="338" y="573" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="1092" y="573" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="395" y="439" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="465" y="471" text-anchor="middle" font-size="23" class="b">S 04</text>
+<text x="465" y="496" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(465 470)"/>
+<rect x="565" y="439" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="635" y="471" text-anchor="middle" font-size="23" class="b">L 05</text>
+<text x="635" y="496" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(635 470)"/>
+<rect x="735" y="439" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="805" y="471" text-anchor="middle" font-size="23" class="b">F 06</text>
+<text x="805" y="496" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(805 470)"/>
+<rect x="905" y="439" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="975" y="471" text-anchor="middle" font-size="23" class="b">T 07</text>
+<text x="975" y="496" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(975 470)"/>
+<rect x="375" y="603" width="690" height="162" rx="9" fill="#ebf1f6" stroke="none" stroke-width="2" />
+<path d="M343 726L1097 726" stroke="#007baa" stroke-width="4"/>
+<rect x="338" y="721" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<rect x="1092" y="721" width="10" height="10" rx="2" fill="#007baa" stroke="none" stroke-width="2" />
+<path d="M343 755L1097 755" stroke="#c45916" stroke-width="4"/>
+<rect x="338" y="750" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="1092" y="750" width="10" height="10" rx="2" fill="#c45916" stroke="none" stroke-width="2" />
+<rect x="395" y="616" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="465" y="648" text-anchor="middle" font-size="23" class="b">T 08</text>
+<text x="465" y="673" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(465 647)"/>
+<rect x="565" y="616" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="635" y="648" text-anchor="middle" font-size="23" class="b">F 09</text>
+<text x="635" y="673" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(635 647)"/>
+<rect x="735" y="616" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="805" y="648" text-anchor="middle" font-size="23" class="b">L 10</text>
+<text x="805" y="673" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(805 647)"/>
+<rect x="905" y="616" width="140" height="73" rx="8" fill="white" stroke="#c2d2de" stroke-width="2" />
+<text x="975" y="648" text-anchor="middle" font-size="23" class="b">S 11</text>
+<text x="975" y="673" text-anchor="middle" font-size="14" class="mute">1 B TX buffer</text>
+<use href="#tap" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tap" transform="translate(975 647)"/>
+<path d="M48 821L93 821" stroke="#007baa" stroke-width="5"/>
+<text x="108" y="828" text-anchor="start" font-size="19" class="b">8-bit read  ·  SRAM → PE</text>
+<path d="M505 821L550 821" stroke="#c45916" stroke-width="5"/>
+<text x="565" y="828" text-anchor="start" font-size="19" class="b">8-bit write  ·  PE → SRAM</text>
+<text x="980" y="828" text-anchor="start" font-size="18" class="b">L  logic    T  timer    S  serial    F  flexible</text>
+<rect x="44" y="857" width="1352" height="66" rx="12" fill="#e0eaf2" stroke="none" stroke-width="2" />
+<text x="720" y="898" text-anchor="middle" font-size="20" class="">The compiler assigns bank, row tap and time slot. Each row can carry one read and one write per cycle.</text>
+</svg>

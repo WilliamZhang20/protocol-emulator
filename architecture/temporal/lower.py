@@ -156,6 +156,7 @@ def lower(v, interface, profile=None):
     checksum=0
     header=0
     check_header=False
+    uart_pace = {}
     live_frames={step['cell'] for f in interface.get('functions',{}).values()
                  for step in f['steps'] if step.get('reg')=='frame'}
 
@@ -208,12 +209,16 @@ def lower(v, interface, profile=None):
             if data or extra & ~0x1e00:
                 raise ValueError('unsupported receive check')
             shape=bits(6*512+240+96,16)
+            if checksum and (shape == 0x77 or port & 0x2000):
+                raise ValueError('multiple streams require the shared CRC engine')
             if shape==0x6f and port & 0x2000:
                 checksum=(bits(6*512+240,16)<<16 | bits(6*512+272,16)<<48 |
                           (96 | (extra>>9))<<64)
             elif shape in (0x77,0x6f):
                 # A 24-bit x^24+1 syndrome over three octets is equality
                 # against the complemented residue after bit reversal.
+                if check_header:
+                    raise ValueError('multiple streams require the header comparator')
                 main=shape==0x77
                 poly=bits(3312,32) if main else bits(4*512+64,32)>>8
                 if poly!=1:
@@ -227,6 +232,8 @@ def lower(v, interface, profile=None):
                 raise ValueError('unsupported serial checksum')
         elif nrzi_tx:
             if coder & 0x2000:
+                if checksum:
+                    raise ValueError('multiple streams require the shared CRC engine')
                 checksum=(bits(3312,16)<<16) | (160|extra>>9)<<64
         elif inline or continuous or checked or duplex or counted_rx:
             pass
@@ -284,6 +291,7 @@ def lower(v, interface, profile=None):
                 fmt|=3 | (16 if parity else 0)
                 if not start:
                     start=1
+                uart_pace[c] = period
                 args=(period<<8|width,)
             else:
                 fmt|=1 | (8 if parity else 4)
@@ -386,6 +394,8 @@ def lower(v, interface, profile=None):
         return 4*placement[name]+index
     image[294]=(128 | tap(delimiter)) if isinstance(delimiter,tuple) else delimiter
     if bits(3408,16)==0x42f:
+        if checksum:
+            raise ValueError('direct and streamed CRC cannot share the engine')
         # In direct mode, four static event routes drive the same LFSR
         # used by the buffered streams. The old north tap selects a lane.
         control=0
@@ -441,9 +451,16 @@ def lower(v, interface, profile=None):
         for inst in fn['steps']:
             if inst.get('reg')=='frame':
                 frame=inst['value']
-                if not isinstance(frame,int) or frame & 0x6ff8:
+                cell = inst['cell']
+                if cell in uart_pace:
+                    if frame not in (0x8297, 0x8697):
+                        raise ValueError('unsupported runtime UART format')
+                    width = 10 + int(bool(frame & 0x400))
+                    inst.update(addr=0, reg='descriptor', value=uart_pace[cell] << 8 | width)
+                elif not isinstance(frame,int) or frame & 0x6ff8:
                     raise ValueError('unsupported runtime frame format')
-                inst.update(addr=0,reg='descriptor',value=(frame&7)+1)
+                else:
+                    inst.update(addr=0,reg='descriptor',value=(frame&7)+1)
             if 'cell' in inst:
                 inst['cell']=placement[str(inst['cell'])]
             if 'flag' in inst and inst['flag']<60:

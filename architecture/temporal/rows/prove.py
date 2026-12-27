@@ -10,7 +10,7 @@ import z3 as z
 
 from ..formal_array import Relation
 from ..prove_state import prove
-from .model import descriptor, credit, tap, schedule, lane, buffer
+from .model import descriptor, credit, tap, schedule, lane, buffer, edge_crc
 
 
 def arbiter(yosys, clients):
@@ -100,6 +100,38 @@ def kernels():
     print('PASS PEak descriptor rank, slot recurrence, credit safety and lane isolation')
 
 
+def crc_step():
+    """Prove every route, word and polynomial against the serial recurrence."""
+    f = family.SMTFamily()
+    kernel = edge_crc(f)
+    args = [kind(name=name) for name,kind in kernel.input_t.field_dict.items()]
+    with Solver(name='z3') as bridge:
+        nxt = bridge.converter.convert(kernel()(*args).value)
+    solver = z.Solver()
+    clear = z.Bool('clear')
+    cur = z.BitVec('current',45)
+    poly, seed = z.BitVecs('polynomial seed',32)
+    route, moves, data = z.BitVec('route',2), z.BitVec('moves',3), z.BitVec('data',24)
+    crc, queue, left = z.Extract(31,0,cur), z.Extract(39,32,cur), z.Extract(43,40,cur)
+    def flag(x,i):
+        return z.Extract(i,i,x)==1
+    feedback = z.Xor(flag(crc,31),flag(queue,0))
+    updated = z.If(left==0,crc,(crc<<1)^z.If(feedback,poly,0))
+    prove(solver,clear,nxt==z.ZeroExt(13,seed),'clear dominates traffic')
+    for port in range(4):
+        offered = flag(moves,port-1) if port else z.BoolVal(False)
+        accept = z.And(offered,z.ULE(left,1))
+        incoming = z.Extract(8*port-1,8*port-8,data) if port else queue
+        expected = z.Concat(
+            z.If(z.Or(flag(cur,44),z.And(offered,z.Not(accept))),
+                 z.BitVecVal(1,1),z.BitVecVal(0,1)),
+            z.If(accept,8,z.If(left==0,left,left-1)),
+            z.If(accept,incoming,z.LShR(queue,1)),updated)
+        prove(solver,z.And(z.Not(clear),route==port),nxt==expected,
+              f'local CRC route {port}, last-bit overlap and sticky overrun')
+    print('PASS symbolic CRC step and descriptor isolation')
+
+
 def concrete():
     f = family.PyFamily()
     tick = schedule(f)()
@@ -121,6 +153,7 @@ if __name__ == '__main__':
     p.add_argument('--yosys',default='yosys')
     args = p.parse_args()
     concrete()
+    crc_step()
     kernels()
     for n in (3,4):
         arbiter(args.yosys,n)

@@ -15,7 +15,11 @@ module rows_tb #(parameter DUAL=1);
   wire [11:0] rx_ready, tx_valid, tx_last;
   wire [95:0] tx_data;
   wire [5:0] busy, done, last;
-  rows #(.W(2),.DUAL(DUAL),.PREFETCH(1)) dut(.*);
+  bit [1:0] crc_clear;
+  bit [3:0] crc_route;
+  bit [63:0] crc_poly, crc_seed;
+  wire [89:0] crc_state;
+  rows #(.W(2),.DUAL(DUAL),.PREFETCH(1),.CRC(2)) dut(.*);
   always #5 clk=~clk;
   integer addr[0:11], remain[0:11], pending[0:11], sent[0:11];
   integer fd, cases, n, i, p, t, a, j;
@@ -27,6 +31,11 @@ module rows_tb #(parameter DUAL=1);
   string path;
   function automatic [7:0] pattern(input integer id, offset);
     pattern=8'(id*19+offset*37+(offset>>8));
+  endfunction
+  function automatic [31:0] checksum(input [7:0] data, input [31:0] poly);
+    checksum='1;
+    for (integer k=0;k<8;k=k+1)
+      checksum=(checksum<<1) ^ ((checksum[31]^data[k]) ? poly : 0);
   endfunction
   task automatic step;
     begin @(posedge clk); @(negedge clk); end
@@ -46,6 +55,28 @@ module rows_tb #(parameter DUAL=1);
       step();
     end
     host_req=0; host_we=0;
+    // Use different polynomials and different rows simultaneously. Each
+    // transfer uses the initial SRAM contents so later vectors stay independent.
+    crc_poly={32'h80050000,32'h04c11db7}; crc_seed='1;
+    array_en=3; tx_ready='1;
+    for (i=0;i<3;i=i+1) begin
+      crc_clear=3; step(); crc_clear=0;
+      crc_route={2{2'(i+1)}};
+      length=0; site=0; start=0;
+      for (j=0;j<2;j=j+1) begin
+        length[11*(3*j+i)+:11]=1;
+        site[4*(3*j+i)+:4]=4'(4*j);
+        start[3*j+i]=1;
+        rx_data[32*j+:8]=reference[1024*j];
+        rx_valid[4*j]=i!=0;
+      end
+      step(); start=0;
+      repeat (20) step();
+      for (j=0;j<2;j=j+1)
+        if (crc_state[45*j+:45] !== {13'b0,checksum(reference[1024*j],crc_poly[32*j+:32])})
+          $fatal(1,"edge CRC bank %d descriptor %d",j,i);
+    end
+    crc_route=0; rx_valid=0; tx_ready=0;
     while (!$feof(fd)) begin
       n=$fscanf(fd,"%h %h %h %h %h %h %h\n",period_minus_one,chains,
                 launched,base,length,site,slot);

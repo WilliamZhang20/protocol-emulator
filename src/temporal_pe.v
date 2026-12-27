@@ -96,6 +96,8 @@ module temporal_pe #(parameter integer ROLE=2)(
   // on the same PC while their prefetched input is valid.
   wire issue=(launch || (last && (offset_phase || constants[47]))) && !(last && end_word);
   wire room=!rx_valid || rx_ready;
+  wire admit;
+  temporal_frame_admission admission(op==SHIFT, tx_valid, room, admit);
   // SHIFT is receive-only. XFER takes one prefetched word on launch.
   // Never stretch a bit already on the wire for downstream backpressure.
   assign tx_ready=run && rst_n && !clear && frame && op==XFER && issue &&
@@ -161,7 +163,7 @@ module temporal_pe #(parameter integer ROLE=2)(
           end
         end
         if ((!active || (last && dest==pc)) && issue) begin
-          if ((op==SHIFT || tx_valid) && room) begin
+          if (admit) begin
             active<=1; receive<=0; format<=arg;
             bits_left<=op==XFER && constants[40] ? {1'b0,tx_data[3:0]} : arg[4:0];
             lead<=arg[6];
@@ -174,7 +176,7 @@ module temporal_pe #(parameter integer ROLE=2)(
             end else if (!active) begin
               line<=0; ones<=0;
             end
-          end else if (op==SHIFT) fault<=1;
+          end
         end
       end else if (timed) begin
         if (counter) begin
@@ -250,6 +252,42 @@ module temporal_timer_step(
   assign result =
     {16{correct}} & (_GEN[15:0] | {16{_GEN[16]}} | {15'h0, _GEN == 17'h0})
     | ~{16{correct}} & count - 16'h1;
+endmodule
+
+module temporal_frame_admission(
+  input  receive_only,
+         valid,
+         room,
+  output result
+);
+
+  assign result = receive_only | valid & room;
+endmodule
+
+module temporal_uart_trailer(
+  input        dynamic,
+  input  [2:0] offset,
+  input        initial_even,
+               parity,
+  output       result
+);
+
+  wire [1:0] _GEN = {{offset[0]}, {initial_even}};
+  assign result = ~_GEN[dynamic & (|offset)] | parity;
+endmodule
+
+module temporal_host_capture(
+  input        enabled,
+               host,
+               held,
+               valid,
+               pop,
+  output [2:0] result
+);
+
+  wire _GEN = ~held | pop;
+  wire _GEN_0 = host & valid & _GEN & (held | ~pop);
+  assign result = {enabled & host & (held & ~pop | _GEN_0), _GEN_0, _GEN};
 endmodule
 
 module phase_control(

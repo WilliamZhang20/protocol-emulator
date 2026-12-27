@@ -363,6 +363,7 @@ temporal-progress:
 
 rows-prove:
 	$(PEAK_PYTHON) -m architecture.temporal.rows.generate --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.temporal.rows.check_crc
 	$(PEAK_PYTHON) -m architecture.temporal.rows.prove --yosys "$(YOSYS)"
 
 rows-test: rows-prove

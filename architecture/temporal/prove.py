@@ -10,7 +10,7 @@ from peak import family
 
 from architecture.prove_steps import check
 from .control import phase_control
-from .datapath import line_step, timer_step
+from .datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
 from .prove_state import check_role
 
 
@@ -89,13 +89,14 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
         sort = 'Bool' if isinstance(arg, f.Bit) else f'(_ BitVec {len(arg)})'
         source += f'(declare-const {name} {sort})\n'
         source += f'(assert (= {name} (|{module}_n {name}| state)))\n'
-    source += f'(declare-const emitted (_ BitVec {len(value)}))\n'
+    output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
+    source += f'(declare-const emitted {output.sort().sexpr()})\n'
     source += f'(assert (= emitted (|{module}_n result| state)))\n'
     solver = z.Solver()
     solver.from_string(source)
     if solver.check() != z.sat:
         raise RuntimeError(f'{module} has no legal inputs')
-    solver.add(z.BitVec('emitted', len(value)) != expected)
+    solver.add(output != expected)
     status = solver.check()
     if status != z.unsat:
         raise AssertionError((module, solver.model() if status == z.sat else status))
@@ -109,7 +110,8 @@ if __name__ == '__main__':
     for proof in (decoder, serial, timer):
         proof(family.SMTFamily())
     for kernel, name in [(phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
-                         (timer_step, 'temporal_timer_step')]:
+                         (timer_step, 'temporal_timer_step'), (frame_admission, 'temporal_frame_admission'),
+                         (uart_trailer, 'temporal_uart_trailer'), (host_capture, 'temporal_host_capture')]:
         lowered(family.SMTFamily(), kernel, name, args.yosys)
     for role in range(3):
         check_role(args.yosys, role)

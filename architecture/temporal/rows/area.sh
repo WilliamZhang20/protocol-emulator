@@ -2,11 +2,11 @@
 set -eu
 dir=$(dirname "$0")
 mkdir -p build/rows
-for spec in temporal_memory:1:0:0 rows:1:0:0 rows:1:1:0 rows:2:0:0 rows:2:1:0 rows:2:1:1 rows:2:0:1; do
-  IFS=: read -r top writers dual prefetch <<<"$spec"
+for spec in temporal_memory:1:0:0 rows:1:0:0 rows:1:1:0 rows:2:0:0 rows:2:1:0 rows:2:1:1 rows:2:0:1 rows:2:1:1:1 rows:2:1:1:2; do
+  IFS=: read -r top writers dual prefetch crc <<<"$spec"
   params=""
   if [[ $top == rows ]]; then
-    params="chparam -set W $writers -set DUAL $dual -set PREFETCH $prefetch rows;"
+    params="chparam -set W $writers -set DUAL $dual -set PREFETCH $prefetch -set CRC ${crc:-0} rows;"
   fi
   log=build/rows/${spec//:/_}.log
   "${YOSYS:-yosys}" -p "

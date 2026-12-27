@@ -295,8 +295,9 @@ initially placed 1,340. All 1,289 combination images passed, leaving 14
 rejections among 65 other images. All 14 were rejected during decoding
 or lowering, before the placer could measure resource pressure.
 
-The recovered compiler places 1,354/1,354. That count covers routing and
-placement only. To check behavior, we rebuilt the 14 exceptions from
+The compiler places 1,354/1,354. See the [recovered pin contracts](SAFETY.md#recovered-pin-contracts)
+for current behavioral coverage and the [SRAM drawing](rows/sram.svg) for the
+separate row-network experiment. To check behavior, we rebuilt the 14 exceptions from
 Spatial sources, compared their hex files byte for byte with the survey,
 and replayed their host operations and pin assertions on both fabrics.
 The [native fixtures](regressions/) include the original load sequence,

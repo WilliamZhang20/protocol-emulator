@@ -70,7 +70,20 @@ def check_traces(work, role):
     if role != 'T':
         items.extend((n, prog, v) for n, prog, v, _ in [*bursts(inputs), *stress(inputs)])
     OUT.mkdir(parents=True, exist_ok=True)
-    expected = simulate(role, 4, items)
+    # The original PE rejected a SHIFT launch with an unread result.
+    # GRID12 captures independently and detects overflow at completion.
+    common = [item for item in items if item[0] != 'overrun']
+    expected = simulate(role, 4, common)
+    items = common.copy()
+    if role != 'T':
+        program = next(prog for n, prog, _, _ in stress(inputs) if n == 'overrun')
+        for drain in (0, 1):
+            trace = [inputs(ev=1, ready=0), inputs(ev=2, sample=1, din=1, ready=0),
+                     inputs(ev=1, ready=0), inputs(ev=2, sample=1, din=0, ready=drain)]
+            items.append(('capture', program, trace))
+            # ready, PC, pulse, active, level, near, serial, data, valid, fault
+            expected.extend([[0,0,0,1,0,0,0,0,0,0], [0,0,1,0,0,0,1,1,1,0],
+                             [0,0,0,1,0,0,0,1,1,0], [0,0,1,0,0,0,1,1-drain,1,1-drain]])
     vectors = []
     for _, (_, signals, params, steps), trace in items:
         code = assemble(role, signals, steps)

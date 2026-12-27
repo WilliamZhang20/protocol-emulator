@@ -2,7 +2,7 @@
 // The compiler supplies legal, disjoint local ranges and conflict-free slots.
 // Change a route only after its descriptor drains. No event-network ports.
 `default_nettype none
-module rows #(parameter W=1, DUAL=0, PREFETCH=0, N=2*(1+W)) (
+module rows #(parameter W=1, DUAL=0, PREFETCH=0, CRC=0, N=2*(1+W)) (
   input wire clk, rst_n, chain_read, chain_write,
   input wire [N-1:0] start,
   input wire [10*N-1:0] base,
@@ -16,6 +16,9 @@ module rows #(parameter W=1, DUAL=0, PREFETCH=0, N=2*(1+W)) (
   output wire host_ready, host_rvalid, output wire [7:0] host_rdata,
   input wire [95:0] rx_data, input wire [11:0] rx_valid, tx_ready,
   output wire [11:0] rx_ready, tx_valid, tx_last, output wire [95:0] tx_data,
+  input wire [1:0] crc_clear, input wire [3:0] crc_route,
+  input wire [63:0] crc_poly, crc_seed,
+  output wire [89:0] crc_state,
   output wire [N-1:0] busy, done, last
 );
   localparam D=1+W;
@@ -47,6 +50,17 @@ module rows #(parameter W=1, DUAL=0, PREFETCH=0, N=2*(1+W)) (
       .ready({grant[K+:D],host_ack[b]}),
       .rvalid({returned[K+:D],host_return[b]}),.rdata(bank_out[b]));
     assign payload[8*K+:8]=0;
+    // A read transfers on row acceptance. A write commits on SRAM grant,
+    // when its buffered payload is stable, even if the row has moved on.
+    if (b<CRC && W==2) begin: checksum
+      reg [44:0] state;
+      wire [44:0] next;
+      row_crc tap(!rst_n || crc_clear[b],crc_route[2*b+:2],
+                  {grant[K+1+:2],move[K]}, {payload[8*(K+1)+:16],head[b]},
+                  crc_poly[32*b+:32],crc_seed[32*b+:32],state,next);
+      always @(posedge clk) state<=next;
+      assign crc_state[45*b+:45]=state;
+    end else assign crc_state[45*b+:45]=0;
   end
 
   for (genvar i=0;i<N;i=i+1) begin: stream

@@ -118,7 +118,7 @@ def check_role(yosys, role):
     if role != 0:
         shift = s['op'] == 6
         frame = z.Or(shift, s['op'] == 7)
-        launch = z.And(s['issue'], s['room'], z.Or(shift, s['tx_valid']),
+        launch = z.And(s['issue'], z.Or(shift, z.And(s['room'], s['tx_valid'])),
                        z.Or(z.Not(s['active']), z.And(s['last'], s['dest'] == s['pc'])))
         complete = z.And(enabled, s['op'] == 7, b(cfg, 42), s['last'], s['room'])
         prove(solver, True, s['next_late_end'] == complete, 'reserve delayed sample only with room')
