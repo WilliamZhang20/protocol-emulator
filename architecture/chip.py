@@ -35,9 +35,9 @@ STORE = (
 )
 FABRIC = (
     CLOCK + ' run_req mesh_hold host_ev', 'seen seen_clear', PARAM,
-    '// store still owns strobe_ff and reset. In the switch grid its duplicate',
+    '// The store still owns strobe_ff. In the switch grid its duplicate',
     '// payload flops have no consumers and synthesis can remove them.',
-    'cfg_strobe cfg_addr=mem_addr cfg_data=mem_wdata cfg_rn',
+    'cfg_strobe cfg_addr=mem_addr cfg_data=mem_wdata cfg_rn=fabric_rn',
     'cfg_top pins pad_oe pad_out ready', *HOST_BUS, *STREAMS,
     'host_valid host_byte held_full', 'rx_pop rx_full rx_over rx_hold',
 )
