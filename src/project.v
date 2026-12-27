@@ -1,8 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
-`ifndef WINDOW_FABRIC
-`define SWITCH_GRID
-`endif
 // uio[4:1] carries command and strobe. Protocol pads use uio[0,5,6,7].
 // Nibble mode adds split inputs ui[7:4] and outputs uo[7:4].
 module tt_um_protocol_emulator (
@@ -81,11 +78,7 @@ module tt_um_protocol_emulator (
 
   // GRID12 overwrites every byte before execution. Tie off the compact
   // resettable latch cells locally instead of routing a fabric-wide clear.
-`ifdef GRID12
   wire fabric_rn = 1'b1;
-`else
-  wire fabric_rn = cfg_rn;
-`endif
   config_store store(
     .clk(clk), .rst_n(reset_n), .clear(cfg_clear),
     .we(cfg_we), .addr(cfg_addr), .data(cfg_data), .busy(cfg_busy),
@@ -101,11 +94,7 @@ module tt_um_protocol_emulator (
   wire [14:0]  host_valid;
   wire [119:0] host_byte;
 
-`ifdef GRID12
   temporal_soc fabric(
-`else
-  mesh_soc fabric(
-`endif
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),

@@ -1,5 +1,5 @@
 """The mesh chip at its pins (FABRIC_REORG.md step 6): every compiled program
-(experiments/grid_fabric/reorg/compiled/*.plan.json) loaded and run through
+(architecture/grid12/fixtures/compiled_sw/*.plan.json) loaded and run through
 the Tiny Tapeout pins only, so the same test runs on the RTL and on the
 gate-level netlist (AGENTS.md).
 
@@ -25,76 +25,27 @@ from cocotb_tests.invariants import Failure
 from cocotb_tests.runner import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'experiments/grid_fabric/reorg/compiled_sw'))
-
-
-CONTRACT = os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_sw')
-DUAL = CONTRACT == 'mesh_3x5_edgeio_d_grid15_dual'
-
-
-def pe_held_cells():
-    """The chip's PE-held cells: {cell: first register} for each shifter
-    (tile word w is register w + 1) and CRC (register w), whose registers
-    the host writes over the parameter port. Read from mesh.v's kind()
-    table, the one place the chip's cell kinds are set; a table that cannot
-    be read fails loudly instead of silently skipping the register writes."""
-    import re
-    src = (ROOT / 'src/mesh.v').read_text()
-    body = re.search(r'function integer kind\(.*?endfunction', src, re.S)
-    assert body, 'src/mesh.v: no kind() function'
-    out = {}
-    for cells, name in re.findall(r'^\s*([\d,\s]+):\s*kind = (\w+);', body.group(0), re.M):
-        if name == 'SLOT6_KIND':
-            name = 'SHIFTER' if DUAL else 'CRC'
-        first = {'SHIFTER': 1, 'CRC': 0}.get(name)
-        if first is not None:
-            for c in cells.split(','):
-                out[int(c)] = first
-    if DUAL:
-        assert out == {6: 1, 7: 1, 9: 1, 10: 1, 13: 1}, out
-        assert 'crc_pe shared_crc(' in src and 'param_cell == 15' in src
-        out[15] = 0
-        return out
-    assert out.get(6) == 0 and 3 <= sum(v == 1 for v in out.values()) <= 4 and \
-        len(out) == 1 + sum(v == 1 for v in out.values()), \
-        f'unexpected PE-held cells {out}'
-    return out
-
-
-TEMPORAL = CONTRACT == 'mesh_3x4_temporal'
-# GRID12 writes programs directly through configuration bytes.
-PE_HELD = {} if TEMPORAL else pe_held_cells()
-PAIRED_LUTS = TEMPORAL or DUAL and '.PAIRED_LUTS(1)' in (ROOT / 'src/mesh.v').read_text()
+COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'architecture/grid12/fixtures/compiled_sw'))
+CONTRACT = 'mesh_3x4_temporal'
 LOAD_FORMAT = 'spatial.load.v1'
-REGENERATE = ('python3 <compiler>/backend/hardware/load_sequence.py STEM '
-              '(STEM.hex + STEM.mesh.json -> STEM.load.json)')
 
 
 def load_sequence(stem, vector, interface):
-    """The program's load sequence (STEM.load.json, written by the compiler:
-    backend/hardware/load_sequence.py), checked here against the vector and
-    mesh.v's PE-held cells, independently of the compiler: the same
-    configuration bytes, the same parameter writes, the documented framing.
-    Every host (this test, the FPGA package, the board firmware) replays the
-    same file, so a wrong or stale one must fail here, not on a board."""
-    expected = "lut36-v1" if os.environ.get("COMPACT_LOGIC") == "1" else None
-    if os.environ.get("LUT_CASCADE") == "1":
-        expected = "lut30-paired-v2" if PAIRED_LUTS else "lut30-cascade-v1"
-    if interface.get("logic_format") != expected:
-        raise Failure(f"{stem}: logic format mismatch, expected {expected or 'legacy'}")
-    if os.environ.get('MIXED_TIMERS') == '1':
-        for cell, capability in {3: 0, 4: 0, 5: 2, 8: 1, 11: 1, 12: 2, 14: 1}.items():
-            mode = (vector >> (512 * cell + 400)) & 0xffff
-            if mode & 7 == 3 and capability < (2 if mode >> 8 else 1):
-                raise Failure(f'{stem}: unsupported resynchronization in timer cell {cell}')
+    """Validate host traffic against every configuration byte, including zeros."""
+    from architecture.grid12.compiler.image import load_sequence as encode_load
+    if interface.get('logic_format') != 'lut30-paired-v2':
+        raise Failure(f'{stem}: unexpected logic format')
     path = Path(stem + '.load.json')
-    if not path.exists():
-        raise Failure(f'{path.name} missing: {REGENERATE}')
-    seq = json.loads(path.read_text())
-    where = f'{path.name} (stale or wrong: {REGENERATE})'
+    if path.exists():
+        seq = json.loads(path.read_text())
+    elif (ROOT / 'architecture/grid12/fixtures') in path.resolve().parents:
+        seq = encode_load(vector.to_bytes(896, 'little'), interface)
+    else:
+        raise Failure(f'{path.name} missing')
+    where = path.name
     if seq.get('format') != LOAD_FORMAT:
         raise Failure(f'{where}: format {seq.get("format")!r}, not {LOAD_FORMAT}')
-    if TEMPORAL and (seq.get('contract') != CONTRACT or interface.get('contract') != CONTRACT
+    if (seq.get('contract') != CONTRACT or interface.get('contract') != CONTRACT
                      or seq.get('revision') != 3 or interface.get('revision') != 3
                      or seq.get('layout') != 'LTSLSLFTTFLS'
                      or interface.get('layout') != seq['layout']
@@ -108,32 +59,14 @@ def load_sequence(stem, vector, interface):
     if (load[0]['op'], load[0]['addr'], load[0]['value']) != ('write', CTL, mode | 0x06):
         raise Failure(f'{where}: does not start by holding and clearing the mesh')
     cfg = [(st['addr'] - CFG, st['value']) for st in load if st['op'] == 'write' and CFG <= st['addr'] < CTL]
-    want = [(b, vector >> (8 * b) & 0xff) for b in range((vector.bit_length() + 7) // 8) if vector >> (8 * b) & 0xff]
-    if TEMPORAL:
-        want = list(enumerate(vector.to_bytes(896, 'little')))
+    want = list(enumerate(vector.to_bytes(896, 'little')))
     if cfg != want:
         raise Failure(f'{where}: configuration bytes differ from the vector')
     release = next((i for i, st in enumerate(load) if st['op'] == 'write' and st['addr'] == CTL and i), None)
     if release is None or load[release]['value'] != mode or load[release + 1]['op'] != 'poll':
         raise Failure(f'{where}: no release and loaded poll after the configuration')
-    params, writes = [], [st for st in load[release + 2:]]
-    if len(writes) % 4 or any(st['op'] != 'write' for st in writes):
-        raise Failure(f'{where}: after the poll only parameter writes may follow')
-    for i in range(0, len(writes), 4):
-        group = writes[i:i + 4]
-        if [st['addr'] for st in group] != [CTL + 0x18 + k for k in range(4)]:
-            raise Failure(f'{where}: a parameter write is not CTL 0x18-0x1B in order')
-        params.append((group[0]['value'], group[1]['value'], group[2]['value'] | group[3]['value'] << 8))
-    held = []
-    for cell, first in PE_HELD.items():
-        base = 6 * 512 + 240 if cell == 15 else cell * 512 + 368
-        for w in range(8 if first == 0 else 7 if DUAL else 6):
-            value = vector >> (base + 16 * w) & 0xffff
-            if value:
-                held.append((cell, (first + w) % 7 if first else w, value))
-    held.sort()
-    if sorted(params) != held:
-        raise Failure(f'{where}: parameter writes differ from the PE-held tile words')
+    if load[release + 2:] or seq.get('pe_held'):
+        raise Failure(f'{where}: unexpected post-load parameter writes')
     if seq['run'] != [{'op': 'write', 'addr': CTL, 'value': mode | 0x01, 'what': 'run'}]:
         raise Failure(f'{where}: run is not CTRL = run')
     return seq
@@ -677,26 +610,21 @@ async def chip_eight_outputs(dut):
         await ClockCycles(dut.clk, 2)
         # Legacy edge I/O has six drivers. Keep all four bidirectional pads
         # driven and rotate the last pair across the four split outputs.
-        groups = [tuple(range(8))] if DUAL or TEMPORAL else [
-            (0, 1, 2, 3, 4, 5), (0, 1, 2, 3, 6, 7)]
+        groups = [tuple(range(8))]
         patterns = (0, 255, 0x55, 0xaa, *(1 << i for i in range(8)))
         for pads, pattern in ((pads, value) for pads in groups for value in patterns):
             await port.write(CTL, NARROW | 6)
             port.link.narrow = True
-            if TEMPORAL:
-                for offset in range(856):
-                    await port.write(CFG + offset, 0)
-            for unit in range(4 if TEMPORAL else 3):
+            for offset in range(856):
+                await port.write(CFG + offset, 0)
+            for unit in range(4):
                 cfg = 0
                 for j in range(2):
                     pad = pads[2*unit + j]
                     cfg |= (17 | (pad << 1)) << (40 + 6*j)
                     cfg |= (64 | ((pattern >> pad) & 1)) << (52 + 12*j)
-                for offset in range(0 if TEMPORAL else 5, 10):
-                    await port.write(CFG + (856 if TEMPORAL else 996) + unit*10 + offset, (cfg >> (offset*8)) & 255)
-            for lane in range(2 if DUAL else 0):
-                await port.write(CFG + 330 + 2*lane, 128 | ((pattern >> (6+lane)) & 1))
-                await port.write(CFG + 331 + 2*lane, 1)
+                for offset in range(10):
+                    await port.write(CFG + 856 + unit*10 + offset, (cfg >> (offset*8)) & 255)
             await port.write(CTL, NARROW | 1)
             await ClockCycles(dut.clk, 15)
             assert await port.read(CTL) & 9 == 9
@@ -713,7 +641,7 @@ async def chip_eight_outputs(dut):
         clock.cancel()
 
 
-@cocotb.test(skip=not TEMPORAL)
+@cocotb.test()
 async def chip_configuration_interlock(dut):
     """Reprogram without power cycling and exercise invalid prefixes at the pins."""
     from cocotb.clock import Clock

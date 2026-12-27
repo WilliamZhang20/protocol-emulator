@@ -3,17 +3,8 @@ on: [push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - cascade: '0'
-            images: experiments/grid_fabric/reorg
-          - cascade: '1'
-            images: experiments/grid_fabric/reorg/grid15
     env:
-      LUT_CASCADE: ${{ matrix.cascade }}
-      IMAGES: ${{ matrix.images }}
+      IMAGES: architecture/grid12/fixtures
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -22,10 +13,6 @@ jobs:
 
       - name: Install Icarus
         run: sudo apt-get update && sudo apt-get install -y iverilog
-
-      - name: Check every switch source against the translator
-        if: matrix.cascade == '0'
-        run: python3 test/check_switch_entries.py
 
       # Set Python up and install cocotb
       - name: Setup python
@@ -59,7 +46,7 @@ jobs:
         if: success() || failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-${{ matrix.cascade }}
+          name: grid12-results
           path: |
             test/tb.fst
             test/results*.xml
@@ -79,7 +66,7 @@ jobs:
           version: '2026-12-02'
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r test/requirements.txt
-      - name: Lower and replay all 14 GRID15 survey exceptions on GRID12
+      - name: Replay all 14 GRID12 survey regressions
         run: make -j2 temporal-coverage SIM=verilator
 
       - name: Check GRID12 configuration interlock at chip pins
@@ -88,8 +75,7 @@ jobs:
       - name: Replay conditional F programs with both host interfaces
         run: |
           for suite in compiled_sw compiled_nibble_sw; do
-            out="$RUNNER_TEMP/$suite"
-            python -m architecture.grid12.compiler.corpus --require-all "experiments/grid_fabric/reorg/grid15/$suite" "$out"
+            out="$PWD/architecture/grid12/fixtures/$suite"
             CHIP_COMPILED="$out" CHIP_PROGRAM=spi COCOTB_TEST_FILTER=chip_compiled_programs \
               make -C test GRID12=1 SIM=verilator
           done

@@ -1,0 +1,34 @@
+clock 50 MHz
+flag no_end = 0
+pin cec: open_drain = !drive
+pin ack: out = acknowledged
+pin loss: out = lost
+
+timer clk { every: 60000 cycles, first: 5000 cycles, idle: 0, run: 1 }
+reg armed = armed || clk.rise
+reg second on clk.fall = armed
+reg third on clk.rise = second
+reg ready on clk.fall = third
+reg start = armed && !ready
+reg bit_start = ready && clk.rise
+
+shifter bits {
+    frame: [data(8, msb_first)], idle: 1,
+    start: bit_start, shift: bit_start,
+    burst, end: no_end, end_on_packet,
+}
+export packets payload: host -> bits
+
+timer short { every: 30000 cycles, pulse, run: bit_start until short.tick }
+timer extra { every: 15000 cycles, pulse, run: clk.fall until extra.tick }
+reg end_short = short.tick && bits.out
+reg active = bit_start || (active && !end_short && !extra.tick)
+reg eom = bits.done || (eom && !bit_start)
+reg ack_slot on bit_start = eom
+reg valid = bits.busy || eom || ack_slot || bits.done
+reg collision = clk.fall && bits.busy && bits.out && !cec
+reg lost = lost || collision
+reg acknowledged = acknowledged || (clk.fall && ack_slot && !cec)
+reg delayed = active
+reg stable = delayed
+reg drive = !lost && (start || (valid && stable))

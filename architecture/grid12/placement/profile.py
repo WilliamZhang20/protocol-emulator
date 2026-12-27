@@ -45,18 +45,6 @@ def profile(template):
     ]
     cfg['MESH_SEED_ZONES']=json.dumps([dict(name=name,match=rx,box=box,anchor='seq',
                                            seq_stride=stride) for name,rx,box,stride in zones])
-    instances=next(iter(cfg['MACROS'].values()))['instances']
-    for b in (0,1):
-        old=f'fabric.memory.bank{b}.'
-        new=f'fabric.memory.island[{b}].bank.'
-        for table in (instances,cfg['MANUAL_GLOBAL_PLACEMENTS']):
-            keys=[k for k in table if k.startswith(old)]
-            if not keys:
-                raise ValueError(f'missing bank {b} in base profile')
-            for key in keys:
-                table[new+key[len(old):]]=table.pop(key)
-        cfg['PDN_MACRO_CONNECTIONS']=[entry.replace(old,f'fabric.memory.island.+{b}.+.bank.')
-                                      for entry in cfg['PDN_MACRO_CONNECTIONS']]
     return cfg
 
 

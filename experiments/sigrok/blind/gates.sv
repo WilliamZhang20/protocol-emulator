@@ -7,7 +7,7 @@ module gate_trial;
   integer n, record, count=0, prev=-1;
   wire [11:0] sample = record == 2 ? {8'b0,read_bus[3:0]} : {oe, resolved[7:5], resolved[0]};
   tt_um_protocol_emulator dut(.clk(clk), .rst_n(reset), .ena(ena), .ui_in(data),
-    .uio_in(io), .uo_out(read_bus), .uio_oe(oe), .uio_out(pins));
+    .uio_in(resolved), .uo_out(read_bus), .uio_oe(oe), .uio_out(pins));
 
   initial begin
     while ($fscanf(32'h80000000,"%d%d%d%d%d",n,reset,data,io,record)==5) begin

@@ -1,0 +1,1 @@
+{"calls":null,"clock_hz":50000000,"invariants":[],"pins":{"rx":1,"tx":0},"tests":[{"line":30,"name":"observe ID","peers":[],"step_timeout_cycles":null,"steps":[{"bytes":[248,145,128],"line":32,"op":"write_packet","target":{"stream":"frames"}},{"count":2,"expect":[18,48],"line":33,"op":"read","target":{"stream":"samples"}}],"wires":[[0,1]]}]}

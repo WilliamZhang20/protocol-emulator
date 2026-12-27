@@ -104,9 +104,3 @@ set_timing_derate -early 0.9500
 set_timing_derate -late 1.0500
 # Design Rules
 set_max_fanout 8.0000 [current_design]   ;# the IHP library default_max_fanout: the resizer repairs to the limit signoff checks
-# No actor timing cut: the chip's control actors register their outputs
-# (src/mesh.v mesh_logic ACTOR=2), so no path crosses an actor
-# combinationally and static timing times every route. The cut this
-# replaces (set_disable_timing on actor_cut_buf) left real routes through
-# actors untimed: per-program STA (tools/sta/sweep.sh) on A3H run
-# 46299805149 found them up to 12.5 ns past the 20 ns clock.

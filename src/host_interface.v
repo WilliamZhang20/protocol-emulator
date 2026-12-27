@@ -17,7 +17,7 @@ module host_interface (
   output reg  [7:0]   bb_oe,
   output reg  [7:0]   bb_od,
   output reg  [7:0]   bb_val,
-  // SRAM, through mesh_soc's host port (mem_ready is combinational)
+  // SRAM, through temporal_soc's host port (mem_ready is combinational)
   output reg          mem_req,
   output reg          mem_we,
   output reg  [10:0]  mem_addr,
@@ -101,7 +101,6 @@ module host_interface (
   wire rd     = go && c_op == 3'd3;
   wire ctl_wr = wr && region == 4'd2;
 
-`ifdef GRID12
   // The auto-incrementing host cursor serializes the entire image. A
   // successful last write is still held through store.strobe_ff and settle.
   reg [1:0] load_state;
@@ -110,10 +109,6 @@ module host_interface (
     .go(go), .held(hold), .clear(cfg_clear), .rst_n(rst_n), .result({cfg_we,load_next}));
   always @(posedge clk) load_state <= load_next;
   wire image_valid = &load_state;
-`else
-  wire image_valid = 1'b1;
-  assign cfg_we     = wr && region == 4'd1 && hold;
-`endif
   assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];

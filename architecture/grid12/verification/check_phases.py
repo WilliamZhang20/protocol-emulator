@@ -1,35 +1,39 @@
 """Structural checks in addition to black-box replay of the compiled plans."""
 from collections import Counter
 from dataclasses import replace
-from pathlib import Path
+from copy import deepcopy
 from unittest import TestCase, main
 from unittest.mock import patch
-import json
 
 from architecture.grid12.compiler import phases
 from architecture.grid12.interconnect.fabric import Congestion, TILES
-from architecture.grid12.pe.isa import OPS, WIDTH
-from architecture.grid12.compiler.lower import lower
-
-ROOT = Path(__file__).resolve().parents[3]
-FIXTURES = ROOT / 'experiments/grid_fabric/reorg/grid15'
+from architecture.grid12.pe.isa import OPS, WIDTH, Step
+from architecture.grid12.compiler.mapping import Actor
+from architecture.grid12.fixtures import ROOT, read
 
 
 class ScheduleTests(TestCase):
     def setUp(self):
-        path = next((FIXTURES / 'compiled_sw').glob('spi.*.hex'))
-        self.vector = sum(int(word, 16) << (32*i) for i, word in enumerate(path.read_text().split()))
-        self.interface = json.loads(path.with_suffix('.mesh.json').read_text())
+        self.image, self.meta = read(ROOT / 'compiled_sw/spi.mesh_3x4_temporal.hex')
+        self.interface = deepcopy(self.meta)
         self.steps = self.interface['functions']['transfer']['steps']
+        # Express the host waits before the two delays share the stream PE.
+        self.steps[6]['flag'], self.steps[7]['flag'] = 20, 48
 
     def candidates(self):
-        original = phases.schedules
-        with patch.object(phases, 'schedules', wraps=original) as capture:
-            lower(self.vector, self.interface)
-        return capture.call_args.args
+        counter = str(self.steps[2]['cell'])
+        actors = [
+            Actor('9', 'S', (Step('frame', 'XFER', 'start', 'advance'),), (8,),
+                  (('start', 20), ('advance', 21)), exports=('pulse0', 'pulse0', 'serial', 'active')),
+            Actor(counter, 'T', (Step('words', 'COUNT', param=3),),
+                  events=(('edge', ('9', 0)),), clear=20),
+            phases.delay_actor('5', 24, 8, 4),
+        ]
+        return (actors, [9, 9, 15, 15], self.interface, {5: 12},
+                {20: 0, 24: 1}.get, Counter({('12', 0): 1}))
 
     def test_conditional_loop_and_observers(self):
-        image, meta = lower(self.vector, self.interface)
+        image, meta = self.image, self.meta
         flag1, flag2 = [s['flag'] for s in meta['functions']['transfer']['steps'] if s['op']=='wait']
         site = flag1 // 4
         self.assertEqual((TILES[site], flag1 % 4, flag2), ('F', 1, 4*site+2))

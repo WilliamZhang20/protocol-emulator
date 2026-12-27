@@ -14,8 +14,8 @@ jobs:
         run: |
           iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/logic/paired_tb.sv
           vvp /tmp/paired
-      - name: Synthesis checks, SRAM stream and memory unit tests
-        run: make chip-synth-check stream-test memory-test ROUTING_YOSYS=yosys
+      - name: Test SRAM wrapper
+        run: make memory-test
       - name: Check GRID12 synthesis, memory islands and compiler coverage
         run: |
           make temporal-rtl-proof temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
@@ -23,10 +23,7 @@ jobs:
           python3 -m architecture.grid12.verification.check_packing
           python3 -m architecture.grid12.verification.check_phases
           python3 -m architecture.grid12.verification.check_physical
-          for suite in compiled_sw compiled_nibble_sw; do
-            python3 -m architecture.grid12.compiler.corpus --require-all \
-              "experiments/grid_fabric/reorg/grid15/$suite" "$RUNNER_TEMP/$suite"
-          done
+          python3 -m architecture.grid12.fixtures
 
   temporal-peak:
     runs-on: ubuntu-22.04
@@ -45,7 +42,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Check GRID12 RTL, prove PEak kernels and stress the row memory
         run: |
-          python architecture/grid12/generate.py --check
+          make temporal-generated-check PEAK_PYTHON=python
           make temporal-prove rows-test PEAK_PYTHON=python YOSYS=yosys
       - name: Prove routed SPI handoffs for all standard phased images
         run: make temporal-progress PEAK_PYTHON=python YOSYS=yosys

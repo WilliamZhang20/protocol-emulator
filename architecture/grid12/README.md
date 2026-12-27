@@ -17,16 +17,30 @@ A protocol change normally needs only a new compiler image. A new hardware
 operation can also require changes to the register or interface templates.
 These still describe wiring, storage, FIFO pointers and handshake logic.
 The chip shell, configuration latches and masks, physical buffers and SRAM
-wrappers are separate integration sources. GRID15 has its own mesh.
+wrappers are separate integration sources.
 
 Run `make temporal-prove` for the symbolic checks.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
-and a configuration-bus traversal of the 12-site array. The 3×5 chip
-remains the default compatibility reference. Select the 3×4 chip explicitly
-with the temporal targets below.
+and a configuration-bus traversal of the 12-site array.
 
 See the [PEak row-memory investigation](memory/README.md) for the isolated
 controller comparisons, workload traces and service guarantees.
+
+## Compiler inputs
+
+The checked-in [GRID12 fixtures](fixtures/) contain 896-byte images, interfaces
+and test plans. Host loads are generated on demand by [image.py](compiler/image.py).
+They run without the Spatial toolchain. [mapping.py](compiler/mapping.py)
+places actors directly on all twelve sites, including all four logic PEs.
+
+For fresh `.spt` source, the external Spatial frontend still exports a
+three-logic-site packet format. The [input decoder](compiler/spatial_input.py)
+is confined to importing that format. A frontend resource rejection is
+inconclusive about GRID12 fit. Additional GRID12 actors can enter after import.
+A sibling `.temporal.json` with `{"qualify_outputs":[1]}` requests a logic
+site for pad 1. The [qualification pass](compiler/outputs.py) delays a change
+until two consecutive samples agree. Use it only on always-enabled open-drain
+outputs with sufficient setup margin. A single-clock pulse is suppressed.
 
 ## Revision 3 programming rules
 
@@ -77,7 +91,7 @@ The proofs cover the following boundaries.
   kernels without the Python PEak environment.
 - `make temporal-check` adds regeneration, concrete PEak tests, reference
   traces, placement rules, memory stalls and the array traversal.
-  `make peak-prove` includes the temporal checks and legacy PE proofs.
+
 
 The [loader proof](verification/prove_loader.py) covers contiguous writes and release.
 These properties leave arbitrary sequences of host
@@ -198,9 +212,7 @@ netlist from `make temporal-area LIBERTY=...`. This checks membership before
 placement. Actual region occupancy and timing require the physical flow.
 
 ```sh
-d=$PWD/build/grid12/run
-python -m architecture.grid12.compiler.corpus experiments/grid_fabric/reorg/grid15/compiled_sw "$d"
-GRID12=1 CHIP_COMPILED="$d" CHIP_CONTRACT=mesh_3x4_temporal python tools/precommit_sim.py --jobs 8
+make temporal-regression
 ```
 
 ## Offset bursts and fractional clocks
@@ -285,7 +297,7 @@ control nets. The numbers precede buffering and routing. Timing remains open.
 
 ## Revision 2 area and storage experiment
 
-| Standard-cell area in µm² | Prior GRID12 | Revision 2 | Compact GRID15 |
+| Standard-cell area in µm² | Prior GRID12 | Revision 2 | Compact reference |
 |---|---:|---:|---:|
 | Flattened SG13 typical | 446,617 | 440,079 | 450,141 |
 | LibreLane synthesis | 461,529 | 452,701 | 470,171 |
@@ -326,9 +338,9 @@ costs about 4,355 µm² using the same resettable cell. The comparison
 uses latch area versus macro footprint and excludes the local word muxes.
 It is an architectural estimate. No third SRAM was instantiated.
 
-## GRID15 coverage recovery
+## reference coverage recovery
 
-The original survey used 1,354 already-mapped GRID15 images. Revision 2
+The original survey used 1,354 already-mapped reference images. Revision 2
 initially placed 1,340. All 1,289 combination images passed, leaving 14
 rejections among 65 other images. All 14 were rejected during decoding
 or lowering, before the placer could measure resource pressure.
@@ -354,13 +366,7 @@ companion compiler's experiments/heldout suite.
 | spi_12mhz | Late sample was unsupported | Capture one clock after each shift, including the final bit. The SPI peer delays its replies by one clock. |
 | can_window, can_monitor | Equal-run stuffing, CRC15 tail and counted RX | The primary stream engine shares its polynomial XOR and CRC register with other formats. It packs stuffed bits into words and passes the final width to the PE. The independent peer divides the destuffed frame by the generator for payload lengths 0–8. The monitor checks feedback ID capture. |
 
-Run `make temporal-coverage` for all 14 GRID12 plans. Run the GRID15
-reference with the following command from the repository root.
-
-```sh
-CHIP_COMPILED="$PWD/architecture/grid12/regressions" \
-  COCOTB_TEST_FILTER=chip_compiled_programs make -C test SIM=verilator GRID15=1
-```
+Run `make temporal-coverage` for all 14 GRID12 plans.
 
 For the full placement census, run
 `python -m architecture.grid12.compiler.corpus --vectors --require-all IMAGES NEW_OUTPUT`
@@ -382,7 +388,7 @@ stuff bits from the CRC. No extra instruction rows or SRAM macros are used.
 
 On the same flattened SG13 typical standard-cell flow, the recovered
 design measures 445,786 µm² excluding SRAM. That adds 5,707 µm² over
-440,079 and remains 4,355 µm² below compact GRID15 and 19,986 µm² below
+440,079 and remains 4,355 µm² below compact reference and 19,986 µm² below
 the original chip. This is a synthesis comparison. Physical timing and
 post-route area have not been remeasured.
 

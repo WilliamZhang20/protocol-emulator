@@ -104,11 +104,7 @@ module temporal_soc (
     assign pad_sources[j]=pad_pool[io_cfg[80*(j/4)+52+6*(j%4)+:6]];
   end
   edge_io #(.UNITS(4)) edge_units(.clk(clk),.run(run),.cfg(io_cfg),
-`ifdef GRID15
-    .pad_sources(pad_sources),
-`else
     .grid_locals({12'd0,taps}),
-`endif
     .locals(io_all),.seen_clear(seen_clear),.seen(io_seen),
     .pins(pins),.host_ev(host_ev),.pad_oe(pad_oe),.pad_out(pad_out));
   assign io_events=io_all[11:0];

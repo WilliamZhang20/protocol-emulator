@@ -34,10 +34,9 @@ import click
 import odb
 from reader import click_odb
 
-CELL = re.compile(r"(?:^|[./])(?:cells|cell_block)\[(\d+)\]\.")
+CELL = re.compile(r"(?:^|[./])cell_block\[(\d+)\]\.")
 CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
-STORE = re.compile(r"^store\.byte_\[(\d+)\]\.")           # configuration byte b's storage
-SWITCH = re.compile(r"(?:^|[./])(?:switch_|grid\.site)\[(\d+)\]\.")      # switch-grid switch g (mesh.v SWITCH_GRID)
+SWITCH = re.compile(r"(?:^|[./])grid\.site\[(\d+)\]\.")
 OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
 
 
@@ -110,10 +109,8 @@ def fixed(inst):
 @click.option("--seed-pe-inset", default="{}",
               help="with --seed: JSON {bottom: um, left0: um}: PE slots leave a band of this height at the "
                    "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um. "
-                   "GRID15 accepts a top inset in um and uniform rows accept columns [[left,right],...].")
+                   "GRID12 accepts a top inset in um and uniform rows accept columns [[left,right],...].")
 @click.option("--max-fanout", default=24, type=int)
-@click.option("--word-port-cell", default=6, type=int,
-              help="PE cell hosting the CRC/word network configuration (top-store bytes 0..15).")
 @click.option("--gpl-blockages", default="[]", help="Global-placement rectangles in um (JSON list).")
 @click.option("--geometry-search", is_flag=True,
               help="Search nonuniform row/column dimensions for a feasible region layout.")
@@ -124,7 +121,7 @@ def fixed(inst):
               help="0: remove/restore GPL obstructions without creating PE regions")
 @click_odb
 def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gpl_blockages, reserve_top, assign, vote_share, clusters_out, cluster_size, seed, seed_spread, seed_area_slots, seed_switches, seed_switch_util, seed_switch_anchor, seed_zones, seed_pe_inset, max_fanout, gpl_blockages,
-            word_port_cell, geometry_search, row_flex, enabled, guidance):
+            geometry_search, row_flex, enabled, guidance):
     block = reader.block
     if not enabled:
         print("[INFO] mesh regions: disabled (MESH_REGIONS 0); placement unconstrained")
@@ -144,8 +141,6 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         return
     dbu = block.getDefUnits()
     n = rows * cols
-    if not 0 <= word_port_cell < n:
-        raise click.BadParameter(f"word-port cell {word_port_cell} is outside the {n}-cell mesh")
     label = {}
     direct = set()
     direct_kind = {}
@@ -179,12 +174,6 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         m = CFG.match(name)
         if m and int(m.group(1)) < n * cell_bits:
             return int(m.group(1)) // cell_bits
-        m = STORE.match(name)
-        if m:
-            # config_store.byte_[0..15] stores the 128-bit word network;
-            # bytes 16..35 store shared window-wire configuration. They are
-            # not per-PE bytes, so never derive a PE index from byte number.
-            return word_port_cell if int(m.group(1)) < 16 else "other"
         if OTHER.match(name):
             return "other"
         return None
@@ -204,8 +193,6 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             kind = "cell_scope"
         elif CFG.match(net.getName().replace("\\", "")):
             kind = "config_bit"
-        elif (m := STORE.match(net.getName().replace("\\", ""))):
-            kind = "word_port_config" if int(m.group(1)) < 16 else "shared_window_config"
         else:
             kind = "host_or_glue"
         pins = net.getITerms()
@@ -317,20 +304,15 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         core = block.getCoreArea()
         cx0, cy0, cx1, cy1 = (core.xMin() / dbu, core.yMin() / dbu, core.xMax() / dbu, core.yMax() / dbu)
         inset = json.loads(seed_pe_inset)
-        # The 15-router image keeps logical IDs stable, so permute slots
-        # before computing row areas and pin each router inside its own box.
         grid12 = (rows, cols) == (3, 4)
-        per_tile = grid12 or any(n+8 <= k < ZONE0 for k in members)
+        if not grid12:
+            raise click.BadParameter("GRID12 requires a 3x4 fabric")
+        per_tile = True
         if grid12 and seed_switches:
             missing = [p for p in range(n) if not members.get(p) or not members.get(n+p)]
             if missing:
                 raise click.BadParameter(f"missing GRID12 tile or switch groups {missing}")
         order = list(range(n))
-        if per_tile and not grid12:
-            if (rows, cols) != (3, 5):
-                raise click.BadParameter("GRID15 requires a 3x5 fabric")
-            order = [0, 1, 5, 4, 10, 8, 2, 3, 9, 13, 6, 7, 12, 11, 14]
-            inset.pop("junctions", None)  # previous eight interior junctions
         if "junctions" in inset and len(inset["junctions"]) != (rows - 1) * (cols - 1):
             raise click.BadParameter("provide one junction per interior switch in row-major order")
         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band

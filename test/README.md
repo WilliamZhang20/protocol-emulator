@@ -3,11 +3,10 @@
 ## Chip regression (cocotb)
 
 `cocotb_tests/test_chip.py` exercises compiled programs from
-`experiments/grid_fabric/reorg/grid15/` at the chip pins. It writes the
+`architecture/grid12/fixtures/` at the chip pins. It writes the
 configuration and PE parameters over the host interface, runs each program
 against a device model in `peers/`, and checks its source tests.
-`test_mesh_compiled.py` is the direct mesh entry point used by compiler tests.
-Both use `runner.py` for host plans and `invariants.py` for cycle assertions.
+The runner checks plans and cycle assertions.
 
 ```sh
 make sim                               # from the repository root
@@ -20,8 +19,7 @@ make -C test GATES=yes                 # gate level, on test/gate_level_netlist.
 
 ## Unit tests
 
-- `stream/`: the SRAM stream reader, writer and bank arbitration, with
-  assertions and a mutation that must be caught (`make stream-test`).
+- `make temporal-memory-test` checks the two production memory islands.
 - `sram_wrapper_tb.sv`: the foundry SRAM model through sram_wrapper,
   including masked writes (`make memory-test`).
 

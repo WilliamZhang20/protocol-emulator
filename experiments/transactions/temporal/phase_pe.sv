@@ -1,6 +1,5 @@
 `default_nettype none
 // ROLE 0 timer, 1 serializer, 2 flexible. SPLIT is an area control.
-// Byte strobes use the same disarmed configuration protocol as GRID15.
 module phase_pe #(
   parameter integer ROLE=2, DEPTH=4, parameter bit SPLIT=0,
   parameter integer PW=DEPTH==1 ? 1 : $clog2(DEPTH)

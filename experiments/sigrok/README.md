@@ -6,7 +6,7 @@ The 1,354 mapped images measure regression coverage. For generalization,
 count distinct new wire protocols once each. Following the
 [Nuntius trial](https://github.com/AKLN0401/Nuntius/blob/main/docs/flexibility_trial.md),
 freeze RTL before a trial and require independent decoding of actual chip pins.
-This pilot used RTL from 14e4b0e and the GRID15 gate netlist from GitHub
+This pilot used RTL from 14e4b0e and the historical reference gate netlist from GitHub
 run 52025106338. It was an engineering pilot, without a random draw.
 
 ## Screening
@@ -55,17 +55,13 @@ export SIGROK_CAPTURE="$PWD/build/ws281x.bin"
 mkdir -p build
 make -C test SIM=verilator COCOTB_TEST_MODULES=cocotb_tests.sigrok_trial
 python tools/sigrok_coverage.py --capture "$SIGROK_CAPTURE"
-python -m architecture.grid12.compiler.corpus --require-all experiments/grid_fabric/reorg/grid15/compiled_sw build/grid12/compiled_sw
-make -C test GRID12=1 SIM=verilator COCOTB_TEST_MODULES=cocotb_tests.sigrok_trial
-python tools/sigrok_coverage.py --capture "$SIGROK_CAPTURE"
-# GRID15 with the CI netlist in test/gate_level_netlist.v and PDK_ROOT set
 make -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=cocotb_tests.sigrok_trial
 python tools/sigrok_coverage.py --capture "$SIGROK_CAPTURE"
 ```
 
 | Target | Observed result |
 |---|---|
-| GRID15 RTL and gates | Identical 14,584 samples, decoded #a534c7, 24 timed bits |
+| historical reference RTL and gates | Identical 14,584 samples, decoded #a534c7, 24 timed bits |
 | GRID12 RTL | Decoded #a534c7, 24 timed bits. Gate replay pending |
 
 This checks one pixel, one payload and one speed. The captures are generated

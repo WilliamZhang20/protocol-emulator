@@ -80,13 +80,17 @@ class Host:
         for addr in descriptors:
             self.write(addr, 0)
 
+    @property
+    def recorded_cycles(self):
+        return sum(int(s.split()[0]) for s in self.commands if s.endswith(" 1\n"))
+
     def capture(self, cycles):
         if self.name == "am230x":
             self.wait(30)
             self.commands.append("1000 1 0 224 1\n")
         self.wait(cycles)
         script = "".join(self.commands)
-        output = subprocess.check_output([MODEL], input=script, text=True, timeout=60)
+        output = subprocess.check_output([MODEL], input=script, text=True, timeout=180)
         return [
             (int(n), int(pin))
             for n, pin in (line.split() for line in output.splitlines())
@@ -97,7 +101,7 @@ class Host:
             [ROOT / "gobj/Vtt_um_protocol_emulator"],
             input="".join(self.commands),
             text=True,
-            timeout=60,
+            timeout=180,
         )
         if os.environ.get("FOUR_STATE") == "1":
             event = subprocess.check_output(

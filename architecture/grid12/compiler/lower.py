@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-from architecture import fabric as old
+from architecture.grid12.compiler import spatial_input as old
 from architecture.grid12.compiler import phases
 from architecture.grid12.compiler.buffers import allocate
 from architecture.grid12.compiler.mapping import Actor
@@ -17,10 +17,8 @@ from architecture.grid12.interconnect.fabric import TILES, forward
 from architecture.grid12.pe.isa import Step
 from architecture.grid12.compiler.packing import guard_receiver, pack_samples
 
-CONTRACT = 'mesh_3x4_temporal'
-REVISION = 3  # Ordered complete stream, including zero bytes.
-NATIVE = 'mesh_3x5_edgeio_d_grid15_dual'
-BYTES = 896
+from architecture.grid12.compiler.image import BYTES, CONTRACT, REVISION, load_sequence
+from architecture.grid12.compiler.spatial_input import NATIVE
 
 
 def lower(v, interface, profile=None):
@@ -380,6 +378,9 @@ def lower(v, interface, profile=None):
                                for key,port in [('receive','writer'),('transmit','reader')]):
             raise ValueError('offset burst requires paired primary streams')
         guard_receiver(actors,str(endpoints[1]))
+    if profile and "qualify_outputs" in profile:
+        from architecture.grid12.compiler.outputs import qualify
+        pads = qualify(actors, pads, io, profile["qualify_outputs"], resolve)
     candidates = phases.schedules(actors, endpoints, interface, pairs, event_number, uses)
     raw, placement, schedule = phases.place(candidates)
     image=bytearray(BYTES)
@@ -486,16 +487,7 @@ def emit(path, out, profile=None):
     v=sum(int(w,16)<<(32*i) for i,w in enumerate(words))
     data,meta=lower(v,json.loads(path.with_suffix('.mesh.json').read_text()),profile)
     stem=path.name.removesuffix('.'+NATIVE+'.hex')+'.'+CONTRACT
-    mode=8 if meta.get('narrow') else 0
-    def write(addr,value):
-        return dict(op='write',addr=addr,value=value)
-    load=[write(8192,mode|6)]
-    if mode:
-        load[0]['link']='nibble'
-    load.extend(write(4096+i,x) for i,x in enumerate(data))
-    load.extend([write(8192,mode),dict(op='poll',addr=8193,mask=128,tries=16)])
-    seq=dict(format='spatial.load.v1',contract=CONTRACT,layout=TILES,revision=REVISION,config_bits=8*len(data),
-             narrow=bool(mode),load=load,pe_held=[],run=[dict(write(8192,mode|1),what='run')])
+    seq = load_sequence(data, meta)
     out.mkdir(parents=True,exist_ok=True)
     (out/(stem+'.hex')).write_text(''.join(data[i:i+4][::-1].hex()+'\n' for i in range(0,len(data),4)))
     for key,obj in [('mesh',meta),('load',seq)]:

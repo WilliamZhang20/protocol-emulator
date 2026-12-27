@@ -44,7 +44,7 @@ environment and SG13 typical library. Areas are mapped standard cells in
 | Previous GRID12, sparse clear | 449,453 |
 | Ordered stream, encoded cursor | 449,638 |
 | Ordered stream, 14-stage page token | 450,828 |
-| Compact GRID15 benchmark | 450,141 |
+| Compact reference benchmark | 450,141 |
 | Original benchmark | 465,772 |
 
 Across all ten contiguous address splits, three high bits and eight low

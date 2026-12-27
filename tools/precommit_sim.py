@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """The pre-commit chip regression: every compiled program of the chip's
 contract at the chip's pins, one Verilator process per program in parallel
-(the build is shared and made once beforehand: make -C test sim_build/rtl_grid15_cascade/Vtop).
+(the build is shared and made once beforehand: make -C test sim_build/rtl_grid12/Vtop).
 
 Skipped here, still run by CI's test job (`make` in test/, every program in
 one process): --skip programs, by default ethernet_tx_coded, whose source
 test runs three real 16 ms 10BASE-T link sessions (78% of the serial run's
 simulated time).
 
-Also run, in the same pool: experiments/grid_fabric/reorg/compiled_nibble,
-the programs compiled with every pin on the split pads (nibble-mode host
-link; compiler SPATIAL_FORCE_SPLIT=1), when it holds programs of the
-contract. CHIP_COMPILED (one directory) replaces both.
+Both host formats run by default. CHIP_COMPILED selects one directory.
 
 Usage: precommit_sim.py [--jobs N] [--sim verilator] [--skip a,b]
 """
@@ -27,13 +24,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'test'
-REORG = ROOT / 'experiments/grid_fabric/reorg/grid15'
+REORG = ROOT / 'architecture/grid12/fixtures'
 DIRS = [Path(os.environ['CHIP_COMPILED'])] if os.environ.get('CHIP_COMPILED') else \
     [REORG / 'compiled_sw', REORG / 'compiled_nibble_sw']
 
 
 def contract():
-    return os.environ.get('CHIP_CONTRACT', 'mesh_3x5_edgeio_d_grid15_dual')
+    return os.environ.get('CHIP_CONTRACT', 'mesh_3x4_temporal')
 
 
 def experimental():

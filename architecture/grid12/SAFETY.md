@@ -80,7 +80,7 @@ For a whole-array response deadline, use a compiled GRID12 image and a
 
 ```sh
 .tools/peak39/bin/python -m architecture.grid12.verification.contracts \
-  build/switch/regressions/spi_12mhz.mesh_3x4_temporal.hex \
+  architecture/grid12/fixtures/regressions/spi_12mhz.mesh_3x4_temporal.hex \
   architecture/grid12/examples/spi_response.json \
   --yosys .tools/oss-cad-suite/bin/yosys
 ```
@@ -100,8 +100,7 @@ pad synchronizers, host and memory controllers.
 The [switch kernel](interconnect/switch.py) owns all fourteen selections and legal turns.
 [Structural RTL](interconnect/grid.v.in) retains configuration latches, boundary masks,
 named physical track buffers and the twelve instances. The deterministic mesh
-and elastic byte plane remain independent. The original GRID15 selector is
-still required by the baseline.
+and elastic byte plane remain independent.
 
 Matched `make temporal-area` runs with SG13 typical 1.20 V at 25 °C gave
 445,821.78 µm² before and 446,315.49 µm² after migration, excluding the SRAM

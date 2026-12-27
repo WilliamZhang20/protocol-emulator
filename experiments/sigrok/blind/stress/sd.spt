@@ -1,0 +1,39 @@
+clock 50 MHz
+flag no_end = 0
+pin sd_clk: out = clk.out
+pin sd_cmd: open_drain = !drive_low
+pin complete: out = done
+pin failure: out = bad
+
+timer clk { every: 64 cycles, idle: 0, run: 1 }
+shifter bits {
+    frame: [data(8, msb_first)], idle: 1,
+    start: clk.fall, shift: clk.fall,
+    burst, end: no_end, end_on_packet,
+}
+export packets payload: host -> bits
+
+
+counter trailer { count: clk.fall, limit: 7, clear: bits.busy }
+reg tail = bits.done || (tail && !trailer.reached)
+reg absorb = (bits.busy || tail || receiving) && clk.rise
+
+reg feedback = !tail && (sd_cmd != c6)
+reg c0 on absorb = feedback
+reg c1 on absorb = c0
+reg c2 on absorb = c1
+reg c3 on absorb = c2 != feedback
+reg c4 on absorb = c3
+reg c5 on absorb = c4
+reg c6 on absorb = c5
+reg crc_out on clk.fall = c6
+reg command = bits.out && (!(tail || bits.done) || crc_out)
+reg drive_low = !command
+
+reg sent = sent || trailer.reached
+reg receiving on clk.rise = sent && !length.at_least && (!sd_cmd || receiving)
+counter length { count: receiving && clk.rise, limit: 46, clear: !sent }
+reg done = length.reached
+reg upper = c3 || c4 || c5 || c6
+reg lower = c0 || c1 || c2
+reg bad on done = upper || lower

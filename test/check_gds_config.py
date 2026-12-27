@@ -20,8 +20,8 @@ CONFIG_PATH = ROOT / "src" / "config.json"
 MACRO_NAME = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
 CORE_X0, CORE_X1 = 2.88, 1721.28  # 13-openroad-floorplan rows
 INSTANCES = {
-    "fabric.memory.bank0.ram.sram": [2.88, 81],
-    "fabric.memory.bank1.ram.sram": [1574.4, 81],
+    "fabric.memory.island[0].bank.ram.sram": [2.88, 81],
+    "fabric.memory.island[1].bank.ram.sram": [1574.4, 81],
 }
 MACRO_DIR = ROOT / "macro" / MACRO_NAME
 PDN_CONFIG_PATH = ROOT / "src" / "pdn_cfg.tcl"
@@ -167,33 +167,18 @@ def require(condition: bool, message: str) -> None:
 
 def main() -> None:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    # The placement plugin assigns each net to the first matching zone.
-    # Both DMA datapaths must take precedence over the shared service zone.
+    require({"GRID12", "LUT_CASCADE"} == set(config["VERILOG_DEFINES"]), "wrong fabric")
+    require((config["MESH_ROWS"], config["MESH_COLS"]) == (3, 4), "wrong grid size")
+    require(config["MESH_SEED_PLACEMENT"] and config["MESH_REGIONS"]
+            and config["MESH_REGION_GUIDANCE"] and config["MESH_SEED_SWITCHES"],
+            "missing placement guides")
     zones = json.loads(config["MESH_SEED_ZONES"])
-    require({"GRID15", "LUT_CASCADE"} <= set(config["VERILOG_DEFINES"]),
-            "GDS requires the paired dual-CRC grid")
-    by_name = {z["name"]: z for z in zones}
-    require(config["MESH_SEED_PLACEMENT"] and config["MESH_SEED_AREA_SLOTS"]
-            and config["MESH_REGIONS"] and config["MESH_REGION_GUIDANCE"]
-            and json.loads(config["MESH_SEED_PE_INSET"])["top"] == 205,
-            "expected upper_deep seed placement")
-    for name in ("mem0", "mem1", "dma1", "dma2", "service"):
-        zone = by_name[name]
-        require(zone["box"][1::2] == [500, 620], f"{name} must be above the grid")
-        require(zone["anchor"] == ("none" if name.startswith("mem") else "seq"),
-                f"unexpected {name} anchor policy")
-    require({z["name"]: z["seq_stride"] for z in zones if "seq_stride" in z} == {"service": 8},
-            "sample only shared service registers, preserving DMA and CRC guides")
-    for name, box in (("crc_strip", [4, 426, 148, 704]), ("aux_crc", [1576, 426, 1720, 704])):
-        require(by_name[name]["box"] == box and by_name[name]["anchor"] == "seq",
-                f"expected {name} register guide above SRAM")
-    for channel, suffix in (("dma1", ""), ("dma2", "2")):
-        for unit in ("reader", "writer"):
-            for signal in ("fifo.data", "remaining"):
-                net = f"fabric.{unit}{suffix}.{signal}"
-                zone = next((z for z in zones if re.search(z["match"], net)), {})
-                require(zone.get("name") == channel and zone.get("anchor") == "seq",
-                        f"{net} must use the {channel} sequential placement anchors")
+    for i in range(2):
+        for suffix, name in (("bank.ram", "mem"), ("reader", "dma")):
+            net = f"fabric.memory.island[{i}].{suffix}"
+            zone = next(z for z in zones if re.search(z["match"], net))
+            require(zone["name"] == name + str(i) and zone["anchor"] == "seq",
+                    f"wrong guide for {net}")
     macro = config.get("MACROS", {}).get(MACRO_NAME)
     require(macro is not None, f"MACROS.{MACRO_NAME} is missing")
     require(set(macro.get("instances", {})) == set(INSTANCES), "expected exactly the two memory bank macros")
@@ -288,7 +273,7 @@ def main() -> None:
     hooks = set(config.get("PDN_MACRO_CONNECTIONS", []))
     for instance in INSTANCES:
         for hook in (f"{instance} VPWR VGND VDD! VSS!", f"{instance} VPWR VGND VDDARRAY! VSS!"):
-            require(hook in hooks, f"missing supply hook: {hook}")
+            require(any(re.fullmatch(pattern, hook) for pattern in hooks), f"missing supply hook: {hook}")
 
     require(
         config.get("MAGIC_DRC_USE_GDS") in (0, False),

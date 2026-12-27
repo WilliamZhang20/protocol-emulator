@@ -7,14 +7,12 @@ import tempfile
 
 from architecture.grid12.verification.contracts import check
 from architecture.grid12.verification.formal_array import FrozenArray
-from architecture.grid12.compiler.lower import lower, NATIVE
+from architecture.grid12.fixtures import read
 
 
 def run(yosys):
     here = Path(__file__).resolve().parents[1]
-    path = here/'regressions'/f'spi_12mhz.{NATIVE}.hex'
-    value = sum(int(word,16)<<(32*i) for i,word in enumerate(path.read_text().split()))
-    image, meta = lower(value,json.loads(path.with_suffix('.mesh.json').read_text()))
+    image, meta = read(here / 'fixtures/regressions/spi_12mhz.mesh_3x4_temporal.hex')
     steps = meta['functions']['transfer']['steps']
     assert [s['flag'] for s in steps if s['op']=='wait']==[4,5]
     assert steps[2]['cell']==7 and image[852:854]==bytes([5,5])

@@ -175,7 +175,7 @@ def images(model, paths):
 
 
 def extended_bindings(model):
-    """Recheck the compiler's extended_feedback fixture from test_grid15_native."""
+    """Recheck the compiler's extended_feedback fixture from the native compiler."""
     # Physical Q1, Q5, Q2, Q3 expose four logical parity registers.
     cfg = assemble([0, 0x04cc6996, 0x0fcb6996, 0x1bcf6996, 0, 0x14486996],
                    upper_outputs=2, adjacent_outputs=1, alternate=True)

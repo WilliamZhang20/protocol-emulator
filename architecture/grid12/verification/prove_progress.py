@@ -1,6 +1,5 @@
 """Induction over completed SPI words on the actual configured GRID12 array."""
 import argparse
-import json
 from pathlib import Path
 import tempfile
 
@@ -9,7 +8,7 @@ import z3 as z
 from architecture.grid12.verification.check_array import ROOT
 from architecture.grid12.interconnect.fabric import TILES
 from architecture.grid12.verification.formal_array import FrozenArray
-from architecture.grid12.compiler.lower import lower
+from architecture.grid12.fixtures import read
 
 
 def bit(v, i):
@@ -237,11 +236,10 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as wd:
         array = FrozenArray(args.yosys, wd)
-        root = ROOT/'experiments/grid_fabric/reorg/grid15'
+        root = ROOT/'architecture/grid12/fixtures'
         total = 0
         for path in sorted(root.glob('compiled*sw/*.hex')):
-            v = sum(int(w,16) << (32*i) for i,w in enumerate(path.read_text().split()))
-            image, meta = lower(v,json.loads(path.with_suffix('.mesh.json').read_text()))
+            image, meta = read(path)
             if not any(image[64*i+30] & 192 for i,r in enumerate(TILES) if r=='F'):
                 continue
             test = Transfer(array,image,meta)

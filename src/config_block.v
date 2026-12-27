@@ -24,11 +24,7 @@ module config_block #(
   generate for (b = 0; b < BYTES; b = b + 1) begin: byte_q
     localparam integer ADDR = BASE + b;
     if (MASK[8*b +: 8] != 8'd0) begin: stored
-`ifdef GRID12
       localparam CUT = 8;  // Minimum mapped area across all ten address splits.
-`else
-      localparam CUT = 4;
-`endif
       wire page = addr[10:CUT] == ADDR[10:CUT];
       wire en = strobe && page && addr[CUT-1:0] == ADDR[CUT-1:0];
       for (j = 0; j < 8; j = j + 1) begin: bit_

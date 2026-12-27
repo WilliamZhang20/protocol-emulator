@@ -103,12 +103,6 @@ set_timing_derate -early 0.9500
 set_timing_derate -late 1.0500
 # Design Rules
 set_max_fanout 8.0000 [current_design]   ;# the IHP library default_max_fanout: the resizer repairs to the limit signoff checks
-# No actor timing cut: the chip's control actors register their outputs
-# (src/mesh.v mesh_logic ACTOR=2), so no path crosses an actor
-# combinationally and static timing times every route. The cut this
-# replaces (set_disable_timing on actor_cut_buf) left real routes through
-# actors untimed: per-program STA (tools/sta/sweep.sh) on A3H run
-# 46299805149 found them up to 12.5 ns past the 20 ns clock.
 # `strobe` is high for exactly one clk period per write (edges 1 3 5: rise
 # on a clk edge, fall on the next), not a 50% clock: run 45962489266 timed
 # it as one and reported a -10.9 ns gating hold at its assumed fall.
@@ -147,21 +141,3 @@ set_multicycle_path -setup 2 -from [get_clocks {clk}] -to [get_clocks {cfg_strob
 # clk -> cfg_strobe path from a_q, d_q or clr_q (run of job 140980597047;
 # placement, routing, setup, DRC and LVS passed).
 set_false_path -hold -from [get_clocks {clk}] -to [get_clocks {cfg_strobe}]
-# Switch grid (mesh.v SWITCH_GRID): signoff times each switch hop, not
-# every chain a configuration could build. A track can feed the next
-# switch's track combinationally, so the unconfigured design has paths
-# through up to seven track muxes that no compiled program uses: runs
-# 47871071008 (3ce99dd) and 48018259241 (5ea169b) reported slow setup
-# -5.42 and -2.84 ns on such chains, while the 53 compiled programs timed with their configuration (tools/sta/sweep.sh)
-# were all positive (worst +2.92 ns). As FPGA fabrics are signed off per
-# routing segment, the chain is cut at each track's kept cell
-# (switch_track_buf.v); per-program configured STA times the routes a
-# program actually uses, and must pass for every compiled program (the
-# cut alone would leave long routes untimed, like the actor cut above).
-# tools/sta sets STA_SWITCH_CHAINS=full to keep the chains for that.
-if {![info exists ::env(STA_SWITCH_CHAINS)] || $::env(STA_SWITCH_CHAINS) ne "full"} {
-    set switch_tracks [get_cells -quiet -hierarchical *switch_track_cell]
-    if {[llength $switch_tracks] > 0} {
-        set_disable_timing -from A -to X $switch_tracks
-    }
-}

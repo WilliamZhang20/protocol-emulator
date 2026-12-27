@@ -18,7 +18,7 @@ from pathlib import Path
 
 
 CELL = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
-INSTANCE_PREFIX = "Xfabric.memory.bank0.ram.sram"
+INSTANCE_PREFIX = "Xfabric.memory.island[0].bank.ram.sram"
 
 
 def fail(msg: str) -> None:
@@ -89,6 +89,6 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    for INSTANCE_PREFIX in ("Xfabric.memory.bank0.ram.sram",
-                            "Xfabric.memory.bank1.ram.sram"):
+    for INSTANCE_PREFIX in ("Xfabric.memory.island[0].bank.ram.sram",
+                            "Xfabric.memory.island[1].bank.ram.sram"):
         main(sys.argv)

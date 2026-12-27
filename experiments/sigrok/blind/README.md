@@ -81,6 +81,45 @@ python3 "$d/audit.py" "$logs" | diff -u "$d/results.csv" -
 
 For parallel jobs, use `--shards N --shard I` with I from 0 through N−1 and
 one log per shard. The audit requires every index exactly once. Use
-`--only qi_rx` for a focused run. The recorded Slurm job was 3233159 on
+`--only qi_rx` for a focused run. The updated baseline ran in Slurm job 3233621 on
 debug. Its mapped Verilog SHA-256 was
 `c0f75233915964d61137d6a6c40e514e0648f6ff4859932b6bc2e01d80e272bf`.
+
+## 50 MHz peer and fault trials
+
+[214 cases](stress_results.csv) ran on the debug partition in job 3233816.
+Each case compares resolved pin traces between RTL and mapped logic. Six
+also ran on a four-state mapped simulator. The simulations use ideal digital
+pads without interconnect delay. These are additional tests of the selected
+components, not 214 new protocols.
+
+- SD CMD17 sends five bytes, generates CRC7 and checks a peer response on chip.
+  The compiler allocates the fourth L site to qualify CMD for two equal samples.
+  The scoreboard checks every transition, including the last CRC bit and release.
+  Trials flip each response bit 1–46 independently and include truncated replies.
+  Truncation only checks for premature completion during the observation window.
+  The single-line model uses open drain and excludes native push-pull electrical timing.
+- CEC checks ACK, NACK, dominant-bit contention and release after arbitration loss.
+  IEC checks acknowledgement timing. Maple Bus distinguishes three and four
+  response pulses. The peer supplies the response, and the host packs the TX lanes.
+- Mixed traffic sends 800 bytes of Miller data while a Qi receiver reacquires
+  jittered symbols. Qi TX fault trials rely on sigrok for parity and checksum
+  verdicts. AM230x rejects short requests before accepting a valid one.
+
+After building the simulators above, run the following from the repository root.
+
+```sh
+d=experiments/sigrok/blind
+PYTHONPATH=. python3 "$d/stress_compile.py"
+logs=$(mktemp -d)
+mkdir -p "$logs/stress" "$logs/smoke"
+python3 "$d/stress_run.py" >"$logs/stress/0.log"
+for i in 12 13 14 15 134 136; do
+  FOUR_STATE=1 python3 "$d/stress_run.py" --shards 214 --shard "$i" >"$logs/smoke/$i.log"
+done
+python3 "$d/audit.py" --stress "$logs" | diff -u "$d/stress_results.csv" -
+PYTHONPATH=. .tools/peak39/bin/python "$d/prove.py"
+```
+
+The last command checks selected clock and CEC release properties. It does
+not prove arbitrary protocol programs deadlock-free.

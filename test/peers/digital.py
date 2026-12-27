@@ -176,7 +176,7 @@ class CecStartProbe:
             if not self.bus.level(self.line):
                 width += 1
             elif width:
-                # GRID15 baseline: 37000 timer cycles plus the registered tick.
+                # Timer baseline: 37000 timer cycles plus the registered tick.
                 if width != 37001:
                     self.problems.append(f'CEC low lasted {width} clocks, expected 37001')
                 self.received.append(1)

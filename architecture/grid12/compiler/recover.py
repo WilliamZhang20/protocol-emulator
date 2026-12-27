@@ -41,7 +41,7 @@ def recover(images, targets, out, implementations=()):
     out.mkdir(parents=True, exist_ok=False)
     for image in sorted(images.glob('*.hex')):
         ident, name = image.stem.split('-', 1)
-        # Frozen image IDs retain gaps from rejected GRID15 builds.
+        # Frozen image IDs retain gaps from rejected input builds.
         family = sum(int(ident) >= first for first in (76, 166, 376))
         key = (family, name, digest(image))
         if key not in index:

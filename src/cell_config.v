@@ -28,11 +28,7 @@ module cell_config #(
 );
   localparam IO = 0, TIMER = 1, SHIFTER = 2, CRC = 3, LOGIC = 4;
 
-`ifdef GRID15
-  localparam CRC_SINK_BITS = 25;
-`else
   localparam CRC_SINK_BITS = 30;
-`endif
   function used(input integer o);
     begin
       if (o >= 192 && o < 312) used = o - 192 < (KIND == LOGIC ? 48 : KIND == CRC ? CRC_SINK_BITS : 36);

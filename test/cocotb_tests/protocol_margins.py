@@ -1,4 +1,4 @@
-"""Optional pin-level stress cases for the individual GRID15 example images."""
+"""Optional pin-level stress cases for the individual GRID12 example images."""
 import math
 import os
 import random

@@ -14,6 +14,7 @@ int main() {
         chip.uio_in = io;
         while (n-- > 0) {
             chip.clk = 0;
+            chip.uio_in = (chip.uio_out & chip.uio_oe) | (~chip.uio_oe & io);
             chip.eval();
             chip.clk = 1;
             chip.eval();

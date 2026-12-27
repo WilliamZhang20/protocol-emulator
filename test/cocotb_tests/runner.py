@@ -4,7 +4,7 @@ source tests, at the mesh's pads (FABRIC_REORG.md step 4).
 The compiler (protocol-emulator-compiler circt_lab/fabric_build.py)
 writes three files per program:
 
-  NAME.hex        the configuration vector for src/mesh.v
+  NAME.hex        the configuration vector for src/temporal_array.v
   NAME.plan.json  the source's `test` blocks and `always` invariants
   NAME.mesh.json  mesh parameters and the interface: the port of each host
                   stream (reader, writer, or a shifter's host port by cell),

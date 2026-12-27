@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 
-INSTANCE = "fabric.memory.bank0.ram.sram"
+INSTANCE = "fabric.memory.island[0].bank.ram.sram"
 MACRO_NAME = "RM_IHPSG13_1P_1024x8_c2_bm_bist"
 ROOT = Path(__file__).resolve().parents[1]
 LEF_PATH = ROOT / "macro" / MACRO_NAME / f"{MACRO_NAME}.lef"
@@ -403,6 +403,6 @@ if __name__ == "__main__":
                        / "sg13cmos5l_sram/lef" / f"{MACRO_NAME}.lef")
     parser.add_argument("--lef", type=Path, default=default_lef, help="SRAM LEF used during floorplanning")
     args = parser.parse_args()
-    for INSTANCE in ("fabric.memory.bank0.ram.sram",
-                     "fabric.memory.bank1.ram.sram"):
+    for INSTANCE in ("fabric.memory.island[0].bank.ram.sram",
+                     "fabric.memory.island[1].bank.ram.sram"):
         main(args.design, args.lef)
