@@ -71,7 +71,7 @@ def timer(f):
     print('PASS symbolic decrement, phase midpoint and saturation')
 
 
-def lowered(f, model, module, yosys):
+def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
     """Compare the shipped module directly to the symbolic PEak interpretation."""
     step = model(f)
     inputs = {name: kind(name=name) for name, kind in step.input_t.field_dict.items()}
@@ -81,7 +81,7 @@ def lowered(f, model, module, yosys):
     with tempfile.TemporaryDirectory() as work:
         path = Path(work) / 'kernel.smt2'
         subprocess.run([yosys, '-q', '-p',
-                        f'read_verilog -sv src/temporal_pe.v; prep -top {module}; '
+                        f'read_verilog -sv "{rtl}"; prep -top {module}; '
                         f'write_smt2 -wires "{path}"'], check=True)
         source = path.read_text()
     source += f'(declare-const state |{module}_s|)\n'

@@ -33,3 +33,12 @@ assertions to infer busy/halt/overlap from pins + status. Keep only deeply
 implementation-specific scoreboarding behind an RTL-only guard (or a module
 not listed in `COCOTB_TEST_MODULES` when `GATES=yes`). Do not exclude whole
 `test_orchestrate.py` / `test_fuzz.py` from GL just to avoid hierarchy access.
+
+## Architecture development
+
+Use PEak for all new architecture work, including exploratory datapaths,
+memory controllers and routing experiments. Specify behavior once as PEak
+family closures. Exercise the Python model, lower through Magma and check
+the generated RTL against the SMT family. Keep RTL templates to structural
+wiring, state registers and existing macro interfaces. Keep independent
+verification oracles separate from the implementation.

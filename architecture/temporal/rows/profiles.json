@@ -1,0 +1,23 @@
+{
+  "0": {"images": 4, "routes": []},
+  "1": {"images": 20, "routes": [["reader", 4]]},
+  "2": {"images": 68, "routes": [["reader", 4], ["reader2", 2]]},
+  "3": {"images": 6, "routes": [["reader", 4], ["writer", 4]]},
+  "4": {"images": 81, "routes": [["reader", 4], ["writer", 4], ["reader2", 2]]},
+  "5": {"images": 220, "routes": [["reader", 4], ["writer", 4], ["reader2", 2], ["writer2", 11]]},
+  "6": {"images": 202, "routes": [["reader", 4], ["writer", 4], ["reader2", 11], ["writer2", 2]]},
+  "7": {"images": 87, "routes": [["reader", 4], ["writer", 4], ["writer2", 2]]},
+  "8": {"images": 8, "routes": [["reader", 4], ["writer", 9]]},
+  "9": {"images": 97, "routes": [["reader", 4], ["writer", 9], ["reader2", 2]]},
+  "10": {"images": 10, "routes": [["reader", 4], ["writer", 9], ["reader2", 2], ["writer2", 11]]},
+  "11": {"images": 55, "routes": [["reader", 4], ["writer", 9], ["reader2", 11], ["writer2", 2]]},
+  "12": {"images": 65, "routes": [["reader", 4], ["writer", 9], ["writer2", 2]]},
+  "13": {"images": 90, "routes": [["reader", 9], ["writer", 4]]},
+  "14": {"images": 91, "routes": [["reader", 9], ["writer", 4], ["reader2", 2]]},
+  "15": {"images": 32, "routes": [["reader", 9], ["writer", 4], ["reader2", 2], ["writer2", 11]]},
+  "16": {"images": 28, "routes": [["reader", 9], ["writer", 4], ["reader2", 11], ["writer2", 2]]},
+  "17": {"images": 108, "routes": [["reader", 9], ["writer", 4], ["writer2", 2]]},
+  "18": {"images": 9, "routes": [["writer", 4]]},
+  "19": {"images": 4, "routes": [["writer", 4], ["reader2", 2]]},
+  "20": {"images": 69, "routes": [["writer", 4], ["writer2", 2]]}
+}

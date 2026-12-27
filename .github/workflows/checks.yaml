@@ -42,7 +42,7 @@ jobs:
         with:
           version: '2026-12-02'
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check generated GRID12 RTL and prove PEak kernels and register updates
+      - name: Check GRID12 RTL, prove PEak kernels and stress the row memory
         run: |
           python architecture/temporal/generate.py --check
-          make temporal-prove PEAK_PYTHON=python YOSYS=yosys
+          make temporal-prove rows-test PEAK_PYTHON=python YOSYS=yosys

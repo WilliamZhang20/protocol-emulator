@@ -355,3 +355,21 @@ temporal-coverage:
 	CHIP_COMPILED="$$out/images" COCOTB_TEST_FILTER=chip_compiled_programs \
 	  $(MAKE) -C test GRID12=1 SIM=$(or $(SIM),verilator) COCOTB_RESULTS_FILE="$$out/results.xml"; \
 	test -s "$$out/results.xml" && ! grep -q '<failure' "$$out/results.xml"
+
+# Experimental PEak byte plane. Keep it outside the production file lists.
+.PHONY: temporal-progress rows-prove rows-test rows-area
+temporal-progress:
+	$(PEAK_PYTHON) -m architecture.temporal.prove_progress --yosys "$(YOSYS)"
+
+rows-prove:
+	$(PEAK_PYTHON) -m architecture.temporal.rows.generate --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.temporal.rows.prove --yosys "$(YOSYS)"
+
+rows-test: rows-prove
+	$(PYTHON) -m architecture.temporal.rows.survey experiments/grid_fabric/reorg/grid15 build/rows/plans.json
+	$(PYTHON) -m architecture.temporal.rows.survey architecture/temporal/regressions build/rows/extra.json
+	$(if $(ROW_IMAGES),$(PYTHON) -m architecture.temporal.rows.survey --check-profiles "$(ROW_IMAGES)" build/rows/images.json)
+	PYTHON="$(PYTHON)" bash architecture/temporal/rows/test.sh build/rows/plans.json build/rows/extra.json $(if $(ROW_IMAGES),build/rows/images.json,architecture/temporal/rows/profiles.json)
+
+rows-area: rows-prove
+	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/temporal/rows/area.sh

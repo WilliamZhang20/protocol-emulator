@@ -7,6 +7,9 @@ and a configuration-bus traversal of the 12-site array. The 3×5 chip
 remains the default compatibility reference. Select the 3×4 chip explicitly
 with the temporal targets below.
 
+See the [PEak row-memory investigation](rows/README.md) for the isolated
+controller comparisons, workload traces and service guarantees.
+
 ## Revision 2 programming rules
 
 Recompile images for revision 2. The host replay checks the revision in
@@ -25,6 +28,14 @@ omits bit 18 and supplies bit 19 in both positions. This preserves all
 legal S words and saves twelve physical latches across the array.
 
 ## Verification
+
+`make temporal-progress` specializes the production array for all 18 standard
+phased SPI images and checks an inductive word boundary, including a symbolic
+16-bit remaining count, TX stalls, RX sampling, CS release and the return to
+idle. The proof starts at the edge I/O event outputs. It requires legal host
+start and finish sequencing and room for a previous unread byte by the next
+completion. The waiting state is stable indefinitely if finish never arrives.
+These checks cover the routed SPI phases, excluding host and pad timing.
 
 Following [Donovick et al., §§3.3–3.4](https://theory.stanford.edu/~barrett/pubs/DMD%2B26.pdf),
 the same PEak family closures run as Python functions, produce SMT formulas
@@ -194,7 +205,7 @@ buffer reservations. They establish placement coverage only.
 | LibreLane synthesis | — | 470,171 | 467,062 |
 
 The original and GRID12 direct mappings used the same script and liberty
-file. The [compact measurements](../../experiments/transactions/sequencer/README.md)
+file. The [compact measurements](https://github.com/WilliamZhang20/protocol-emulator/blob/ba81a1fd18260fc8956648f680bf895f2d98f3a5/experiments/transactions/sequencer/README.md)
 come from the earlier sequencer run. Mapping choices change the ranking.
 
 Placement-only Slurm run 3225544 stopped after Project.RestoreObstructions.
