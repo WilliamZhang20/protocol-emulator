@@ -56,8 +56,7 @@ and `uio[4:2]` (command). Read data appears on `uo_out[7:0]`.
 Address map: `0x0000-0x07FF` SRAM (bit 10 selects the bank),
 `0x1000-0x13E3` configuration bytes (written while the fabric is held),
 `0x2000-` control registers (run/hold, stream start, packet queue, PE
-parameters, flags, bit-bang). `src/host_interface.v` lists every
-register.
+parameters, flags, bit-bang). See the [host register map](HOST_LINK.md).
 
 Nibble mode (CTRL[3]) moves the host link to `ui_in[3:0]` and
 `uo_out[3:0]`, and the freed pins become pads 4-7: pad k reads `ui_in[k]`

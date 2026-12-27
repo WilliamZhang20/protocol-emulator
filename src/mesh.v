@@ -1,86 +1,9 @@
 `default_nettype none
-// exp/switch-grid: the switch grid is this branch's fabric; define
-// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
 `ifndef WINDOW_FABRIC
 `define SWITCH_GRID
 `endif
-// =============================================================================
-// mesh: the chip's fabric of 15 processing elements (PEs).
-//
-// Logical cell IDs. GRID15 maps these to physical positions with owner()
-// and uses a separate routing image. See docs/GRID15.md.
-//
-//            col 0      col 1     col 2     col 3     col 4
-//   row 0    0 logic    1 logic   2 logic   3 timer   4 timer
-//   row 1    5 timer   6 shift*  7 shifter 8 timer+  9 shifter
-//   row 2   10 shifter 11 timer+ 12 timer  13 shifter 14 timer
-//
-//   * GRID15 has a fifth shifter at 6. Legacy window/switch builds have a CRC there.
-//   + cells 8 and 11 are timers (edge-io revision D; empty in A and C):
-//     their io functions are io units of edge_io.v, at the edge beside the pins. Revision C
-//     has three units (the third for the split pads 4-7, project.v). Each
-//     unit's four pin events are appended to the cells' source lists
-//     (items E0-E2; E2 only where it keeps the selector width: not in the
-//     corner cells or cells 6-8); its pad sinks select any grid local.
-//
-// Every PE has four 1-bit outputs ("locals") and up to eight 1-bit inputs
-// ("sinks"). Routing uses eight overlapping 2 x 2 windows:
-//
-//   window g = 4 * row + col (row 0..1, col 0..3) covers the cells
-//   5r+c, 5r+c+1, 5(r+1)+c and 5(r+1)+c+1.
-//
-//   - A sink selects any local of any window its cell belongs to, or a
-//     window wire entering one of those windows.
-//   - Each window drives four window wires, two to each of the windows two
-//     columns over (col ^ 2) in rows 0 and 1. A wire carries one local of
-//     its own window, never another wire, so a combinational path is at
-//     most local -> window wire -> sink.
-//
-// Every local is a register (the shifter's word and stop pulses are
-// registered here), so no configuration can close a combinational loop.
-//
-// Configuration vector, written a byte at a time through config_store:
-//   cell c at [512c, 512c+512), held in the cell's tile (cell_config):
-//     [  48, 192)  logic cells: LUT field, part 2 (see logic_pe)
-//     [ 192, 312)  sink selectors, sink_bits(c) bits each
-//     [ 312, 368)  logic cells: LUT field, part 3
-//     [ 368, 512)  the PE's own field ("tile"):
-//                    timer  {phase, mode, period, first}, 16 bits each
-//                    crc    shifter link [103:102], word port owns alias bit [106]
-//                    logic  LUT field, part 1
-//                  Shifter and CRC registers are written by the host over
-//                  the parameter port instead.
-//   held by config_store and passed in as cfg_top:
-//   word network at [7680, 7808): see the word_network instance below
-//   window wire w at [7808 + 5w, +5): 0 none, v = 1..16 local v - 1 of the
-//   source window (v - 1 = 4m + k: local k of the window's cell m)
-//   edge io unit u at [7968 + 80u, +80), u = 0-2: see edge_io.v
-//
-// PE locals and sinks:
-//   edge io locals: 4 conditioned pin events (io_pe), in every source list
-//            sinks:  0 pad A value, 1 pad A enable, 2 pad B value,
-//                    3 pad B enable (edge_io.v)
-//   timer    locals: tick, level, rise, fall (counter mode: level, tick)
-//            sinks:  0 start, 1 stop, 2 aux
-//   shifter  locals: word, stop, out, active
-//            sinks:  0 start, 1 shift, 2 sample, 3 abort, 4 in, 5 end
-//   crc      locals: ok, serial out
-//            sinks:  0 init, 1 absorb, 2 emit, 3 data, 4 level
-//   word     events: available, match, mismatch. Also available as slot 6
-//            aliases 1..3 (bit 106 selects serial out for alias 1).
-//            gate:   slot 6 selector 5, owned by the word endpoint
-//   logic    locals: LUT registers q0-q3, or the control actor's outputs
-//            sinks:  inputs 0-7 (see logic_pe)
-//
-// Host side:
-//   host_ev    one-clock events, read by io outputs in host-event mode
-//   seen       a sticky flag per local (4 per cell), cleared by seen_clear
-//   param_*    a register write into a PE: shifter registers 1-6 and 7 (a
-//              byte for a host-fed stream), CRC registers 0-7, the timer's
-//              counter limit (register 0), the logic PE's host flags
-//   rx_*       a one-byte receive register per shifter whose received
-//              bytes do not go to the word network
-// =============================================================================
+// Logical PE IDs map to physical switches through owner().
+// Each tile owns 64 configuration bytes. See docs/GRID15.md for routing.
 module mesh (
   output wire page_mode,
   input  wire page_armed,

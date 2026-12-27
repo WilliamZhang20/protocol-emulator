@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from rx_pages import bind_pages
+from grid15_timing import tune_east
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT/'experiments/grid_fabric/reorg/grid15'
@@ -61,6 +62,7 @@ def main():
                         text = json.dumps(json.loads(text), sort_keys=True, indent=1) + '\n'
                     (dest/path.name).write_text(text)
                 bind_pages(dest / f'{name}.{CONTRACT}')
+                tune_east(dest / f'{name}.{CONTRACT}')
         print(f'{mode}: {len(names)} dual-CRC images')
 
 

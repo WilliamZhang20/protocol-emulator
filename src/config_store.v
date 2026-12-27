@@ -1,37 +1,10 @@
 `default_nettype none
-// exp/switch-grid: the switch grid is this branch's fabric; define
-// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
 `ifndef WINDOW_FABRIC
 `define SWITCH_GRID
 `endif
-// =============================================================================
-// config_store: the configuration store's write path.
-//
-// The host writes the configuration vector (mesh.v describes its layout) a
-// byte at a time: byte b holds vector bits [8b, 8b+8). The bits live where
-// they are read, one reset latch each, and every unused bit reads 0:
-//   - each cell's bits in its tile (cell_config.v), bytes [64c, 64c+64);
-//   - the word network (117 bits) and the window wires (160 bits) here,
-//     bytes [960, 996), and the edge io units (edge_io.v) at bytes
-//     [996, 1026), output as cfg_top (vector bits [7680, 8208)). The
-//     address is 11 bits: the third unit's bytes pass 1023.
-//
-// A write is staged so each latch enable is glitch-free by construction:
-//   clock 0  address and data are registered (busy rises)
-//   clock 1  strobe rises: the enable of that byte's latches is strobe AND
-//            the address decode registered a clock earlier
-//   clock 2  strobe falls; the latches close on the still-held data
-//   clock 3  busy falls: the next write may change address and data
-// The host holds a write while busy. Reset and `clear` (registered first)
-// empty legacy stores (latch_rn). GRID12 instead invalidates the image
-// and requires a complete rewrite before release. The host writes it only while the mesh is
-// held, so the PEs load from a complete configuration when the hold is
-// released.
-//
-// The tiles' latches open on the same staged write: strobe, addr_q, data_q
-// and latch_rn go to the mesh. mesh_chip.sdc times every latch against the
-// generated clock on the `strobe` flop (store.strobe_ff/Q).
-// =============================================================================
+// Stage address and data one clock before strobe, then hold through
+// closure and settle. The SDC references store.strobe_ff/Q.
+// GRID12 invalidates the image on clear. Legacy builds reset the latches.
 module config_store (
   input  wire         clk,
   input  wire         rst_n,

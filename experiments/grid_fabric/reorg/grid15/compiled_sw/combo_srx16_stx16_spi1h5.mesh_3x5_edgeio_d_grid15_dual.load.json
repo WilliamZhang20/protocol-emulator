@@ -329,7 +329,7 @@
   {
    "addr": 4696,
    "op": "write",
-   "value": 134
+   "value": 135
   },
   {
    "addr": 4697,
@@ -569,12 +569,12 @@
   {
    "addr": 5151,
    "op": "write",
-   "value": 1
+   "value": 16
   },
   {
    "addr": 5158,
    "op": "write",
-   "value": 5
+   "value": 96
   },
   {
    "addr": 5159,

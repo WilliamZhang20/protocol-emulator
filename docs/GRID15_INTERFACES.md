@@ -69,3 +69,26 @@ Of 1,376 attempted workloads, 22 had no mapped image. All seven timers
 were occupied in 529 mappings, all three logic PEs in 272 and all five
 shifters in 108. Only 35 used all 15 sites. Logic-site counts agreed with
 the independent LUT witnesses on all 1,354 images.
+
+## Timing-aware track selection
+
+[The image builder](../tools/grid15_images.py) also runs a guarded
+[lane-selection pass](../tools/grid15_timing.py). For a two-hop east route
+from switch 6 through 7 to shifter 9, it uses track 1 on both links when
+the original route uses track 0 exclusively and the alternate is free.
+It checks turns, sinks, return signals and CRC taps before moving the route.
+Both the configuration vector and host writes change together.
+
+Using the routed netlist and nominal SPEF from [run 52025106338](https://github.com/WilliamZhang20/protocol-emulator/actions/runs/52025106338),
+SPI slow-corner setup slack in ns was as follows. Rows select the first
+track and columns select the second.
+
+| Track | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| 0 | −0.1558 | 0.6048 | −0.1790 |
+| 1 | 1.7741 | 2.4476 | 1.7683 |
+| 2 | 1.7260 | 1.9048 | 1.7168 |
+
+The 55-image, three-corner replay with full switch chains at 50 MHz had
+minimum setup slack 0.7006 ns and minimum hold slack 0.2554 ns.
+Keep configured STA enabled on every new layout. Track delays depend on routing.

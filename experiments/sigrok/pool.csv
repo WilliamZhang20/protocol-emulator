@@ -1,0 +1,61 @@
+decoder,required_channels,classification,candidate
+ac97,2,clock budget,0
+am230x,1,pulse timing,1
+aud,6,processor bus,0
+avr_pdi,2,asynchronous,1
+can,1,existing,0
+cec,1,existing subset,0
+counter,1,instrument,0
+dali,1,line coding,1
+dcf77,1,pulse timing,1
+dmx512,1,asynchronous,1
+dsi,1,line coding,1
+em4100,1,line coding,1
+em4305,1,line coding,1
+flexray,1,asynchronous,1
+gpib,16,pin budget,0
+graycode,0,instrument,0
+guess_bitrate,1,instrument,0
+i2c,2,existing,0
+i2s,3,clocked,1
+iec,3,asynchronous,1
+ieee488,1,pin budget,0
+ir_nec,1,pulse timing,1
+ir_rc5,1,pulse timing,1
+ir_rc6,1,pulse timing,1
+jitter,2,instrument,0
+jtag,4,existing,0
+lpc,6,clock budget,0
+maple_bus,2,asynchronous,1
+mcs48,14,processor bus,0
+mdio,2,clocked,1
+microwire,4,clocked,1
+miller,1,line coding,1
+morse,1,pulse timing,1
+onewire_link,1,existing,0
+ook,1,instrument,0
+parallel,0,instrument,0
+ps2,2,existing,0
+pwm,1,instrument,0
+qi,1,existing subset,0
+rc_encode,1,pulse timing,1
+rgb_led_ws281x,1,line coding,1
+sda2506,3,clocked,1
+sdcard_sd,2,existing,0
+seven_segment,7,instrument,0
+signature,4,instrument,0
+spdif,1,line coding,1
+spi,1,existing,0
+st7735,4,SPI peripheral,0
+stepper_motor,2,instrument,0
+swd,2,existing,0
+swim,1,asynchronous,1
+t55xx,1,line coding,1
+tdm_audio,3,clocked,1
+timing,1,instrument,0
+tlc5620,2,clocked,1
+uart,0,existing,0
+usb_power_delivery,1,line coding,1
+usb_signalling,2,existing,0
+wiegand,2,pulse timing,1
+z80,11,processor bus,0

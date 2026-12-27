@@ -1,35 +1,9 @@
 `default_nettype none
-// exp/switch-grid: the switch grid is this branch's fabric; define
-// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
 `ifndef WINDOW_FABRIC
 `define SWITCH_GRID
 `endif
-// =============================================================================
-// mesh_soc: the mesh with its SRAM streams.
-//
-// The word network's reader and writer ports are stream engines
-// (grid_stream_tiles.v) on the two-bank stream memory (stream_memory.v),
-// where the host, the reader and the writer share each single-port bank
-// round-robin.
-//
-// Host port:
-//   memory   host_req/we/addr/wdata -> host_ready, host_rvalid/rdata.
-//            Address bit 10 selects the bank. Changing banks disarms the
-//            memory for one clock while its route is rewritten; the request
-//            waits until the route matches.
-//   streams  rd_start sends [rd_base, +rd_length) through the reader
-//            (rd_active, rd_done). wr_start opens a receive region for the
-//            writer (wr_active, wr_done when full); wr_count is the number
-//            of bytes written so far.
-//   packets  A received byte tagged end-of-packet (word bit 8) queues a
-//            descriptor {err: bit 9 of any of its bytes, end: bytes accepted
-//            so far}. Up to four are queued (a fifth sets pk_overflow); the
-//            oldest shows on pk_end/pk_err and pk_pop removes it. wr_start
-//            clears the queue. The reader tags the last byte of each region
-//            end-of-packet, so one region is one packet out.
-// mesh_hold holds only the mesh in reset (the host writes the configuration
-// meanwhile; releasing it loads the PEs).
-// =============================================================================
+// SRAM address bit 10 selects the bank. Hold a request until host_ready.
+// wr_start clears the four-entry receive descriptor queue.
 module mesh_soc (
   input  wire          clk,
   input  wire          rst_n,

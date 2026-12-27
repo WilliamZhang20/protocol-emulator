@@ -1,33 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 `default_nettype none
-// exp/switch-grid: the switch grid is this branch's fabric; define
-// WINDOW_FABRIC for the window fabric (exp/edge-io-c) instead.
 `ifndef WINDOW_FABRIC
 `define SWITCH_GRID
 `endif
-// =============================================================================
-// tt_um_protocol_emulator: the chip top.
-//
-//   host_interface   the host interface on the Tiny Tapeout pins
-//   config_store    the configuration store the host writes
-//   mesh_soc    the mesh of 15 PEs (mesh.v) with its two SRAM banks and
-//               stream engines
-//
-// Pins:
-//   ui[7:0]    host data (stable while the strobe is high)
-//   uio[1]     host strobe (a command on each rise)
-//   uio[4:2]   host command (host_interface.v)
-//   uo[7:0]    the last byte read
-//   uio[0], uio[5], uio[6], uio[7]
-//              protocol pads 0-3, each driven only while the mesh drives
-//              it (open drain or push-pull, as configured).
-// Nibble mode (host_interface CTRL[3], off at reset): the host link uses
-// ui[3:0] and uo[3:0], and the mesh's pads 4-7 are split pads: pad k reads
-// ui[k] and drives uo[k] (push-pull; high while the mesh does not drive
-// it). Without nibble mode pads 4-7 read high and drive nothing.
-// The host can claim any pad and bit-bang it (host_interface BB_* and
-// command 7); unclaimed pads are the mesh's.
-// =============================================================================
+// uio[4:1] carries command and strobe. Protocol pads use uio[0,5,6,7].
+// Nibble mode adds split inputs ui[7:4] and outputs uo[7:4].
 module tt_um_protocol_emulator (
   input  wire [7:0] ui_in,
   output wire [7:0] uo_out,
