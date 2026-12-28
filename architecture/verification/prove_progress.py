@@ -9,6 +9,7 @@ from architecture.verification.check_array import ROOT
 from architecture.interconnect.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
 from architecture.fixtures import read
+from architecture.compiler.dependencies import input_origin
 
 
 def bit(v, i):
@@ -41,7 +42,7 @@ class Transfer:
                   if TILES[p] == 'T' and p != self.count]
         self.clock, = [p for p in clocks if param(p, 0) == self.h]
         self.sample, = [p for p in clocks if p != self.clock]
-        self.cs, self.open = 0, 3  # Assert the compiled routes at these two logic sites.
+        self.cs, self.open = sorted(p for p in meta['placement'].values() if TILES[p] == 'L')
         # Cut at edge_io outputs. Keep every unrelated event and every other
         # stream symbolic so an accidental route into this circuit is visible.
         selectors = [int.from_bytes(image[i:i+10], 'little') >> (10*j) & 1023
@@ -50,7 +51,7 @@ class Transfer:
             k, = [k for k,v in enumerate(selectors) if v & 0x11b == 24+index]
             return k
         self.begin, self.finish = [event(s['index']) for s in steps if s['op']=='fire']
-        self.miso = ((image[64*self.f+29] | image[64*self.f+30]<<8) >> 2 & 63)-20
+        self.miso = input_origin(image,self.f,7)-20
         assert 0 <= self.miso < 12 and self.miso not in (self.begin, self.finish)
         signals = 'run rst_n param_we param_cell param_data seen_clear events taps seen tx_valid tx_ready tx_data rx_valid rx_ready rx_data fault'.split()
         for p in (self.cs, self.open):

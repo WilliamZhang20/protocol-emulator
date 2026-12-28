@@ -34,7 +34,8 @@ CASES = [
 def compare(yosys, reference, top, files, cuts, params=''):
     script = []
     for side, folder in [('gold', reference), ('gate', Path('src'))]:
-        paths = ' '.join(f'"{folder}/{name}.v"' for name in files.split())
+        paths = ' '.join(f'"{folder}/{name}.v"' for name in files.split()
+                         if side == "gold" or name != "sink_mux")
         script.append(f'read_verilog -nosynthesis -sv -DGRID12 -DLUT_CASCADE {paths}')
         if params:
             script.append(f'chparam -set {params} {top}')

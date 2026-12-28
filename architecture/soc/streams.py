@@ -111,3 +111,20 @@ def packets(family):
             state = list(used) + list(size) + flags
             return Result([b & ~reset for b in state] + slots)
     return Queue
+
+
+@family_closure
+def edge_return(family):
+    """Select one row of an outer column using the one-based endpoint ABI."""
+    Bit = family.Bit
+    Site, Port = family.BitVector[4], family.BitVector[9]
+
+    class EdgeReturn(Peak):
+        def __call__(self, east: Bit, site: Site, top: Port, middle: Port,
+                     bottom: Port) -> Port:
+            zero = Port(0)
+            a = east & (site == 4)
+            b = site == east.ite(Site(8), Site(5))
+            c = site == east.ite(Site(12), Site(9))
+            return a.ite(top, zero) | b.ite(middle, zero) | c.ite(bottom, zero)
+    return EdgeReturn

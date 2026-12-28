@@ -3,7 +3,7 @@
   "inputs": [
     ["param_we",1,1,1,0],
     ["param_we",2,2,1,1],
-    ["param_cell",2,2,15,7],
+    ["param_cell",2,2,15,6],
     ["param_data",2,2,65535,0],
     ["param_we",3,56,1,0],
     ["events",1,3,17,0],

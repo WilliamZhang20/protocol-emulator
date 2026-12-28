@@ -1,0 +1,6 @@
+{
+  "initial": {"data": 1},
+  "peer": [[10, {"data": 0}], [1010, {"data": 1}]],
+  "buffers": {},
+  "until_ns": 8010
+}

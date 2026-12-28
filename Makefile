@@ -166,3 +166,31 @@ stream-test:
 		iverilog -g2012 -DFUNCTIONAL -s "$$(basename "$$f" .sv)" -o "$$out" "$$f" $(RTL_SOURCES) $(SRAM_MODELS); \
 		vvp "$$out"; \
 	done
+
+# Keep the new image ABI separate until the compiler can emit it.
+LOCAL_RTL = $(BUILD_DIR)/local/fabric.v $(filter-out src/temporal_grid.v,$(RTL_SOURCES))
+LOCAL_OPTIONS ?= --topology column --sparse 1
+LOCAL_FLAGS = -DGRID12 -DLUT_CASCADE -DGRID12_LOCAL
+.PHONY: local-rtl local-check local-area local-sweep
+local-rtl:
+	$(PEAK_PYTHON) -m architecture.local.build --output $(BUILD_DIR)/local/fabric.v $(LOCAL_OPTIONS)
+local-check: local-rtl
+	$(PEAK_PYTHON) -m architecture.local.check --yosys "$(YOSYS)" --build $(BUILD_DIR)/local $(LOCAL_OPTIONS)
+	$(YOSYS) -Q -p 'read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; check -assert; scc -expect 0'
+local-area: local-rtl
+	test -f "$(LIBERTY)"
+	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY)'
+local-sweep:
+	$(PYTHON) -m architecture.local.sweep --directory $(BUILD_DIR)/local-sweep --liberty "$(LIBERTY)" $(CASES)
+.PHONY: local-matrix
+local-matrix:
+	$(PEAK_PYTHON) -m architecture.local.check --matrix --yosys "$(YOSYS)" --build $(BUILD_DIR)/local-matrix
+
+.PHONY: temporal-islands
+temporal-check: temporal-islands
+temporal-islands:
+	$(PEAK_PYTHON) -m architecture.verification.check_islands
+
+.PHONY: temporal-capacity
+temporal-capacity:
+	$(PEAK_PYTHON) -m architecture.pe.capacity --yosys "$(YOSYS)" $(if $(LIBERTY),--liberty "$(LIBERTY)")

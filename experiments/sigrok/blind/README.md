@@ -122,3 +122,127 @@ PYTHONPATH=. .tools/peak39/bin/python "$d/prove.py"
 
 The last command checks selected clock and CEC release properties. It does
 not prove arbitrary protocol programs deadlock-free.
+
+## Raw-byte compiler trials
+
+[Native inputs](framed.jsonl) use two operations in the [GRID12 compiler](../../../architecture/compiler/operations.py).
+The host loads one image per trial. Each program handles one packet per run.
+The tests drive the host and GPIO pins and never inspect internal state.
+
+| Operation | Allocation | Chip work | Boundary |
+|---|---|---|---|
+| `biphase_tx` | 4 L, 3 T, 1 S, 1 F | Preamble, start, LSB-first payload, parity, stop, checksum trailer and differential biphase encoding | Host supplies unframed bytes in one reader descriptor. For Qi Signal Strength this is the header 0x01 followed by one value. |
+| `pulse_pair_rx` | 2 L, 1 T, 1 F | Counts falling edges, checks even then odd parity, rejects simultaneous falls and latches completion and validity | Tests Wiegand-26 parity. No credential readback, timeout or pulse-width validation. |
+
+The four timer operations use a half-symbol clock, a preamble delay, a
+four-phase byte sequencer and a trailer deadline. The shifter pauses during
+framing. Eight LUT registers fold the outgoing payload one bit at a time.
+The same register bank emits the trailer after the final payload bit. The
+sample tile has room for one carry or CRC feedback bit. No trial uses the
+shared CRC engine. All four logic tiles are occupied on TX.
+
+The transmitter accepts `xor8`, `sum8` modulo 256 or reflected `crc8` with
+zero seed and no final XOR. CRC polynomials use reflected notation with bit
+7 set. The example uses 0x8C, CRC-8/MAXIM-DOW. The sum and CRC8 trials use
+synthetic biphase packets to isolate arithmetic. The integrated trials below
+exercise AM230x and Maple Bus on their own wires.
+
+The local run matched 375 transmit and 120 receive traces across RTL and
+SG13 typical mapped simulation. Five also matched in four-state replay
+(Qi, addition, CRC8, a valid pulse pair frame and a simultaneous fall).
+These are functional checks with no routing delay.
+
+### Reproduce
+
+From the repository root, use the simulation tools listed above. For
+`--gates`, build the mapped simulator with the earlier synthesis commands.
+Set `FOUR_STATE=1` for an additional Icarus replay.
+
+```sh
+d=experiments/sigrok/blind
+python3 -m architecture.compiler.lower build/blind/images "$d/framed.jsonl"
+bash "$d/build.sh"
+python3 "$d/framed_run.py" --sigrok --gates --jobs 4
+python3 "$d/parity_run.py" --gates --jobs 4
+.tools/peak39/bin/python -m architecture.verification.check_framing
+```
+
+The transmit scoreboard compares the interval between every pair of edges,
+drive enables, polarity and idle tail. The Qi sweep covers all 256 signal
+values at 1 MHz and four at 50 MHz, with sigrok independently decoding those
+260 packets. Other trials cover varied payload lengths, overflow, CRC and
+DMA boundaries up to 1024 bytes. The receiver sweep uses four seeds per
+fault position, including every single-bit flip, truncation, simultaneous
+falls and valid packets. Truncation checks for premature completion only.
+
+[Symbolic checks](../../../architecture/verification/check_framing.py) specialize
+the production PEak LUT model with the emitted instructions. They cover
+one-step recurrence, all 128 supported CRC8 polynomials, parity, collision
+and output decisions. End-to-end timing is checked by simulation.
+
+### Raw payload to GPIO
+
+The original survey table describes the baseline. [These programs](integrity.jsonl)
+replace its host-side checksums and line construction. Each handles one reply
+or packet per run. The host still supplies the Maple header and payload.
+Bus arbitration and turnaround are outside this transmit test.
+
+| Operation | GRID12 allocation | Work on chip |
+|---|---|---|
+| AM230x at 1 MHz | 5 timer roles, 1 serial, 4 logic | Qualify the low request, reply, add four bytes modulo 256, reverse bit order and time all 40 bits |
+| Maple at 50 MHz | 5 timer roles, 2 serial, 4 logic | Alternate clock and data, generate delimiters, fold XOR and send the trailer |
+
+Two flexible tiles serve as timers. Maple uses a serial tile as a one-cycle
+relay to fit a congested link. Both fit without using the shared checksum unit.
+The [pin scoreboard](integrity_run.py) passed 320 cases per protocol with
+sigrok decoding and SG13 typical mapped replay. These included 160 short
+requests followed by valid requests and Maple packets of 0, 1, 2, 3, 7 and
+15 data words. Two cases per protocol also passed four-state replay.
+
+```sh
+d=experiments/sigrok/blind
+python3 -m architecture.compiler.lower build/blind/images "$d/integrity.jsonl"
+bash "$d/build.sh"
+python3 "$d/integrity_run.py" --sigrok --jobs 4
+```
+
+### Four-bit SD receive experiment
+
+Each DAT edge advances four distinct CRC16 histories. The existing serial
+engine processes one bit per cycle with one active remainder. Even ideal
+time sharing at 50 MHz would cap it at 12.5 million DAT edges/s before
+context switching. The four logic tiles hold 32 registered bits together.
+These constraints motivate a parallel mode for sustained reception. They
+do not rule out slower buffered algorithms.
+
+The [PEak experiment](../../../architecture/crc/lanes.py) reuses the 71
+checksum registers and adds eight. It holds 64 remainder bits, a high nibble,
+an output byte and three flags. The source cannot pause for the sink.
+A pending byte survives stalls. Completing another byte while blocked
+sets sticky loss, which invalidates the block even with zero CRC residue.
+The controller must clear state between modes, feed 1024 payload nibbles
+and 16 trailer nibbles, enable packing only for payload, and check all
+remainders after the last trailer edge. Normal FCS and parallel reception
+are mutually exclusive.
+
+| SG13 typical synthesis | Area µm² | Added µm² |
+|---|---:|---:|
+| Current FCS | 8,767.48 | 0 |
+| Separate fixed bank with packing, excluding FCS | 6,158.07 | 6,158.07 |
+| FCS with shared fixed 0x1021 mode | 11,211.82 | 2,444.34 |
+| FCS with shared programmable mode | 13,004.71 | 4,237.23 |
+
+Prefer the shared fixed mode for this workload. The measurements exclude
+pad routing, framing control, SRAM integration and physical implementation.
+The production chip still has the original FCS. The existing four-pin
+readback test and the registered CRC experiment run separately.
+
+```sh
+.tools/peak39/bin/python -m architecture.verification.check_lanes
+# Add --liberty PATH for synthesis. Yosys, Icarus and vvp must be available.
+```
+
+The check proves the PEak recurrences, mode selection, packing and emitted
+kernels. Independent CRC-HQX vectors cover eight 512-byte blocks and each
+of 64 single-bit trailer faults per block. Icarus replays the shared register
+wrapper with clean data, a payload fault, a trailer fault and overflow.

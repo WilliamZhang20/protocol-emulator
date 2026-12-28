@@ -72,7 +72,7 @@ def timer(f):
     print('PASS symbolic decrement, phase midpoint and saturation')
 
 
-def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
+def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
     """Compare the shipped module directly to the symbolic PEak interpretation."""
     step = model(f)
     inputs = {name: kind(name=f"{module}_{name}") for name, kind in step.input_t.field_dict.items()}
@@ -97,10 +97,16 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v'):
     solver.from_string(source)
     if solver.check() != z.sat:
         raise RuntimeError(f'{module} has no legal inputs')
-    solver.add(output != expected)
-    status = solver.check()
-    if status != z.unsat:
-        raise AssertionError((module, solver.model() if status == z.sat else status))
+    # Independent lane queries avoid exponential case splits across unrelated muxes.
+    for i in (range(len(value)) if per_bit else [None]):
+        mismatch = (output != expected if i is None else
+                    z.Extract(i, i, output) != z.Extract(i, i, expected))
+        solver.push()
+        solver.add(mismatch)
+        status = solver.check()
+        if status != z.unsat:
+            raise AssertionError((module, i, solver.model() if status == z.sat else status))
+        solver.pop()
     print(f'PASS PEak SMT matches emitted {module}')
 
 

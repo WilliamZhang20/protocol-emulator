@@ -36,7 +36,11 @@ from reader import click_odb
 
 CELL = re.compile(r"(?:^|[./])cell_block\[(\d+)\]\.")
 CFG = re.compile(r"^(?:.*\.)?cfg\[(\d+)\]$")
-SWITCH = re.compile(r"(?:^|[./])grid\.site\[(\d+)\]\.")
+# Production uses grid.site[p]. GRID12_LOCAL emits separate PEak logic,
+# route configuration latches and track buffers for the same physical site.
+SWITCH = re.compile(
+    r"(?:^|[./])(?:grid\.site\[(\d+)\]\.|array\.(?:switch|route_cfg|track)_(\d+)[_.])"
+)
 OTHER = re.compile(r"^(host|fabric\.memory|fabric\.rd|fabric\.wr|store\.(?!byte_))\.?")
 
 
@@ -91,14 +95,12 @@ def fixed(inst):
 @click.option("--seed-area-slots", default=0, type=int,
               help="1: seed slots sized by cell area (row heights by row area, widths by cell area)")
 @click.option("--seed-switches", default=0, type=int,
-              help="1 (with --seed): label switch-grid switch g's logic (switch_[g]) as its own group and "
-                   "start it in a box centred on interior junction g (row g // (cols - 1), column "
-                   "g % (cols - 1)) instead of at the mean of its neighbours")
+              help="1 (with --seed): seed each GRID12 switch within its own PE slot.")
 @click.option("--seed-switch-util", default=0.6, type=float,
               help="utilization that sizes a switch's seed box (box area = switch area / this)")
 @click.option("--seed-switch-anchor", type=click.Choice(["none", "seq", "all"]), default="none",
               help="with --seed-switches: hold switch g's sequential cells (seq) or all its cells (all) FIRM "
-                   "on a lattice over its junction box through global placement; Project.RestoreObstructions "
+                   "on a lattice over its switch box through global placement; Project.RestoreObstructions "
                    "frees them (property mesh_anchor) right after")
 @click.option("--seed-zones", default="[]",
               help="with --seed: JSON list of {name, match, box: [x0, y0, x1, y1] um, anchor: none|seq|all}. "
@@ -108,7 +110,7 @@ def fixed(inst):
                    "started in `box` (anchored like the switches); groups n + 100 + z")
 @click.option("--seed-pe-inset", default="{}",
               help="with --seed: JSON {bottom: um, left0: um}: PE slots leave a band of this height at the "
-                   "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds and row-major junction coordinates in um. "
+                   "bottom of the core and this width at the left of row 0. Optional anchors per PE, bottom_x bounds in um. "
                    "GRID12 accepts a top inset in um and uniform rows accept columns [[left,right],...].")
 @click.option("--max-fanout", default=24, type=int)
 @click.option("--gpl-blockages", default="[]", help="Global-placement rectangles in um (JSON list).")
@@ -152,6 +154,9 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
     zones = json.loads(seed_zones) if seed else []
     zone_re = [re.compile(z["match"]) for z in zones]
     ZONE0 = n + 100
+    # A stream tap touches shared nets. Propagating its label through the
+    # neighboring FIFO, host and mailbox logic can overfill the narrow edge.
+    direct_only = {ZONE0 + i for i, zone in enumerate(zones) if zone.get("direct_only")}
 
     def zone_of(name):
         for z, rx in enumerate(zone_re):
@@ -164,7 +169,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         if seed_switches:
             m = SWITCH.search(name)
             if m:
-                return n + int(m.group(1))      # groups n .. n + switches - 1
+                return n + int(m.group(1) or m.group(2))      # groups n .. n + switches - 1
         z = zone_of(name)
         if z is not None:
             return z
@@ -243,6 +248,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             votes = collections.defaultdict(collections.Counter)
             for inst in wave:
                 s_ = label[inst.getName()]
+                if s_ in direct_only:
+                    continue
                 for it in inst.getITerms():
                     net = it.getNet()
                     if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
@@ -269,6 +276,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
     while assign != "vote" and frontier:
         inst = frontier.popleft()
         s = label[inst.getName()]
+        if s in direct_only:
+            continue
         for it in inst.getITerms():
             net = it.getNet()
             if net is None or net.getSigType() in ("POWER", "GROUND", "CLOCK"):
@@ -282,6 +291,21 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                     continue
                 label[o.getName()] = s
                 frontier.append(o)
+
+    # Connectivity votes can assign a shared register to a PE, or lose
+    # ownership of a PE latch on a high-fanout config net. The physical
+    # instance name is authoritative for named configuration latches.
+    pe_latches = collections.defaultdict(list)
+    if seed and (rows, cols) == (3, 4):
+        for inst in insts:
+            if inst.getMaster().getName() != "sg13cmos5l_dlhrq_1":
+                continue
+            name = inst.getName()
+            match = CELL.search(name.replace("\\", ""))
+            if match:
+                owner = int(match[1])
+                label[name] = owner
+                pe_latches[owner].append(inst)
 
     area = collections.Counter()
     direct_area = collections.Counter()
@@ -307,14 +331,10 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         grid12 = (rows, cols) == (3, 4)
         if not grid12:
             raise click.BadParameter("GRID12 requires a 3x4 fabric")
-        per_tile = True
-        if grid12 and seed_switches:
+        if seed_switches:
             missing = [p for p in range(n) if not members.get(p) or not members.get(n+p)]
             if missing:
                 raise click.BadParameter(f"missing GRID12 tile or switch groups {missing}")
-        order = list(range(n))
-        if "junctions" in inset and len(inset["junctions"]) != (rows - 1) * (cols - 1):
-            raise click.BadParameter("provide one junction per interior switch in row-major order")
         px0, py0 = cx0, cy0 + inset.get("bottom", 0.0)      # PE slots: the core above the bottom band
         left0 = inset.get("left0", 0.0)
         sw = (cx1 - px0) / cols
@@ -325,7 +345,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         slot = {}
         columns = inset.get("columns")
         if columns is not None:
-            if not per_tile or len(columns) != cols or seed_area_slots:
+            if len(columns) != cols or seed_area_slots:
                 raise click.BadParameter("explicit columns require one switch per tile with uniform rows")
             last = cx0
             for left, right in columns:
@@ -338,7 +358,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             raise click.BadParameter("invalid vertical mesh inset")
         sh = available / rows
         for r in range(rows):
-            row_cells = order[r * cols:(r + 1) * cols]
+            row_cells = list(range(r * cols, (r + 1) * cols))
             h = sh if not seed_area_slots else available * sum(cell_area[k] for k in row_cells) / sum(cell_area)
             x = px0 + (left0 if r == 0 else 0.0)
             rw = cx1 - x
@@ -355,8 +375,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             for inst in members[cell]:
                 lo, hi = 0.5 - seed_spread / 2, 0.5 + seed_spread / 2
                 pos[inst.getName()] = (x0 + rng.uniform(lo, hi) * sw, y1 - rng.uniform(lo, hi) * sh)
-        # Switch g at interior junction g: the corner its four PEs' slots
-        # share (mean of the column boundary in the two rows it joins).
+        # One switch per PE. Mirror the right column to leave room for its island.
         def seq(inst):
             m = inst.getMaster()
             if hasattr(m, "isSequential"):
@@ -368,25 +387,16 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             g = k - n
             sa = sum(i.getMaster().getWidth() * i.getMaster().getHeight() for i in members[k]) / dbu / dbu
             side = math.sqrt(sa / seed_switch_util)
-            if per_tile:
-                x, y, w, h = slot[order[g]]
-                jx, jy = x + w - side/2, y - h + side/2
-                if g // cols == rows-1 and "bottom_x" in inset:
-                    lo, hi = inset["bottom_x"]
-                    jx = min(hi-side/2, max(lo+side/2, jx))
-            else:
-                r, c = divmod(g, cols - 1)
-                if r >= rows - 1:
-                    raise click.BadParameter(f"switch {g} is outside the {rows - 1} x {cols - 1} junctions")
-                up, dn = slot[r * cols + c], slot[(r + 1) * cols + c]
-                jx = (up[0] + up[2] + dn[0] + dn[2]) / 2
-                jy = up[1] - up[3]
-                if "junctions" in inset:
-                    jx, jy = inset["junctions"][g]
+            x, y, w, h = slot[g]
+            jx, jy = x + w * (0.32 if g % cols == cols-1 else 0.68), y - h/2
+            if side > min(h, w * .6):
+                raise click.BadParameter(f"switch {g} does not fit its slot")
             for inst in members[k]:
                 pos[inst.getName()] = (jx + rng.uniform(-0.5, 0.5) * side, jy + rng.uniform(-0.5, 0.5) * side)
             if seed_switch_anchor != "none":
                 held = [i for i in members[k] if seed_switch_anchor == "all" or seq(i)]
+                if not held:
+                    raise click.BadParameter(f"switch {g} has no {seed_switch_anchor} anchors")
                 rng.shuffle(held)
                 nc = max(1, math.ceil(math.sqrt(len(held))))
                 nr = max(1, math.ceil(len(held) / nc))
@@ -398,8 +408,9 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                     y = min(max(y, cy0), cy1 - inst.getMaster().getHeight() / dbu)
                     pos[inst.getName()] = (x, y)
                     anchored.append(inst)
-            print(f"[INFO] mesh regions: switch {g} seeded at junction ({jx:.0f}, {jy:.0f}) um, "
-                  f"{len(members[k])} instances, {sa:.0f} um2, box {side:.0f} um")
+            print(f"[INFO] mesh regions: switch {g} seeded at ({jx:.0f}, {jy:.0f}) um, "
+                  f"{len(members[k])} instances, {sa:.0f} um2, box {side:.0f} um, "
+                  f"{len(held) if seed_switch_anchor != 'none' else 0} anchored")
         # Zones: each group starts jittered over its box; anchored cells sit on
         # a lattice over the box, FIRM through global placement.
         for z, zone in enumerate(zones):
@@ -424,6 +435,8 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 if mode != "seq" or type(stride) is not int or stride < 1:
                     raise ValueError("seq_stride requires anchor=seq and a positive integer")
                 held = held[::stride]
+            if k in direct_only and not held:
+                raise click.BadParameter(f"missing anchors for {zone['name']}")
             if held:
                 bw, bh = bx1 - bx0, by1 - by0
                 nc = max(1, round(math.sqrt(len(held) * bw / bh)))
@@ -444,16 +457,21 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             pick = random.Random(20261206)
             for cell in range(n):
                 x0, y1, w, h = slot[cell]
-                cells = [i for i in members[cell] if seq(i)]
+                cells = sorted(pe_latches[cell], key=lambda i: i.getName())
                 pick.shuffle(cells)
+                if len(cells) < count:
+                    raise click.BadParameter(f"PE {cell} has only {len(cells)} of {count} requested anchors")
                 held = cells[:count]
+                print(f"[INFO] mesh regions: PE {cell} at ({x0+w/2:.0f}, {y1-h/2:.0f}) um, "
+                      f"{len(held)} anchored")
                 nc = math.ceil(math.sqrt(count * w / h))
                 nr = math.ceil(count / nc)
                 for j, inst in enumerate(held):
                     r, c = divmod(j, nc)
-                    x = x0 + w * (.25 + .5 * (c + .5) / nc)
+                    fraction = .30 + .25 * (c + .5) / nc
+                    x = x0 + w * (1 - fraction if cell % cols == cols-1 else fraction)
                     y = y1 - h * (.25 + .5 * (r + .5) / nr)
-                    if order.index(cell) // cols == rows - 1 and "bottom_x" in inset:
+                    if cell // cols == rows - 1 and "bottom_x" in inset:
                         lo, hi = inset["bottom_x"]
                         x = min(hi, max(lo, x))
                     pos[inst.getName()] = (x, y)
@@ -492,7 +510,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             inst.setPlacementStatus("FIRM")
             odb.dbBoolProperty_create(inst, "mesh_anchor", True)
         if anchored:
-            print(f"[INFO] mesh regions: {len(anchored)} switch/zone instances anchored FIRM for global placement "
+            print(f"[INFO] mesh regions: {len(anchored)} PE/switch/zone instances anchored FIRM for global placement "
                   f"({seed_switch_anchor})")
         print(f"[INFO] mesh regions: seeded {placed} instances ({sum(len(members[c]) for c in range(n))} in "
               f"cell slots, {len(pos) - sum(len(members[c]) for c in range(n))} by neighbours); no regions created")

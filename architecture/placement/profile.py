@@ -42,6 +42,14 @@ def audit_anchors(run):
     # SG13G2 LEF dimensions in DEF units (1000 DBU/um). Both SRAMs are
     # mirrored about X. DEF coordinates are lower-left bounding-box origins.
     macro = 'RM_IHPSG13_1P_1024x8_c2_bm_bist'
+    # Read the snapshot's zones so historic runs remain auditable.
+    resolved = run / "resolved.json"
+    settings = json.loads(resolved.read_text()) if resolved.exists() else {}
+    zones = json.loads(settings.get("MESH_SEED_ZONES", "[]"))
+    islands = {int(z["name"][-1]): z["box"] for z in zones if z["name"].startswith("integrity")}
+    inset = json.loads(settings.get("MESH_SEED_PE_INSET", "{}"))
+    columns = inset.get("columns")
+    mesh = []
     banks = {}
     latch_width, latch_height = 7200, 3780
     bank_width, bank_height = 146880, 336460
@@ -49,7 +57,7 @@ def audit_anchors(run):
     def components(step):
         path, = run.glob(f'*-{step}/*.def')
         pattern = re.compile(
-            r'^\s*- (fabric\.array\.(cell_block|grid\.site)\[(\d+)\][^ ]*) '
+            r'^\s*- (fabric\.(?:array\.)?(cell_block|grid\.site|integrity)\[(\d+)\][^ ]*) '
             r'(\S+) \+ (FIXED|PLACED) \( (\d+) (\d+) \)')
         with path.open() as src:
             for line in src:
@@ -72,11 +80,24 @@ def audit_anchors(run):
         if status == 'FIXED':
             if master != 'sg13cmos5l_dlhrq_1':
                 raise ValueError(f'unknown anchor dimensions for {master}')
+            if kind == "integrity":
+                x0,y0,x1,y1 = islands[site]
+                if not (x0*1000 <= x < x1*1000 and y0*1000 <= y < y1*1000):
+                    raise ValueError(f"integrity anchor outside its island {name}")
+            else:
+                mesh.append((name,site,x,y))
             groups.add((kind,site))
             fixed[name] = (x,y)
     expected = {(kind,i) for kind in ('cell_block','grid.site') for i in range(12)}
+    expected.update(("integrity", i) for i in islands)
     if groups != expected:
         raise ValueError(f'wrong anchor groups {groups ^ expected}')
+    if inset.get("owned_latches"):
+        for p in range(12):
+            count = sum(name.startswith(f"fabric.array.cell_block[{p}].") for name in fixed)
+            if count != inset["anchors"]:
+                raise ValueError(f"PE {p} has {count} owned anchors, expected {inset['anchors']}")
+        print(f"Verified {inset['anchors']} owned latch anchors per PE")
     if len(banks) != 2:
         raise ValueError(f'expected two fixed SRAMs, found {len(banks)}')
     conflicts = [name for name, (x,y) in fixed.items() for bx,by in banks.values()
@@ -84,6 +105,17 @@ def audit_anchors(run):
                  and y < by + bank_height and y + latch_height > by]
     if conflicts:
         raise ValueError(f'{len(conflicts)} anchors intersect SRAM, including {conflicts[0]}')
+    if columns:
+        rows = [[], [], []]
+        for name,site,x,y in mesh:
+            left,right = columns[site % 4]
+            if x < round(left*1000) or x+latch_width > round(right*1000):
+                raise ValueError(f'anchor outside column {site%4} at {name}')
+            rows[site//4].append(y)
+        for upper,lower in zip(rows,rows[1:]):
+            if min(upper) < max(lower)+latch_height:
+                raise ValueError('mesh anchor rows overlap or run in reverse order')
+        print('Verified PE and switch anchor columns and top-to-bottom row order')
     print(f'Checked {len(fixed)} anchor footprints against both fixed SRAMs')
     for name, _, _, _, status, x, y in components('project-restoreobstructions'):
         if name in fixed:
@@ -92,7 +124,7 @@ def audit_anchors(run):
             del fixed[name]
     if fixed:
         raise ValueError(f'{len(fixed)} missing anchors after release')
-    print('Verified GPL anchors and release for all 12 PEs and 12 switches')
+    print(f'Verified GPL anchors and release for 12 PEs, 12 switches and {len(islands)} integrity units')
 
 
 if __name__=='__main__':

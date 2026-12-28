@@ -1,6 +1,6 @@
 # GRID12 configuration bus
 
-The [revision 3 loading procedure](../architecture/config/README.md)
+The [revision 6 loading procedure](../architecture/config/README.md)
 defines the byte sequence, hold interlock and release check.
 
 Each site owns 64 configuration bytes. The 12 site records occupy offsets

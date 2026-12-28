@@ -19,15 +19,23 @@ module temporal_tile #(parameter integer ROLE=2)(
   config_block #(.BASE(24),.BYTES(9),.MASK(MASK)) selectors(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(bindings));
   wire [8:0] s;
-  // Use the same bank decode as the logic tiles for all nine input taps.
+`ifdef GRID12_LOCAL
   sink_mux #(.SINKS(9)) sinks(.sel(bindings[53:0]),.narrow(1'b0),
     .source(source),.sinks(s));
+`else
+  temporal_array_pins pins({source[17:0],2'b10}, bindings[53:0], s);
+`endif
   wire [3:0] pulse, pc;
   wire level,active,near_limit,serial;
+  wire [7:0] data_rows;
+  wire phase_din;
+  config_block #(.BASE(13)) data_config(
+    .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(data_rows));
+  temporal_phasedata select_data(pc[1:0],data_rows,s[7],s[2:0],phase_din);
   temporal_pe #(.ROLE(ROLE)) core(
     .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(cfg_strobe),
     .cfg_addr(cfg_byte),.cfg_data(cfg_data),.param_we(param_we),.param_data(param_data),
-    .events(s[5:0]),.clear(s[6]),.din(s[7]),.sample(s[8]),
+    .events(s[5:0]),.clear(s[6]),.din(phase_din),.sample(s[8]),
     .tx_valid(tx_valid),.tx_data(tx_data),.tx_ready(tx_ready),
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
     .serial(serial),.pulse(pulse),.level(level),.active(active),.near_limit(near_limit),.pc_out(pc));
@@ -48,32 +56,71 @@ module temporal_array(
   input wire clk, rst_n, run, cfg_rn, cfg_strobe, input wire [10:0] cfg_addr,
   input wire [7:0] cfg_data, input wire param_we, input wire [3:0] param_cell,
   input wire [15:0] param_data, input wire [41:0] events, input wire seen_clear,
+  input wire [11:0] edge_inputs,
+  output wire [27:0] dma_pool, output wire [15:0] integrity_pool,
   output wire [47:0] taps, seen,
   input wire [11:0] tx_valid, rx_ready, input wire [191:0] tx_data,
   output wire [11:0] tx_ready, rx_valid, fault, output wire [191:0] rx_data
 );
   // Row-major physical roles. Each island has two L sites and four programmable sites.
-  localparam [95:0] ROLES="LTSLSLFTTFLS";
-  wire [719:0] sources;
+  localparam [95:0] ROLES="LTLSSLTFFTLS";
+  wire [215:0] sources;
   wire write_cfg=cfg_strobe && !run;
   temporal_grid grid(.cfg_strobe(write_cfg),.cfg_rn(cfg_rn),.cfg_addr(cfg_addr),
-    .cfg_data(cfg_data),.taps(taps),.events(events),.sources(sources));
+    .cfg_data(cfg_data),.taps(taps),.events(events),.edge_inputs(edge_inputs),.sources(sources));
+  // Local taps, horizontal arrivals and vertical arrivals at the same switch.
+  for (genvar b=0;b<2;b=b+1) begin: returns
+    localparam integer D=18*(4+3*b), C=18*(8+3*b);
+    assign dma_pool[14*b+:14]={sources[D+14+:2],sources[D+10+:2],sources[D+:10]};
+    assign integrity_pool[8*b+:8]={sources[C+14],sources[C+7-3*b+:3],sources[C+:4]};
+  end
   for (genvar p=0;p<12;p=p+1) begin: cell_block
     localparam [7:0] KIND=ROLES[8*(11-p)+:8];
     wire sel=cfg_addr[10:6]==p;
     wire here=param_we && param_cell==p;
+    // Mesh arrivals terminate here. DMA and integrity still see the raw switch.
+    wire [23:0] cb_code;
+    wire [3:0] cb;
+    config_block #(.BASE(KIND=="L" ? 0 : 10),.BYTES(3),.MASK(KIND=="L" ? 24'h00e7ff : 24'h0067ff)) connections_cfg(
+      .strobe(write_cfg && sel),.addr({5'd0,cfg_addr[5:0]}),.data(cfg_data),.rn(cfg_rn),.q(cb_code));
+    temporal_connections connections(sources[18*p+4+:14],cb_code[7:0],cb);
+    wire [1:0] service;
+    wire [15:0] status_inputs;
+    if (KIND=="L") begin: logic_status
+      if (p%4<2) assign status_inputs={events[20],events[37],events[31],events[25],events[23],events[18],events[15],events[13],events[38],events[36],events[30],events[24],events[22],events[16],events[14],events[12]};
+      else assign status_inputs={events[21],events[37],events[31],events[25],events[23],events[19],events[15],events[13],events[38],events[36],events[30],events[24],events[22],events[17],events[14],events[12]};
+    end else begin: temporal_status
+      if (p%4<2) assign status_inputs={events[28],events[18],events[15],events[13],events[28],events[18],events[15],events[13],events[30],events[26],events[24],events[22],events[20],events[16],events[14],events[12]};
+      else assign status_inputs={events[29],events[19],events[15],events[13],events[29],events[19],events[15],events[13],events[30],events[27],events[25],events[23],events[21],events[17],events[14],events[12]};
+    end
+    temporal_services pick_service(status_inputs,{cb_code[15:13],cb_code[10:8]},service);
+    wire [13:0] lanes=sources[18*p+4+:14];
+    // Fixed channel wires do not use switch or CB selection bits.
+    wire [1:0] vertical;
+    if (p<4) assign vertical=lanes[7:6];
+    else if (p<8) assign vertical={lanes[10],lanes[6]};
+    else assign vertical=lanes[11:10];
+    wire [15:0] io_inputs={events[35:32],events[11:0]};
+    wire [3:0] gpio;
+    if (p==0 || p==1 || p==4) begin: corner
+      wire [15:0] gpio_code;
+      config_block #(.BASE(KIND=="L" ? 3 : 14),.BYTES(2)) gpio_cfg(
+        .strobe(write_cfg && sel),.addr({5'd0,cfg_addr[5:0]}),.data(cfg_data),.rn(cfg_rn),.q(gpio_code));
+      temporal_gpiogroup group(io_inputs,gpio_code,gpio);
+    end else assign gpio=0;
+    wire [59:0] pe_source={42'b0,gpio,service,vertical,lanes[3],lanes[0],cb,sources[18*p+:4]};
     if (KIND=="L") begin: paired
       tile_logic tile(.clk(clk),.rst_n(rst_n),.run(run),
         .cfg_strobe(write_cfg),.cfg_sel(sel),.cfg_byte(cfg_addr[5:0]),.cfg_data(cfg_data),
         .cfg_rn(cfg_rn),.param_here(here),.param_data(param_data),
-        .source(sources[60*p+:60]),.narrow(1'b0),.locals(taps[4*p+:4]),
+        .source(pe_source),.narrow(1'b0),.locals(taps[4*p+:4]),
         .seen_clear(seen_clear),.seen(seen[4*p+:4]));
       assign {tx_ready[p],rx_valid[p],fault[p],rx_data[16*p+:16]}=19'd0;
     end else begin: programmable
       temporal_tile #(.ROLE(KIND=="T" ? 0 : KIND=="S" ? 1 : 2)) tile(
         .clk(clk),.rst_n(rst_n),.run(run),.cfg_strobe(write_cfg && sel),
         .cfg_byte(cfg_addr[5:0]),.cfg_data(cfg_data),.cfg_rn(cfg_rn),
-        .param_we(here),.param_data(param_data),.source(sources[60*p+:60]),
+        .param_we(here),.param_data(param_data),.source(pe_source),
         .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),
         .tx_valid(tx_valid[p]),.tx_data(tx_data[16*p+:16]),.tx_ready(tx_ready[p]),
         .rx_valid(rx_valid[p]),.rx_data(rx_data[16*p+:16]),.rx_ready(rx_ready[p]),.fault(fault[p]));
@@ -81,6 +128,196 @@ module temporal_array(
   end
 endmodule
 `default_nettype wire
+
+module temporal_connections(
+  input  [13:0] arrivals,
+  input  [7:0]  code,
+  output [3:0]  result
+);
+
+  assign result =
+    {code[7]
+       ? (code[6] ? arrivals[13] : arrivals[12])
+       : code[6] ? arrivals[11] : arrivals[8],
+     code[5]
+       ? (code[4] ? arrivals[12] : arrivals[9])
+       : code[4] ? arrivals[8] : arrivals[7],
+     code[3]
+       ? (code[2] ? arrivals[2] : arrivals[5])
+       : code[2] ? arrivals[4] : arrivals[1],
+     code[1]
+       ? (code[0] ? arrivals[5] : arrivals[4])
+       : code[0] ? arrivals[2] : arrivals[1]};
+endmodule
+
+module temporal_services(
+  input  [15:0] events,
+  input  [5:0]  code,
+  output [1:0]  result
+);
+
+  assign result =
+    {code[5]
+       ? (code[4]
+            ? (code[3] ? events[15] : events[14])
+            : code[3] ? events[13] : events[12])
+       : code[4] ? (code[3] ? events[11] : events[10]) : code[3] ? events[9] : events[8],
+     code[2]
+       ? (code[1] ? (code[0] ? events[7] : events[6]) : code[0] ? events[5] : events[4])
+       : code[1] ? (code[0] ? events[3] : events[2]) : code[0] ? events[1] : events[0]};
+endmodule
+
+module temporal_gpiogroup(
+  input  [15:0] events,
+                code,
+  output [3:0]  result
+);
+
+  assign result =
+    {code[15]
+       ? (code[14]
+            ? (code[13]
+                 ? (code[12] ? events[15] : events[14])
+                 : code[12] ? events[13] : events[12])
+            : code[13]
+                ? (code[12] ? events[11] : events[10])
+                : code[12] ? events[9] : events[8])
+       : code[14]
+           ? (code[13]
+                ? (code[12] ? events[7] : events[6])
+                : code[12] ? events[5] : events[4])
+           : code[13]
+               ? (code[12] ? events[3] : events[2])
+               : code[12] ? events[1] : events[0],
+     code[11]
+       ? (code[10]
+            ? (code[9]
+                 ? (code[8] ? events[15] : events[14])
+                 : code[8] ? events[13] : events[12])
+            : code[9]
+                ? (code[8] ? events[11] : events[10])
+                : code[8] ? events[9] : events[8])
+       : code[10]
+           ? (code[9]
+                ? (code[8] ? events[7] : events[6])
+                : code[8] ? events[5] : events[4])
+           : code[9]
+               ? (code[8] ? events[3] : events[2])
+               : code[8] ? events[1] : events[0],
+     code[7]
+       ? (code[6]
+            ? (code[5]
+                 ? (code[4] ? events[15] : events[14])
+                 : code[4] ? events[13] : events[12])
+            : code[5]
+                ? (code[4] ? events[11] : events[10])
+                : code[4] ? events[9] : events[8])
+       : code[6]
+           ? (code[5]
+                ? (code[4] ? events[7] : events[6])
+                : code[4] ? events[5] : events[4])
+           : code[5]
+               ? (code[4] ? events[3] : events[2])
+               : code[4] ? events[1] : events[0],
+     code[3]
+       ? (code[2]
+            ? (code[1]
+                 ? (code[0] ? events[15] : events[14])
+                 : code[0] ? events[13] : events[12])
+            : code[1]
+                ? (code[0] ? events[11] : events[10])
+                : code[0] ? events[9] : events[8])
+       : code[2]
+           ? (code[1]
+                ? (code[0] ? events[7] : events[6])
+                : code[0] ? events[5] : events[4])
+           : code[1]
+               ? (code[0] ? events[3] : events[2])
+               : code[0] ? events[1] : events[0]};
+endmodule
+
+module temporal_array_pins(
+  input  [19:0] pool,
+  input  [53:0] code,
+  output [8:0]  result
+);
+
+  assign result =
+    {code[51]
+       ? (code[50]
+            ? (code[49]
+                 ? (code[48] ? pool[19] : pool[18])
+                 : code[48] ? pool[17] : pool[16])
+            : ~(code[49]) & (code[48] ? pool[7] : pool[6]))
+       : code[50]
+           ? (code[49]
+                ? (code[48] ? pool[13] : pool[12])
+                : code[48] ? pool[11] : pool[10])
+           : code[49] ? (code[48] ? pool[9] : pool[8]) : code[48] ? pool[1] : pool[0],
+     code[45]
+       ? code[44]
+         & (code[43] ? (code[42] ? pool[19] : pool[18]) : code[42] ? pool[17] : pool[16])
+       : code[44]
+           ? (code[43] ? (code[42] ? pool[13] : pool[12]) : code[42] ? pool[11] : pool[9])
+           : code[43] ? (code[42] ? pool[8] : pool[7]) : code[42] ? pool[6] : pool[0],
+     code[39]
+       ? (code[38]
+            ? (code[37]
+                 ? (code[36] ? pool[19] : pool[18])
+                 : code[36] ? pool[17] : pool[16])
+            : code[37] ? (code[36] ? pool[3] : pool[13]) : code[36] ? pool[12] : pool[11])
+       : code[38]
+           ? (code[37] ? (code[36] ? pool[10] : pool[9]) : code[36] ? pool[8] : pool[7])
+           : code[37] ? (code[36] ? pool[6] : pool[5]) : code[36] ? pool[2] : pool[0],
+     code[33]
+       ? code[32]
+         & (code[31] ? (code[30] ? pool[19] : pool[18]) : code[30] ? pool[17] : pool[16])
+       : ~(code[32])
+         & (code[31] ? (code[30] ? pool[5] : pool[12]) : code[30] ? pool[11] : pool[0]),
+     code[27]
+       ? code[26]
+         & (code[25] ? (code[24] ? pool[19] : pool[18]) : code[24] ? pool[17] : pool[16])
+       : ~(code[26])
+         & (code[25] ? (code[24] ? pool[4] : pool[13]) : code[24] ? pool[10] : pool[0]),
+     code[21]
+       ? code[20]
+         & (code[19] ? (code[18] ? pool[19] : pool[18]) : code[18] ? pool[17] : pool[16])
+       : ~(code[20])
+         & (code[19] ? (code[18] ? pool[3] : pool[13]) : code[18] ? pool[9] : pool[0]),
+     code[15]
+       ? code[14]
+         & (code[13] ? (code[12] ? pool[19] : pool[18]) : code[12] ? pool[17] : pool[16])
+       : ~(code[14])
+         & (code[13] ? (code[12] ? pool[2] : pool[10]) : code[12] ? pool[7] : pool[0]),
+     code[9]
+       ? code[8]
+         & (code[7] ? (code[6] ? pool[19] : pool[18]) : code[6] ? pool[17] : pool[16])
+       : ~(code[8])
+         & (code[7] ? (code[6] ? pool[15] : pool[11]) : code[6] ? pool[8] : pool[0]),
+     code[3]
+       ? code[2]
+         & (code[1] ? (code[0] ? pool[19] : pool[18]) : code[0] ? pool[17] : pool[16])
+       : ~(code[2])
+         & (code[1] ? (code[0] ? pool[14] : pool[12]) : code[0] ? pool[6] : pool[0])};
+endmodule
+
+module temporal_phasedata(
+  input  [1:0] pc,
+  input  [7:0] code,
+  input        data,
+  input  [2:0] events,
+  output       result
+);
+
+  assign result =
+    pc[1]
+      ? (pc[0]
+           ? (code[7] ? (code[6] ? events[2] : events[1]) : code[6] ? events[0] : data)
+           : code[5] ? (code[4] ? events[2] : events[1]) : code[4] ? events[0] : data)
+      : pc[0]
+          ? (code[3] ? (code[2] ? events[2] : events[1]) : code[2] ? events[0] : data)
+          : code[1] ? (code[0] ? events[2] : events[1]) : code[0] ? events[0] : data;
+endmodule
 
 module temporal_feedback(
   input        enabled,

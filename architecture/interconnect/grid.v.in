@@ -3,17 +3,23 @@
 // can additionally consume horizontal arrivals. There are no reverse turns.
 module temporal_switch #(parameter integer SITE=0)(
   input wire cfg_strobe, cfg_rn, input wire [10:0] cfg_addr, input wire [7:0] cfg_data,
-  input wire [3:0] taps, input wire [13:0] arrivals,
+  input wire [15:0] io_inputs, input wire [3:0] taps, input wire [13:0] arrivals,
   output wire [13:0] links
 );
   localparam integer X=SITE%4, Y=SITE/4;
   localparam [55:0] MASK={{16{Y<2}}, {16{Y>0}}, {3{X>0 ? 4'h7 : 4'h0}},
                          {3{X<3 ? 4'h7 : 4'h0}}};
+  // Store three I/O selectors in unused west (S0/S4) or north (S1) fields.
+  // Enable code 8 on east lanes without enabling any boundary track buffers.
+  localparam integer IO_BASE=SITE==1 ? 24 : 12;
+  localparam [55:0] IO_MASK=(SITE==0 || SITE==1 || SITE==4) ?
+      ((56'hfff << IO_BASE) | 56'h888) : 0;
   wire [55:0] code;
-  config_block #(.BASE(768+7*SITE), .BYTES(7), .MASK(MASK)) routes(
+  config_block #(.BASE(768+7*SITE), .BYTES(7), .MASK(MASK|IO_MASK)) routes(
     .strobe(cfg_strobe),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(code));
   wire [13:0] selected;
-  temporal_switch_kernel logic_box(.taps(taps),.arrivals(arrivals),.code(code),.result(selected));
+  temporal_switch_kernel logic_box(.taps(taps),.arrivals(arrivals),.code(code),
+    .io_inputs(io_inputs),.io_sel(code[IO_BASE+:12]),.result(selected));
   for (genvar k=0;k<14;k=k+1) begin: lane
     if (MASK[k*4+:4]!=0) begin: connected
       switch_track_buf track(.a(selected[k]),.x(links[k]));
@@ -24,23 +30,31 @@ endmodule
 module temporal_grid(
   input wire cfg_strobe, cfg_rn, input wire [10:0] cfg_addr, input wire [7:0] cfg_data,
   input wire [47:0] taps, input wire [41:0] events,
-  output wire [719:0] sources
+  input wire [11:0] edge_inputs,
+  output wire [215:0] sources
 );
   wire [13:0] links [0:11] /* verilator split_var */;
   for (genvar p=0;p<12;p=p+1) begin: site
     wire [13:0] arrivals;
     if (p%4>0) assign arrivals[2:0]=links[p-1][2:0];
+    else if (p==4) assign arrivals[2:0]=edge_inputs[2:0];
+    else if (p==8) assign arrivals[2:0]=edge_inputs[8:6];
     else assign arrivals[2:0]=0;
     if (p%4<3) assign arrivals[5:3]=links[p+1][5:3];
+    else if (p==7) assign arrivals[5:3]=edge_inputs[5:3];
+    else if (p==11) assign arrivals[5:3]=edge_inputs[11:9];
     else assign arrivals[5:3]=0;
     if (p<8) assign arrivals[9:6]=links[p+4][9:6];
     else assign arrivals[9:6]=0;
     if (p>=4) assign arrivals[13:10]=links[p-4][13:10];
     else assign arrivals[13:10]=0;
+    wire [15:0] io_inputs;
+    if (p==0 || p==1 || p==4) assign io_inputs={events[35:32],events[11:0]};
+    else assign io_inputs=0;
     temporal_switch #(.SITE(p)) sw(.cfg_strobe(cfg_strobe),.cfg_rn(cfg_rn),
       .cfg_addr(cfg_addr),.cfg_data(cfg_data),.taps(taps[p*4+:4]),
-      .arrivals(arrivals),.links(links[p]));
-    assign sources[60*p+:60]={events,arrivals,taps[4*p+:4]};
+      .io_inputs(io_inputs),.arrivals(arrivals),.links(links[p]));
+    assign sources[18*p+:18]={arrivals,taps[4*p+:4]};
   end
 endmodule
 `default_nettype wire

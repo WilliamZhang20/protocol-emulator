@@ -70,7 +70,13 @@ module temporal_soc (
   wire run=run_req && ready;
   wire [47:0] taps;
   wire [11:0] io_events, fault, tx_valid, tx_ready, rx_valid, rx_ready;
+`ifdef GRID12_LOCAL
+  wire [95:0] tx_bytes, local_bytes, formats;
+  wire [35:0] shifts;
+  wire [13:0] edge_pool;
+`else
   wire [191:0] tx_data, rx_data;
+`endif
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
   wire [1:0] tx_want;
@@ -80,31 +86,66 @@ module temporal_soc (
   wire equal_run=checksum[71:64]==8'h20;
   wire consume;
   wire [3:0] packed_width;
-  assign take={tx_want[1],equal_run ? consume : tx_want[0] && !tail_valid};
+  wire [21:0] read_lengths,write_lengths;
+  wire [21:0] read_bases={rd2_base,rd_base},write_bases={wr2_base,wr_base};
+  wire [21:0] read_sizes={rd2_length,rd_length},write_sizes={wr2_length,wr_length};
+  assign take[1]=tx_want[1];
   wire [15:0] io_all;
   reg match, mismatch;
   wire primary_match, secondary_match, crc_serial;
+`ifdef GRID12_LOCAL
+  assign read_lengths=read_sizes;
+  assign write_lengths=write_sizes;
+  temporal_takebyte west_pop(1'b0,tx_want[0],equal_run,consume,tail_valid,take[0]);
+  wire [23:0] memory_in;
+  wire [17:0] memory_out;
+  wire [31:0] service;
+  // Host pulses are shared. DMA events stay on the outer columns. Packet events
+  // enter on the primary side. The secondary side uses reserved zero slots.
+  assign service[15:0]={crc_serial,secondary_match,primary_match,mismatch,match,
+    write_error[0],read_error[0],wr_done,rd_done,space[0],last[0],available[0],host_ev};
+  assign service[31:16]={5'b0,write_error[1],read_error[1],wr2_done,rd2_done,
+    space[1],last[1],available[1],host_ev};
+  local_array array(.memory_in(memory_in),.memory_out(memory_out),.clk(clk),.rst_n(enabled),.run(run),.cfg_reset_n(rst_n),.cfg_rn(cfg_rn),
+    .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
+    .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
+    .service(service),.io_events(io_all),.edge_pool(edge_pool),.seen_clear(seen_clear),
+    .taps(taps),.seen(seen[47:0]),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_bytes(tx_bytes),
+    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_bytes(local_bytes),.fault(fault),
+    .formats(formats),.shifts(shifts));
+`else
+  wire [11:0] edge_inputs;
+  wire [27:0] dma_pool;
+  wire [15:0] integrity_pool;
+  wire [1:0] direct_tx, direct_rx;
+  temporal_takebyte west_pop(direct_tx[0],tx_want[0],equal_run,consume,tail_valid,take[0]);
   wire [41:0] events={3'b0,crc_serial,secondary_match,primary_match,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
                       space,last,available,host_ev,io_events};
-  temporal_array array(.clk(clk),.rst_n(enabled),.run(run),.cfg_rn(cfg_rn),
+  temporal_array array(.edge_inputs(edge_inputs),.dma_pool(dma_pool),
+    .integrity_pool(integrity_pool),.clk(clk),.rst_n(enabled),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
     .events(events),.seen_clear(seen_clear),.taps(taps),.seen(seen[47:0]),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
     .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.fault(fault));
+`endif
   assign seen[59:48]=fault;
 
   // Four I/O units serve all eight pins. Three units retain sticky event bits.
   wire [319:0] io_cfg;
-  wire [15:0] pad_sources, io_seen;
-  wire [63:0] pad_pool={14'd0,taps,2'b10};
+`ifdef GRID12_LOCAL
+  wire [15:0] io_seen;
+  config_block #(.BASE(856),.BYTES(40),.MASK({4{4'h0,{4{6'h0f}},52'hfffffffffffff}})) pads(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(io_cfg));
+  edge_io #(.UNITS(4)) edge_units(.clk(clk),.run(run),.cfg(io_cfg),
+    .grid_locals({46'd0,edge_pool}),
+`else
+  wire [15:0] io_seen;
   config_block #(.BASE(856),.BYTES(40),.MASK({4{4'b0,{76{1'b1}}}})) pads(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(io_cfg));
-  for (genvar j=0;j<16;j=j+1) begin: driver
-    assign pad_sources[j]=pad_pool[io_cfg[80*(j/4)+52+6*(j%4)+:6]];
-  end
   edge_io #(.UNITS(4)) edge_units(.clk(clk),.run(run),.cfg(io_cfg),
     .grid_locals({12'd0,taps}),
+`endif
     .locals(io_all),.seen_clear(seen_clear),.seen(io_seen),
     .pins(pins),.host_ev(host_ev),.pad_oe(pad_oe),.pad_out(pad_out));
   assign io_events=io_all[11:0];
@@ -121,7 +162,12 @@ module temporal_soc (
   wire [31:0] filter_cfg;
   config_block #(.BASE(290),.BYTES(4),.MASK(32'h7f7fffff)) filter_config(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(filter_cfg));
+`ifdef GRID12_LOCAL
+  // Packet and CRC controls terminate at the same corner as the pads.
+  wire [63:0] tap_pool={50'b0,edge_pool};
+`else
   wire [63:0] tap_pool={16'd0,taps};
+`endif
   wire gated=filter_cfg[22];
   wire gate_open=tap_pool[filter_cfg[21:16]];
   wire learn=filter_cfg[30] && tap_pool[filter_cfg[29:24]];
@@ -148,15 +194,15 @@ module temporal_soc (
     .host_addr(host_addr),.host_wdata(host_wdata),.host_ready(host_ready),
     .host_rvalid(host_rvalid),.host_rdata(host_rdata),
     .rd_start({rd2_start,launch}),.wr_start({wr2_start && !page_mode,wr_start}),
-    .rd_base({rd2_base,rd_base}),.rd_length({rd2_length,rd_length}),
-    .wr_base({wr2_base,wr_base}),.wr_length({wr2_length,wr_length}),
+    .rd_base(read_bases),.rd_length(read_lengths),
+    .wr_base(write_bases),.wr_length(write_lengths),
     .rd_active({rd2_active,reader_busy}),.rd_done({rd2_done,reader_done}),.rd_error(read_error),
     .wr_active({linear_active,wr_active}),.wr_done({linear_done,wr_done}),.wr_error(write_error),
     .rd_valid(available),.rd_ready(take),.rd_data(outgoing),.rd_last(last),
     .wr_valid({offer[1],gated ? pending : offer[0]}),.wr_ready(space),
     .wr_data({incoming[15:8],gated ? buffered : incoming[7:0]}),.wr_count({linear_count,wr_count}));
   assign rd_locked=rd_active;
-  // Each island binds one reader and one writer to local serial-capable sites.
+  // Each bank binds one reader and one writer. Local builds select edge rows.
   // A zero endpoint disables the stream. Other values are one-based site IDs.
   wire [31:0] bindings;
   config_block #(.BASE(852),.BYTES(4)) endpoints(.strobe(cfg_strobe && !run),
@@ -172,42 +218,117 @@ module temporal_soc (
   always @(posedge clk) {armed,reserved}<=next_owner;
   wire [1:0] page_grant;
   wire [11:0] sending, receiving;
+`ifndef GRID12_LOCAL
   wire [11:0] tx_match, rx_match;
+`endif
   wire [7:0] rx_bytes [0:11];
-  wire [7:0] page_bytes [0:15];
-  for (genvar n=0;n<16;n=n+1) begin: page_source
-    if (n>0 && n<=12 && ((n-1)%4)>=2) assign page_bytes[n]=rx_bytes[n-1];
-    else assign page_bytes[n]=0;
+`ifdef GRID12_LOCAL
+  // TX/RX bytes terminate here. Only one-bit tracks enter or leave a switch.
+  wire [7:0] west_data;
+  wire [3:0] west_width;
+  wire west_valid;
+  local_feed feed(available[0],outgoing[7:0],equal_run,tail_valid,tail_byte,packed_width,
+    {west_valid,west_width,west_data});
+  wire [1:0] page_full;
+  wire [15:0] page_data_in;
+  wire [2:0] second_rows, second_ctrl;
+  local_row second(1'b1,page1,memory_out[17:9],{second_rows,second_ctrl});
+  reg [11:0] second_state;
+  wire [11:0] second_next;
+  wire second_room;
+  local_receive extra_rx(armed,run,wr2_start,second_ctrl[1],second_ctrl[2],page_grant[1],
+    second_state[2:0],second_state[10:3],second_state[11],{second_room,second_next});
+  always @(posedge clk) second_state<=second_next;
+  assign page_full[1]=second_state[11];
+  assign page_data_in[15:8]=second_state[10:3];
+  for (genvar b=0;b<2;b=b+1) begin: edge_dma
+    wire [2:0] tx_rows,rx_rows,tx_ctrl,rx_ctrl;
+    local_row tx_select(b!=0,bindings[16*b+:4],memory_out[9*b+:9],{tx_rows,tx_ctrl});
+    local_row rx_select(b!=0,bindings[16*b+8+:4],memory_out[9*b+:9],{rx_rows,rx_ctrl});
+    reg [2:0] position;
+    wire [2:0] next_position;
+    wire bit_out,live,room;
+    local_transmit tx(enabled,run,b==0 ? launch : rd2_start,b==0 ? west_valid : available[1],
+      tx_ctrl[0],b==0 ? west_data : outgoing[15:8],b==0 ? west_width : 4'd8,position,
+      {live,bit_out,tx_want[b],next_position});
+    always @(posedge clk) position<=next_position;
+    reg [11:0] state;
+    wire [11:0] next_state;
+    wire rx_enable,rx_accept;
+    if (b==0) begin: west
+      assign rx_enable=wr_active;
+      assign rx_accept=accept[0];
+    end else begin: east
+      assign rx_enable=page_mode ? armed : linear_active;
+      assign rx_accept=page_mode ? page_grant[0] : accept[1];
+      assign page_full[0]=state[11];
+      assign page_data_in[7:0]=state[10:3];
+    end
+    local_receive rx(rx_enable,run,b==0 ? wr_start : wr2_start,rx_ctrl[1],rx_ctrl[2],rx_accept,
+      state[2:0],state[10:3],state[11],{room,next_state});
+    always @(posedge clk) state<=next_state;
+    assign incoming[8*b+:8]=state[10:3];
+    assign offer[b]=state[11];
+    local_expose boundary_ports(tx_rows,bit_out,live,last[b],rx_rows,room,
+      b==0 ? 3'b0 : second_rows,b==0 ? 1'b0 : second_room,memory_in[12*b+:12]);
   end
-  wire [15:0] page_requests={3'b0,rx_valid & 12'hccc,1'b0};
+  page_rx pages(.clk(clk),.run(armed && enabled),.request(page_full),.bytes(page_data_in),
+    .grant(page_grant),.counts(page_counts),.valid(page_valid),.ready(page_ready),
+    .data(page_data),.offset(page_offset));
+`else
+  // Both independently backpressured pages terminate on the east edge.
+  wire [8:0] east_top={rx_valid[3],rx_bytes[3]};
+  wire [8:0] east_mid={rx_valid[7],rx_bytes[7]};
+  wire [8:0] east_bot={rx_valid[11],rx_bytes[11]};
+  wire [8:0] first_page,second_page;
+  temporal_edgereturn page_a(1'b1,page0,east_top,east_mid,east_bot,first_page);
+  temporal_edgereturn page_b(1'b1,page1,east_top,east_mid,east_bot,second_page);
   page_rx pages(.clk(clk),.run(armed && enabled),
-    .request({page_requests[page1],page_requests[page0]}),
-    .bytes({page_bytes[page1],page_bytes[page0]}),.grant(page_grant),.counts(page_counts),
+    .request({second_page[8],first_page[8]}),
+    .bytes({second_page[7:0],first_page[7:0]}),.grant(page_grant),.counts(page_counts),
     .valid(page_valid),.ready(page_ready),.data(page_data),.offset(page_offset));
+`endif
   assign wr2_done=page_mode ? armed && page_counts[8] && page_counts[17] : linear_done;
   assign wr2_active=page_mode ? armed && !wr2_done : linear_active;
   assign wr2_count=page_mode ? {2'b0,page_counts[8:0]}+{2'b0,page_counts[17:9]} : linear_count;
-  localparam [95:0] ROLES="LTSLSLFTTFLS";
+  localparam [95:0] ROLES="LTLSSLTFFTLS";
   for (genvar p=0;p<12;p=p+1) begin: port
     localparam integer SIDE=(p%4)/2;
     localparam [7:0] ROLE=ROLES[8*(11-p)+:8];
     if (ROLE=="F" || ROLE=="S") begin: serial
-      wire [7:0] tx_cfg=bindings[16*SIDE+:8], rx_cfg=bindings[16*SIDE+8+:8];
       // Byte format belongs to the site, including host-fed streams.
       wire [7:0] fmt;
+`ifdef GRID12_LOCAL
+      assign fmt=formats[8*p+:8];
+`else
       config_block #(.BASE(64*p+33)) framing(.strobe(cfg_strobe && !run),
         .addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(fmt));
-      wire from_dma=tx_cfg[3:0]==p+1;
+      wire [7:0] tx_cfg=bindings[16*SIDE+:8], rx_cfg=bindings[16*SIDE+8+:8];
+      wire from_dma=!direct_tx[SIDE] && tx_cfg[3:0]==p+1;
       wire paged=SIDE==1 && page_mode && (page0==p+1 || page1==p+1);
-      wire to_dma=rx_cfg[3:0]==p+1 && !paged;
+      wire to_dma=!direct_rx[SIDE] && rx_cfg[3:0]==p+1 && !paged;
+`endif
       reg full;
       reg [7:0] mailbox;
       wire put=param_we && param_cell==p && param_addr==7;
       reg [2:0] alignment;
       wire [11:0] next_endpoint;
+`ifdef GRID12_LOCAL
+      wire mailbox_take=tx_ready[p];
+      wire host_rx=!fmt[6];
+`else
+      wire mailbox_take=!from_dma && tx_ready[p];
+      wire host_rx=!paged && !to_dma && !fmt[6];
+`endif
       temporal_endpoint host_step(enabled,put,param_we && param_cell==p && param_addr==0,
-        !from_dma && tx_ready[p],param_data[7:0],full,mailbox,alignment,next_endpoint);
+        mailbox_take,param_data[7:0],full,mailbox,alignment,next_endpoint);
       always @(posedge clk) {alignment,mailbox,full}<=next_endpoint;
+`ifdef GRID12_LOCAL
+      assign tx_bytes[8*p+:8]=mailbox;
+      assign shifts[3*p+:3]=alignment;
+      assign tx_valid[p]=full;
+      assign rx_bytes[p]=local_bytes[8*p+:8];
+`else
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
       wire [7:0] byte_in=from_dma ? stream_byte : mailbox;
       wire [7:0] byte_out=fmt[3] ? rx_data[16*p+2+:8] :
@@ -231,7 +352,7 @@ module temporal_soc (
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
       assign rx_bytes[p]=fmt[0] ? (reverse_out >> (fmt[7] ? alignment : 3'd0)) : byte_out;
-      wire host_rx=!paged && !to_dma && !fmt[6];
+`endif
       reg held;
       reg [7:0] front;
       wire front_ready, capture, next_held;
@@ -242,29 +363,96 @@ module temporal_soc (
         if (capture) front<=rx_bytes[p];
       end
       assign rx_hold[8*p+:8]=held ? front : rx_bytes[p];
+`ifdef GRID12_LOCAL
+      assign rx_ready[p]=fmt[6] || front_ready;
+`else
       assign rx_ready[p]=paged ? page_grant[page1==p+1] : to_dma ? accept[SIDE] : fmt[6] || front_ready;
       assign rx_match[p]=to_dma && rx_valid[p];
+`endif
       assign sending[p]=full;
       assign receiving[p]=host_rx && (held || rx_valid[p]);
     end else begin: unused
       assign rx_hold[8*p+:8]=0;
+`ifdef GRID12_LOCAL
+      assign {tx_bytes[8*p+:8],shifts[3*p+:3],tx_valid[p],
+              rx_ready[p],rx_bytes[p],sending[p],receiving[p]}=23'b0;
+`else
       assign {tx_data[16*p+:16],tx_valid[p],rx_ready[p],tx_match[p],rx_match[p],
               rx_bytes[p],sending[p],receiving[p]}=30'b0;
+`endif
     end
 
   end
-  for (genvar b=0;b<2;b=b+1) begin: island
-    localparam [11:0] MEMBERS=b==0 ? 12'h333 : 12'hccc;
-    assign tx_want[b]=|(tx_match & MEMBERS);
-    assign offer[b]=|(rx_match & MEMBERS);
-    reg [7:0] data;
-    always @* begin
-      data=0;
-      for (integer j=0;j<12;j=j+1)
-        if (MEMBERS[j] && rx_match[j]) data=data | rx_bytes[j];
+`ifndef GRID12_LOCAL
+  // Serial-capable PEs live only on columns 0 and 3. The regular east
+  // writer and page zero share their physical byte selector.
+  wire [15:0] edge_data;
+  wire [1:0] edge_take,edge_offer;
+  temporal_edgereturn west_rx(1'b0,bindings[11:8],9'd0,
+    {rx_match[4],rx_bytes[4]},{rx_match[8],rx_bytes[8]},
+    {edge_offer[0],edge_data[7:0]});
+  assign edge_data[15:8]=first_page[7:0];
+  assign edge_offer[1]=rx_match[3] | rx_match[7] | rx_match[11];
+  assign edge_take={tx_match[3] | tx_match[7] | tx_match[11],tx_match[4] | tx_match[8]};
+  wire [1:0] pair_wait, pair_fail, ack;
+  wire [1:0] start_tx={rd2_start,launch}, start_rx={wr2_start,wr_start};
+  wire [1:0] writing={linear_active,wr_active}, finished={linear_done,wr_done};
+  wire [15:0] dma_write={incoming[15:8],gated ? buffered : incoming[7:0]};
+  wire [1:0] dma_valid={offer[1],gated ? pending : offer[0]};
+  for (genvar b=0;b<2;b=b+1) begin: integrity
+    localparam integer BASE=64*(8+3*b);
+    temporal_locallength read_limit(direct_tx[b],b!=0,read_bases[11*b+:11],
+      read_sizes[11*b+:11],read_lengths[11*b+:11]);
+    temporal_locallength write_limit(direct_rx[b],b!=0,write_bases[11*b+:11],
+      write_sizes[11*b+:11],write_lengths[11*b+:11]);
+    wire [79:0] cfg;
+    wire [15:0] routes;
+    config_block #(.BASE(BASE+38),.BYTES(10)) program_bits(
+      .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(cfg));
+    config_block #(.BASE(BASE+54),.BYTES(2),.MASK(16'h0fff)) dma_routes(
+      .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(routes));
+    wire [2:0] ctrl;
+    temporal_route select_dma(dma_pool[14*b+:14],routes[11:0],ctrl);
+    wire pop,valid,serial,room;
+    reg [2:0] pos;
+    wire [2:0] next_pos;
+    reg [11:0] rx;
+    wire [11:0] next_rx;
+    temporal_transmit send(enabled && direct_tx[b],run,start_tx[b] && !(b==0 ? reader_busy : rd2_active),
+      available[b],ctrl[0],outgoing[8*b+:8],4'd8,pos,{valid,serial,pop,next_pos});
+    temporal_receive capture_bit(writing[b] && direct_rx[b],run,start_rx[b] && !writing[b],
+      ctrl[1],ctrl[2],accept[b],rx[2:0],rx[10:3],rx[11],{room,next_rx});
+    assign edge_inputs[3*b+:3]={room,valid,serial};
+    temporal_boundary owner(cfg[78],cfg[79],b==1 && page_mode,edge_take[b],edge_offer[b],
+      edge_data[8*b+:8],pop,rx[11],rx[10:3],
+      {incoming[8*b+:8],offer[b],tx_want[b],direct_rx[b],direct_tx[b]});
+
+    wire active=run && cfg[76];
+    reg [34:0] state;
+    reg [12:0] history;
+    reg [4:0] index;
+    wire [34:0] next_state;
+    wire [12:0] next_history;
+    wire [4:0] next_index;
+    wire [10:0] stream,mesh;
+    wire committed,source;
+    temporal_observe tap(active,cfg[77],available[b] && take[b],outgoing[8*b+:8],
+      last[b],dma_valid[b] && space[b],dma_write[8*b+:8],finished[b],
+      cfg[43:0],state[33:32],state[34],history,{stream,next_history});
+    temporal_integrityport port_signals(active,integrity_pool[8*b+:8],cfg[75:48],cfg[43:0],
+      state,index,history[12],{edge_inputs[6+3*b+:3],ack[b],mesh,next_index});
+    temporal_integrity_step sequencer(!active,ack[b],{pair_fail[1-b],ack[1-b],pair_wait[1-b]},
+      cfg[43:0],cfg[47:44],stream,mesh,state,
+      {committed,source,pair_fail[b],pair_wait[b],next_state});
+    always @(posedge clk) begin
+      pos<=next_pos;
+      rx<=next_rx;
+      state<=next_state;
+      history<=next_history;
+      index<=next_index;
     end
-    assign incoming[8*b+:8]=data;
   end
+`endif
   assign held_full={3'd0,sending};
   assign rx_full={3'd0,receiving};
   assign rx_hold[119:96]=0;
@@ -279,14 +467,29 @@ module temporal_soc (
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(delimiter));
   // 01xxxxxx selects per-transfer packet metadata. Check the original
   // trailer before it is stripped from the primary writer's byte.
-  wire [3:0] rx_id=bindings[11:8]-1'b1;
-  wire [191:0] selected_word=rx_data >> {rx_id,4'b0};
-  wire [1:0] trailer=selected_word[1:0];
+`ifdef GRID12_LOCAL
+  wire [1:0] trailer;
+  wire rx_active;
+  wire [2:0] meta_rows;
+  wire rx_error;
+  local_rx_error check_rx(meta_rows,{fault[8],fault[4],fault[0]},transfer,rx_error);
+  local_row metadata(1'b0,bindings[11:8],{taps[35],taps[33:32],taps[19],taps[17:16],
+    taps[3],taps[1:0]},{meta_rows,rx_active,trailer});
+`else
+  wire [1:0] trailer;
+  wire rx_active;
+  wire [5:0] unused_metadata;
+  temporal_edgereturn west_metadata(1'b0,bindings[11:8],9'd0,
+    {6'd0,taps[19],rx_data[64+:2]}, {6'd0,taps[35],rx_data[128+:2]},
+    {unused_metadata,rx_active,trailer});
+  wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
+    (fault[3] && rx_match[3]) || (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
+`endif
   wire tagged_word=delimiter[7:6]==2'b01;
   wire word_error=tagged_word && transfer && !delimiter[1] &&
     (delimiter[0] ? !(^incoming[7:0] ^ trailer[0]) :
                      ((^incoming[7:0] ^ trailer[1]) || !trailer[0]));
-  wire delimiter_high=tagged_word ? transfer && (!delimiter[1] || !tap_pool[{rx_id,2'b11}]) :
+  wire delimiter_high=tagged_word ? transfer && (!delimiter[1] || !rx_active) :
                       delimiter[7] ? tap_pool[delimiter[5:0]] :
                       delimiter[4] && io_all[delimiter[3:0]];
   config_block #(.BASE(295),.BYTES(9)) fcs_config(
@@ -314,7 +517,7 @@ module temporal_soc (
   assign primary_match=!reject && (checksum[71] ? check_ok : header_ok);
   assign secondary_match=!reject && (checksum[71] ? header_ok : check_ok);
   packet_policy monitor(.clk(clk),.run(run),.policy(policy[4:0]),.pins(pins),
-    .rx_active(tap_pool[{rx_id,2'b11}]),.valid(buffered_valid && (transfer || at_end)),
+    .rx_active(rx_active),.valid(buffered_valid && (transfer || at_end)),
     .ready(1'b1),.word({1'b0,at_end,buffered_byte}),
     .tx_last(take[0] && last[0]),.fault(packet_fault),.wait_eop(wait_end),
     .skip_crc(skip_crc),.reject(reject),.retry(retry),.commit(commit_packet));
@@ -333,7 +536,7 @@ module temporal_soc (
     .checking(checking),.failed(failed));
   temporal_packets packets(.clk(clk),.reset(!enabled || wr_start),
     .accepted(transfer && !gated),.boundary(boundary),.blocked(offer[0] && !accept[0]),
-    .bad(word_error || packet_fault || (failed && !skip_crc) || |(fault & rx_match)),.pop(pk_pop),.count(pk_count),.last(pk_end),
+    .bad(word_error || packet_fault || (failed && !skip_crc) || rx_error),.pop(pk_pop),.count(pk_count),.last(pk_end),
     .error(pk_err),.overflow(pk_overflow));
 endmodule
 
@@ -353,6 +556,412 @@ module temporal_packets(
     {queue[3],queue[2],queue[1],queue[0],damaged,closing,nonempty,overflow,bytes,count}<=next_queue;
 endmodule
 `default_nettype wire
+
+module temporal_locallength(
+  input         direct,
+                east,
+  input  [10:0] base,
+                length,
+  output [10:0] result
+);
+
+  assign result =
+    direct & (base[10] ^ east | {2'h0, base[9:0]} + {1'h0, length} > 12'h400)
+      ? 11'h0
+      : length;
+endmodule
+
+module temporal_takebyte(
+  input  direct,
+         pop,
+         packed_mode,
+         consume,
+         trailer,
+  output result
+);
+
+  assign result = direct ? pop : packed_mode ? consume : pop & ~trailer;
+endmodule
+
+module temporal_boundary(
+  input         direct_tx,
+                direct_rx,
+                pages,
+                legacy_take,
+                legacy_offer,
+  input  [7:0]  legacy_byte,
+  input         pop,
+                full,
+  input  [7:0]  payload,
+  output [11:0] result
+);
+
+  wire _GEN = direct_rx & ~pages;
+  assign result =
+    {_GEN ? payload : legacy_byte,
+     _GEN ? full : legacy_offer,
+     direct_tx ? pop : legacy_take,
+     _GEN,
+     direct_tx};
+endmodule
+
+module temporal_transmit(
+  input        enabled,
+               run,
+               start,
+               valid,
+               advance,
+  input  [7:0] data,
+  input  [3:0] width,
+  input  [2:0] pos,
+  output [5:0] result
+);
+
+  wire _GEN = enabled & run & ~start & valid;
+  wire _GEN_0 = _GEN & advance;
+  wire _GEN_1 = (&pos) | {1'h0, pos} + 4'h1 == width;
+  assign result =
+    {_GEN,
+     _GEN
+       & (pos[2]
+            ? (pos[1] ? (pos[0] ? data[0] : data[1]) : pos[0] ? data[2] : data[3])
+            : pos[1] ? (pos[0] ? data[4] : data[5]) : pos[0] ? data[6] : data[7]),
+     _GEN_0 & _GEN_1,
+     enabled & ~start & ~(_GEN_0 & _GEN_1) ? pos + {2'h0, _GEN_0} : 3'h0};
+endmodule
+
+module temporal_receive(
+  input         enabled,
+                run,
+                start,
+                advance,
+                data,
+                ready,
+  input  [2:0]  pos,
+  input  [7:0]  partial,
+  input         full,
+  output [12:0] result
+);
+
+  wire _GEN = enabled & ~start;
+  wire _GEN_0 = _GEN & run & (~full | ready);
+  wire _GEN_1 = _GEN_0 & advance;
+  assign result =
+    {_GEN_0,
+     _GEN & (full & ~ready | _GEN_1 & (&pos)),
+     _GEN ? (_GEN_1 ? {partial[6:0], data} : partial) : 8'h0,
+     _GEN ? (_GEN_1 ? pos + 3'h1 : pos) : 3'h0};
+endmodule
+
+module temporal_route(
+  input  [13:0] pool,
+  input  [11:0] code,
+  output [2:0]  result
+);
+
+  assign result =
+    {code[11]
+       ? (code[10]
+            ? (code[9] ? (code[8] ? pool[13] : pool[12]) : code[8] ? pool[11] : pool[10])
+            : code[9] ? (code[8] ? pool[9] : pool[8]) : code[8] ? pool[7] : pool[6])
+       : code[10]
+           ? (code[9] ? (code[8] ? pool[5] : pool[4]) : code[8] ? pool[3] : pool[2])
+           : code[9] ? (code[8] ? pool[1] : pool[0]) : code[8],
+     code[7]
+       ? (code[6]
+            ? (code[5] ? (code[4] ? pool[13] : pool[12]) : code[4] ? pool[11] : pool[10])
+            : code[5] ? (code[4] ? pool[9] : pool[8]) : code[4] ? pool[7] : pool[6])
+       : code[6]
+           ? (code[5] ? (code[4] ? pool[5] : pool[4]) : code[4] ? pool[3] : pool[2])
+           : code[5] ? (code[4] ? pool[1] : pool[0]) : code[4],
+     code[3]
+       ? (code[2]
+            ? (code[1] ? (code[0] ? pool[13] : pool[12]) : code[0] ? pool[11] : pool[10])
+            : code[1] ? (code[0] ? pool[9] : pool[8]) : code[0] ? pool[7] : pool[6])
+       : code[2]
+           ? (code[1] ? (code[0] ? pool[5] : pool[4]) : code[0] ? pool[3] : pool[2])
+           : code[1] ? (code[0] ? pool[1] : pool[0]) : code[0]};
+endmodule
+
+module temporal_observe(
+  input         run,
+                receive,
+                tx,
+  input  [7:0]  tx_data,
+  input         last,
+                rx,
+  input  [7:0]  rx_data,
+  input         done,
+  input  [43:0] code,
+  input  [1:0]  pc,
+  input         pending,
+  input  [12:0] current,
+  output [23:0] result
+);
+
+  wire       _GEN = receive ? rx : tx;
+  wire       _GEN_0 = _GEN & ~pending & ~(|(current[2:0]));
+  wire       _GEN_1 =
+    ~(pc[1] ? (pc[0] ? code[35] : code[24]) : pc[0] ? code[13] : code[2])
+    | (pc[1] ? (pc[0] ? code[34] : code[23]) : pc[0] ? code[12] : code[1])
+    & (pc[1] ? (pc[0] ? code[33] : code[22]) : pc[0] ? code[11] : code[0]);
+  wire [2:0] _GEN_2 = (|(current[2:0])) ? current[2:0] - 3'h1 : {3{_GEN_0 & _GEN_1}};
+  wire [7:0] _GEN_3 = (|(current[2:0])) ? current[10:3] : receive ? rx_data : tx_data;
+  wire       _GEN_4 = ((receive ? done : tx & last) | current[11]) & ~pending;
+  wire       _GEN_5 =
+    run & ~(pc[1] ? (pc[0] ? code[36] : code[25]) : pc[0] ? code[14] : code[3]);
+  assign result =
+    {_GEN_5
+       ? {_GEN_4 & _GEN_2 == 3'h0,
+          1'h0,
+          (|(current[2:0])) | _GEN_0,
+          _GEN_1 ? {7'h0, _GEN_3[7]} : _GEN_3}
+       : 11'h0,
+     _GEN_5
+       ? {current[12] | _GEN & ((|(current[2:0])) | pending),
+          _GEN_4 & (|_GEN_2),
+          _GEN_3[6:0],
+          1'h0,
+          _GEN_2}
+       : 13'h0};
+endmodule
+
+module temporal_integrityport(
+  input         run,
+  input  [7:0]  pool,
+  input  [27:0] routes,
+  input  [43:0] code,
+  input  [34:0] current,
+  input  [4:0]  index,
+  input         lost,
+  output [19:0] result
+);
+
+  assign result =
+    {run
+       & (lost | current[34]
+          & (current[33]
+               ? (current[32] ? code[42] : code[31])
+               : current[32] ? code[20] : code[9]) & (|(current[31:0]))),
+     run & current[34],
+     run & current[34]
+       & (index[4]
+            ? (index[3]
+                 ? (index[2]
+                      ? (index[1]
+                           ? (index[0] ? current[0] : current[1])
+                           : index[0] ? current[2] : current[3])
+                      : index[1]
+                          ? (index[0] ? current[4] : current[5])
+                          : index[0] ? current[6] : current[7])
+                 : index[2]
+                     ? (index[1]
+                          ? (index[0] ? current[8] : current[9])
+                          : index[0] ? current[10] : current[11])
+                     : index[1]
+                         ? (index[0] ? current[12] : current[13])
+                         : index[0] ? current[14] : current[15])
+            : index[3]
+                ? (index[2]
+                     ? (index[1]
+                          ? (index[0] ? current[16] : current[17])
+                          : index[0] ? current[18] : current[19])
+                     : index[1]
+                         ? (index[0] ? current[20] : current[21])
+                         : index[0] ? current[22] : current[23])
+                : index[2]
+                    ? (index[1]
+                         ? (index[0] ? current[24] : current[25])
+                         : index[0] ? current[26] : current[27])
+                    : index[1]
+                        ? (index[0] ? current[28] : current[29])
+                        : index[0] ? current[30] : current[31]),
+     run
+       & (routes[23]
+            ? ~(routes[22]) & ~(routes[21]) & (routes[20] ? pool[7] : pool[6])
+            : routes[22]
+                ? (routes[21]
+                     ? (routes[20] ? pool[5] : pool[4])
+                     : routes[20] ? pool[3] : pool[2])
+                : routes[21] ? (routes[20] ? pool[1] : pool[0]) : routes[20]),
+     routes[19]
+       ? ~(routes[18]) & ~(routes[17]) & (routes[16] ? pool[7] : pool[6])
+       : routes[18]
+           ? (routes[17]
+                ? (routes[16] ? pool[5] : pool[4])
+                : routes[16] ? pool[3] : pool[2])
+           : routes[17] ? (routes[16] ? pool[1] : pool[0]) : routes[16],
+     routes[15]
+       ? ~(routes[14]) & ~(routes[13]) & (routes[12] ? pool[7] : pool[6])
+       : routes[14]
+           ? (routes[13]
+                ? (routes[12] ? pool[5] : pool[4])
+                : routes[12] ? pool[3] : pool[2])
+           : routes[13] ? (routes[12] ? pool[1] : pool[0]) : routes[12],
+     routes[11]
+       ? ~(routes[10]) & ~(routes[9]) & (routes[8] ? pool[7] : pool[6])
+       : routes[10]
+           ? (routes[9] ? (routes[8] ? pool[5] : pool[4]) : routes[8] ? pool[3] : pool[2])
+           : routes[9] ? (routes[8] ? pool[1] : pool[0]) : routes[8],
+     (current[33]
+        ? (current[32] ? code[35] : code[24])
+        : current[32] ? code[13] : code[2])
+     & ~((current[33]
+            ? (current[32] ? code[34] : code[23])
+            : current[32] ? code[12] : code[1])
+         & (current[33]
+              ? (current[32] ? code[33] : code[22])
+              : current[32] ? code[11] : code[0]))
+       ? pool
+       : {6'h0,
+          routes[7]
+            ? ~(routes[6]) & ~(routes[5]) & (routes[4] ? pool[7] : pool[6])
+            : routes[6]
+                ? (routes[5]
+                     ? (routes[4] ? pool[5] : pool[4])
+                     : routes[4] ? pool[3] : pool[2])
+                : routes[5] ? (routes[4] ? pool[1] : pool[0]) : routes[4],
+          routes[3]
+            ? ~(routes[2]) & ~(routes[1]) & (routes[0] ? pool[7] : pool[6])
+            : routes[2]
+                ? (routes[1]
+                     ? (routes[0] ? pool[5] : pool[4])
+                     : routes[0] ? pool[3] : pool[2])
+                : routes[1] ? (routes[0] ? pool[1] : pool[0]) : routes[0]},
+     run & current[34]
+       ? ((routes[27]
+             ? ~(routes[26]) & ~(routes[25]) & (routes[24] ? pool[7] : pool[6])
+             : routes[26]
+                 ? (routes[25]
+                      ? (routes[24] ? pool[5] : pool[4])
+                      : routes[24] ? pool[3] : pool[2])
+                 : routes[25] ? (routes[24] ? pool[1] : pool[0]) : routes[24])
+            ? index + 5'h1
+            : index)
+       : 5'h0};
+endmodule
+
+module temporal_integrity_step(
+  input         reset,
+                ack,
+  input  [2:0]  peer,
+  input  [43:0] code,
+  input  [3:0]  polynomial,
+  input  [10:0] source0,
+                source1,
+  input  [34:0] current,
+  output [38:0] result
+);
+
+  wire        _GEN =
+    current[33]
+      ? (current[32] ? polynomial[3] : polynomial[2])
+      : current[32] ? polynomial[1] : polynomial[0];
+  wire        _GEN_0 =
+    current[33] ? (current[32] ? code[33] : code[22]) : current[32] ? code[11] : code[0];
+  wire        _GEN_1 =
+    current[33] ? (current[32] ? code[34] : code[23]) : current[32] ? code[12] : code[1];
+  wire        _GEN_2 =
+    current[33] ? (current[32] ? code[35] : code[24]) : current[32] ? code[13] : code[2];
+  wire [2:0]  _GEN_3 = {_GEN_2, _GEN_1, _GEN_0};
+  wire        _GEN_4 = {_GEN_2, _GEN_1, _GEN_0} == 3'h0;
+  wire        _GEN_5 =
+    current[33] ? (current[32] ? code[36] : code[25]) : current[32] ? code[14] : code[3];
+  wire [10:0] _GEN_6 = _GEN_5 ? source1 : source0;
+  wire [15:0] _GEN_7 = _GEN ? 16'h8005 : 16'h1021;
+  wire [15:0] _GEN_8 =
+    _GEN_6[8]
+      ? {current[14:0], 1'h0} ^ (_GEN_6[0] ^ current[15] ? _GEN_7 : 16'h0)
+      : current[15:0];
+  wire        _GEN_9 =
+    current[33] ? (current[32] ? code[43] : code[32]) : current[32] ? code[21] : code[10];
+  wire        _GEN_10 = ack & (~_GEN_9 | peer[0] & peer[1]);
+  wire        _GEN_11 = current[34] & _GEN_10;
+  wire        _GEN_12 =
+    current[34]
+    & (current[33]
+         ? (current[32] ? code[42] : code[31])
+         : current[32] ? code[20] : code[9]) & (|(current[31:0]));
+  wire        _GEN_13 = _GEN_12 | _GEN_9 & peer[2];
+  assign result =
+    {~reset & _GEN_11,
+     ~reset & ~(current[34]) & _GEN_5,
+     ~reset & _GEN_12,
+     ~reset & current[34] & _GEN_9,
+     reset
+       ? 35'h0
+       : {current[34] ? ~_GEN_10 : _GEN_6[10],
+          _GEN_11
+            ? (_GEN_13
+                 ? (current[33]
+                      ? (current[32] ? code[40] : code[29])
+                      : current[32] ? code[18] : code[7])
+                 : current[33]
+                     ? (current[32] ? code[38] : code[27])
+                     : current[32] ? code[16] : code[5])
+            : current[33],
+          _GEN_11
+            ? (_GEN_13
+                 ? (current[33]
+                      ? (current[32] ? code[39] : code[28])
+                      : current[32] ? code[17] : code[6])
+                 : current[33]
+                     ? (current[32] ? code[37] : code[26])
+                     : current[32] ? code[15] : code[4])
+            : current[32],
+          current[34]
+            ? (_GEN_11
+               & ~(current[33]
+                     ? (current[32] ? code[41] : code[30])
+                     : current[32] ? code[19] : code[8])
+                 ? 32'h0
+                 : current[31:0])
+            : {_GEN_2, _GEN_1, _GEN_0} == 3'h3
+                ? {_GEN_6[9]
+                     ? {current[30:16], 1'h0} ^ (_GEN_6[1] ^ current[31] ? _GEN_7 : 16'h0)
+                     : current[31:16],
+                   _GEN_8}
+                : _GEN_6[8]
+                    ? (_GEN_2 & ~(_GEN_1 & _GEN_0)
+                         ? {24'h0,
+                            {_GEN_2, _GEN_1, _GEN_0} == 3'h6
+                              ? {7'h0,
+                                 current[0] ^ _GEN_6[0] ^ _GEN_6[1] ^ _GEN_6[2]
+                                   ^ _GEN_6[3] ^ _GEN_6[4] ^ _GEN_6[5] ^ _GEN_6[6]
+                                   ^ _GEN_6[7]}
+                              : {_GEN_2, _GEN_1, _GEN_0} == 3'h5
+                                  ? current[7:0] + _GEN_6[7:0]
+                                  : current[7:0] ^ _GEN_6[7:0]}
+                         : {_GEN_2, _GEN_1, _GEN_0} == 3'h1
+                             ? {16'h0, _GEN_8}
+                             : ({32{~(&_GEN_3)}} | 32'hFF) & ({32{~_GEN_4}} | 32'h7F)
+                               & ({current[30:0], 1'h0}
+                                  ^ (_GEN_6[0]
+                                     ^ (_GEN_4
+                                          ? current[6]
+                                          : (&_GEN_3) ? current[7] : current[31])
+                                       ? (_GEN_4
+                                            ? (_GEN ? 32'h45 : 32'h9)
+                                            : (&_GEN_3)
+                                                ? (_GEN ? 32'h31 : 32'h7)
+                                                : _GEN ? 32'h1EDC6F41 : 32'h4C11DB7)
+                                       : 32'h0)))
+                    : current[31:0]}};
+endmodule
+
+module temporal_edgereturn(
+  input        east,
+  input  [3:0] site,
+  input  [8:0] top,
+               middle,
+               bottom,
+  output [8:0] result
+);
+
+  assign result =
+    (east & site == 4'h4 ? top : 9'h0) | (site == (east ? 4'h8 : 4'h5) ? middle : 9'h0)
+    | (site == (east ? 4'hC : 4'h9) ? bottom : 9'h0);
+endmodule
 
 module temporal_ingress(
   input         run,

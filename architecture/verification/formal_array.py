@@ -29,12 +29,16 @@ class FrozenArray:
 
         for i, role in enumerate(TILES):
             prefix = f'cell_block[{i}].'
+            bind(prefix+"cb_code", 64*i + (0 if role == "L" else 10))
+            if i in (0,1,4):
+                bind(prefix+"corner.gpio_code", 64*i + (3 if role == "L" else 14))
             bind(f'grid.site[{i}].sw.code', 768+7*i)
             if role == 'L':
                 bind(prefix+'paired.tile.cc', 64*i)
             else:
                 tile = prefix+'programmable.tile.'
                 bind(tile+'core.stored_code', 64*i)
+                bind(tile+"data_rows", 64*i+13)
                 bind(tile+'bindings', 64*i+24)
                 bind(tile+'core.constants', 64*i+48)
         cells = module['cells']

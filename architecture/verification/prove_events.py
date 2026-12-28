@@ -5,6 +5,7 @@ import tempfile
 import z3 as z
 
 from architecture.compiler.mapping import Actor, compile_array
+from architecture.interconnect.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
 from architecture.pe.isa import Step
 from architecture.verification.prove_state import transition, prove
@@ -76,7 +77,7 @@ def local(yosys, role):
 
 
 def relay(name, site, events, program):
-    return Actor(name,'F' if site==9 else 'T',program,events=events,
+    return Actor(name,TILES[site],program,events=events,
                  exports=('pulse0','pulse1'),site=site)
 
 

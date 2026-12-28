@@ -30,8 +30,15 @@ if __name__ == '__main__':
 
     from architecture.blocks import BLOCKS, KERNEL_NAMES, module
     from architecture.interconnect.fabric import TILES
+    from architecture.interconnect.pins import SERVICES
     for output, (template, models) in BLOCKS.items():
         wrapper = (HERE/template).read_text().replace('@ROLES@', TILES)
+        if output == 'temporal_array':
+            for name, (a, b) in SERVICES.items():
+                # Short banks repeat their four inputs. Their high select bit is masked.
+                wires = a + b * (8 // len(b))
+                bundle = ','.join(f'events[{x-20}]' for x in reversed(wires))
+                wrapper = wrapper.replace('@'+name+'@', '{'+bundle+'}')
         parts = [wrapper.rstrip()]
         with tempfile.TemporaryDirectory() as tmp:
             for model in models[:-1]:

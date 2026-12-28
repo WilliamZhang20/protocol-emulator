@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import shutil
 
-from architecture.compiler import phases
+from architecture.compiler import phases, islands
 from architecture.compiler.buffers import allocate
 from architecture.compiler.mapping import Actor
 from architecture.compiler.dependencies import check_streams
-from architecture.interconnect.fabric import TILES
+from architecture.interconnect.fabric import TILES, IO_EVENTS, IO_SITES
 from architecture.pe.isa import Step
 from architecture.compiler.packing import guard_receiver, pack_samples
 
@@ -26,6 +26,11 @@ def lower_program(program, interface, profile=None):
     pages, pads, io, uses = program.pages, program.pads, program.io, program.consumers()
     writes = {step['cell'] for fn in interface.get('functions',{}).values()
               for step in fn['steps'] if step.get('op')=='param'}
+    edge = islands.plan(program.islands, endpoints, pages) if program.islands and program.operation is None else None
+    if edge:
+        uses.update(edge.controls.values())
+        writes.update(int(ref[0]) for ref in edge.controls.values()
+                      if isinstance(ref,tuple) and str(ref[0]).isdigit())
     packed, aliases = pack_samples(timers,serial,sources,uses,writes | set(home))
     # Adjacent thresholds of the same saturated streak share one decrementer.
     for hi,(n,_,mode,_) in timers.items():
@@ -36,9 +41,9 @@ def lower_program(program, interface, profile=None):
                     and not uses[str(lo),1] and (str(hi),0) not in aliases):
                 aliases[str(lo),0]=(str(hi),2)
     def event_number(pin):
-        if not isinstance(pin,int) or pin not in range(20,32):
+        if not isinstance(pin,int) or pin not in IO_EVENTS:
             return None
-        unit,index=divmod(pin-20,4)
+        unit,index=divmod(IO_EVENTS.index(pin),4)
         field=io>>(80*unit+10*index)
         if (field>>3)&3==3 and not field & 256:
             return field & 3
@@ -57,7 +62,7 @@ def lower_program(program, interface, profile=None):
     sources={c:list(map(resolve,pins)) for c,pins in sources.items()}
     # Two serial actors on the west island consume a flexible site.
     # Give an independent reader to the east DMA when both F sites must time.
-    move_reader = (len(timers)>4 and endpoints[0] is not None and endpoints[1] is not None
+    move_reader = (not edge and len(timers)>4 and endpoints[0] is not None and endpoints[1] is not None
                    and endpoints[0]!=endpoints[1] and endpoints[2] is None)
     if move_reader:
         endpoints[2],endpoints[0]=endpoints[0],None
@@ -258,14 +263,14 @@ def lower_program(program, interface, profile=None):
         elif continuous:
             args=(8,0,0x8200 if byte_tx else 0x8000)
         elif burst & 32:
-            if end not in range(20,32) or (abort and abort!=end):
+            if end not in IO_EVENTS or (abort and abort!=end):
                 raise ValueError('unsupported burst delimiter')
             args=(args[0],0,0x8000)
             abort=end
             if receiving:
                 if c!=endpoints[1] or delimiter:
                     raise ValueError('packet requires the primary writer')
-                delimiter=16|(end-20)
+                delimiter=16|IO_EVENTS.index(end)
         formats[c]=fmt | (128 if c in live_frames else 0)
         separate_done = coded_tx or nrzi_rx or duplex or counted_rx or (continuous and byte_tx)
         actors.append(Actor(str(c),'S',(Step('frame',op,'start','advance',param=3 if c in live_frames else 0),),args,
@@ -290,6 +295,11 @@ def lower_program(program, interface, profile=None):
                                 clear=aux,data=stop,exports=('level','pulse0','near')))
         else:
             raise ValueError(f'timer mode {mode}')
+    if program.operation is not None:
+        from architecture.compiler.operations import expand
+        actors, io, pads, endpoints, formats = expand(program, interface, profile)
+        if program.islands:
+            edge = islands.plan(program.islands, endpoints, pages)
     burst_cfg = (profile or {}).get('offset_burst')
     if burst_cfg:
         if move_reader or any(interface['streams'][burst_cfg[key]]['port'] != port
@@ -300,7 +310,7 @@ def lower_program(program, interface, profile=None):
         from architecture.compiler.outputs import qualify
         pads = qualify(actors, pads, io, profile["qualify_outputs"], resolve)
     candidates = phases.schedules(actors, endpoints, interface, pairs, event_number, uses)
-    raw, placement, schedule = phases.place(candidates)
+    raw, placement, schedule = phases.place(candidates, edge)
     image=bytearray(BYTES)
     image[:len(raw)]=raw
     image[310]=program.flags | (check_header<<5)
@@ -320,7 +330,7 @@ def lower_program(program, interface, profile=None):
         image[314:317]=control.to_bytes(3,'little')
     for pos,c,index in pads:
         io=(io & ~(63<<pos)) | (2+tap((str(c),index)))<<pos
-    image[856:886]=io.to_bytes(30,'little')
+    image[856:896]=io.to_bytes(40,'little')
     for i,c in enumerate(endpoints):
         image[852+i]=placement[str(c)]+1 if c is not None else 0
     if pages:
@@ -338,7 +348,7 @@ def lower_program(program, interface, profile=None):
         for stream in result.get('streams',{}).values():
             if stream.get('port')=='reader':
                 stream['port']='reader2'
-    result["dma_buffers"]=allocate(buffers)
+    result["dma_buffers"]=allocate(buffers, edge.direct if edge else ())
     if pages:
         result['dma_buffers']['writer2']['base']=1536
         if any(name!='writer2' and buf['base']+buf['bytes']>1536
@@ -348,6 +358,11 @@ def lower_program(program, interface, profile=None):
     result.update(contract=CONTRACT,layout=TILES,revision=REVISION,params=dict(CFG_BITS=BYTES*8,ROWS=3,COLS=4),
                   placement=placement)
     result['fabric'].update(switches=12,aux_crc_bits=0)
+    if edge:
+        result['fabric'].update(io_switches=list(IO_SITES), dma_switches=[4,7],
+                                crc_switches=[8,11], direct_ports=sorted(edge.direct),
+                                integrity_units=2)
+        result['islands'] = deepcopy(program.islands)
     for stream in result.get('streams',{}).values():
         if 'cell' in stream:
             stream['cell']=placement[str(stream['cell'])]

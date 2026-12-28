@@ -8,6 +8,8 @@ SRAM banks through the chip pins.
 
 ## GRID12 spatiotemporal branch
 
+See the [C++ protocol dialect and simulator](protocol/README.md) to test timed processes against a peer before mapping.
+
 The [GRID12 implementation and programming guide](architecture/README.md)
 covers the 3×4 array, PEak controller, local program format, compiler and
 physical flow. Four logic, three timer, three serial and two flexible PEs
@@ -21,7 +23,7 @@ GRID12 needs its own compiled images and placement profile.
 
 ## Running the chip
 
-Use the [host link](docs/HOST_LINK.md) to load [revision 3 images](architecture/config/README.md).
+Use the [host link](docs/HOST_LINK.md) to load [revision 6 images](architecture/config/README.md).
 The [98 fixtures](architecture/fixtures/) run without an external compiler.
 Run `make temporal-coverage` for the 14 additional regression plans.
 The [sigrok trials](experiments/sigrok/blind/) exercise independent wire decoders,

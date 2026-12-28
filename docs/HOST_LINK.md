@@ -1,6 +1,6 @@
 # Host command and register reference
 
-The configuration window is decoded by its high nibble. GRID12 revision 3 requires a contiguous 896-byte image.
+The configuration window is decoded by its high nibble. GRID12 revision 6 requires a contiguous 896-byte image.
 Follow the [GRID12 loading sequence](../architecture/config/README.md)
 for hold, clear and release. The register descriptions below include
 legacy capabilities. Availability depends on the selected fabric.

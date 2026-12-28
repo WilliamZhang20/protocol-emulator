@@ -4,17 +4,23 @@
 // can additionally consume horizontal arrivals. There are no reverse turns.
 module temporal_switch #(parameter integer SITE=0)(
   input wire cfg_strobe, cfg_rn, input wire [10:0] cfg_addr, input wire [7:0] cfg_data,
-  input wire [3:0] taps, input wire [13:0] arrivals,
+  input wire [15:0] io_inputs, input wire [3:0] taps, input wire [13:0] arrivals,
   output wire [13:0] links
 );
   localparam integer X=SITE%4, Y=SITE/4;
   localparam [55:0] MASK={{16{Y<2}}, {16{Y>0}}, {3{X>0 ? 4'h7 : 4'h0}},
                          {3{X<3 ? 4'h7 : 4'h0}}};
+  // Store three I/O selectors in unused west (S0/S4) or north (S1) fields.
+  // Enable code 8 on east lanes without enabling any boundary track buffers.
+  localparam integer IO_BASE=SITE==1 ? 24 : 12;
+  localparam [55:0] IO_MASK=(SITE==0 || SITE==1 || SITE==4) ?
+      ((56'hfff << IO_BASE) | 56'h888) : 0;
   wire [55:0] code;
-  config_block #(.BASE(768+7*SITE), .BYTES(7), .MASK(MASK)) routes(
+  config_block #(.BASE(768+7*SITE), .BYTES(7), .MASK(MASK|IO_MASK)) routes(
     .strobe(cfg_strobe),.addr(cfg_addr),.data(cfg_data),.rn(cfg_rn),.q(code));
   wire [13:0] selected;
-  temporal_switch_kernel logic_box(.taps(taps),.arrivals(arrivals),.code(code),.result(selected));
+  temporal_switch_kernel logic_box(.taps(taps),.arrivals(arrivals),.code(code),
+    .io_inputs(io_inputs),.io_sel(code[IO_BASE+:12]),.result(selected));
   for (genvar k=0;k<14;k=k+1) begin: lane
     if (MASK[k*4+:4]!=0) begin: connected
       switch_track_buf track(.a(selected[k]),.x(links[k]));
@@ -25,23 +31,31 @@ endmodule
 module temporal_grid(
   input wire cfg_strobe, cfg_rn, input wire [10:0] cfg_addr, input wire [7:0] cfg_data,
   input wire [47:0] taps, input wire [41:0] events,
-  output wire [719:0] sources
+  input wire [11:0] edge_inputs,
+  output wire [215:0] sources
 );
   wire [13:0] links [0:11] /* verilator split_var */;
   for (genvar p=0;p<12;p=p+1) begin: site
     wire [13:0] arrivals;
     if (p%4>0) assign arrivals[2:0]=links[p-1][2:0];
+    else if (p==4) assign arrivals[2:0]=edge_inputs[2:0];
+    else if (p==8) assign arrivals[2:0]=edge_inputs[8:6];
     else assign arrivals[2:0]=0;
     if (p%4<3) assign arrivals[5:3]=links[p+1][5:3];
+    else if (p==7) assign arrivals[5:3]=edge_inputs[5:3];
+    else if (p==11) assign arrivals[5:3]=edge_inputs[11:9];
     else assign arrivals[5:3]=0;
     if (p<8) assign arrivals[9:6]=links[p+4][9:6];
     else assign arrivals[9:6]=0;
     if (p>=4) assign arrivals[13:10]=links[p-4][13:10];
     else assign arrivals[13:10]=0;
+    wire [15:0] io_inputs;
+    if (p==0 || p==1 || p==4) assign io_inputs={events[35:32],events[11:0]};
+    else assign io_inputs=0;
     temporal_switch #(.SITE(p)) sw(.cfg_strobe(cfg_strobe),.cfg_rn(cfg_rn),
       .cfg_addr(cfg_addr),.cfg_data(cfg_data),.taps(taps[p*4+:4]),
-      .arrivals(arrivals),.links(links[p]));
-    assign sources[60*p+:60]={events,arrivals,taps[4*p+:4]};
+      .io_inputs(io_inputs),.arrivals(arrivals),.links(links[p]));
+    assign sources[18*p+:18]={arrivals,taps[4*p+:4]};
   end
 endmodule
 `default_nettype wire
@@ -50,6 +64,8 @@ module temporal_switch_kernel(
   input  [3:0]  taps,
   input  [13:0] arrivals,
   input  [55:0] code,
+  input  [15:0] io_inputs,
+  input  [11:0] io_sel,
   output [13:0] result
 );
 
@@ -60,180 +76,237 @@ module temporal_switch_kernel(
   wire [1:0] _GEN_3 = {{arrivals[2]}, {arrivals[1]}};
   wire [1:0] _GEN_4 = {{_GEN_3[code[0]]}, {_GEN_2[code[0]]}};
   wire [1:0] _GEN_5 = {{_GEN_4[code[1]]}, {_GEN_1[code[1]]}};
-  wire [1:0] _GEN_6 = {{1'h0}, {_GEN_5[code[2]]}};
-  wire [1:0] _GEN_7 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_8 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_9 = {{_GEN_8[code[4]]}, {_GEN_7[code[4]]}};
-  wire [1:0] _GEN_10 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_11 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_12 = {{_GEN_11[code[4]]}, {_GEN_10[code[4]]}};
-  wire [1:0] _GEN_13 = {{_GEN_12[code[5]]}, {_GEN_9[code[5]]}};
-  wire [1:0] _GEN_14 = {{1'h0}, {_GEN_13[code[6]]}};
-  wire [1:0] _GEN_15 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_16 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_17 = {{_GEN_16[code[8]]}, {_GEN_15[code[8]]}};
-  wire [1:0] _GEN_18 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_19 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_20 = {{_GEN_19[code[8]]}, {_GEN_18[code[8]]}};
-  wire [1:0] _GEN_21 = {{_GEN_20[code[9]]}, {_GEN_17[code[9]]}};
-  wire [1:0] _GEN_22 = {{1'h0}, {_GEN_21[code[10]]}};
-  wire [1:0] _GEN_23 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_24 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_25 = {{_GEN_24[code[12]]}, {_GEN_23[code[12]]}};
-  wire [1:0] _GEN_26 = {{arrivals[3]}, {taps[3]}};
-  wire [1:0] _GEN_27 = {{arrivals[5]}, {arrivals[4]}};
-  wire [1:0] _GEN_28 = {{_GEN_27[code[12]]}, {_GEN_26[code[12]]}};
-  wire [1:0] _GEN_29 = {{_GEN_28[code[13]]}, {_GEN_25[code[13]]}};
-  wire [1:0] _GEN_30 = {{1'h0}, {_GEN_29[code[14]]}};
-  wire [1:0] _GEN_31 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_32 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_33 = {{_GEN_32[code[16]]}, {_GEN_31[code[16]]}};
-  wire [1:0] _GEN_34 = {{arrivals[3]}, {taps[3]}};
-  wire [1:0] _GEN_35 = {{arrivals[5]}, {arrivals[4]}};
-  wire [1:0] _GEN_36 = {{_GEN_35[code[16]]}, {_GEN_34[code[16]]}};
-  wire [1:0] _GEN_37 = {{_GEN_36[code[17]]}, {_GEN_33[code[17]]}};
-  wire [1:0] _GEN_38 = {{1'h0}, {_GEN_37[code[18]]}};
-  wire [1:0] _GEN_39 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_40 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_41 = {{_GEN_40[code[20]]}, {_GEN_39[code[20]]}};
-  wire [1:0] _GEN_42 = {{arrivals[3]}, {taps[3]}};
-  wire [1:0] _GEN_43 = {{arrivals[5]}, {arrivals[4]}};
-  wire [1:0] _GEN_44 = {{_GEN_43[code[20]]}, {_GEN_42[code[20]]}};
-  wire [1:0] _GEN_45 = {{_GEN_44[code[21]]}, {_GEN_41[code[21]]}};
-  wire [1:0] _GEN_46 = {{1'h0}, {_GEN_45[code[22]]}};
-  wire [1:0] _GEN_47 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_48 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_49 = {{_GEN_48[code[24]]}, {_GEN_47[code[24]]}};
-  wire [1:0] _GEN_50 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_51 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_52 = {{_GEN_51[code[24]]}, {_GEN_50[code[24]]}};
-  wire [1:0] _GEN_53 = {{_GEN_52[code[25]]}, {_GEN_49[code[25]]}};
-  wire [1:0] _GEN_54 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_55 = {{arrivals[6]}, {arrivals[5]}};
-  wire [1:0] _GEN_56 = {{_GEN_55[code[24]]}, {_GEN_54[code[24]]}};
-  wire [1:0] _GEN_57 = {{arrivals[8]}, {arrivals[7]}};
-  wire [1:0] _GEN_58 = {{1'h0}, {arrivals[9]}};
-  wire [1:0] _GEN_59 = {{_GEN_58[code[24]]}, {_GEN_57[code[24]]}};
-  wire [1:0] _GEN_60 = {{_GEN_59[code[25]]}, {_GEN_56[code[25]]}};
-  wire [1:0] _GEN_61 = {{_GEN_60[code[26]]}, {_GEN_53[code[26]]}};
-  wire [1:0] _GEN_62 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_63 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_64 = {{_GEN_63[code[28]]}, {_GEN_62[code[28]]}};
-  wire [1:0] _GEN_65 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_66 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_67 = {{_GEN_66[code[28]]}, {_GEN_65[code[28]]}};
-  wire [1:0] _GEN_68 = {{_GEN_67[code[29]]}, {_GEN_64[code[29]]}};
-  wire [1:0] _GEN_69 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_70 = {{arrivals[6]}, {arrivals[5]}};
-  wire [1:0] _GEN_71 = {{_GEN_70[code[28]]}, {_GEN_69[code[28]]}};
-  wire [1:0] _GEN_72 = {{arrivals[8]}, {arrivals[7]}};
-  wire [1:0] _GEN_73 = {{1'h0}, {arrivals[9]}};
-  wire [1:0] _GEN_74 = {{_GEN_73[code[28]]}, {_GEN_72[code[28]]}};
-  wire [1:0] _GEN_75 = {{_GEN_74[code[29]]}, {_GEN_71[code[29]]}};
-  wire [1:0] _GEN_76 = {{_GEN_75[code[30]]}, {_GEN_68[code[30]]}};
-  wire [1:0] _GEN_77 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_78 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_79 = {{_GEN_78[code[32]]}, {_GEN_77[code[32]]}};
-  wire [1:0] _GEN_80 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_81 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_82 = {{_GEN_81[code[32]]}, {_GEN_80[code[32]]}};
-  wire [1:0] _GEN_83 = {{_GEN_82[code[33]]}, {_GEN_79[code[33]]}};
-  wire [1:0] _GEN_84 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_85 = {{arrivals[6]}, {arrivals[5]}};
-  wire [1:0] _GEN_86 = {{_GEN_85[code[32]]}, {_GEN_84[code[32]]}};
-  wire [1:0] _GEN_87 = {{arrivals[8]}, {arrivals[7]}};
-  wire [1:0] _GEN_88 = {{1'h0}, {arrivals[9]}};
-  wire [1:0] _GEN_89 = {{_GEN_88[code[32]]}, {_GEN_87[code[32]]}};
-  wire [1:0] _GEN_90 = {{_GEN_89[code[33]]}, {_GEN_86[code[33]]}};
-  wire [1:0] _GEN_91 = {{_GEN_90[code[34]]}, {_GEN_83[code[34]]}};
-  wire [1:0] _GEN_92 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_93 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_94 = {{_GEN_93[code[36]]}, {_GEN_92[code[36]]}};
-  wire [1:0] _GEN_95 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_96 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_97 = {{_GEN_96[code[36]]}, {_GEN_95[code[36]]}};
-  wire [1:0] _GEN_98 = {{_GEN_97[code[37]]}, {_GEN_94[code[37]]}};
-  wire [1:0] _GEN_99 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_100 = {{arrivals[6]}, {arrivals[5]}};
-  wire [1:0] _GEN_101 = {{_GEN_100[code[36]]}, {_GEN_99[code[36]]}};
-  wire [1:0] _GEN_102 = {{arrivals[8]}, {arrivals[7]}};
-  wire [1:0] _GEN_103 = {{1'h0}, {arrivals[9]}};
-  wire [1:0] _GEN_104 = {{_GEN_103[code[36]]}, {_GEN_102[code[36]]}};
-  wire [1:0] _GEN_105 = {{_GEN_104[code[37]]}, {_GEN_101[code[37]]}};
-  wire [1:0] _GEN_106 = {{_GEN_105[code[38]]}, {_GEN_98[code[38]]}};
-  wire [1:0] _GEN_107 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_108 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_109 = {{_GEN_108[code[40]]}, {_GEN_107[code[40]]}};
-  wire [1:0] _GEN_110 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_111 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_112 = {{_GEN_111[code[40]]}, {_GEN_110[code[40]]}};
-  wire [1:0] _GEN_113 = {{_GEN_112[code[41]]}, {_GEN_109[code[41]]}};
-  wire [1:0] _GEN_114 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_115 = {{arrivals[10]}, {arrivals[5]}};
-  wire [1:0] _GEN_116 = {{_GEN_115[code[40]]}, {_GEN_114[code[40]]}};
-  wire [1:0] _GEN_117 = {{arrivals[12]}, {arrivals[11]}};
-  wire [1:0] _GEN_118 = {{1'h0}, {arrivals[13]}};
-  wire [1:0] _GEN_119 = {{_GEN_118[code[40]]}, {_GEN_117[code[40]]}};
-  wire [1:0] _GEN_120 = {{_GEN_119[code[41]]}, {_GEN_116[code[41]]}};
-  wire [1:0] _GEN_121 = {{_GEN_120[code[42]]}, {_GEN_113[code[42]]}};
-  wire [1:0] _GEN_122 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_123 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_124 = {{_GEN_123[code[44]]}, {_GEN_122[code[44]]}};
-  wire [1:0] _GEN_125 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_126 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_127 = {{_GEN_126[code[44]]}, {_GEN_125[code[44]]}};
-  wire [1:0] _GEN_128 = {{_GEN_127[code[45]]}, {_GEN_124[code[45]]}};
-  wire [1:0] _GEN_129 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_130 = {{arrivals[10]}, {arrivals[5]}};
-  wire [1:0] _GEN_131 = {{_GEN_130[code[44]]}, {_GEN_129[code[44]]}};
-  wire [1:0] _GEN_132 = {{arrivals[12]}, {arrivals[11]}};
-  wire [1:0] _GEN_133 = {{1'h0}, {arrivals[13]}};
-  wire [1:0] _GEN_134 = {{_GEN_133[code[44]]}, {_GEN_132[code[44]]}};
-  wire [1:0] _GEN_135 = {{_GEN_134[code[45]]}, {_GEN_131[code[45]]}};
-  wire [1:0] _GEN_136 = {{_GEN_135[code[46]]}, {_GEN_128[code[46]]}};
-  wire [1:0] _GEN_137 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_138 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_139 = {{_GEN_138[code[48]]}, {_GEN_137[code[48]]}};
-  wire [1:0] _GEN_140 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_141 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_142 = {{_GEN_141[code[48]]}, {_GEN_140[code[48]]}};
-  wire [1:0] _GEN_143 = {{_GEN_142[code[49]]}, {_GEN_139[code[49]]}};
-  wire [1:0] _GEN_144 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_145 = {{arrivals[10]}, {arrivals[5]}};
-  wire [1:0] _GEN_146 = {{_GEN_145[code[48]]}, {_GEN_144[code[48]]}};
-  wire [1:0] _GEN_147 = {{arrivals[12]}, {arrivals[11]}};
-  wire [1:0] _GEN_148 = {{1'h0}, {arrivals[13]}};
-  wire [1:0] _GEN_149 = {{_GEN_148[code[48]]}, {_GEN_147[code[48]]}};
-  wire [1:0] _GEN_150 = {{_GEN_149[code[49]]}, {_GEN_146[code[49]]}};
-  wire [1:0] _GEN_151 = {{_GEN_150[code[50]]}, {_GEN_143[code[50]]}};
-  wire [1:0] _GEN_152 = {{taps[0]}, {1'h0}};
-  wire [1:0] _GEN_153 = {{taps[2]}, {taps[1]}};
-  wire [1:0] _GEN_154 = {{_GEN_153[code[52]]}, {_GEN_152[code[52]]}};
-  wire [1:0] _GEN_155 = {{arrivals[0]}, {taps[3]}};
-  wire [1:0] _GEN_156 = {{arrivals[2]}, {arrivals[1]}};
-  wire [1:0] _GEN_157 = {{_GEN_156[code[52]]}, {_GEN_155[code[52]]}};
-  wire [1:0] _GEN_158 = {{_GEN_157[code[53]]}, {_GEN_154[code[53]]}};
-  wire [1:0] _GEN_159 = {{arrivals[4]}, {arrivals[3]}};
-  wire [1:0] _GEN_160 = {{arrivals[10]}, {arrivals[5]}};
-  wire [1:0] _GEN_161 = {{_GEN_160[code[52]]}, {_GEN_159[code[52]]}};
-  wire [1:0] _GEN_162 = {{arrivals[12]}, {arrivals[11]}};
-  wire [1:0] _GEN_163 = {{1'h0}, {arrivals[13]}};
-  wire [1:0] _GEN_164 = {{_GEN_163[code[52]]}, {_GEN_162[code[52]]}};
-  wire [1:0] _GEN_165 = {{_GEN_164[code[53]]}, {_GEN_161[code[53]]}};
-  wire [1:0] _GEN_166 = {{_GEN_165[code[54]]}, {_GEN_158[code[54]]}};
+  wire [1:0] _GEN_6 = {{io_inputs[1]}, {io_inputs[0]}};
+  wire [1:0] _GEN_7 = {{io_inputs[3]}, {io_inputs[2]}};
+  wire [1:0] _GEN_8 = {{_GEN_7[io_sel[0]]}, {_GEN_6[io_sel[0]]}};
+  wire [1:0] _GEN_9 = {{io_inputs[5]}, {io_inputs[4]}};
+  wire [1:0] _GEN_10 = {{io_inputs[7]}, {io_inputs[6]}};
+  wire [1:0] _GEN_11 = {{_GEN_10[io_sel[0]]}, {_GEN_9[io_sel[0]]}};
+  wire [1:0] _GEN_12 = {{_GEN_11[io_sel[1]]}, {_GEN_8[io_sel[1]]}};
+  wire [1:0] _GEN_13 = {{io_inputs[9]}, {io_inputs[8]}};
+  wire [1:0] _GEN_14 = {{io_inputs[11]}, {io_inputs[10]}};
+  wire [1:0] _GEN_15 = {{_GEN_14[io_sel[0]]}, {_GEN_13[io_sel[0]]}};
+  wire [1:0] _GEN_16 = {{io_inputs[13]}, {io_inputs[12]}};
+  wire [1:0] _GEN_17 = {{io_inputs[15]}, {io_inputs[14]}};
+  wire [1:0] _GEN_18 = {{_GEN_17[io_sel[0]]}, {_GEN_16[io_sel[0]]}};
+  wire [1:0] _GEN_19 = {{_GEN_18[io_sel[1]]}, {_GEN_15[io_sel[1]]}};
+  wire [1:0] _GEN_20 = {{_GEN_19[io_sel[2]]}, {_GEN_12[io_sel[2]]}};
+  wire       _GEN_21 = _GEN_20[io_sel[3]];
+  wire [1:0] _GEN_22 = {{1'h0}, {_GEN_21}};
+  wire [1:0] _GEN_23 = {{1'h0}, {_GEN_22[code[0]]}};
+  wire [1:0] _GEN_24 = {{1'h0}, {_GEN_23[code[1]]}};
+  wire [1:0] _GEN_25 = {{_GEN_24[code[2]]}, {_GEN_5[code[2]]}};
+  wire [1:0] _GEN_26 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_27 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_28 = {{_GEN_27[code[4]]}, {_GEN_26[code[4]]}};
+  wire [1:0] _GEN_29 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_30 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_31 = {{_GEN_30[code[4]]}, {_GEN_29[code[4]]}};
+  wire [1:0] _GEN_32 = {{_GEN_31[code[5]]}, {_GEN_28[code[5]]}};
+  wire [1:0] _GEN_33 = {{io_inputs[1]}, {io_inputs[0]}};
+  wire [1:0] _GEN_34 = {{io_inputs[3]}, {io_inputs[2]}};
+  wire [1:0] _GEN_35 = {{_GEN_34[io_sel[4]]}, {_GEN_33[io_sel[4]]}};
+  wire [1:0] _GEN_36 = {{io_inputs[5]}, {io_inputs[4]}};
+  wire [1:0] _GEN_37 = {{io_inputs[7]}, {io_inputs[6]}};
+  wire [1:0] _GEN_38 = {{_GEN_37[io_sel[4]]}, {_GEN_36[io_sel[4]]}};
+  wire [1:0] _GEN_39 = {{_GEN_38[io_sel[5]]}, {_GEN_35[io_sel[5]]}};
+  wire [1:0] _GEN_40 = {{io_inputs[9]}, {io_inputs[8]}};
+  wire [1:0] _GEN_41 = {{io_inputs[11]}, {io_inputs[10]}};
+  wire [1:0] _GEN_42 = {{_GEN_41[io_sel[4]]}, {_GEN_40[io_sel[4]]}};
+  wire [1:0] _GEN_43 = {{io_inputs[13]}, {io_inputs[12]}};
+  wire [1:0] _GEN_44 = {{io_inputs[15]}, {io_inputs[14]}};
+  wire [1:0] _GEN_45 = {{_GEN_44[io_sel[4]]}, {_GEN_43[io_sel[4]]}};
+  wire [1:0] _GEN_46 = {{_GEN_45[io_sel[5]]}, {_GEN_42[io_sel[5]]}};
+  wire [1:0] _GEN_47 = {{_GEN_46[io_sel[6]]}, {_GEN_39[io_sel[6]]}};
+  wire       _GEN_48 = _GEN_47[io_sel[7]];
+  wire [1:0] _GEN_49 = {{1'h0}, {_GEN_48}};
+  wire [1:0] _GEN_50 = {{1'h0}, {_GEN_49[code[4]]}};
+  wire [1:0] _GEN_51 = {{1'h0}, {_GEN_50[code[5]]}};
+  wire [1:0] _GEN_52 = {{_GEN_51[code[6]]}, {_GEN_32[code[6]]}};
+  wire [1:0] _GEN_53 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_54 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_55 = {{_GEN_54[code[8]]}, {_GEN_53[code[8]]}};
+  wire [1:0] _GEN_56 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_57 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_58 = {{_GEN_57[code[8]]}, {_GEN_56[code[8]]}};
+  wire [1:0] _GEN_59 = {{_GEN_58[code[9]]}, {_GEN_55[code[9]]}};
+  wire [1:0] _GEN_60 = {{io_inputs[1]}, {io_inputs[0]}};
+  wire [1:0] _GEN_61 = {{io_inputs[3]}, {io_inputs[2]}};
+  wire [1:0] _GEN_62 = {{_GEN_61[io_sel[8]]}, {_GEN_60[io_sel[8]]}};
+  wire [1:0] _GEN_63 = {{io_inputs[5]}, {io_inputs[4]}};
+  wire [1:0] _GEN_64 = {{io_inputs[7]}, {io_inputs[6]}};
+  wire [1:0] _GEN_65 = {{_GEN_64[io_sel[8]]}, {_GEN_63[io_sel[8]]}};
+  wire [1:0] _GEN_66 = {{_GEN_65[io_sel[9]]}, {_GEN_62[io_sel[9]]}};
+  wire [1:0] _GEN_67 = {{io_inputs[9]}, {io_inputs[8]}};
+  wire [1:0] _GEN_68 = {{io_inputs[11]}, {io_inputs[10]}};
+  wire [1:0] _GEN_69 = {{_GEN_68[io_sel[8]]}, {_GEN_67[io_sel[8]]}};
+  wire [1:0] _GEN_70 = {{io_inputs[13]}, {io_inputs[12]}};
+  wire [1:0] _GEN_71 = {{io_inputs[15]}, {io_inputs[14]}};
+  wire [1:0] _GEN_72 = {{_GEN_71[io_sel[8]]}, {_GEN_70[io_sel[8]]}};
+  wire [1:0] _GEN_73 = {{_GEN_72[io_sel[9]]}, {_GEN_69[io_sel[9]]}};
+  wire [1:0] _GEN_74 = {{_GEN_73[io_sel[10]]}, {_GEN_66[io_sel[10]]}};
+  wire       _GEN_75 = _GEN_74[io_sel[11]];
+  wire [1:0] _GEN_76 = {{1'h0}, {_GEN_75}};
+  wire [1:0] _GEN_77 = {{1'h0}, {_GEN_76[code[8]]}};
+  wire [1:0] _GEN_78 = {{1'h0}, {_GEN_77[code[9]]}};
+  wire [1:0] _GEN_79 = {{_GEN_78[code[10]]}, {_GEN_59[code[10]]}};
+  wire [1:0] _GEN_80 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_81 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_82 = {{_GEN_81[code[12]]}, {_GEN_80[code[12]]}};
+  wire [1:0] _GEN_83 = {{arrivals[3]}, {taps[3]}};
+  wire [1:0] _GEN_84 = {{arrivals[5]}, {arrivals[4]}};
+  wire [1:0] _GEN_85 = {{_GEN_84[code[12]]}, {_GEN_83[code[12]]}};
+  wire [1:0] _GEN_86 = {{_GEN_85[code[13]]}, {_GEN_82[code[13]]}};
+  wire [1:0] _GEN_87 = {{1'h0}, {_GEN_86[code[14]]}};
+  wire [1:0] _GEN_88 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_89 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_90 = {{_GEN_89[code[16]]}, {_GEN_88[code[16]]}};
+  wire [1:0] _GEN_91 = {{arrivals[3]}, {taps[3]}};
+  wire [1:0] _GEN_92 = {{arrivals[5]}, {arrivals[4]}};
+  wire [1:0] _GEN_93 = {{_GEN_92[code[16]]}, {_GEN_91[code[16]]}};
+  wire [1:0] _GEN_94 = {{_GEN_93[code[17]]}, {_GEN_90[code[17]]}};
+  wire [1:0] _GEN_95 = {{1'h0}, {_GEN_94[code[18]]}};
+  wire [1:0] _GEN_96 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_97 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_98 = {{_GEN_97[code[20]]}, {_GEN_96[code[20]]}};
+  wire [1:0] _GEN_99 = {{arrivals[3]}, {taps[3]}};
+  wire [1:0] _GEN_100 = {{arrivals[5]}, {arrivals[4]}};
+  wire [1:0] _GEN_101 = {{_GEN_100[code[20]]}, {_GEN_99[code[20]]}};
+  wire [1:0] _GEN_102 = {{_GEN_101[code[21]]}, {_GEN_98[code[21]]}};
+  wire [1:0] _GEN_103 = {{1'h0}, {_GEN_102[code[22]]}};
+  wire [1:0] _GEN_104 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_105 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_106 = {{_GEN_105[code[24]]}, {_GEN_104[code[24]]}};
+  wire [1:0] _GEN_107 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_108 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_109 = {{_GEN_108[code[24]]}, {_GEN_107[code[24]]}};
+  wire [1:0] _GEN_110 = {{_GEN_109[code[25]]}, {_GEN_106[code[25]]}};
+  wire [1:0] _GEN_111 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_112 = {{arrivals[6]}, {arrivals[5]}};
+  wire [1:0] _GEN_113 = {{_GEN_112[code[24]]}, {_GEN_111[code[24]]}};
+  wire [1:0] _GEN_114 = {{arrivals[8]}, {arrivals[7]}};
+  wire [1:0] _GEN_115 = {{1'h0}, {arrivals[9]}};
+  wire [1:0] _GEN_116 = {{_GEN_115[code[24]]}, {_GEN_114[code[24]]}};
+  wire [1:0] _GEN_117 = {{_GEN_116[code[25]]}, {_GEN_113[code[25]]}};
+  wire [1:0] _GEN_118 = {{_GEN_117[code[26]]}, {_GEN_110[code[26]]}};
+  wire [1:0] _GEN_119 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_120 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_121 = {{_GEN_120[code[28]]}, {_GEN_119[code[28]]}};
+  wire [1:0] _GEN_122 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_123 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_124 = {{_GEN_123[code[28]]}, {_GEN_122[code[28]]}};
+  wire [1:0] _GEN_125 = {{_GEN_124[code[29]]}, {_GEN_121[code[29]]}};
+  wire [1:0] _GEN_126 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_127 = {{arrivals[6]}, {arrivals[5]}};
+  wire [1:0] _GEN_128 = {{_GEN_127[code[28]]}, {_GEN_126[code[28]]}};
+  wire [1:0] _GEN_129 = {{arrivals[8]}, {arrivals[7]}};
+  wire [1:0] _GEN_130 = {{1'h0}, {arrivals[9]}};
+  wire [1:0] _GEN_131 = {{_GEN_130[code[28]]}, {_GEN_129[code[28]]}};
+  wire [1:0] _GEN_132 = {{_GEN_131[code[29]]}, {_GEN_128[code[29]]}};
+  wire [1:0] _GEN_133 = {{_GEN_132[code[30]]}, {_GEN_125[code[30]]}};
+  wire [1:0] _GEN_134 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_135 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_136 = {{_GEN_135[code[32]]}, {_GEN_134[code[32]]}};
+  wire [1:0] _GEN_137 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_138 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_139 = {{_GEN_138[code[32]]}, {_GEN_137[code[32]]}};
+  wire [1:0] _GEN_140 = {{_GEN_139[code[33]]}, {_GEN_136[code[33]]}};
+  wire [1:0] _GEN_141 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_142 = {{arrivals[6]}, {arrivals[5]}};
+  wire [1:0] _GEN_143 = {{_GEN_142[code[32]]}, {_GEN_141[code[32]]}};
+  wire [1:0] _GEN_144 = {{arrivals[8]}, {arrivals[7]}};
+  wire [1:0] _GEN_145 = {{1'h0}, {arrivals[9]}};
+  wire [1:0] _GEN_146 = {{_GEN_145[code[32]]}, {_GEN_144[code[32]]}};
+  wire [1:0] _GEN_147 = {{_GEN_146[code[33]]}, {_GEN_143[code[33]]}};
+  wire [1:0] _GEN_148 = {{_GEN_147[code[34]]}, {_GEN_140[code[34]]}};
+  wire [1:0] _GEN_149 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_150 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_151 = {{_GEN_150[code[36]]}, {_GEN_149[code[36]]}};
+  wire [1:0] _GEN_152 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_153 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_154 = {{_GEN_153[code[36]]}, {_GEN_152[code[36]]}};
+  wire [1:0] _GEN_155 = {{_GEN_154[code[37]]}, {_GEN_151[code[37]]}};
+  wire [1:0] _GEN_156 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_157 = {{arrivals[6]}, {arrivals[5]}};
+  wire [1:0] _GEN_158 = {{_GEN_157[code[36]]}, {_GEN_156[code[36]]}};
+  wire [1:0] _GEN_159 = {{arrivals[8]}, {arrivals[7]}};
+  wire [1:0] _GEN_160 = {{1'h0}, {arrivals[9]}};
+  wire [1:0] _GEN_161 = {{_GEN_160[code[36]]}, {_GEN_159[code[36]]}};
+  wire [1:0] _GEN_162 = {{_GEN_161[code[37]]}, {_GEN_158[code[37]]}};
+  wire [1:0] _GEN_163 = {{_GEN_162[code[38]]}, {_GEN_155[code[38]]}};
+  wire [1:0] _GEN_164 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_165 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_166 = {{_GEN_165[code[40]]}, {_GEN_164[code[40]]}};
+  wire [1:0] _GEN_167 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_168 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_169 = {{_GEN_168[code[40]]}, {_GEN_167[code[40]]}};
+  wire [1:0] _GEN_170 = {{_GEN_169[code[41]]}, {_GEN_166[code[41]]}};
+  wire [1:0] _GEN_171 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_172 = {{arrivals[10]}, {arrivals[5]}};
+  wire [1:0] _GEN_173 = {{_GEN_172[code[40]]}, {_GEN_171[code[40]]}};
+  wire [1:0] _GEN_174 = {{arrivals[12]}, {arrivals[11]}};
+  wire [1:0] _GEN_175 = {{_GEN_21}, {arrivals[13]}};
+  wire [1:0] _GEN_176 = {{_GEN_175[code[40]]}, {_GEN_174[code[40]]}};
+  wire [1:0] _GEN_177 = {{_GEN_176[code[41]]}, {_GEN_173[code[41]]}};
+  wire [1:0] _GEN_178 = {{_GEN_177[code[42]]}, {_GEN_170[code[42]]}};
+  wire [1:0] _GEN_179 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_180 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_181 = {{_GEN_180[code[44]]}, {_GEN_179[code[44]]}};
+  wire [1:0] _GEN_182 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_183 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_184 = {{_GEN_183[code[44]]}, {_GEN_182[code[44]]}};
+  wire [1:0] _GEN_185 = {{_GEN_184[code[45]]}, {_GEN_181[code[45]]}};
+  wire [1:0] _GEN_186 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_187 = {{arrivals[10]}, {arrivals[5]}};
+  wire [1:0] _GEN_188 = {{_GEN_187[code[44]]}, {_GEN_186[code[44]]}};
+  wire [1:0] _GEN_189 = {{arrivals[12]}, {arrivals[11]}};
+  wire [1:0] _GEN_190 = {{_GEN_48}, {arrivals[13]}};
+  wire [1:0] _GEN_191 = {{_GEN_190[code[44]]}, {_GEN_189[code[44]]}};
+  wire [1:0] _GEN_192 = {{_GEN_191[code[45]]}, {_GEN_188[code[45]]}};
+  wire [1:0] _GEN_193 = {{_GEN_192[code[46]]}, {_GEN_185[code[46]]}};
+  wire [1:0] _GEN_194 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_195 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_196 = {{_GEN_195[code[48]]}, {_GEN_194[code[48]]}};
+  wire [1:0] _GEN_197 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_198 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_199 = {{_GEN_198[code[48]]}, {_GEN_197[code[48]]}};
+  wire [1:0] _GEN_200 = {{_GEN_199[code[49]]}, {_GEN_196[code[49]]}};
+  wire [1:0] _GEN_201 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_202 = {{arrivals[10]}, {arrivals[5]}};
+  wire [1:0] _GEN_203 = {{_GEN_202[code[48]]}, {_GEN_201[code[48]]}};
+  wire [1:0] _GEN_204 = {{arrivals[12]}, {arrivals[11]}};
+  wire [1:0] _GEN_205 = {{_GEN_75}, {arrivals[13]}};
+  wire [1:0] _GEN_206 = {{_GEN_205[code[48]]}, {_GEN_204[code[48]]}};
+  wire [1:0] _GEN_207 = {{_GEN_206[code[49]]}, {_GEN_203[code[49]]}};
+  wire [1:0] _GEN_208 = {{_GEN_207[code[50]]}, {_GEN_200[code[50]]}};
+  wire [1:0] _GEN_209 = {{taps[0]}, {1'h0}};
+  wire [1:0] _GEN_210 = {{taps[2]}, {taps[1]}};
+  wire [1:0] _GEN_211 = {{_GEN_210[code[52]]}, {_GEN_209[code[52]]}};
+  wire [1:0] _GEN_212 = {{arrivals[0]}, {taps[3]}};
+  wire [1:0] _GEN_213 = {{arrivals[2]}, {arrivals[1]}};
+  wire [1:0] _GEN_214 = {{_GEN_213[code[52]]}, {_GEN_212[code[52]]}};
+  wire [1:0] _GEN_215 = {{_GEN_214[code[53]]}, {_GEN_211[code[53]]}};
+  wire [1:0] _GEN_216 = {{arrivals[4]}, {arrivals[3]}};
+  wire [1:0] _GEN_217 = {{arrivals[10]}, {arrivals[5]}};
+  wire [1:0] _GEN_218 = {{_GEN_217[code[52]]}, {_GEN_216[code[52]]}};
+  wire [1:0] _GEN_219 = {{arrivals[12]}, {arrivals[11]}};
+  wire [1:0] _GEN_220 = {{1'h0}, {arrivals[13]}};
+  wire [1:0] _GEN_221 = {{_GEN_220[code[52]]}, {_GEN_219[code[52]]}};
+  wire [1:0] _GEN_222 = {{_GEN_221[code[53]]}, {_GEN_218[code[53]]}};
+  wire [1:0] _GEN_223 = {{_GEN_222[code[54]]}, {_GEN_215[code[54]]}};
   assign result =
-    {_GEN_166[code[55]],
-     _GEN_151[code[51]],
-     _GEN_136[code[47]],
-     _GEN_121[code[43]],
-     _GEN_106[code[39]],
-     _GEN_91[code[35]],
-     _GEN_76[code[31]],
-     _GEN_61[code[27]],
-     _GEN_46[code[23]],
-     _GEN_38[code[19]],
-     _GEN_30[code[15]],
-     _GEN_22[code[11]],
-     _GEN_14[code[7]],
-     _GEN_6[code[3]]};
+    {_GEN_223[code[55]],
+     _GEN_208[code[51]],
+     _GEN_193[code[47]],
+     _GEN_178[code[43]],
+     _GEN_163[code[39]],
+     _GEN_148[code[35]],
+     _GEN_133[code[31]],
+     _GEN_118[code[27]],
+     _GEN_103[code[23]],
+     _GEN_95[code[19]],
+     _GEN_87[code[15]],
+     _GEN_79[code[11]],
+     _GEN_52[code[7]],
+     _GEN_25[code[3]]};
 endmodule

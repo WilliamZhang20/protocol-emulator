@@ -3,7 +3,7 @@
 from architecture.interconnect.fabric import TILES
 
 CONTRACT = "mesh_3x4_temporal"
-REVISION = 3
+REVISION = 6
 BYTES = 896
 
 

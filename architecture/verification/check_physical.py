@@ -14,20 +14,28 @@ def check():
     assert west + 146.88 <= columns[0][0] and columns[-1][1] <= east
     assert all(b == c for (_, b), (c, _) in zip(columns, columns[1:]))
 
-    def snapshot(status, x):
+    def snapshot(status, x, west_x=196000, reverse=False):
         lines = ['UNITS DISTANCE MICRONS 1000 ;']
         for name, macro in macros.items():
             bx, by = (round(n*1000) for n in macro['location'])
             lines.append(f'- {name} RM_IHPSG13_1P_1024x8_c2_bm_bist + FIXED ( {bx} {by} ) FS ;')
         for kind in ('cell_block', 'grid.site'):
             for i in range(12):
-                pos = x if (kind, i) == ('grid.site', 7) else 200000 + 10000*i
+                pos = x if (kind, i) == ('grid.site', 7) else round(sum(columns[i%4])*500)
+                y = (100000 + (i//4 if reverse else 2-i//4)*150000)
                 lines.append(f'- fabric.array.{kind}[{i}].anchor sg13cmos5l_dlhrq_1 '
-                             f'+ {status} ( {pos} 200000 ) N ;')
+                             f'+ {status} ( {pos} {y} ) N ;')
+        for side, pos in enumerate((west_x, 1500000)):
+            lines.append(f'- fabric.integrity[{side}].program_bits.anchor sg13cmos5l_dlhrq_1 '
+                         f'+ {status} ( {pos} 200000 ) N ;')
         return '\n'.join(lines)
 
     with TemporaryDirectory() as temp:
         run = Path(temp)
+        # Extend this synthetic last column to the macro edge to test contact.
+        columns[-1][1] = east
+        config['MESH_SEED_PE_INSET'] = json.dumps(dict(columns=columns,owned_latches=True,anchors=1))
+        (run/'resolved.json').write_text(json.dumps(config))
         gpl = run/'31-openroad-globalplacement'/'chip.def'
         released = run/'32-project-restoreobstructions'/'chip.def'
         gpl.parent.mkdir()
@@ -38,8 +46,26 @@ def check():
         gpl.write_text(snapshot('FIXED', limit))
         released.write_text(snapshot('PLACED', limit))
         audit_anchors(run)
-        for x, reason in [(limit+1, 'intersect SRAM'), (limit-1, 'anchor moved')]:
-            gpl.write_text(snapshot('FIXED', x))
+        gpl.write_text(snapshot('FIXED', limit).replace('cell_block[0].anchor',
+                            'cell_block[0].anchor2 sg13cmos5l_dlhrq_1 + FIXED ( 230000 410000 ) N ;\n- fabric.array.cell_block[0].anchor'))
+        try:
+            audit_anchors(run)
+        except ValueError as error:
+            assert 'owned anchors' in str(error)
+        else:
+            raise AssertionError('wrong PE anchor count accepted')
+        gpl.write_text(snapshot('FIXED', limit, 1500000))
+        try:
+            audit_anchors(run)
+        except ValueError as error:
+            assert 'outside its island' in str(error)
+        else:
+            raise AssertionError('west checker placed beside east bank')
+        for x, reverse, reason in [(limit+1, False, 'intersect SRAM'),
+                                   (limit-1, False, 'anchor moved'),
+                                   (900000, False, 'outside column'),
+                                   (limit, True, 'reverse order')]:
+            gpl.write_text(snapshot('FIXED', x, reverse=reverse))
             try:
                 audit_anchors(run)
             except ValueError as error:

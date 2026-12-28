@@ -1,5 +1,8 @@
 # GRID12 local execution
 
+See the [local interconnect experiment](local/README.md) for the opt-in PEak build,
+fixed upper-left I/O, routing image and hardware checks.
+
 ## GRID12 hardware blocks
 
 | Hardware | Design source | RTL integration |
@@ -11,6 +14,7 @@
 | Timer, serial and flexible PEs | [Local control](pe/control.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
 | Event switch | [Switch kernel](interconnect/switch.py), [wiring](interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
 | SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [transfers](memory/dma.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
+| Two island integrity units | [PEak controllers](crc/temporal.py), [DMA and switch ports](crc/island.py) | [Production image and routing](crc/temporal.md) |
 | Stream checksum | [Shared CRC and framing](crc/stream.py) | [SoC connections](../src/temporal_soc.v) |
 | Experimental row network and edge CRCs | [Controllers and lanes](memory/model.py), [edge CRC](crc/edge.py) | [Prototype](memory/rows.sv) · [diagram](memory/sram.svg) |
 
@@ -95,9 +99,9 @@ site for pad 1. The [qualification pass](compiler/outputs.py) delays a change
 until two consecutive samples agree. Use it only on always-enabled open-drain
 outputs with sufficient setup margin. A single-clock pulse is suppressed.
 
-## Revision 3 programming rules
+## Revision 6 programming rules
 
-Recompile images for revision 3. [Load all 896 bytes](config/README.md)
+Recompile images for revision 6. [Load all 896 bytes](config/README.md)
 in order, including zeros. Clear invalidates the previous image and arms
 the loader. A partial image cannot release the array.
 The host replay checks the revision in
@@ -157,15 +161,23 @@ Rows read west to east. Physical site number is the configuration cell,
 starting at zero in the northwest. Columns 0–1 and 2–3 are separate islands.
 
 ```
-L T | S L
-S L | F T
-T F | L S
+             West island    East island
+                L0 --- T1 ---- L2 --- S3
+                 |      |       |      |
+SRAM0 <-> DMA0--S4 --- L5 ---- T6 --- F7--DMA1 <-> SRAM1
+           |     |      |       |      |    |
+          CRC0--F8 --- T9 ---- L10 -- S11--CRC1
 ```
+
+GPIOs enter at switches 0, 1 and 4. Horizontal links span both islands
+on all three rows. Each label denotes a PE and its own switch.
+DMA and CRC mesh ports attach to the switch. The CRC units can also
+observe their own DMA byte streams.
 
 Each site owns 64 bytes. L uses the existing paired LUT30 layout. T, S
 and F each have a local PC and four persistent words. Bytes 0–9 contain
 a little-endian 80-bit integer, with PC 0 in its least significant 20 bits.
-Bytes 24–30 hold nine six-bit source selectors in order (six local event
+Bytes 24–30 hold nine six-bit fields with four-bit pin selectors in order (six local event
 names, clear, data, sample). Bytes 31–32 contain four output indices
 from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Configuration writes are gated off while running.
 
@@ -179,11 +191,22 @@ from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from 
 The 12 switch boxes drive 118 one-bit track muxes. Nine horizontal links
 carry three lanes each way (54 muxes), and eight vertical links carry
 four lanes each way (64 muxes). The switch at site p owns seven bytes at 768 + 7p. Each lane takes
-one nibble in east, west, north, south order. Absent lanes have no
-storage. Horizontal-first routing has no reverse turns or combinational
-cycles. Global selectors 0 and 1 are constants, 2–5 local outputs, 6–19
-arrivals, 20–61 external events. L and temporal sink numbers share
+one nibble in east, west, north, south order. Unused boundary lanes have no track buffers. Horizontal-first routing has no reverse turns or combinational
+cycles. Switch source IDs 0 and 1 are constants, 2–5 local outputs, 6–19
+arrivals, 20–58 external events. DMA and integrity return pools use
 this convention. A route never adds a registered hop.
+
+Only S0, S1 and S4 receive the 16 upper-left I/O events directly. Source
+selectors 20–31 and 52–55 read zero at other sites. Recompile older images
+that used these selectors remotely. The router reserves PE paths first,
+then routes remote I/O over available tracks. Each injection site has three
+4-bit event selectors in otherwise unused west fields 3–5 (S0 and S4) or
+north fields 6–8 (S1). For channel i in 0–2, east lane i uses code 8 and
+south lane i uses code 15 to inject the selected event. Both directions
+can share a channel. S4 retains separate DMA arrivals. Forwarding DMA and
+I/O on the same link consumes distinct lanes. The switch configuration
+still occupies 84 bytes, with 463 stored bits. Pad drive selection is
+unchanged.
 
 ## Chip integration
 
@@ -193,6 +216,15 @@ configuration. The SRAM, host registers, nibble protocol and sticky flags
 retain their register addresses. Bytes 852–855 select TX0, RX0, TX1 and RX1.
 The four 80-bit edge I/O blocks start at byte 856. Columns 0–1 own port 0
 and columns 2–3 own port 1. Physical SRAM address bit 10 selects the bank.
+
+All five serial-capable PEs sit on the two outer columns. The west byte
+port reaches sites 4 and 8. The east port reaches 3, 7 and 11. Each port
+uses local ready/valid bytes for codecs and multi-bit transfers. The
+second east receive page has an independent three-way selection. West
+trailer and active status use a two-site selector. Interior sites have
+no DMA byte binding. Direct bit transfers continue through switches 4
+and 7 without consuming a serial PE. The compiler checks site ownership
+for both directions and both pages.
 
 Each island contains a reader, writer and round-robin host port. A command
 crossing row 1023 becomes two sequential segments. Each segment owns its
@@ -238,7 +270,14 @@ placement inventory of bare images with no host API or DMA reservations.
 [Placement drawing from run 3228405](placement/anchors.svg) ·
 [Proposed SRAM connections](memory/sram.svg)
 
-The debug placement run held 77 PE latches and 418 switch latches across
+Revision 6 uses 36 configuration latches belonging to each PE as temporary
+anchors, plus sequential switch anchors. The placement script identifies
+each latch by its instance hierarchy before assigning cells to slots. The
+audit checks the exact count per PE, column bounds, row order, SRAM
+clearance and release. Run `python tools/mesh_placement.py <placed.def>`
+after release to measure how far the remaining configuration latches moved.
+
+The historical debug placement run held 77 PE latches and 418 switch latches across
 all twelve sites, then released them without moving their origins. The
 previous guides placed 67 anchor footprints inside the SRAMs in run 3225960.
 All rows now share four 349 µm columns spanning x = 164–1560 µm. The DEF
@@ -292,6 +331,21 @@ Use `--run <LibreLane run directory>` with the physical profile generator to
 check fixed PE and switch anchors in the global placement DEF and their
 release in the following restore step.
 
+## Detailed routing
+
+The global router reserves 28% of Metal2 and 5% of Metal3 capacity via
+`GRT_LAYER_ADJUSTMENTS`. This steers vertical wires toward Metal4 and
+leaves room for local pin access on Metal2. Keep the global overflow
+report and detailed short and spacing counts separate. A zero-overflow
+global route can still contain detailed violations.
+
+OpenROAD writes a DRC report every five iterations. Pass completed
+raw reports from one `drt-run-*` directory in iteration order. For example,
+run `python3 -m architecture.placement.pressure "$dir"/*.drc-5.rpt "$dir"/*.drc-10.rpt`. It groups marker centers into 50 µm squares and counts
+markers with identical rules, layers, sources and centers across reports.
+The exported marker count can differ from the optimizer’s internal count.
+Use the final DRC, LVS and extracted timing checks for signoff.
+
 ## Validation at a4214fb
 
 The standard inventory contains 55 wide and 29 nibble images. All lower
@@ -321,9 +375,128 @@ The mapped-netlist audit also checked both island zones and 396 SRAM
 pin cells. The placer flagged high fanout on cfg_rn. Detailed routing,
 extracted timing and gate-level replay remain open.
 
-## Local selector optimization
+## Revision 6 connection blocks and PE pins
 
-Timer, serial and flexible tiles now use the same banked input mux as
+Each site has two adjacent channel connections. Both blocks have two
+independent 4:1 muxes. The horizontal block uses the fourth code of each
+existing two-bit selector, so either tap can reach any of the four
+non-fixed horizontal arrivals. Each sees both directions at the local switch.
+Both byte and nibble versions of I²C target read/write and USB device
+use the fourth code on H1. Restricting the revision 6 router to the old
+3:1 choices left both I²C target read/write images unroutable across
+the compiler's search. With 4:1 taps all 98 images compile.
+
+Every PE also has four fixed wires from those channels. The switches retain
+the same 118 outgoing lane muxes. DMA and CRC use their original switch
+return pools upstream of the PE connection blocks.
+
+```text
+  horizontal channel                    vertical channel
+    6 directed lanes                      8 directed lanes
+     |           |                         |            |
+  2 fixed    2 x 4:1                    2 fixed     2 x 4:1
+     |           |                         |            |
+     +-----------+-----------+-------------+------------+
+                             |
+                  8 physical mesh inputs
+                             |
+ local feedback ----> sparse pin muxes   <---- two service signals
+                             ^                 plus I/O at S0/S1/S4
+                             |
+                    registered PE state
+```
+
+The fixed wires matter. A trial with four selectable wires alone failed
+placement or routing on 15 of the 98 fixture programs. High fan-in LUTs
+in USB and Ethernet need up to six mesh signals at once. Fixed wires let
+these inputs arrive concurrently without adding CB muxes.
+
+Lane numbers below follow the switch order E0–2, W0–2, N0–3, S0–3.
+Use bytes 0–2 on L sites and bytes 10–12 on temporal sites. Each field
+selects an entry in its row, starting at zero.
+
+| Bits | Input | Arrival lanes in selector order |
+|---|---|---|
+| 1–0 | H0 | 1, 2, 4, 5 |
+| 3–2 | H1 | 1, 4, 5, 2 |
+| 5–4 | V0 | 7, 8, 9, 12 |
+| 7–6 | V1 | 8, 11, 12, 13 |
+| 10–8 | Service 0 | First site-specific row of eight sources |
+| 15–13 | Service 1 | Second row of eight on L, four on T/S/F |
+
+Write zero in bits 11–12, bits 16–23 and temporal bit 15. The
+[service table](interconnect/services.def) drives PEak wiring and both
+compilers. Temporal PEs see four host pulses, seven local DMA status
+signals and packet match. Logic sites see four host pulses, both banks'
+completion pairs, their local available/last/space and five packet or
+CRC signals. Only one signal from each row can be used at once. Two
+requests in the same row require a different placement or another PE.
+
+The mesh returns only 14 arrivals and four local taps per switch.
+GPIO and service signals enter separately. The PE input fields have a six-bit
+stride. Write zero in the two high bits of each field. Codes 0–11 index
+the corresponding row of [pins.def](interconnect/pins.def), starting at
+zero. Unused entries read zero. Each row lists local source IDs.
+
+| Source ID | Signal |
+|---|---|
+| 0–1 | Constants |
+| 2–5 | Local feedback |
+| 6–9 | H0, H1, V0, V1 |
+| 10–11 | Fixed lanes 0 and 3 |
+| 12–13 | Fixed lanes 6 and 7 on the top row, 6 and 10 in the middle, 10 and 11 on the bottom |
+| 14–15 | Service 0 and 1 |
+
+Codes 12–15 select four shared GPIO signals at S0, S1 and S4. Each site
+selects its own four from the 16 I/O events with four packed nibbles,
+least significant first, in bytes 3–4 on L or 14–15 on T/S. Other sites
+read zero for codes 12–15. The pads remain in the upper left.
+
+Revision 4 let every PE pin select any of 32 sources. Revision 6 gives
+each temporal event pin four local choices, including zero. The compiler
+assigns event names to reachable pins and rewrites launch, advance,
+predicate and row DIN references. Constant predicates can use instruction
+codes directly. Clear, default data and sample bypass the instruction
+decoder, so they need their own static choices. LUT pins also have fixed
+roles and can consume different signals simultaneously. Their rows have
+7–9 local choices. A placement must satisfy every row at once.
+
+The router reserves fixed wires first and matches remaining distinct
+arrivals to muxes. Repeated consumers share a pin. For example, lane 1 can
+move to H1 so lane 2 can use H0. A third distinct service signal on one
+PE is a compile error. Recompile all older images before loading.
+
+Temporal byte 13 holds four two-bit DIN overrides, PC0 first. Code zero
+uses the dedicated data binding. Codes 1–3 reuse event inputs 0–2. The
+current PC selects the input, so the final sample still belongs to the
+outgoing row. No switch or configuration write is required at a branch.
+The native [two-channel capture](../protocol/mlir/examples/alternating_adc.mlir)
+uses two SHIFT rows per bank, one per data pin.
+
+### Area comparison
+
+The same `make temporal-area` recipe with the typical SG13 liberty mapped
+the complete top level with SRAM macros black-boxed. These are synthesis
+estimates. The floorplan dimensions are unchanged.
+
+| Design | Mapped cell area (µm²) |
+|---|---:|
+| Before revision 4 | 464,719 |
+| Four configurable inputs with original wide selectors and row DIN | 467,920 |
+| Revision 4, two CBs, fixed wires and row DIN | 454,732 |
+| Revision 5, sparse PE input muxes and shared GPIO inputs | 438,501 |
+| Revision 6, edge byte ports and restricted service and logic muxes | 430,797 |
+
+Revision 5 global routing reported zero overflow on all layers, with
+Metal2 at 65.90%, Metal3 at 61.76% and Metal4 at 19.20% utilization.
+This was a global estimate. Detailed routing still had violations at
+the time of the comparison. The revision 6 trial retains three physical
+horizontal tracks per direction and changes only the tap choices.
+
+
+## Earlier selector experiments
+
+Revision 3 timer, serial and flexible tiles used the same banked input mux as
 logic tiles. Each selector decodes the upper three bits once for eight
 lanes, then uses the low three bits to choose a lane. The local PC and
 operand selector each decode four rows once across a whole word. The
@@ -390,7 +563,34 @@ costs about 4,355 µm² using the same resettable cell. The comparison
 uses latch area versus macro footprint and excludes the local word muxes.
 It is an architectural estimate. No third SRAM was instantiated.
 
-## reference coverage recovery
+### Instruction capacity study
+
+Run `make temporal-capacity LIBERTY="$LIBERTY"` with the typical SG13
+library. The [PEak experiment](pe/capacity.py) checks concrete branch
+targets and refill states, then compares the emitted Magma RTL to SMT.
+The estimates sum instruction latches, a common read/branch implementation
+and, for the banked case, combinational refill control across eight PEs.
+
+| Organization | Stored bits | Estimated area (µm²) | Increase (µm²) |
+|---|---:|---:|---:|
+| Four resident words | 628 | 23,478 | 0 |
+| Eight resident words | 1,384 | 54,708 | 31,230 |
+| Two banks of four | 1,256 | 52,197 | 28,718 |
+
+Eight resident words need two extra target bits per instruction for
+independent true and false branches. A banked store preserves the two-bit
+targets within each bank. The trial controller accepts ten ordered bytes
+into the inactive bank and swaps only at an explicit boundary after the
+last write. An abort discards partial progress. A bank cannot be refilled
+faster than ten accepted byte writes per tile. Host bandwidth and the
+shortest interval between swaps determine whether execution must stall.
+
+These estimates exclude host transport, write distribution, added state
+registers, per-row DIN expansion and timing repair. The production four-row
+store stays in place. Neither experiment consumes data SRAM or enables
+runtime configuration writes in the production bitstream.
+
+## Reference coverage recovery
 
 The original survey used 1,354 already-mapped reference images. Revision 2
 initially placed 1,340. All 1,289 combination images passed, leaving 14

@@ -37,7 +37,6 @@ project:
     - "tile_logic.v"
     - "logic_pe.v"
     - "cell_config.v"
-    - "sink_mux.v"
     - "page_rx.v"
     - "stream_reader.v"
     - "stream_writer.v"

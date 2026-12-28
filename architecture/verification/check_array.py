@@ -5,6 +5,7 @@ import tempfile
 
 from architecture.interconnect.fabric import SITES, TILES, LANES, linked, Tap, route, Congestion
 from architecture.compiler.mapping import Actor, compile_array
+from architecture.interconnect.pins import service_rows
 from architecture.pe.isa import Step
 from architecture.logic.isa import encode, assemble
 
@@ -18,7 +19,33 @@ def tool(name):
 
 
 SOURCES = ('temporal_array temporal_grid temporal_pe switch_track_buf '
-           'config_block config_latch tile_logic logic_pe cell_config sink_mux fabric_tap').split()
+           'config_block config_latch tile_logic logic_pe cell_config fabric_tap').split()
+
+
+def check_services(wd):
+    """Drive every event individually at the external array interface."""
+    for bank in range(2):
+        for code in range(8):
+            actors = []
+            expected = [0]*42
+            for p,role in enumerate(TILES):
+                row = service_rows(p, role == 'L')[bank]
+                src = row[code % len(row)]
+                expected[src-20] |= 1 << (4*p)
+                if role == 'L':
+                    inputs = (('go',src),) if not bank else (('off',0),('go',src))
+                    # D is input 0, A is input 1 on the first LUT.
+                    lut = assemble([encode(0xaaaa if bank else 0xff00)])
+                    actors.append(Actor(str(p),role,site=p,events=inputs,lut=lut))
+                else:
+                    actors.append(Actor(str(p),role,site=p,events=(('go',src),),
+                                        program=(Step('fire','WAIT','go'),),exports=('pulse0',)))
+            image,_ = compile_array(actors)
+            (wd/'image').write_text(''.join(f'{v:02x}\n' for v in image))
+            data = subprocess.check_output([wd/'sim',f'+image={wd}/image','+services'],text=True)
+            got = [int(line,16) for line in data.splitlines() if len(line)==12]
+            assert got == expected, (bank,code,got,expected)
+    print('PASS every service selector at all 12 sites against one-hot event inputs')
 
 
 def check():
@@ -49,6 +76,7 @@ def check():
         data = subprocess.check_output([tool('vvp'),wd/'sim',f'+image={wd}/image'],text=True)
         got = [int(line,16) for line in data.splitlines() if len(line)==12]
         assert got==[1<<(4*p) for p in order]*2, data
+        check_services(wd)
     print('12 sites, 118 directed segments, two complete timed traversals passed')
 
 

@@ -174,6 +174,12 @@ def main() -> None:
             "missing placement guides")
     zones = json.loads(config["MESH_SEED_ZONES"])
     for i in range(2):
+        checker = next(z for z in zones if re.search(z["match"], f"fabric.integrity[{i}].sequencer"))
+        left, bottom, right, top = checker["box"]
+        require(checker["name"] == f"integrity{i}" and checker["anchor"] == "seq"
+                and 0 < bottom < top < 420 and 153 <= left < right <= 1571
+                and (right <= 260 if i == 0 else left >= 1464),
+                f"wrong integrity placement for island {i}")
         for suffix, name in (("bank.ram", "mem"), ("reader", "dma")):
             net = f"fabric.memory.island[{i}].{suffix}"
             zone = next(z for z in zones if re.search(z["match"], net))
@@ -214,6 +220,18 @@ def main() -> None:
             "restored inner-edge obstructions must match floorplanning")
     strips = config.get("GPL_BLOCKAGES", [])
     require(len(strips) == 2, "each SRAM needs a reserved pin strip")
+    inset = json.loads(config["MESH_SEED_PE_INSET"])
+    require(inset.get("owned_latches") and inset.get("anchors", 0) == 36
+            and config["MESH_SEED_SWITCH_ANCHOR"] == "seq",
+            "each PE needs 36 of its own latch anchors and each switch needs its sequential anchors")
+    columns = inset["columns"]
+    require(len(columns) == config["MESH_COLS"] and
+            all(left < right for left, right in columns) and
+            all(a[1] <= b[0] for a, b in zip(columns, columns[1:])),
+            "placement columns must follow the mesh from west to east")
+    west, east = sorted(strips)
+    require(west[2] <= columns[0][0] and columns[-1][1] <= east[0],
+            "PE and switch slots must clear both SRAM pin strips")
     for instance, (x, y) in INSTANCES.items():
         top = round(y + 336.46, 2)
         require(any(box[0] <= x and box[2] >= round(x + 146.88, 2)

@@ -21,6 +21,7 @@ class Step:
     no: str = ''
     param: int = 0
     emit: int = 0
+    din: str = ''  # optional event name in the per-PC data side table
 
 
 def assemble(role, signals, program):

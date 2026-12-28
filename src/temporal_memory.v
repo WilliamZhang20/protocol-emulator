@@ -51,6 +51,28 @@ module temporal_memory(
   wire [1:0] read_go, write_go, read_end, write_end;
   wire [19:0] read_row, write_row;
   wire [21:0] read_size, write_size;
+`ifdef GRID12_LOCAL
+  // A logical channel owns just its physical bank. High address bit is checked
+  // before launch, so neither a row address nor a byte crosses the array.
+  for (genvar b=0;b<2;b=b+1) begin: descriptor
+    reg [2:0] read_state, write_state;
+    wire [2:0] next_read, next_write;
+    assign {rd_error[b],rd_done[b],rd_active[b]}=read_state;
+    assign {wr_error[b],wr_done[b],wr_active[b]}=write_state;
+    local_descriptor rd(rst_n,b!=0,rd_start[b],rd_base[11*b+:11],rd_length[11*b+:11],
+      read_state[0],read_state[2],read_end[b],{next_read,read_go[b]});
+    local_descriptor wr(rst_n,b!=0,wr_start[b],wr_base[11*b+:11],wr_length[11*b+:11],
+      write_state[0],write_state[2],write_end[b],{next_write,write_go[b]});
+    always @(posedge clk) begin
+      read_state<=next_read;
+      write_state<=next_write;
+    end
+    assign read_row[10*b+:10]=rd_base[11*b+:10];
+    assign write_row[10*b+:10]=wr_base[11*b+:10];
+  end
+  assign read_size=rd_length;
+  assign write_size=wr_length;
+`else
   wire [3:0] rlink, wlink;
   temporal_segments reads(.clk(clk),.rst_n(rst_n),.start(rd_start),.base(rd_base),
     .length(rd_length),.active(rd_active),.done(rd_done),.error(rd_error),
@@ -58,21 +80,30 @@ module temporal_memory(
   temporal_segments writes(.clk(clk),.rst_n(rst_n),.start(wr_start),.base(wr_base),
     .length(wr_length),.active(wr_active),.done(wr_done),.error(wr_error),
     .launch(write_go),.row(write_row),.size(write_size),.finished(write_end),.connect(wlink));
+`endif
   wire [1:0] host_grant, host_return, available, space, stored;
   wire [7:0] read_byte [0:1], bank_data [0:1];
   assign host_ready=|host_grant;
   assign host_rvalid=|host_return;
   assign host_rdata=host_return[1] ? bank_data[1] : bank_data[0];
   for (genvar i=0;i<2;i=i+1) begin: endpoint
+`ifdef GRID12_LOCAL
+    assign rd_valid[i]=available[i];
+    assign rd_data[8*i+:8]=read_byte[i];
+    assign wr_ready[i]=space[i];
+    wire committed=stored[i];
+`else
     assign rd_valid[i]=(rlink[i] && available[0]) || (rlink[2+i] && available[1]);
     assign rd_data[8*i+:8]=rlink[2+i] ? read_byte[1] : read_byte[0];
+    wire committed=|(stored & {wlink[2+i],wlink[i]});
     assign wr_ready[i]=(wlink[i] && space[0]) || (wlink[2+i] && space[1]);
+`endif
     reg [10:0] left, written;
     assign wr_count[11*i+:11]=written;
     assign rd_last[i]=rd_valid[i] && left==1;
     wire [21:0] next_counts;
     temporal_accounting counters(rst_n,rd_start[i] && !rd_active[i],wr_start[i] && !wr_active[i],
-      rd_length[11*i+:11],rd_valid[i] && rd_ready[i],|(stored & {wlink[2+i],wlink[i]}),
+      rd_length[11*i+:11],rd_valid[i] && rd_ready[i],committed,
       left,written,next_counts);
     always @(posedge clk) {written,left}<=next_counts;
   end
@@ -81,9 +112,15 @@ module temporal_memory(
     wire read_req, write_req;
     wire [10:0] read_addr, write_addr;
     wire [7:0] write_byte;
+`ifdef GRID12_LOCAL
+    wire take=rd_ready[b];
+    wire offer=wr_valid[b];
+    wire [7:0] incoming=wr_data[8*b+:8];
+`else
     wire take=|(rd_ready & rlink[2*b+:2]);
     wire offer=|(wr_valid & wlink[2*b+:2]);
     wire [7:0] incoming=wlink[2*b+1] ? wr_data[15:8] : wr_data[7:0];
+`endif
     stream_reader #(.DEPTH(2)) reader(.clk(clk),.rst_n(rst_n),.enable(1'b1),
       .start(read_go[b]),.base({1'b0,read_row[10*b+:10]}),.length(read_size[11*b+:11]),
       .req(read_req),.ready(grant[1]),.addr(read_addr),.rvalid(valid[1]),.rdata(bank_data[b]),

@@ -24,6 +24,8 @@ class Program:
     match_bytes: bytes = bytes(2)
     filter_gate: object = None
     filter_capture: object = None
+    operation: dict = None
+    islands: dict = field(default_factory=dict)
 
     def consumers(self):
         uses = Counter(pin for pins in self.sources.values() for pin in pins)

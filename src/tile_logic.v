@@ -26,7 +26,11 @@ module tile_logic (
     .rn(cfg_rn), .cc(cc));
 
   wire [7:0] s;
+`ifdef GRID12_LOCAL
   sink_mux #(.SINKS(8)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
+`else
+  tile_logic_pins pins({source[17:0],2'b10}, cc[192+:48], s);
+`endif
 
   logic_pe core(
     .clk(clk), .rst_n(rst_n), .run(run),
@@ -39,6 +43,76 @@ module tile_logic (
   always @(posedge clk) seen<=next_seen;
 endmodule
 `default_nettype wire
+
+module tile_logic_pins(
+  input  [19:0] pool,
+  input  [47:0] code,
+  output [7:0]  result
+);
+
+  assign result =
+    {code[45]
+       ? code[44]
+         & (code[43] ? (code[42] ? pool[19] : pool[18]) : code[42] ? pool[17] : pool[16])
+       : code[44]
+           ? (code[43] ? (code[42] ? pool[10] : pool[13]) : code[42] ? pool[12] : pool[7])
+           : code[43] ? (code[42] ? pool[6] : pool[15]) : code[42] ? pool[9] : pool[0],
+     code[39]
+       ? code[38]
+         & (code[37] ? (code[36] ? pool[19] : pool[18]) : code[36] ? pool[17] : pool[16])
+       : code[38]
+           ? (code[37] ? (code[36] ? pool[10] : pool[11]) : code[36] ? pool[7] : pool[6])
+           : code[37] ? (code[36] ? pool[13] : pool[12]) : code[36] ? pool[8] : pool[0],
+     code[33]
+       ? code[32]
+         & (code[31] ? (code[30] ? pool[19] : pool[18]) : code[30] ? pool[17] : pool[16])
+       : code[32]
+           ? (code[31]
+                ? (code[30] ? pool[15] : pool[13])
+                : code[30] ? pool[12] : pool[10])
+           : code[31] ? (code[30] ? pool[8] : pool[7]) : code[30] ? pool[6] : pool[0],
+     code[27]
+       ? (code[26]
+            ? (code[25]
+                 ? (code[24] ? pool[19] : pool[18])
+                 : code[24] ? pool[17] : pool[16])
+            : ~(code[25]) & ~(code[24]) & pool[12])
+       : code[26]
+           ? (code[25] ? (code[24] ? pool[10] : pool[3]) : code[24] ? pool[13] : pool[14])
+           : code[25] ? (code[24] ? pool[9] : pool[8]) : code[24] ? pool[6] : pool[0],
+     code[21]
+       ? code[20]
+         & (code[19] ? (code[18] ? pool[19] : pool[18]) : code[18] ? pool[17] : pool[16])
+       : code[20]
+           ? (code[19]
+                ? (code[18] ? pool[11] : pool[13])
+                : code[18] ? pool[12] : pool[10])
+           : code[19] ? (code[18] ? pool[8] : pool[7]) : code[18] ? pool[6] : pool[0],
+     code[15]
+       ? (code[14]
+            ? (code[13]
+                 ? (code[12] ? pool[19] : pool[18])
+                 : code[12] ? pool[17] : pool[16])
+            : ~(code[13]) & ~(code[12]) & pool[8])
+       : code[14]
+           ? (code[13]
+                ? (code[12] ? pool[11] : pool[14])
+                : code[12] ? pool[13] : pool[12])
+           : code[13] ? (code[12] ? pool[10] : pool[9]) : code[12] ? pool[7] : pool[0],
+     code[9]
+       ? code[8]
+         & (code[7] ? (code[6] ? pool[19] : pool[18]) : code[6] ? pool[17] : pool[16])
+       : code[8]
+           ? (code[7] ? ~(code[6]) & pool[13] : code[6] ? pool[15] : pool[12])
+           : code[7] ? (code[6] ? pool[11] : pool[10]) : code[6] ? pool[8] : pool[0],
+     code[3]
+       ? (code[2]
+            ? (code[1] ? (code[0] ? pool[19] : pool[18]) : code[0] ? pool[17] : pool[16])
+            : ~(code[1]) & ~(code[0]) & pool[9])
+       : code[2]
+           ? (code[1] ? (code[0] ? pool[13] : pool[14]) : code[0] ? pool[12] : pool[11])
+           : code[1] ? (code[0] ? pool[10] : pool[8]) : code[0] ? pool[6] : pool[0]};
+endmodule
 
 module temporal_tile_logic_flags(
   input        run,

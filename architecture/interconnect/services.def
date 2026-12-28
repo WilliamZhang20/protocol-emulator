@@ -1,0 +1,11 @@
+// Each pair lists service 0 then service 1. IDs match the compiler ABI.
+// Logic sites retain both DMA completion pairs for ping-pong control.
+WEST_LOGIC(32,34,36,42,44,50,56,58)
+WEST_LOGIC(33,35,38,43,45,51,57,40)
+EAST_LOGIC(32,34,37,42,44,50,56,58)
+EAST_LOGIC(33,35,39,43,45,51,57,41)
+// Temporal sites see only their local DMA status, host pulses and match.
+WEST_TIME(32,34,36,40,42,44,46,50)
+WEST_TIME(33,35,38,48)
+EAST_TIME(32,34,37,41,43,45,47,50)
+EAST_TIME(33,35,39,49)

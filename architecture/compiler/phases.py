@@ -168,11 +168,15 @@ def schedules(actors, endpoints, interface, pairs, event_number, uses):
     yield Schedule(tuple(actors), {}, {})
 
 
-def place(candidates):
+def place(candidates, islands=None):
     """Back off only on physical pressure. Encoding errors are compiler bugs."""
     for schedule in candidates:
         try:
-            image, placement = compile_array(schedule.actors)
+            if islands:
+                bound = replace(islands, controls={k:schedule.route(v) for k,v in islands.controls.items()})
+                image, placement = compile_array(schedule.actors, islands=bound)
+            else:
+                image, placement = compile_array(schedule.actors)
         except Congestion:
             if not schedule.routes:
                 raise

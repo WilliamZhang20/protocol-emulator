@@ -13,8 +13,51 @@ from architecture.pe.isa import assemble, Step
 from architecture.pe.control import phase_control
 from architecture.pe.datapath import line_step, timer_step
 from architecture.pe.storage import read_demand
+from architecture.interconnect.pins import LOGIC, TEMPORAL
+from architecture.interconnect.ports import (connections, phase_data, services,
+                                              gpio_group, logic_pins, temporal_pins)
 from verify import EXAMPLES, cases, inputs, simulate, TOOLS, OUT
 from wire_cases import bursts, stress
+
+
+def check_connections():
+    f = family.PyFamily()
+    bv = f.BitVector
+    cb, data, status = (model(f)() for model in (connections, phase_data, services))
+    # Excite one physical track at a time for every packed pair of CBs.
+    for code in range(256):
+        selected = ((1, 2, 4, 5)[code & 3], (1, 4, 5, 2)[code >> 2 & 3],
+                    (7, 8, 9, 12)[code >> 4 & 3], (8, 11, 12, 13)[code >> 6])
+        for lane in range(14):
+            expected = sum((lane == x) << i for i,x in enumerate(selected))
+            assert int(cb(bv[14](1 << lane), bv[8](code))) == expected
+        for pc in range(4):
+            chosen = code >> (pc*2) & 3
+            for source in range(4):
+                bit = data(bv[2](pc), bv[8](code), f.Bit(source == 0), bv[3]((1 << source) >> 1))
+                assert int(bit) == (source == chosen)
+    group = gpio_group(f)()
+    for i in range(16):
+        for lane in range(16):
+            code = sum(((i+k)%16) << (4*k) for k in range(4))
+            expected = sum((lane == (i+k)%16) << k for k in range(4))
+            assert int(group(bv[16](1 << lane), bv[16](code))) == expected
+    for model,rows in ((logic_pins, LOGIC), (temporal_pins, TEMPORAL)):
+        pins = model(f)()
+        for i in range(16):
+            code = sum(((i+k)%16) << (6*k) for k in range(len(rows)))
+            for lane in range(20):
+                expected = 0
+                for k,row in enumerate(rows):
+                    sel = (i+k)%16
+                    src = sel+4 if sel >= 12 else row[sel] if sel < len(row) else -1
+                    expected |= (lane == src) << k
+                assert int(pins(bv[20](1 << lane), bv[6*len(rows)](code))) == expected
+    for code in range(64):
+        for lane in range(16):
+            expected = (lane == (code & 7)) | ((lane == 8 + (code >> 3)) << 1)
+            assert int(status(bv[16](1 << lane), bv[6](code))) == expected
+    print('PASS sparse connection blocks, service selectors and per-row DIN')
 
 
 def check_decode():
@@ -111,6 +154,7 @@ def check_traces(work, role):
 
 
 if __name__ == '__main__':
+    check_connections()
     check_decode()
     check_datapaths()
     with tempfile.TemporaryDirectory() as tmp:

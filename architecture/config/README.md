@@ -1,4 +1,4 @@
-# GRID12 configuration stream, revision 3
+# GRID12 configuration stream, revision 6
 
 ```
 host byte or nibble link

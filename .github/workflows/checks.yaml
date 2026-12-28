@@ -9,7 +9,7 @@ jobs:
       - name: Install simulation and synthesis tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y verilator yosys iverilog
+          sudo apt-get install -y verilator yosys iverilog jq libz3-4
       - name: Check paired LUT wiring and registered feedback
         run: |
           iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/logic/paired_tb.sv
@@ -24,6 +24,26 @@ jobs:
           python3 -m architecture.verification.check_phases
           python3 -m architecture.verification.check_physical
           python3 -m architecture.fixtures
+      - name: Replay raw-byte framing and pulse-pair parity on GPIO
+        run: |
+          d=experiments/sigrok/blind
+          python3 -m architecture.compiler.lower build/blind/images "$d/framed.jsonl"
+          python3 -m architecture.compiler.lower build/blind/images "$d/integrity.jsonl"
+          bash "$d/build.sh"
+          python3 "$d/integrity_run.py" --count 6
+          python3 "$d/framed_run.py" --quick
+          python3 "$d/parity_run.py" --count 30
+      - name: Build the C++ protocol dialect and compare native traces with GRID12
+        run: |
+          curl --retry 3 -fsSL https://github.com/llvm/circt/releases/download/firtool-1.164.0/circt-full-shared-linux-x64.tar.gz -o /tmp/circt.tar.gz
+          echo '8bc16060f8a2d6af249b37b3f68705a4acc5a448f5776a28b6d97f13577e074e  /tmp/circt.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/circt
+          tar -xzf /tmp/circt.tar.gz -C /tmp/circt
+          export CIRCT_PREFIX=/tmp/circt/firtool-1.164.0
+          protocol/mlir/build.sh
+          protocol/mlir/test.sh
+          protocol/mlir/test-stream.sh
+          python3 experiments/sigrok/blind/mlir_run.py --quick
 
   temporal-peak:
     runs-on: ubuntu-22.04
@@ -42,7 +62,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Check GRID12 RTL, prove PEak kernels and stress the row memory
         run: |
+          python -m architecture.verification.check_framing
+          python -m architecture.verification.check_lanes
           make temporal-generated-check PEAK_PYTHON=python
-          make temporal-prove rows-test PEAK_PYTHON=python YOSYS=yosys
+          make temporal-prove temporal-islands temporal-capacity rows-test PEAK_PYTHON=python YOSYS=yosys
       - name: Prove routed SPI handoffs for all standard phased images
         run: make temporal-progress PEAK_PYTHON=python YOSYS=yosys

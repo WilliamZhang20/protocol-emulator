@@ -1,0 +1,232 @@
+// Black-box SPI mode 3 peer. SCK runs independently of all host commands.
+#include "Vtt_um_protocol_emulator.h"
+#include "Stream.h"
+#include "Connections.h"
+#include <cstdio>
+#include <fstream>
+#include <vector>
+namespace spi {
+#include "spi.h"
+}
+namespace pair_adc {
+#include "pair.h"
+}
+namespace adc {
+#include "adc.h"
+}
+namespace pixels {
+#include "pixels.h"
+}
+namespace full_bank {
+#include "full_bank.h"
+}
+namespace full_duplex {
+#include "full_duplex.h"
+}
+namespace checked {
+#include "checked.h"
+}
+namespace protected_tx {
+#include "protected_tx.h"
+}
+
+using Bytes = std::vector<uint8_t>;
+struct Peer {
+  Vtt_um_protocol_emulator chip;
+  Bytes input, output;
+  unsigned cycles = 0, host = 0;
+  bool active = false, tx, integrity = false, flash = false, paired = false;
+  static constexpr unsigned half = 16;
+  void tick(unsigned count) {
+    while (count--) {
+      unsigned bit = cycles / (2*half);
+      bool high = !active || cycles % (2*half) >= half;
+      unsigned miso = active && bit < input.size()*8 ?
+          (input[bit/8] >> (7-bit%8)) & 1 : 0;
+      // Drive opposing values so that a stale DIN selection fails every bit.
+      if (paired && ((bit/8) & 1)) miso ^= 1;
+      chip.uio_in = host | high | (miso<<5) | ((paired && !miso)<<6);
+      chip.clk = 0;
+      chip.eval();
+      chip.clk = 1;
+      chip.eval();
+      if (!active) continue;
+      if (cycles % (2*half) == half) {
+        if ((chip.uio_oe & 0xe1) != ((tx ? 64 : 0) | (integrity ? 128 : 0)))
+          throw std::runtime_error("incorrect GPIO direction");
+        if (!(bit%8)) output.push_back(0);
+        output.back() = (output.back()<<1) | ((chip.uio_out>>6)&1);
+        // NOR READ 03h followed by a 24-bit address, CS held asserted.
+        if (flash && bit == 31) {
+          if (output[0] != 3) throw std::runtime_error("invalid flash opcode");
+          unsigned addr = output[1]*65536 + output[2]*256 + output[3];
+          for (unsigned i=4; i<input.size(); ++i,++addr)
+            input[i] = (addr ^ (addr>>8) ^ (addr>>16)) & 255;
+        }
+      }
+      ++cycles;
+    }
+  }
+  void command(int op, uint8_t data) {
+    chip.ui_in = data;
+    host = op*4 + 2;
+    tick(4);
+    host -= 2;
+    tick(4);
+  }
+  void address(unsigned addr) { command(0,addr); command(1,addr>>8); }
+  void put(uint8_t data) { command(2,data); }
+  uint8_t get() { command(3,0); return chip.uo_out; }
+  Peer(const char *path, bool tx) : tx(tx) {
+    chip.ena = 1;
+    chip.rst_n = 0;
+    tick(6);
+    chip.rst_n = 1;
+    tick(6);
+    address(0x2000); put(6);
+    address(0x1000);
+    std::ifstream image(path,std::ios::binary);
+    char byte;
+    unsigned count = 0;
+    while (image.get(byte)) { put(byte); ++count; }
+    if (count != 896) throw std::runtime_error("bad image size");
+    address(0x2000); put(0);
+  }
+};
+
+void check(const char *path, grid12::Plan plan, bool tx, bool rx, bool paired = false) {
+  Peer p(path,tx);
+  p.paired = paired;
+  unsigned n = plan.first.size;
+  unsigned blocks = n >= 512 ? 4 : 10;
+  Bytes data(blocks*n), received(n);
+  // Big-endian RGB565 color ramp and 12-bit ADC sample words.
+  for (unsigned i=0; i<data.size()/2; ++i) {
+    unsigned pixel = ((i%32)<<11) | ((i%64)<<5) | (31-i%32);
+    data[2*i] = pixel>>8; data[2*i+1] = pixel;
+    unsigned sample = (i*311+0xabc)&4095;
+    p.input.push_back(sample>>8);
+    p.input.push_back(sample);
+  }
+  if (tx && rx) {
+    p.flash = true;
+    data.assign(blocks*n,0xff);
+    data[0]=3; data[1]=0x12; data[2]=0xff; data[3]=0xe0;
+    p.input.assign(blocks*n,0xff);
+  }
+  grid12::Stream<Peer> stream(p,plan);
+  stream.start(data.data(),data.data()+n);
+  p.tick(60);
+  if (stream.recycle(received.data(),data.data()))
+    throw std::runtime_error("premature release");
+  p.active = true;
+  for (unsigned block=0; block<blocks; ++block) {
+    unsigned boundary = (block+1)*n*8*2*Peer::half;
+    p.tick(boundary-p.cycles);
+    if (block+1 == blocks) p.active = false;
+    for (unsigned i=block*n; i<(block+1)*n; ++i)
+      if (tx && p.output.at(i) != data[i]) {
+        fprintf(stderr,"%s TX byte %u got %02x expected %02x\n",path,i,p.output[i],data[i]);
+        throw std::runtime_error("TX mismatch");
+      }
+    bool ready = block+2 >= blocks ? stream.drain(received.data())
+                                   : stream.recycle(received.data(),data.data()+(block+2)*n);
+    if (!ready)
+      throw std::runtime_error("missing completion");
+    for (unsigned i=0; i<n; ++i)
+      if (rx && received[i] != p.input[block*n+i]) {
+        fprintf(stderr,"%s RX block %u byte %u got %02x expected %02x\n",
+                path,block,i,received[i],p.input[block*n+i]);
+        throw std::runtime_error("RX mismatch");
+      }
+  }
+  printf("PASS %s %u continuous blocks of %u bytes\n",path,blocks,n);
+}
+
+// Independent MSB-first polynomial division. Corrupt one block only after
+// both banks have completed and been recycled at least once.
+void checkCRC(bool tx, unsigned corrupt) {
+  Peer p(tx ? "build/stream/protected_tx.bin" : "build/stream/checked.bin",tx);
+  p.integrity = true;
+  auto plan = tx ? protected_tx::streamPlan : checked::streamPlan;
+  grid12::Stream<Peer> stream(p,plan);
+  Bytes received(8);
+  for (unsigned block=0; block<6; ++block) {
+    unsigned crc = 0, width = tx ? 16 : 8;
+    for (unsigned i=0; i<8-width/8; ++i) {
+      uint8_t value = 37*block+19*i+1;
+      p.input.push_back(value);
+      crc ^= unsigned(value) << (width-8);
+      for (int k=0; k<8; ++k)
+        crc = (crc<<1) ^ ((crc>>(width-1)) & 1 ? (tx ? 0x1021 : 7) : 0);
+    }
+    if (tx) p.input.push_back(crc>>8);
+    p.input.push_back(crc ^ (block == corrupt));
+  }
+  stream.start(p.input.data(),p.input.data()+8);
+  p.tick(60);
+  p.active = true;
+  for (unsigned block=0; block<6; ++block) {
+    p.tick((block+1)*64*2*Peer::half-p.cycles);
+    if (block==5) p.active = false;
+    p.tick(16);
+    if (bool(p.chip.uio_out & 128) != (block>=corrupt))
+      throw std::runtime_error("CRC fault timing mismatch");
+    bool ready = block>=4 ? stream.drain(received.data())
+                          : stream.recycle(received.data(),p.input.data()+8*(block+2));
+    if (!ready) throw std::runtime_error("missing checked block");
+  }
+}
+
+void checkOverdue() {
+  Peer p("build/stream/spi.bin",true);
+  grid12::Stream<Peer> stream(p,spi::streamPlan);
+  Bytes bytes(8);
+  stream.start(bytes.data(),bytes.data());
+  p.tick(60);
+  p.active = true;
+  p.tick(2*64*2*Peer::half);
+  p.active = false;
+  try {
+    stream.recycle(bytes.data(),bytes.data());
+  } catch (const std::runtime_error &) {
+    return;
+  }
+  throw std::runtime_error("accepted an overdue refill");
+}
+
+int main() {
+  // Lane 1 must yield the first mux to lane 2. Fanout uses just one tap.
+  grid12::Connections cb(5,{7,8,16,42,43});
+  if (cb.pins.at(7)!=6 || cb.pins.at(8)!=7 || cb.pins.at(16)!=13 ||
+      cb.code!=(12u | (3u<<8) | (3u<<13)))
+    throw std::runtime_error("incorrect CB matching");
+  // Logic pin 2 accepts H1 only. Track 8 needs its fourth mux code.
+  grid12::Connections restricted(5,{8},{{2,8}});
+  if (restricted.code!=12 || restricted.pins.at(8)!=7)
+    throw std::runtime_error("CB did not honor the downstream pin");
+  grid12::Connections corner(1,{20,23,52,55,32});
+  if (corner.gpioCode!=0xfc30 || corner.pin(1,55)!=15 || corner.pin(0,32)!=3)
+    throw std::runtime_error("incorrect sparse input encoding");
+  try {
+    corner.pin(1,32);
+    throw std::runtime_error("accepted service 0 on event 1");
+  } catch (const std::invalid_argument &) {}
+  for (auto bad : {std::set<int>{7,8,10}, {13,15}, {32,33,34}, {20}}) {
+    try {
+      grid12::Connections invalid(5,bad);
+      throw std::runtime_error("accepted an impossible route");
+    } catch (const std::invalid_argument &) {}
+  }
+  Verilated::threadContextp()->threads(1);
+  check("build/stream/spi.bin",spi::streamPlan,true,true);
+  check("build/stream/adc.bin",adc::streamPlan,false,true);
+  check("build/stream/pair.bin",pair_adc::streamPlan,false,true,true);
+  check("build/stream/pixels.bin",pixels::streamPlan,true,false);
+  check("build/stream/full_bank.bin",full_bank::streamPlan,false,true);
+  check("build/stream/full_duplex.bin",full_duplex::streamPlan,true,true);
+  for (bool tx : {false,true})
+    for (unsigned corrupt : {2,3,6}) checkCRC(tx,corrupt);
+  checkOverdue();
+  puts("PASS CRC8 RX, CRC16 TX, west/east corruption and late host");
+}

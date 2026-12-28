@@ -1,0 +1,63 @@
+module local_array(
+  input wire clk, rst_n, run, cfg_reset_n, cfg_rn, cfg_strobe,
+  input wire [10:0] cfg_addr, input wire [7:0] cfg_data,
+  input wire param_we, input wire [3:0] param_cell, input wire [15:0] param_data,
+  input wire [23:0] memory_in, output wire [17:0] memory_out,
+  input wire [31:0] service, input wire [15:0] io_events, output wire [13:0] edge_pool,
+  input wire seen_clear, output wire [47:0] taps, seen,
+  input wire [11:0] tx_valid, rx_ready, input wire [95:0] tx_bytes,
+  input wire [35:0] shifts,
+  output wire [95:0] formats, rx_bytes,
+  output wire [11:0] tx_ready, rx_valid, fault
+);
+  localparam [95:0] ROLES="@ROLES@";
+  wire [71:0] mem_cfg;
+  wire [23:0] arrival[0:11], link[0:11], drive[0:11];
+  wire [63:0] injection[0:11];
+  wire [59:0] src[0:11];
+  wire [95:0] routes[0:11];
+  reg [18:0] packet[0:11];
+  wire [18:0] next_packet[0:11];
+  reg [11:0] valid, write;
+  wire [11:0] next_valid, next_write;
+@WIRING@
+  for (genvar p=0;p<12;p=p+1) begin: cell_block
+    localparam [7:0] KIND=ROLES[8*(11-p)+:8];
+    always @(posedge clk) begin
+      packet[p]<=next_packet[p];
+      valid[p]<=next_valid[p];
+      write[p]<=next_write[p];
+    end
+    wire [5:0] addr=packet[p][13:8];
+    wire [7:0] data=packet[p][7:0];
+    if (p%4==0 || p%4==3) begin: sram_port
+      localparam integer PORT=p/4+3*(p%4==3);
+      wire [15:0] control;
+      config_block #(.BASE(36),.BYTES(2),.MASK(16'h0fff)) selectors(
+        write[p],{5'b0,addr},data,cfg_rn,control);
+      assign mem_cfg[12*PORT+:12]=control[11:0];
+    end
+    wire here=param_we && param_cell==p;
+    if (KIND=="L") begin: paired
+      tile_logic tile(.clk(clk),.rst_n(rst_n),.run(run),.cfg_strobe(write[p]),.cfg_sel(1'b1),
+        .cfg_byte(addr),.cfg_data(data),.cfg_rn(cfg_rn),.param_here(here),.param_data(param_data),
+        .source(src[p]),.narrow(1'b0),.locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]));
+      assign {tx_ready[p],rx_valid[p],fault[p],formats[8*p+:8],rx_bytes[8*p+:8]}=19'b0;
+    end else begin: programmable
+      wire [15:0] tx, rx;
+      if (KIND=="T") begin: timer
+        assign {tx,formats[8*p+:8],rx_bytes[8*p+:8]}=32'b0;
+      end else begin: serial
+        config_block #(.BASE(33)) framing(write[p],{5'b0,addr},data,cfg_rn,formats[8*p+:8]);
+        local_payload frame(tx_bytes[8*p+:8],formats[8*p+:8],shifts[3*p+:3],rx,
+          1'b0,4'd8,1'b0,{rx_bytes[8*p+:8],tx});
+      end
+      temporal_tile #(.ROLE(KIND=="T" ? 0 : KIND=="S" ? 1 : 2)) tile(
+        .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(write[p]),
+        .cfg_byte(addr),.cfg_data(data),.param_we(here),.param_data(param_data),.source(src[p]),
+        .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),
+        .tx_valid(tx_valid[p]),.tx_data(tx),.tx_ready(tx_ready[p]),
+        .rx_valid(rx_valid[p]),.rx_data(rx),.rx_ready(rx_ready[p]),.fault(fault[p]));
+    end
+  end
+endmodule
