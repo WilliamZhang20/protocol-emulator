@@ -92,7 +92,11 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
         source += f'(assert (= {module}_{name} (|{module}_n {name}| dut_state)))\n'
     output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
     source += f'(declare-const emitted {output.sort().sexpr()})\n'
-    source += f'(assert (= emitted (|{module}_n result| dut_state)))\n'
+    wire = f'(|{module}_n result| dut_state)'
+    # Yosys emits a Boolean even for a single-bit vector port.
+    if not isinstance(value, f.Bit) and len(value) == 1:
+        wire = f'(ite {wire} #b1 #b0)'
+    source += f'(assert (= emitted {wire}))\n'
     solver = z.Solver()
     solver.from_string(source)
     if solver.check() != z.sat:

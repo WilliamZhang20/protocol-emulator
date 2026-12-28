@@ -309,7 +309,7 @@ module temporal_soc (
       wire to_dma=!direct_rx[SIDE] && rx_cfg[3:0]==p+1 && !paged;
 `endif
       reg full;
-      reg [7:0] mailbox;
+      reg [7:0] tx_latch;
       wire put=param_we && param_cell==p && param_addr==7;
       reg [2:0] alignment;
       wire [11:0] next_endpoint;
@@ -321,16 +321,16 @@ module temporal_soc (
       wire host_rx=!paged && !to_dma && !fmt[6];
 `endif
       temporal_endpoint host_step(enabled,put,param_we && param_cell==p && param_addr==0,
-        mailbox_take,param_data[7:0],full,mailbox,alignment,next_endpoint);
-      always @(posedge clk) {alignment,mailbox,full}<=next_endpoint;
+        mailbox_take,param_data[7:0],full,tx_latch,alignment,next_endpoint);
+      always @(posedge clk) {alignment,tx_latch,full}<=next_endpoint;
 `ifdef GRID12_LOCAL
-      assign tx_bytes[8*p+:8]=mailbox;
+      assign tx_bytes[8*p+:8]=tx_latch;
       assign shifts[3*p+:3]=alignment;
       assign tx_valid[p]=full;
       assign rx_bytes[p]=local_bytes[8*p+:8];
 `else
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
-      wire [7:0] byte_in=from_dma ? stream_byte : mailbox;
+      wire [7:0] byte_in=from_dma ? stream_byte : tx_latch;
       wire [7:0] byte_out=fmt[3] ? rx_data[16*p+2+:8] :
                           fmt[2] ? rx_data[16*p+1+:8] : rx_data[16*p+:8];
       wire [7:0] reverse_in, reverse_out;
@@ -1004,14 +1004,14 @@ module temporal_endpoint(
                 take,
   input  [7:0]  data,
   input         full,
-  input  [7:0]  mailbox,
+  input  [7:0]  tx_latch,
   input  [2:0]  alignment,
   output [11:0] result
 );
 
   assign result =
     {enabled ? (align ? 3'h0 - data[2:0] : alignment) : 3'h0,
-     enabled ? (put ? data : mailbox) : 8'h0,
+     enabled ? (put ? data : tx_latch) : 8'h0,
      enabled & (put | full & ~take)};
 endmodule
 

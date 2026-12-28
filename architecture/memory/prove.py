@@ -1,5 +1,6 @@
 """Prove local progress under explicit producer and consumer contracts."""
 import argparse
+from itertools import product
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,7 +11,7 @@ import z3 as z
 
 from architecture.verification.formal_array import Relation
 from architecture.verification.prove_state import prove
-from architecture.memory.model import descriptor, credit, tap, schedule, lane, buffer
+from architecture.memory.model import descriptor, credit, request, tap, schedule, lane, buffer
 from architecture.crc.edge import edge_crc
 
 
@@ -78,7 +79,7 @@ def kernels():
         visits.append(current==slot)
         current = z.substitute(step,(phase,current))
     prove(s,z.And(rst,z.ULE(phase,limit),z.ULE(slot,limit)),z.Or(*visits),'bounded slot recurrence')
-    c = result(credit)
+    c = z.Concat(result(credit), result(request))
     prove(s,z.And(rst,reader,valid,z.Not(move),z.Not(pending),z.Not(grant)),
           c==4,'reader holds a stalled byte')
     prove(s,z.And(rst,z.Not(reader),pending,z.Not(grant)),c==3,'blocked write remains requested')
@@ -135,6 +136,19 @@ def crc_step():
 
 def concrete():
     f = family.PyFamily()
+    req, update = request(f)(), credit(f)()
+    for bits in product((0, 1), repeat=8):
+        run, read, busy, valid, pending, grant, response, move = bits
+        expected = busy and not (pending or valid) if read else pending
+        assert int(req(*map(f.Bit, (read, busy, valid, pending)))) == expected
+        if read:
+            flight = not response and (pending or grant)
+            full = response or (valid and not move)
+        else:
+            flight, full = not grant and (pending or move), False
+        state = update(*map(f.Bit, (run, read, valid, pending, grant, response, move)))
+        assert int(state) == (flight + 2 * full if run else 0)
+    print('PASS PEak Python request and credit sweep')
     tick = schedule(f)()
     select = tap(f)()
     phase = f.BitVector[2]

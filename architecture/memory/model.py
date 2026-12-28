@@ -53,17 +53,28 @@ def tap(family):
 
 
 @family_closure
+def request(family):
+    """Only registered state can request a bank. Grant affects the next edge."""
+    Bit = family.Bit
+    Result = family.BitVector[1]
+
+    class Request(Peak):
+        def __call__(self, reader: Bit, busy: Bit, valid: Bit, pending: Bit) -> Result:
+            return Result([reader.ite(busy & ~pending & ~valid, pending)])
+    return Request
+
+
+@family_closure
 def credit(family):
     Bit = family.Bit
-    Result = family.BitVector[3]
+    Result = family.BitVector[2]
 
     class Credit(Peak):
-        def __call__(self, rst_n: Bit, reader: Bit, busy: Bit, valid: Bit,
+        def __call__(self, rst_n: Bit, reader: Bit, valid: Bit,
                      pending: Bit, grant: Bit, response: Bit, move: Bit) -> Result:
-            req = reader.ite(busy & ~pending & ~valid, pending)
             flight = reader.ite((pending | grant) & ~response, (pending | move) & ~grant)
             full = reader & (response | (valid & ~move))
-            return Result([req, rst_n & flight, rst_n & full])
+            return Result([rst_n & flight, rst_n & full])
     return Credit
 
 
@@ -98,4 +109,4 @@ def lane(family):
 
 
 KERNELS = dict(row_descriptor=descriptor, row_schedule=schedule, row_tap=tap,
-               row_credit=credit, row_buffer=buffer, row_lane=lane, row_crc=edge_crc)
+               row_request=request, row_credit=credit, row_buffer=buffer, row_lane=lane, row_crc=edge_crc)

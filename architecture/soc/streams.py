@@ -30,9 +30,9 @@ def endpoint(family):
 
     class Endpoint(Peak):
         def __call__(self, enabled: Bit, put: Bit, align: Bit, take: Bit,
-                     data: Byte, full: Bit, mailbox: Byte, alignment: Select) -> Result:
+                     data: Byte, full: Bit, tx_latch: Byte, alignment: Select) -> Result:
             occupied = enabled & (put | (full & ~take))
-            payload = enabled.ite(put.ite(data, mailbox), Byte(0))
+            payload = enabled.ite(put.ite(data, tx_latch), Byte(0))
             shift = align.ite(Select(0) - Select(data[:3]), alignment)
             return Result([occupied] + list(payload) + list(enabled.ite(shift, Select(0))))
     return Endpoint

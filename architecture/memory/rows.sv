@@ -84,11 +84,10 @@ module rows #(parameter W=1, DUAL=0, PREFETCH=0, CRC=0, N=2*(1+W)) (
 
     reg pending, valid;
     reg [7:0] data;
-    // Request is independent of grant. The two next-state bits consume grant.
-    wire [2:0] credit /* verilator split_var */;
-    row_credit flow(rst_n,READ,busy[i],valid,pending,grant[i],returned[i],move[i],credit);
-    assign req[i]=credit[0];
-    always @(posedge clk) {valid,pending}<=credit[2:1];
+    wire [1:0] credit;
+    row_request issue(READ,busy[i],valid,pending,req[i]);
+    row_credit flow(rst_n,READ,valid,pending,grant[i],returned[i],move[i],credit);
+    always @(posedge clk) {valid,pending}<=credit;
     row_tap route(phase,slot[2*i+:2],p,busy[i],READ,valid,pending,select_site[i]);
     assign valid_mask[i]=READ ? select_site[i] : 0;
     assign ready_mask[i]=READ ? 0 : select_site[i];
