@@ -84,7 +84,8 @@ module rows #(parameter W=1, DUAL=0, PREFETCH=0, CRC=0, N=2*(1+W)) (
 
     reg pending, valid;
     reg [7:0] data;
-    wire [2:0] credit;
+    // Request is independent of grant. The two next-state bits consume grant.
+    wire [2:0] credit /* verilator split_var */;
     row_credit flow(rst_n,READ,busy[i],valid,pending,grant[i],returned[i],move[i],credit);
     assign req[i]=credit[0];
     always @(posedge clk) {valid,pending}<=credit[2:1];

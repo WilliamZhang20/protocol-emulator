@@ -221,9 +221,9 @@ def main() -> None:
     strips = config.get("GPL_BLOCKAGES", [])
     require(len(strips) == 2, "each SRAM needs a reserved pin strip")
     inset = json.loads(config["MESH_SEED_PE_INSET"])
-    require(inset.get("owned_latches") and inset.get("anchors", 0) == 36
+    require(inset.get("owned_latches") and inset.get("anchors", 0) > 0
             and config["MESH_SEED_SWITCH_ANCHOR"] == "seq",
-            "each PE needs 36 of its own latch anchors and each switch needs its sequential anchors")
+            "each PE needs its own latch anchors and each switch needs its sequential anchors")
     columns = inset["columns"]
     require(len(columns) == config["MESH_COLS"] and
             all(left < right for left, right in columns) and

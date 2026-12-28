@@ -18,7 +18,7 @@ module credit_latency_tb;
   initial begin
     repeat(4) @(negedge clk);rst_n=1;enable=1;start=1;
     @(negedge clk);start=0;
-    for(cycle=0;cycle<400;cycle=cycle+1) begin
+    for(cycle=0;cycle<400 && !done;cycle=cycle+1) begin
       @(negedge clk);consume=(cycle%7)!=0;
       @(posedge clk);
       if(outstanding>max_outstanding) max_outstanding=int'(outstanding);
@@ -26,7 +26,7 @@ module credit_latency_tb;
         if(data!==8'(20+received)) $fatal(1,"out-of-order return %0d got %0d",received,data);
         received=received+1;
       end
-      #1;if(done) break;
+      #1;
     end
     if(!done || error || received!=16 || max_outstanding!=2) $fatal(1,"credit test received=%0d max_outstanding=%0d",received,max_outstanding);
     // Disarm with two reads in flight; the return network keeps running.
@@ -39,13 +39,13 @@ module credit_latency_tb;
     for(cycle=0;cycle<20 && outstanding!=0;cycle=cycle+1) @(negedge clk);
     if(outstanding!=0) $fatal(1,"stale reads did not drain");
     @(negedge clk);start=1;@(negedge clk);start=0;received=0;
-    for(cycle=0;cycle<400;cycle=cycle+1) begin
+    for(cycle=0;cycle<400 && !done;cycle=cycle+1) begin
       @(negedge clk);consume=1;
       @(posedge clk);if(valid && consume) begin
         if(data!==8'(20+received)) $fatal(1,"stale response corrupted restarted stream");
         received=received+1;
       end
-      #1;if(done) break;
+      #1;
     end
     if(!done || error || received!=16) $fatal(1,"restart after drain failed");
     $display("PASS: two credits safely cover multiple outstanding four-cycle reads with a stalled consumer");

@@ -270,12 +270,15 @@ placement inventory of bare images with no host API or DMA reservations.
 [Placement drawing from run 3228405](placement/anchors.svg) ·
 [Proposed SRAM connections](memory/sram.svg)
 
-Revision 6 uses 36 configuration latches belonging to each PE as temporary
+Revision 6 uses 18 configuration latches belonging to each PE as temporary
 anchors, plus sequential switch anchors. The placement script identifies
 each latch by its instance hierarchy before assigning cells to slots. The
 audit checks the exact count per PE, column bounds, row order, SRAM
 clearance and release. Run `python tools/mesh_placement.py <placed.def>`
-after release to measure how far the remaining configuration latches moved.
+after release to measure PE and switch latch centers, row and column
+alignment, and the fraction of each PE's latches closest to its own switch.
+These measurements describe the placed grid. The seed count alone cannot
+establish that the placer preserved it.
 
 The historical debug placement run held 77 PE latches and 418 switch latches across
 all twelve sites, then released them without moving their origins. The

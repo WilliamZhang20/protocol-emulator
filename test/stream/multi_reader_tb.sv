@@ -67,13 +67,12 @@ module multi_reader_tb;
     for(k=0;k<100 && (q0[1:0]!=2 || q1[1:0]!=2);k=k+1) @(negedge clk);
     if(q0[1:0]!=2 || q1[1:0]!=2) $fatal(1,"readers did not prefill");
     accepted=0;
-    for(cycle=0;cycle<1400;cycle=cycle+1) begin
+    for(cycle=0;cycle<1400 && !(d0 && d1 && dw);cycle=cycle+1) begin
       @(negedge clk);if(accepted) hwdata=hwdata+1'b1;consume=0;wvalid=0;
       if(cycle%16==0 && got0<32) begin if(!valid[0]) $fatal(1,"reader 0 underflow");consume[0]=1;end
       if(cycle%16==4 && got1<32) begin if(!valid[1]) $fatal(1,"reader 1 underflow");consume[1]=1;end
       if(cycle%16==8 && sent<32) begin if(!wready) $fatal(1,"writer overflow");wvalid=1;wdata=8'(sent^8'h3c);end
       @(posedge clk);accepted=grant[0];
-      if(d0 && d1 && dw) break;
     end
     @(negedge clk);hreq=0;consume=0;wvalid=0;
     if(!d0 || !d1 || !dw || |error || werror || got0!=32 || got1!=32 || sent!=32) $fatal(1,"multi-reader completion");

@@ -51,6 +51,28 @@ def report(path):
         print(f"{site:4}" + "".join(f"{v:8.1f}" for v in (*pe, *switch, gap)))
     print(f"Median {median(gaps):.1f} um, maximum {max(gaps):.1f} um")
 
+    # Use all placed configuration latches, including those that were never
+    # anchored. A correct seed count cannot detect subsequent drift.
+    for pe, label in [(True, "PE"), (False, "Switch")]:
+        xy = [center(i, pe) for i in range(12)]
+        rows = [xy[i:i+4] for i in range(0, 12, 4)]
+        cols = [xy[i::4] for i in range(4)]
+        row_skew = [max(y for _,y in row)-min(y for _,y in row) for row in rows]
+        col_skew = [max(x for x,_ in col)-min(x for x,_ in col) for col in cols]
+        ordered = sum(a[0] < b[0] for row in rows for a,b in zip(row,row[1:]))
+        ordered += sum(a[1] > b[1] for col in cols for a,b in zip(col,col[1:]))
+        print(f"{label} centers: {ordered}/17 neighbors in order, "
+              f"worst row skew {max(row_skew):.1f} um, worst column skew {max(col_skew):.1f} um")
+
+    switches = [center(i, False) for i in range(12)]
+    for site in range(12):
+        points = groups[site, True]
+        local = 0
+        for x,y in points:
+            distances = [abs(x/units-sx) + abs(y/units-sy) for sx,sy in switches]
+            local += distances[site] == min(distances)
+        print(f"PE {site}: {local}/{len(points)} latches nearest own switch ({local/len(points):.1%})")
+
     for i, points in sorted(islands.items()):
         x, y = (median(axis) / units for axis in zip(*points))
         print(
