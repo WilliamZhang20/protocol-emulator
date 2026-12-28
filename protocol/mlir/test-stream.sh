@@ -16,6 +16,8 @@ compile spi_stream full_duplex 512
 compile edge_tx pixels 64
 compile edge_rx checked 8 --crc writer crc8
 compile edge_tx protected_tx 8 --crc reader crc16
+# Exercise identical RX plan contents on filesystems with coarse timestamps.
+touch -r "$out/pair.h" "$out/checked.h"
 rtl=$(sed -n 's/^    - "\([^"]*\.v\)"$/src\/\1/p' info.yaml)
 verilator --cc --exe --build -j 6 --assert --timing -Wno-fatal \
   -DGRID_STREAM_ASSERT -DGRID12 -DLUT_CASCADE -DFUNCTIONAL -Isrc \

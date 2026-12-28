@@ -1,6 +1,8 @@
 #pragma once
 #include "Connections.h"
 #include "llvm/ADT/APInt.h"
+#include "llvm/ADT/StringExtras.h"
+#include "llvm/Support/Path.h"
 #include "llvm/Support/FileSystem.h"
 
 namespace {
@@ -193,8 +195,11 @@ void emitStream(ModuleOp module, StringRef prefix, const json::Object &bindings,
       require(used.insert(*n).second,"expected distinct GPIOs");
     return int(*n);
   };
-  std::string header = "#pragma once\n#include \"Stream.h\"\nconstexpr grid12::Plan streamPlan{\n";
-#include "Connections.h"
+  // Distinct streams can have byte-identical plans. GCC may coalesce
+  // pragma-once files with matching timestamps even across namespaces.
+  const std::string guard = "GRID12_PLAN_" + llvm::toHex(llvm::sys::path::filename(prefix)) + "_H";
+  std::string header = "#ifndef " + guard + "\n#define " + guard +
+                       "\n#include \"Stream.h\"\nconstexpr grid12::Plan streamPlan{\n";
   bool checked = false;
   for (auto a : module.getOps<GridActor>()) {
     require(port.empty() || (text(a,"step_pin") != "crc_fault" && text(a,"data") != "crc_fault"),
@@ -235,7 +240,7 @@ void emitStream(ModuleOp module, StringRef prefix, const json::Object &bindings,
     require(!out.has_error(),"failed writing stream artifact");
   };
   write(".mlir",[&](auto &out){ module.print(out); });
-  write(".h",[&](auto &out){ out << header << "};\n"; });
+  write(".h",[&](auto &out){ out << header << "};\n#endif\n"; });
   write(".bin",[&](auto &out){
     for (unsigned i=0;i<896;++i) out << char(image.bits.extractBitsAsZExtValue(8,i*8));
   });
