@@ -3,6 +3,10 @@
 // Hold data stable across the synchronized strobe. One command may wait
 // behind a pending SRAM or configuration write. See docs/HOST_LINK.md.
 module host_interface (
+  input  wire [47:0] page_status,
+  output wire page_we, code_req, code_wait,
+  output wire [10:0] page_addr, code_addr,
+  output wire [7:0] page_data,
   input  wire         clk,
   input  wire         rst_n,
   // host pins
@@ -112,7 +116,30 @@ module host_interface (
   assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
-  assign mesh_hold  = hold || !image_valid;
+  // 2060 selects a site and discards a partial transfer. 2061..65
+  // stream ordered bytes. 2066..67 arm an inclusive SRAM slot range.
+  reg [3:0] page_site;
+  reg [2:0] page_index;
+  reg [7:0] page_slot, page_limit;
+  reg filling, outstanding, page_fault, armed, dirty, stale;
+  wire [26:0] next_writer;
+  wire [1:0] next_session;
+  wire [7:0] page_info;
+  wire [63:0] site_status={16'd0,page_status};
+  wire [3:0] selected=site_status[4*page_site+:4];
+  wire running=run_req && ready;
+  assign code_wait=outstanding;
+  temporal_pagerequest reader(running,selected[0],selected[2],filling,outstanding,
+    mem_req || mem_wait,cfg_busy,page_slot,page_index,{code_req,code_addr});
+  temporal_pagewriter writer(rst_n,running,ctl_wr,reg_a,c_data,selected,page_site,
+    page_index,page_slot,page_limit,filling,outstanding,page_fault,armed,
+    code_req && mem_ready,mem_rvalid,mem_rdata,{page_we,page_data,page_addr,page_info,next_writer});
+  temporal_pagesession session(rst_n,cfg_clear,run,hold,page_we,dirty,stale,next_session);
+  always @(posedge clk) begin
+    {armed,page_fault,outstanding,filling,page_limit,page_slot,page_index,page_site}<=next_writer;
+    {stale,dirty}<=next_session;
+  end
+  assign mesh_hold  = hold || !image_valid || stale;
   assign run_req    = run && !mesh_hold;
   assign rd_start   = !rd_locked && ctl_wr && reg_a == 8'h06;
   assign wr_start   = ctl_wr && reg_a == 8'h0C;
@@ -141,19 +168,20 @@ module host_interface (
   end endgenerate
 
   reg [7:0] pin_s1, pin_s2;
-  wire [7:0] ctl_q;
+  wire [7:0] ctl_base;
+  wire [7:0] ctl_q=reg_a==8'h60 ? page_info : ctl_base;
   temporal_readback registers(reg_a,{4'd0,narrow,1'b0,hold,run},
     {ready,rd_active,rd_done_s,wr_active,wr_done_s,3'd0},
     {1'b0,rd2_active,rd2_done_s,wr2_active,wr2_done_s,3'd0},
     {pk_err,pk_overflow,3'd0,pk_count},rd_base,rd_length,wr_base,wr_length,wr_count,
     rd2_base,rd2_length,wr2_base,wr2_length,wr2_count,pk_end,page_counts,seen,
     {4'd0,param_cell},{5'd0,param_addr},param_data,{1'b0,held_full},{1'b0,rx_full},
-    {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_q);
+    {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_base);
 
   wire [61:0] next_link;
   wire [51:0] next_mailbox;
   temporal_command link(rst_n,go,c_op,c_data,addr,cfg_we,rd_locked,rd_base,rd_length,
-    mem_req,mem_we,mem_wait,mem_ready,mem_rvalid,mem_addr,mem_wdata,mem_rdata,
+    mem_req,mem_we,mem_wait,mem_ready && !code_wait && !code_req,mem_rvalid && !code_wait,mem_addr,mem_wdata,mem_rdata,
     ctl_q,pin_s2,read_data,hi,view_hi,run,hold,narrow,bb_val,next_link);
   temporal_mailbox mailbox_step(rst_n,command && busy,go,pend,op,p_op,in_data,p_data,
     ctl_wr,reg_a,c_data,param_cell,param_addr,param_data,bb_oe,bb_od,next_mailbox);
@@ -183,6 +211,96 @@ module host_interface (
   end
 endmodule
 `default_nettype wire
+
+module temporal_pagerequest(
+  input         running,
+                enabled,
+                full,
+                autofill,
+                waiting,
+                user,
+                busy,
+  input  [7:0]  slot,
+  input  [2:0]  index,
+  output [11:0] result
+);
+
+  assign result =
+    {running & enabled & autofill & ~full & ~waiting & ~user & ~busy, slot, index};
+endmodule
+
+module temporal_pagesession(
+  input        rst_n,
+               clear,
+               run,
+               held,
+               changed,
+               dirty,
+               stale,
+  output [1:0] result
+);
+
+  wire _GEN = rst_n & ~clear;
+  assign result = {_GEN & (stale | dirty & (~run | held)), _GEN & (dirty | changed)};
+endmodule
+
+module temporal_pagewriter(
+  input         rst_n,
+                running,
+                write,
+  input  [7:0]  offset,
+                data,
+  input  [3:0]  status,
+                site,
+  input  [2:0]  index,
+  input  [7:0]  slot,
+                limit,
+  input         autofill,
+                waiting,
+                fault,
+                armed,
+                grant,
+                response,
+  input  [7:0]  payload,
+  output [54:0] result
+);
+
+  wire _GEN = write & offset == 8'h60;
+  wire _GEN_0 = rst_n & running;
+  wire _GEN_1 = write & offset > 8'h60 & offset < 8'h66;
+  wire _GEN_2 = armed & status[0] & ~(status[2]) & ~fault;
+  wire _GEN_3 = _GEN_1 & ~autofill & offset == {5'h0, index} + 8'h61 & _GEN_2;
+  wire _GEN_4 = write & offset == 8'h67;
+  wire _GEN_5 =
+    _GEN_4 & ~waiting & ~autofill & armed & status[0] & ~fault & index == 3'h0
+    & slot <= data & (slot[7] ^ ~(data[7])) & (slot[7] ^ ~(site[1]));
+  wire _GEN_6 = write & offset == 8'h66;
+  wire _GEN_7 = _GEN_1 & ~_GEN_3 | _GEN_4 & ~_GEN_5 | _GEN_6 & (autofill | (|index));
+  wire _GEN_8 =
+    _GEN_0 & ~_GEN & ~_GEN_7 & (_GEN_3 | autofill & waiting & response & _GEN_2);
+  wire _GEN_9 = _GEN_8 & index == 3'h4;
+  wire _GEN_10 = _GEN_9 & autofill;
+  assign result =
+    {_GEN_8,
+     autofill ? payload : data,
+     1'h1,
+     site,
+     2'h0,
+     {1'h0, index} + (status[1] ? 4'h0 : 4'h5),
+     armed,
+     fault,
+     waiting,
+     autofill,
+     status,
+     _GEN_0 & (_GEN | armed & ~(_GEN_9 & (~autofill | slot == limit))),
+     _GEN_0 & ~_GEN & (fault | _GEN_7),
+     rst_n & (grant | waiting & ~response),
+     _GEN_0 & ~_GEN & ~_GEN_7 & (_GEN_5 | autofill & ~(_GEN_10 & slot == limit)),
+     _GEN_5 ? data : limit,
+     _GEN ? {~(data[1]), 7'h0} : _GEN_6 & ~autofill ? data : _GEN_10 ? slot + 8'h1 : slot,
+     _GEN | _GEN_9 | ~_GEN_0 ? 3'h0 : index + {2'h0, _GEN_8},
+     rst_n ? (_GEN ? data[3:0] : site) : 4'h0};
+endmodule
 
 module temporal_command(
   input         rst_n,

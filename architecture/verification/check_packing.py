@@ -50,25 +50,25 @@ class CapabilityTests(unittest.TestCase):
     def test_sync_clock(self):
         clock = Actor('sync', 'T', (Step('clk', 'CLOCK'),), (4, 4, 1), sample=20)
         self.assertEqual(TILES[compile_array([clock])[1]['sync']], 'T')
-        self.assertFalse(clock.fits('F'))
+        self.assertFalse(clock.fits('S'))
         with self.assertRaises(ValueError):
-            Actor('sync', 'F', clock.program, clock.constants, sample=20).encode()
+            Actor('sync', 'S', clock.program, clock.constants, sample=20).encode()
 
     def test_coded_placement(self):
         man = Actor('man', 'S', (Step('tx', 'XFER'),), (8, 0, 0xc000))
         self.assertEqual(TILES[compile_array([man])[1]['man']], 'S')
-        self.assertTrue(man.fits('F'))
+        self.assertTrue(man.fits('S'))
         with self.assertRaisesRegex(ValueError, 'Manchester and NRZI'):
             Actor('both', 'S', man.program, (8, 0, 0x6000)).encode()
         with self.assertRaises(Congestion):
             compile_array([Actor('sync', 'T', (Step('clk', 'CLOCK'),), (4, 4, 1),
-                                 sample=20, site=TILES.index('F'))])
+                                 sample=20, site=TILES.index('S'))])
 
-    def test_mixed_flexible_program(self):
-        actor = Actor('mix', 'F', (Step('wait', 'DELAY', yes='tx'),
+    def test_mixed_serial_program(self):
+        actor = Actor('mix', 'S', (Step('wait', 'DELAY', yes='tx'),
                                    Step('tx', 'XFER', param=1, yes='wait')),
                       (4, 8, 0xb000), sample=20)
-        self.assertEqual(TILES[compile_array([actor])[1]['mix']], 'F')
+        self.assertEqual(TILES[compile_array([actor])[1]['mix']], 'S')
 
 
 if __name__ == '__main__':

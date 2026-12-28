@@ -1,6 +1,6 @@
 # GRID12 configuration bus
 
-The [revision 6 loading procedure](../architecture/config/README.md)
+The [revision 7 loading procedure](../architecture/config/README.md)
 defines the byte sequence, hold interlock and release check.
 
 Each site owns 64 configuration bytes. The 12 site records occupy offsets
@@ -11,4 +11,4 @@ for the additional fields packed into unused site bytes.
 The [loader](../architecture/config/loader.py) checks the cursor.
 The [store](../architecture/config/store.v.in) stages each write.
 A [local decoder](../src/config_block.v) opens the selected latches while
-the array is held. Neither SRAM stores instructions.
+the array is held. During RUN the [refill controller](../architecture/config/pages.md) can update an inactive instruction pair from the host or a reserved SRAM range.

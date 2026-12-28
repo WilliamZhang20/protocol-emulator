@@ -38,14 +38,14 @@ class Actor:
 
     def fits(self, kind):
         """CLOCK uses the sample input for phase correction only on T."""
-        if kind != self.role and not (kind == 'F' and self.role in 'TS'):
+        if kind != self.role and not (kind == 'S' and self.role == 'T'):
             return False
         needs_sync = self.sample != 0 and any(step.op == 'CLOCK' for step in self.program)
-        return kind != 'F' or not needs_sync
+        return kind != 'S' or not needs_sync
 
     def encode(self):
-        if (self.entry_busy or self.observe_tags) and self.role != 'F':
-            raise ValueError('phase output controls require F')
+        if (self.entry_busy or self.observe_tags) and self.role != 'S':
+            raise ValueError('phase output controls require S')
         image = bytearray(64)
         if self.role == 'L':
             if self.program or self.constants or self.exports or self.clear or self.data or self.sample:
@@ -261,7 +261,7 @@ def compile_array(actors, *, goals=None, islands=None):
             for k,i in enumerate(physical):
                 if i is not None and (p,i) in nets:
                     physical_nets[p,k] = nets[p,i]
-            if TILES[p] == 'F':
+            if TILES[p] == 'S':
                 actor = by_name[name]
                 sel |= actor.entry_busy << 54 | actor.observe_tags << 55
             result[base+24:base+24+(width*6+7)//8] = sel.to_bytes((width*6+7)//8,'little')

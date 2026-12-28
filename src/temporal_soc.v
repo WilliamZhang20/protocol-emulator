@@ -2,6 +2,7 @@
 `default_nettype none
 // GRID12 keeps the host pin protocol and parameter interface.
 module temporal_soc (
+  output wire [47:0] page_status,
   input  wire          clk,
   input  wire          rst_n,
   input  wire          run_req,
@@ -106,6 +107,7 @@ module temporal_soc (
     write_error[0],read_error[0],wr_done,rd_done,space[0],last[0],available[0],host_ev};
   assign service[31:16]={5'b0,write_error[1],read_error[1],wr2_done,rd2_done,
     space[1],last[1],available[1],host_ev};
+  assign page_status=48'd0;
   local_array array(.memory_in(memory_in),.memory_out(memory_out),.clk(clk),.rst_n(enabled),.run(run),.cfg_reset_n(rst_n),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
@@ -121,7 +123,7 @@ module temporal_soc (
   temporal_takebyte west_pop(direct_tx[0],tx_want[0],equal_run,consume,tail_valid,take[0]);
   wire [41:0] events={3'b0,crc_serial,secondary_match,primary_match,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
                       space,last,available,host_ev,io_events};
-  temporal_array array(.edge_inputs(edge_inputs),.dma_pool(dma_pool),
+  temporal_array array(.page_status(page_status),.edge_inputs(edge_inputs),.dma_pool(dma_pool),
     .integrity_pool(integrity_pool),.clk(clk),.rst_n(enabled),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
@@ -277,12 +279,11 @@ module temporal_soc (
     .data(page_data),.offset(page_offset));
 `else
   // Both independently backpressured pages terminate on the east edge.
-  wire [8:0] east_top={rx_valid[3],rx_bytes[3]};
   wire [8:0] east_mid={rx_valid[7],rx_bytes[7]};
   wire [8:0] east_bot={rx_valid[11],rx_bytes[11]};
   wire [8:0] first_page,second_page;
-  temporal_edgereturn page_a(1'b1,page0,east_top,east_mid,east_bot,first_page);
-  temporal_edgereturn page_b(1'b1,page1,east_top,east_mid,east_bot,second_page);
+  temporal_edgereturn page_a(1'b1,page0,east_mid,east_bot,first_page);
+  temporal_edgereturn page_b(1'b1,page1,east_mid,east_bot,second_page);
   page_rx pages(.clk(clk),.run(armed && enabled),
     .request({second_page[8],first_page[8]}),
     .bytes({second_page[7:0],first_page[7:0]}),.grant(page_grant),.counts(page_counts),
@@ -291,11 +292,11 @@ module temporal_soc (
   assign wr2_done=page_mode ? armed && page_counts[8] && page_counts[17] : linear_done;
   assign wr2_active=page_mode ? armed && !wr2_done : linear_active;
   assign wr2_count=page_mode ? {2'b0,page_counts[8:0]}+{2'b0,page_counts[17:9]} : linear_count;
-  localparam [95:0] ROLES="LTLSSLTFFTLS";
+  localparam [95:0] ROLES="LTLTSLTSSTLS";
   for (genvar p=0;p<12;p=p+1) begin: port
     localparam integer SIDE=(p%4)/2;
     localparam [7:0] ROLE=ROLES[8*(11-p)+:8];
-    if (ROLE=="F" || ROLE=="S") begin: serial
+    if (ROLE=="S") begin: serial
       // Byte format belongs to the site, including host-fed streams.
       wire [7:0] fmt;
 `ifdef GRID12_LOCAL
@@ -388,12 +389,12 @@ module temporal_soc (
   // writer and page zero share their physical byte selector.
   wire [15:0] edge_data;
   wire [1:0] edge_take,edge_offer;
-  temporal_edgereturn west_rx(1'b0,bindings[11:8],9'd0,
+  temporal_edgereturn west_rx(1'b0,bindings[11:8],
     {rx_match[4],rx_bytes[4]},{rx_match[8],rx_bytes[8]},
     {edge_offer[0],edge_data[7:0]});
   assign edge_data[15:8]=first_page[7:0];
-  assign edge_offer[1]=rx_match[3] | rx_match[7] | rx_match[11];
-  assign edge_take={tx_match[3] | tx_match[7] | tx_match[11],tx_match[4] | tx_match[8]};
+  assign edge_offer[1]=rx_match[7] | rx_match[11];
+  assign edge_take={tx_match[7] | tx_match[11],tx_match[4] | tx_match[8]};
   wire [1:0] pair_wait, pair_fail, ack;
   wire [1:0] start_tx={rd2_start,launch}, start_rx={wr2_start,wr_start};
   wire [1:0] writing={linear_active,wr_active}, finished={linear_done,wr_done};
@@ -479,11 +480,11 @@ module temporal_soc (
   wire [1:0] trailer;
   wire rx_active;
   wire [5:0] unused_metadata;
-  temporal_edgereturn west_metadata(1'b0,bindings[11:8],9'd0,
+  temporal_edgereturn west_metadata(1'b0,bindings[11:8],
     {6'd0,taps[19],rx_data[64+:2]}, {6'd0,taps[35],rx_data[128+:2]},
     {unused_metadata,rx_active,trailer});
   wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
-    (fault[3] && rx_match[3]) || (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
+    (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
 `endif
   wire tagged_word=delimiter[7:6]==2'b01;
   wire word_error=tagged_word && transfer && !delimiter[1] &&
@@ -952,14 +953,13 @@ endmodule
 module temporal_edgereturn(
   input        east,
   input  [3:0] site,
-  input  [8:0] top,
-               middle,
+  input  [8:0] middle,
                bottom,
   output [8:0] result
 );
 
   assign result =
-    (east & site == 4'h4 ? top : 9'h0) | (site == (east ? 4'h8 : 4'h5) ? middle : 9'h0)
+    (site == (east ? 4'h8 : 4'h5) ? middle : 9'h0)
     | (site == (east ? 4'hC : 4'h9) ? bottom : 9'h0);
 endmodule
 

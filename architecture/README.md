@@ -11,7 +11,7 @@ fixed upper-left I/O, routing image and hardware checks.
 | Configuration | [Stream loader](config/README.md), [write staging](config/stage.py) | [Generated loader](../src/grid12_loader.v) |
 | Array and site roles | [Fabric layout](interconnect/fabric.py), [feedback](pe/feedback.py), [ports](interconnect/ports.py) | [Array](../src/temporal_array.v) |
 | Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
-| Timer, serial and flexible PEs | [Local control](pe/control.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
+| Timer and serial PEs | [Local control](pe/control.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
 | Event switch | [Switch kernel](interconnect/switch.py), [wiring](interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
 | SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [transfers](memory/dma.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
 | Two island integrity units | [PEak controllers](crc/temporal.py), [DMA and switch ports](crc/island.py) | [Production image and routing](crc/temporal.md) |
@@ -99,25 +99,24 @@ site for pad 1. The [qualification pass](compiler/outputs.py) delays a change
 until two consecutive samples agree. Use it only on always-enabled open-drain
 outputs with sufficient setup margin. A single-clock pulse is suppressed.
 
-## Revision 6 programming rules
+## Revision 7 programming rules
 
-Recompile images for revision 6. [Load all 896 bytes](config/README.md)
+Recompile images for revision 7. [Load all 896 bytes](config/README.md)
 in order, including zeros. Clear invalidates the previous image and arms
 the loader. A partial image cannot release the array.
 The host replay checks the revision in
 both the mesh and load files. A T tile supports external phase correction.
-An F tile has a full-width counter, ordinary clock generation, delay,
-timeout, counting and serial instructions. Its CLOCK instruction has no
-phase correction circuit. The compiler reserves T when a clock uses the
-sample input. A mixed F program cannot combine CLOCK and a nonzero sample
-binding. Both S and F support Manchester and NRZI. Select one line code
-per configuration. Manchester half-phase and NRZI polarity use one shared
-register. TX and RX share the run-length update function within each PE.
+An S tile supports all eight opcodes. Its timer and serializer share one
+16-bit work register. Use separate sites for concurrent operations. Only
+T supports sample-corrected CLOCK. The compiler reserves T when a clock
+uses the sample input. S supports Manchester and NRZI with one line code
+per configuration.
 
-The 20-bit instruction interface and depth of four are unchanged. The S
-opcodes WAIT, SHIFT and XFER encode as 000, 110 and 111. Each S store
-omits bit 18 and supplies bit 19 in both positions. This preserves all
-legal S words and saves twelve physical latches across the array.
+All eight temporal stores now hold 80 bits. The default mode has four
+resident words. [Instruction refill](config/pages.md) uses two alternating
+pairs with host or SRAM delivery. The flattened SG13 typical area measured
+438,583 µm² including the writer and all page controls, compared with
+430,797 µm² on revision 6. These estimates exclude SRAM macros and routing.
 
 ## Verification
 
@@ -162,11 +161,11 @@ starting at zero in the northwest. Columns 0–1 and 2–3 are separate islands.
 
 ```
              West island    East island
-                L0 --- T1 ---- L2 --- S3
+                L0 --- T1 ---- L2 --- T3
                  |      |       |      |
-SRAM0 <-> DMA0--S4 --- L5 ---- T6 --- F7--DMA1 <-> SRAM1
+SRAM0 <-> DMA0--S4 --- L5 ---- T6 --- S7--DMA1 <-> SRAM1
            |     |      |       |      |    |
-          CRC0--F8 --- T9 ---- L10 -- S11--CRC1
+          CRC0--S8 --- T9 ---- L10 -- S11--CRC1
 ```
 
 GPIOs enter at switches 0, 1 and 4. Horizontal links span both islands
@@ -174,12 +173,11 @@ on all three rows. Each label denotes a PE and its own switch.
 DMA and CRC mesh ports attach to the switch. The CRC units can also
 observe their own DMA byte streams.
 
-Each site owns 64 bytes. L uses the existing paired LUT30 layout. T, S
-and F each have a local PC and four persistent words. Bytes 0–9 contain
+Each site owns 64 bytes. L uses the existing paired LUT30 layout. T and S each have a local PC and four persistent words. Bytes 0–9 contain
 a little-endian 80-bit integer, with PC 0 in its least significant 20 bits.
 Bytes 24–30 hold nine six-bit fields with four-bit pin selectors in order (six local event
 names, clear, data, sample). Bytes 31–32 contain four output indices
-from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Configuration writes are gated off while running.
+from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Only the refill port can update instructions during RUN.
 
 | Bits | Field |
 |---|---|
@@ -217,10 +215,10 @@ retain their register addresses. Bytes 852–855 select TX0, RX0, TX1 and RX1.
 The four 80-bit edge I/O blocks start at byte 856. Columns 0–1 own port 0
 and columns 2–3 own port 1. Physical SRAM address bit 10 selects the bank.
 
-All five serial-capable PEs sit on the two outer columns. The west byte
-port reaches sites 4 and 8. The east port reaches 3, 7 and 11. Each port
+All four serial-capable PEs sit on the two outer columns. The west byte
+port reaches sites 4 and 8. The east port reaches 7 and 11. Each port
 uses local ready/valid bytes for codecs and multi-bit transfers. The
-second east receive page has an independent three-way selection. West
+second east receive page has an independent two-way selection. West
 trailer and active status use a two-site selector. Interior sites have
 no DMA byte binding. Direct bit transfers continue through switches 4
 and 7 without consuming a serial PE. The compiler checks site ownership
@@ -270,8 +268,9 @@ placement inventory of bare images with no host API or DMA reservations.
 [Placement drawing from run 3228405](placement/anchors.svg) ·
 [Proposed SRAM connections](memory/sram.svg)
 
-Revision 6 uses 18 configuration latches belonging to each PE as temporary
-anchors, plus sequential switch anchors. The placement script identifies
+Revision 7 keeps 18 configuration latches per PE as temporary anchors,
+plus sequential switch anchors. Four anchors come from each instruction
+half at temporal sites. The rest come from other local configuration. The placement script identifies
 each latch by its instance hierarchy before assigning cells to slots. The
 audit checks the exact count per PE, column bounds, row order, SRAM
 clearance and release. Run `python tools/mesh_placement.py <placed.def>`
@@ -425,7 +424,7 @@ selects an entry in its row, starting at zero.
 | 5–4 | V0 | 7, 8, 9, 12 |
 | 7–6 | V1 | 8, 11, 12, 13 |
 | 10–8 | Service 0 | First site-specific row of eight sources |
-| 15–13 | Service 1 | Second row of eight on L, four on T/S/F |
+| 15–13 | Service 1 | Second row of eight on L, four on T/S |
 
 Write zero in bits 11–12, bits 16–23 and temporal bit 15. The
 [service table](interconnect/services.def) drives PEak wiring and both
@@ -571,7 +570,7 @@ It is an architectural estimate. No third SRAM was instantiated.
 Run `make temporal-capacity LIBERTY="$LIBERTY"` with the typical SG13
 library. The [PEak experiment](pe/capacity.py) checks concrete branch
 targets and refill states, then compares the emitted Magma RTL to SMT.
-The estimates sum instruction latches, a common read/branch implementation
+This historical comparison predates revision 7. The estimates sum instruction latches, a common read/branch implementation
 and, for the banked case, combinational refill control across eight PEs.
 
 | Organization | Stored bits | Estimated area (µm²) | Increase (µm²) |
@@ -589,9 +588,8 @@ faster than ten accepted byte writes per tile. Host bandwidth and the
 shortest interval between swaps determine whether execution must stall.
 
 These estimates exclude host transport, write distribution, added state
-registers, per-row DIN expansion and timing repair. The production four-row
-store stays in place. Neither experiment consumes data SRAM or enables
-runtime configuration writes in the production bitstream.
+registers, per-row DIN expansion and timing repair. Revision 7 keeps the four-row store. Its [two-row refill mode](config/pages.md)
+uses the existing latches and supports optional SRAM playback.
 
 ## Reference coverage recovery
 
@@ -668,7 +666,7 @@ delay must fit in eight bits since the high byte of P2 controls line coding.
 | 1 | Wait for finish, DELAY P1 | Go to 2 | 1 |
 | 2 | DELAY P2 | Return to 0 | 2 |
 
-The transfer and delays use the same F work register. F byte 30 bit 6 limits
+The transfer and delays use the same S work register. S byte 30 bit 6 limits
 the routed active signal to PC 0. Bit 7 selects completion tags for sticky
 host flags independently of the four routed outputs. Both default to zero.
 Reusing the duplicate word/done tap for hold completion leaves the serial
@@ -677,12 +675,12 @@ pin and clock consumers connected throughout. The final gap needs no route.
 On the standard suite 17 ordinary and one split-pad image use this branch.
 Together they use 272 programmable PE instances across 84 images, down from
 290. The other 66 images are byte-identical. Bare vectors lack host effects
-and retain the conservative placement. The two F controls bring flattened
+and retain the conservative placement. In the original experiment the two phase controls brought flattened
 typical standard-cell area to 445,822 µm². Freeing a site in a mapped program
 does not remove a site from the manufactured grid.
 
 Run `python -m architecture.verification.check_phases` for eligibility, encoding
-and fallback checks. `make temporal-prove` checks the emitted F transitions
+and fallback checks. `make temporal-prove` checks the emitted S transitions
 against the compiled words. The register proof assumes the supplied last-word
 event and the codec exclusion above. The host schedule and wire behavior are
 checked separately by the compiler tests and the two pin replays.

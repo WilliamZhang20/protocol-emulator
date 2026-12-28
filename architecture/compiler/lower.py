@@ -60,8 +60,8 @@ def lower_program(program, interface, profile=None):
         timers.pop(int(name),None)
         serial.pop(int(name),None)
     sources={c:list(map(resolve,pins)) for c,pins in sources.items()}
-    # Two serial actors on the west island consume a flexible site.
-    # Give an independent reader to the east DMA when both F sites must time.
+    # Two west serial actors occupy both edge sites.
+    # Give an independent reader to the east DMA when other serial sites must time.
     move_reader = (not edge and len(timers)>4 and endpoints[0] is not None and endpoints[1] is not None
                    and endpoints[0]!=endpoints[1] and endpoints[2] is None)
     if move_reader:

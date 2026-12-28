@@ -221,12 +221,13 @@ json::Value parseJSON(StringRef text) {
 #include "Analysis.h"
 #include "Emit.h"
 #include "Banking.h"
+#include "Pages.h"
 #include "Interpreter.h"
 
 int main(int argc, char **argv) try {
-  require(argc >= 2, "usage: protocol-opt FILE [--analyze | --run PEER | "
+  require(argc >= 2, "usage: protocol-opt FILE [--pages PREFIX [BASE_IMAGE] | --analyze | --run PEER | "
                      "--grid12 HZ [--emit NAME PINS CAPACITY [--bank west|east] | "
-                     "--ping-pong PREFIX PINS BLOCK_BYTES] [--crc PORT PROFILE]]");
+                     "--ping-pong PREFIX PINS BLOCK_BYTES [--pages FILE]] [--crc PORT PROFILE]]");
   StringRef mode = argc > 2 ? argv[2] : "";
   MLIRContext ctx;
   ctx.getOrLoadDialect<ProtocolDialect>();
@@ -235,6 +236,11 @@ int main(int argc, char **argv) try {
   auto module = parseSourceFile<ModuleOp>(argv[1], &ctx);
   if (!module)
     return 1;
+  if (mode == "--pages") {
+    require(argc == 4 || argc == 5, "expected --pages PREFIX [BASE_IMAGE]");
+    emitPages(*module, argv[3], argc == 5 ? argv[4] : "");
+    return 0;
+  }
   PassManager passes(&ctx);
   passes.addPass(std::make_unique<Normalize>());
   if (failed(passes.run(*module)))
@@ -270,15 +276,35 @@ int main(int argc, char **argv) try {
     else {
       unsigned capacity = 0;
       if (StringRef(argv[4]) == "--ping-pong") {
-        require((argc == 8 || (argc == 11 && StringRef(argv[8]) == "--crc")) &&
+        bool paging = argc == 10 && StringRef(argv[8]) == "--pages";
+        require((argc == 8 || paging || (argc == 11 && StringRef(argv[8]) == "--crc")) &&
                     !StringRef(argv[7]).getAsInteger(10, capacity),
                 "expected --ping-pong PREFIX PINS BLOCK_BYTES [--crc PORT PROFILE]");
         PassManager banks(&ctx);
         banks.addPass(std::make_unique<AllocateBanks>(capacity));
         if (failed(banks.run(*module))) return 1;
+        OwningOpRef<ModuleOp> program;
+        if (paging) {
+          program = parseSourceFile<ModuleOp>(argv[9], &ctx);
+          if (!program) return 1;
+          auto targetSite = (*program)->getAttrOfType<IntegerAttr>("grid12.site");
+          require(targetSite && targetSite.getValue().ult(12), "invalid program site");
+          unsigned site = targetSite.getValue().getZExtValue();
+          unsigned payload = 0;
+          for (auto actor : module->getOps<GridActor>()) {
+            unsigned bank = (site%4)/2;
+            auto bases = actor->getAttrOfType<DenseI32ArrayAttr>("bases");
+            payload = std::max(payload,unsigned(bases[bank]-1024*bank+number(actor,"bytes")));
+            if (auto sites = actor->getAttrOfType<DenseI32ArrayAttr>("shifters"))
+              require(unsigned(sites[bank]) != site, "program conflicts with capture PE");
+          }
+          (*program)->setAttr("grid12.payload_bytes",Builder(&ctx).getI64IntegerAttr(payload));
+        }
         auto bindings = parseJSON(argv[6]);
         emitStream(*module, argv[5], object(bindings),
                    argc == 11 ? argv[9] : "", argc == 11 ? argv[10] : "");
+        if (program)
+          emitPages(*program,argv[5],std::string(argv[5])+".bin");
         return 0;
       }
       require(StringRef(argv[4]) == "--emit" &&

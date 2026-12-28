@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 OPS = ('WAIT', 'DELAY', 'COUNT', 'STREAK', 'CLOCK', 'TIMEOUT', 'SHIFT', 'XFER')
-ROLES = {'T': OPS[:6], 'S': ('WAIT', 'SHIFT', 'XFER'), 'F': OPS}
+ROLES = {'T': OPS[:6], 'S': OPS}
 WIDTH = 20
 DEPTH = 4
 # Fields run from LSB to MSB. These slices also index PEak bit vectors.

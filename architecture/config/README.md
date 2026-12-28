@@ -1,4 +1,4 @@
-# GRID12 configuration stream, revision 6
+# GRID12 configuration stream, revision 7
 
 ```
 host byte or nibble link
@@ -58,3 +58,7 @@ The page trial generates temporary RTL under build/loader.
 
 `make temporal-safety` includes the [loader proof](../verification/prove_loader.py).
 The chip_configuration_interlock cocotb test uses only the host and pins.
+
+## Live instruction refill
+
+See [two-row paging, host registers 0x2060–67 and native MLIR examples](pages.md).

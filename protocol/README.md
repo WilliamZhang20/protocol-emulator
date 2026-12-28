@@ -137,7 +137,7 @@ during lowering.
 Use `--ping-pong` for repeated, externally clocked, MSB-first byte transfers.
 It runs the [MLIR allocation pass and GRID12 image emitter](mlir/Banking.h)
 in C++. The image, host interface and pin tests use no Python compiler or
-assembler. The target programs the revision 6 PEak fabric.
+assembler. The target programs the revision 7 PEak fabric.
 
 ```sh
 mkdir -p build/stream
@@ -147,7 +147,7 @@ mkdir -p build/stream
 protocol/mlir/test-stream.sh
 ```
 
-The native scheduler also recognizes [two alternating capture phases](mlir/examples/alternating_adc.mlir). Bind `sck`, `miso` and `aux` to distinct GPIOs and use an even block size. Each bank receives complete byte pairs. The west S4 and east F7 shifters select the data pin by PC while the switch routes stay fixed. The [pin test](mlir/stream_pins.cpp) drives complementary bits so a stale selection is observable.
+The native scheduler also recognizes [two alternating capture phases](mlir/examples/alternating_adc.mlir). Bind `sck`, `miso` and `aux` to distinct GPIOs and use an even block size. Each bank receives complete byte pairs. The west S4 and east S7 shifters select the data pin by PC while the switch routes stay fixed. The [pin test](mlir/stream_pins.cpp) drives complementary bits so a stale selection is observable.
 
 The last number sets bytes per direction per block. The compiler writes
 `flash.bin` (896 bytes), `flash.mlir` (bases, descriptors, switches and
@@ -266,3 +266,7 @@ and [CRC-3](mlir/examples/crc3.mlir) with independent symbol scoreboards and
 three clocks of output latency. No individual codec is selected by name in
 this lowering. Timed waits, buffered operations and arbitrary communicating
 graphs still require additional scheduling and lowering support.
+
+## Live instruction refill
+
+See [two-row paging, host registers 0x2060–67 and native MLIR examples](../architecture/config/pages.md).

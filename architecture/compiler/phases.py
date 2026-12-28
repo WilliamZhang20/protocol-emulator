@@ -112,10 +112,10 @@ def transfer_program():
 
 
 def _combine(actors, stream, counter, tail):
-    """Allocate rows, event operands, tags and taps for a shared F datapath."""
+    """Allocate rows, event operands, tags and taps for a shared serial datapath."""
     program = transfer_program()
     events = stream.events + (('last', (counter.name, 0)), ('finish', tail.events[0][1]))
-    merged = replace(stream, role='F', program=program, events=events,
+    merged = replace(stream, role='S', program=program, events=events,
                      constants=stream.constants + tail.constants,
                      exports=('pulse0', 'pulse1', 'serial', 'active'),
                      entry_busy=True, observe_tags=True)

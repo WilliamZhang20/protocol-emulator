@@ -1,6 +1,6 @@
 # Host command and register reference
 
-The configuration window is decoded by its high nibble. GRID12 revision 6 requires a contiguous 896-byte image.
+The configuration window is decoded by its high nibble. GRID12 revision 7 requires a contiguous 896-byte image.
 Follow the [GRID12 loading sequence](../architecture/config/README.md)
 for hold, clear and release. The register descriptions below include
 legacy capabilities. Availability depends on the selected fabric.
@@ -87,3 +87,7 @@ Second DMA pair control offsets: 40/41 TX base, 42/43 TX length,
 4A/4B RX length, 4C RX start, 4D/4E RX byte count.
 50/51, 52/53 committed counts for two independent secondary RX pages.
 ```
+
+## Live instruction refill
+
+See [two-row paging, host registers 0x2060–67 and native MLIR examples](../architecture/config/pages.md).

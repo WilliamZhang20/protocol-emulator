@@ -37,7 +37,8 @@ class FrozenArray:
                 bind(prefix+'paired.tile.cc', 64*i)
             else:
                 tile = prefix+'programmable.tile.'
-                bind(tile+'core.stored_code', 64*i)
+                bind(tile+'core.code', 64*i)
+                bind(tile+'mode', 64*i+16)
                 bind(tile+"data_rows", 64*i+13)
                 bind(tile+'bindings', 64*i+24)
                 bind(tile+'core.constants', 64*i+48)

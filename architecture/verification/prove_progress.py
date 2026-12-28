@@ -28,7 +28,7 @@ def core(site, name):
 class Transfer:
     def __init__(self, array, image, meta):
         self.f = image[852]-1
-        assert image[853] == self.f+1 and TILES[self.f] == 'F'
+        assert image[853] == self.f+1 and TILES[self.f] == 'S'
         steps = next(iter(meta['functions'].values()))['steps']
         self.count = steps[2]['cell']
         assert [s['flag'] for s in steps if s['op']=='wait'] == [4*self.f+1, 4*self.f+2]
@@ -241,7 +241,7 @@ def main():
         total = 0
         for path in sorted(root.glob('compiled*sw/*.plan.json')):
             image, meta = read(path)
-            if not any(image[64*i+30] & 192 for i,r in enumerate(TILES) if r=='F'):
+            if not any(image[64*i+30] & 192 for i,r in enumerate(TILES) if r=='S'):
                 continue
             test = Transfer(array,image,meta)
             test.setup()

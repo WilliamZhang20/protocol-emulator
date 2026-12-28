@@ -178,3 +178,25 @@ reject 'requires --ping-pong' "$examples/alternating_adc.mlir" --grid12 50000000
 cat "$examples/edge_tx.mlir" "$examples/alternating_adc.mlir" | sed 's/"aux"/"mosi"/' >"$tmp/alias.mlir"
 reject 'ambiguous peer pin mosi' "$tmp/alias.mlir" "${target[@]}" "$pins" 8
 echo "PASS temporal capture pairing and pin ownership"
+
+pages="$examples/grid12/pages.mlir"
+"$tool" "$pages" --pages "$tmp/host" | jq -e '.pages == 2 and .sram == false' >/dev/null
+test "$(wc -c < "$tmp/host.pages")" -eq 16
+sed 's/grid12.site/grid12.sram, grid12.payload_bytes=1008:i64, grid12.site/' "$pages" >"$tmp/fit.mlir"
+"$tool" "$tmp/fit.mlir" --pages "$tmp/fit" "$tmp/banks.bin" | jq -e '.base == 1008' >/dev/null
+sed 's/1008/1009/' "$tmp/fit.mlir" >"$tmp/overlap.mlir"
+reject 'overlap payload' "$tmp/overlap.mlir" --pages "$tmp/bad"
+sed 's/yes="b"/yes="done"/' "$pages" >"$tmp/far.mlir"
+reject 'next page' "$tmp/far.mlir" --pages "$tmp/bad"
+sed 's/, idle//g' "$pages" >"$tmp/unsafe.mlir"
+reject 'stallable idle' "$tmp/unsafe.mlir" --pages "$tmp/bad"
+sed 's/site = 4/site = 0/' "$pages" >"$tmp/logic.mlir"
+reject 'logic site' "$tmp/logic.mlir" --pages "$tmp/bad"
+sed 's/yes="c"/yes="missing"/' "$pages" >"$tmp/missing.mlir"
+reject 'undefined row' "$tmp/missing.mlir" --pages "$tmp/bad"
+echo "PASS page labels, boundaries, local allocation and overlap diagnostics"
+
+"$tool" "$stream" "${target[@]}" "$pins" 496 --pages "$examples/grid12/prefetch.mlir" | jq -e '.base == 992' >/dev/null
+reject 'overlap payload' "$stream" "${target[@]}" "$pins" 497 --pages "$examples/grid12/prefetch.mlir"
+reject 'capture PE' "$examples/alternating_adc.mlir" "${target[@]}" '{"sck":0,"miso":1,"aux":2}' 8 --pages "$pages"
+echo "PASS combined page and ping-pong allocation"

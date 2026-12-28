@@ -2,6 +2,10 @@
 // Hold data stable across the synchronized strobe. One command may wait
 // behind a pending SRAM or configuration write. See docs/HOST_LINK.md.
 module host_interface (
+  input  wire [47:0] page_status,
+  output wire page_we, code_req, code_wait,
+  output wire [10:0] page_addr, code_addr,
+  output wire [7:0] page_data,
   input  wire         clk,
   input  wire         rst_n,
   // host pins
@@ -111,7 +115,30 @@ module host_interface (
   assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
-  assign mesh_hold  = hold || !image_valid;
+  // 2060 selects a site and discards a partial transfer. 2061..65
+  // stream ordered bytes. 2066..67 arm an inclusive SRAM slot range.
+  reg [3:0] page_site;
+  reg [2:0] page_index;
+  reg [7:0] page_slot, page_limit;
+  reg filling, outstanding, page_fault, armed, dirty, stale;
+  wire [26:0] next_writer;
+  wire [1:0] next_session;
+  wire [7:0] page_info;
+  wire [63:0] site_status={16'd0,page_status};
+  wire [3:0] selected=site_status[4*page_site+:4];
+  wire running=run_req && ready;
+  assign code_wait=outstanding;
+  temporal_pagerequest reader(running,selected[0],selected[2],filling,outstanding,
+    mem_req || mem_wait,cfg_busy,page_slot,page_index,{code_req,code_addr});
+  temporal_pagewriter writer(rst_n,running,ctl_wr,reg_a,c_data,selected,page_site,
+    page_index,page_slot,page_limit,filling,outstanding,page_fault,armed,
+    code_req && mem_ready,mem_rvalid,mem_rdata,{page_we,page_data,page_addr,page_info,next_writer});
+  temporal_pagesession session(rst_n,cfg_clear,run,hold,page_we,dirty,stale,next_session);
+  always @(posedge clk) begin
+    {armed,page_fault,outstanding,filling,page_limit,page_slot,page_index,page_site}<=next_writer;
+    {stale,dirty}<=next_session;
+  end
+  assign mesh_hold  = hold || !image_valid || stale;
   assign run_req    = run && !mesh_hold;
   assign rd_start   = !rd_locked && ctl_wr && reg_a == 8'h06;
   assign wr_start   = ctl_wr && reg_a == 8'h0C;
@@ -140,19 +167,20 @@ module host_interface (
   end endgenerate
 
   reg [7:0] pin_s1, pin_s2;
-  wire [7:0] ctl_q;
+  wire [7:0] ctl_base;
+  wire [7:0] ctl_q=reg_a==8'h60 ? page_info : ctl_base;
   temporal_readback registers(reg_a,{4'd0,narrow,1'b0,hold,run},
     {ready,rd_active,rd_done_s,wr_active,wr_done_s,3'd0},
     {1'b0,rd2_active,rd2_done_s,wr2_active,wr2_done_s,3'd0},
     {pk_err,pk_overflow,3'd0,pk_count},rd_base,rd_length,wr_base,wr_length,wr_count,
     rd2_base,rd2_length,wr2_base,wr2_length,wr2_count,pk_end,page_counts,seen,
     {4'd0,param_cell},{5'd0,param_addr},param_data,{1'b0,held_full},{1'b0,rx_full},
-    {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_q);
+    {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_base);
 
   wire [61:0] next_link;
   wire [51:0] next_mailbox;
   temporal_command link(rst_n,go,c_op,c_data,addr,cfg_we,rd_locked,rd_base,rd_length,
-    mem_req,mem_we,mem_wait,mem_ready,mem_rvalid,mem_addr,mem_wdata,mem_rdata,
+    mem_req,mem_we,mem_wait,mem_ready && !code_wait && !code_req,mem_rvalid && !code_wait,mem_addr,mem_wdata,mem_rdata,
     ctl_q,pin_s2,read_data,hi,view_hi,run,hold,narrow,bb_val,next_link);
   temporal_mailbox mailbox_step(rst_n,command && busy,go,pend,op,p_op,in_data,p_data,
     ctl_wr,reg_a,c_data,param_cell,param_addr,param_data,bb_oe,bb_od,next_mailbox);

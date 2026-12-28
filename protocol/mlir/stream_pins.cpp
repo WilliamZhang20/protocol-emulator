@@ -1,6 +1,7 @@
 // Black-box SPI mode 3 peer. SCK runs independently of all host commands.
 #include "Vtt_um_protocol_emulator.h"
 #include "Stream.h"
+#include "Program.h"
 #include "Connections.h"
 #include <cstdio>
 #include <fstream>
@@ -94,7 +95,7 @@ struct Peer {
   }
 };
 
-void check(const char *path, grid12::Plan plan, bool tx, bool rx, bool paired = false) {
+void check(const char *path, grid12::Plan plan, bool tx, bool rx, bool paired = false, bool paging = false) {
   Peer p(path,tx);
   p.paired = paired;
   unsigned n = plan.first.size;
@@ -115,7 +116,16 @@ void check(const char *path, grid12::Plan plan, bool tx, bool rx, bool paired = 
     p.input.assign(blocks*n,0xff);
   }
   grid12::Stream<Peer> stream(p,plan);
+  grid12::Program<Peer> program(p,1);
+  if (paging) {
+    Bytes bytes(32);
+    std::ifstream code("build/stream/paged_spi.pages",std::ios::binary);
+    if (!code.read(reinterpret_cast<char*>(bytes.data()),bytes.size()))
+      throw std::runtime_error("missing combined pages");
+    program.stage(992,bytes.data(),4);
+  }
   stream.start(data.data(),data.data()+n);
+  if (paging) program.play(992,4);
   p.tick(60);
   if (stream.recycle(received.data(),data.data()))
     throw std::runtime_error("premature release");
@@ -124,6 +134,8 @@ void check(const char *path, grid12::Plan plan, bool tx, bool rx, bool paired = 
     unsigned boundary = (block+1)*n*8*2*Peer::half;
     p.tick(boundary-p.cycles);
     if (block+1 == blocks) p.active = false;
+    if (paging && block == 0 && program.status()!=1)
+      throw std::runtime_error("page reader did not finish during SPI");
     for (unsigned i=block*n; i<(block+1)*n; ++i)
       if (tx && p.output.at(i) != data[i]) {
         fprintf(stderr,"%s TX byte %u got %02x expected %02x\n",path,i,p.output[i],data[i]);
@@ -195,6 +207,76 @@ void checkOverdue() {
   throw std::runtime_error("accepted an overdue refill");
 }
 
+void checkPages(unsigned site, bool automatic) {
+  const std::string file = "build/stream/pages"+std::to_string(site);
+  Peer p((file+".bin").c_str(),false);
+  std::ifstream records(file+".pages",std::ios::binary);
+  Bytes bytes(16);
+  if (!records.read(reinterpret_cast<char*>(bytes.data()),16))
+    throw std::runtime_error("missing pages");
+  grid12::Program<Peer> program(p,site);
+  const unsigned base = site%4 < 2 ? 1008 : 2032;
+  auto seen = [&]() {
+    p.address(0x2010+site/2);
+    return (p.get() >> (4*(site%2))) & 15;
+  };
+  auto checkState = [&](unsigned mask, unsigned want, unsigned flags) {
+    unsigned state = program.status(), actual = seen();
+    if ((state & mask) != want || actual != flags)
+      throw std::runtime_error("site "+std::to_string(site)+" status "+
+          std::to_string(state)+" seen "+std::to_string(actual));
+  };
+  if (automatic) program.stage(base,bytes.data(),2);
+  p.address(0x2000); p.put(1);
+  p.tick(32);
+  program.select();
+  checkState(0x4f,9,1); // first page retired, blocked at PC2
+  if (automatic) {
+    p.address(0x2066); p.put((base/8)^128); p.put((base/8)^128);
+    checkState(0x5f,0x49,1); // wrong island
+    program.play(base,2);
+    p.tick(250);
+  } else {
+    p.address(0x2061);
+    for (int i=0;i<4;++i) p.put(bytes[i]);
+    p.tick(80);
+    checkState(0x4f,9,1);
+    p.address(0x2063); p.put(0xff);
+    checkState(0x4f,0x49,1); // skipped or replayed offset
+    if (!program.refill(bytes.data())) throw std::runtime_error("host refill refused");
+    p.tick(32);
+    checkState(0x4f,11,3); // lower half now writable
+    if (!program.refill(bytes.data()+8)) throw std::runtime_error("host refill refused");
+  }
+  p.tick(32);
+  checkState(0xff,1,7);
+  p.address(0x2000); p.put(0);
+  p.address(0x2000); p.put(1);
+  checkState(1,0,0); // modified boot page must be reloaded
+}
+
+void checkPrefetch() {
+  Peer p("build/stream/prefetch.bin",false);
+  grid12::Program<Peer> program(p,1);
+  Bytes data(32);
+  std::ifstream in("build/stream/prefetch.pages",std::ios::binary);
+  if (!in.read(reinterpret_cast<char*>(data.data()),data.size()))
+    throw std::runtime_error("missing prefetch records");
+  program.stage(992,data.data(),4);
+  p.address(0x2000); p.put(1);
+  program.play(992,4);
+  p.tick(180);
+  if ((program.status() & 0x5f)!=0x15)
+    throw std::runtime_error("next page was not held while the current delay executed");
+  // Host payload reads remain usable while the reader waits for consumption.
+  p.address(992);
+  if (p.get()!=data[0]) throw std::runtime_error("host SRAM arbitration failed");
+  p.tick(1400);
+  if (program.status()!=1) throw std::runtime_error("unexpected final program state");
+  p.address(0x2010);
+  if (p.get()>>4 != 15) throw std::runtime_error("lost a phase during prefetch");
+}
+
 int main() {
   // Lane 1 must yield the first mux to lane 2. Fanout uses just one tap.
   grid12::Connections cb(5,{7,8,16,42,43});
@@ -219,7 +301,12 @@ int main() {
     } catch (const std::invalid_argument &) {}
   }
   Verilated::threadContextp()->threads(1);
+  for (unsigned site : {1,3,4,6,7,8,9,11})
+    for (bool automatic : {false,true}) checkPages(site,automatic);
+  checkPrefetch();
+  puts("PASS host and SRAM page refill on all eight sites, stalls, abort and restart");
   check("build/stream/spi.bin",spi::streamPlan,true,true);
+  check("build/stream/paged_spi.bin",spi::streamPlan,true,true,false,true);
   check("build/stream/adc.bin",adc::streamPlan,false,true);
   check("build/stream/pair.bin",pair_adc::streamPlan,false,true,true);
   check("build/stream/pixels.bin",pixels::streamPlan,true,false);

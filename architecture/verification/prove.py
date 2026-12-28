@@ -11,6 +11,7 @@ from peak import family
 from architecture.verification.smt import check
 from architecture.pe.control import phase_control
 from architecture.pe.execute import execute
+from architecture.pe.paging import fetch_guard
 from architecture.pe.datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
 from architecture.verification.prove_state import check_role
 
@@ -38,13 +39,7 @@ def decoder(f):
     inputs = f.BitVector[6](name='events')
     instr = f.BitVector[20](name='word')
     check(decode(instr, inputs), expected, 'all 20-bit instructions and event vectors')
-    # S omits bit 18 in each row. The host encoding still uses twenty bits.
-    for opcode in (0, 6, 7):
-        stored = f.BitVector[20](list(instr[:17]) + [f.Bit(opcode & 1)] +
-                                [f.Bit(opcode >> 2)] * 2)
-        legal = z.substitute(expected, (word, z.Concat(z.BitVecVal(opcode, 3), field(16, 0))))
-        check(decode(stored, inputs), legal, f'S opcode {opcode}')
-    print('PASS symbolic event selection, branches, tags and S word expansion')
+    print('PASS symbolic event selection, branches and tags')
 
 
 def serial(f):
@@ -120,9 +115,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     for proof in (decoder, serial, timer):
         proof(family.SMTFamily())
-    for kernel, name in [(execute, 'temporal_execute'), (phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
+    for kernel, name in [(fetch_guard, 'temporal_fetchguard'), (execute, 'temporal_execute'), (phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
                          (timer_step, 'temporal_timer_step'), (frame_admission, 'temporal_frame_admission'),
                          (uart_trailer, 'temporal_uart_trailer'), (host_capture, 'temporal_host_capture')]:
         lowered(family.SMTFamily(), kernel, name, args.yosys)
-    for role in range(3):
+    for role in range(2):
         check_role(args.yosys, role)

@@ -1,20 +1,21 @@
 `default_nettype none
 // GRID12 tile ABI. Bytes 0..9 hold four packed operations, 24..30
 // bind six events, clear, data and sample. Bytes 31..32 export four taps.
-// Program storage and selectors can only change while execution is stopped.
-module temporal_tile #(parameter integer ROLE=2)(
+// Byte 16 enables live writes to the inactive instruction pair only.
+module temporal_tile #(parameter integer ROLE=1)(
   input wire clk, rst_n, run, cfg_rn, cfg_strobe,
   input wire [5:0] cfg_byte, input wire [7:0] cfg_data,
   input wire param_we, input wire [15:0] param_data, input wire [59:0] source,
   output wire [3:0] locals, output reg [3:0] seen, input wire seen_clear,
   input wire tx_valid, input wire [15:0] tx_data, output wire tx_ready,
   output wire rx_valid, output wire [15:0] rx_data, input wire rx_ready,
+  input wire page_strobe, output wire [3:0] page_status,
   output wire fault
 );
   wire [71:0] bindings;
-  // F can scope busy to the entry row and observe completion tags
+  // S can scope busy to the entry row and observe completion tags
   // independently of the four routed outputs. Both modes default off.
-  localparam [71:0] MASK=ROLE==2 ? {72{1'b1}} : 72'hffff_3fffffffffffff;
+  localparam [71:0] MASK=ROLE==1 ? {72{1'b1}} : 72'hffff_3fffffffffffff;
   config_block #(.BASE(24),.BYTES(9),.MASK(MASK)) selectors(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(bindings));
   wire [8:0] s;
@@ -31,9 +32,21 @@ module temporal_tile #(parameter integer ROLE=2)(
   config_block #(.BASE(13)) data_config(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(data_rows));
   temporal_phasedata select_data(pc[1:0],data_rows,s[7],s[2:0],phase_din);
+  wire [7:0] mode;
+`ifdef GRID12_LOCAL
+  assign mode=0; // The experimental local routing table occupies byte 16.
+`else
+  config_block #(.BASE(16),.MASK(8'h01)) paging(
+    .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(cfg_data),.rn(cfg_rn),.q(mode));
+`endif
+  reg owner, full;
+  wire refill, next_owner, next_full;
+  temporal_pagefence fence(run,mode[0],pc[1],owner,full,page_strobe,cfg_byte[3:0],
+    {page_status,refill,next_full,next_owner});
+  always @(posedge clk) {full,owner}<={next_full,next_owner};
   temporal_pe #(.ROLE(ROLE)) core(
     .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(cfg_strobe),
-    .cfg_addr(cfg_byte),.cfg_data(cfg_data),.param_we(param_we),.param_data(param_data),
+    .refill(refill),.parked(page_status[3]),.cfg_addr(cfg_byte),.cfg_data(cfg_data),.param_we(param_we),.param_data(param_data),
     .events(s[5:0]),.clear(s[6]),.din(phase_din),.sample(s[8]),
     .tx_valid(tx_valid),.tx_data(tx_data),.tx_ready(tx_ready),
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
@@ -41,8 +54,8 @@ module temporal_tile #(parameter integer ROLE=2)(
   // Only registered state may feed back into the event network.
   wire busy;
   wire [3:0] next_seen;
-  temporal_feedback feedback(rst_n && run,seen_clear,ROLE==2 && bindings[54],
-    ROLE==2 && bindings[55],active,pc[1:0],pulse,locals,seen,{next_seen,busy});
+  temporal_feedback feedback(rst_n && run,seen_clear,ROLE==1 && bindings[54],
+    ROLE==1 && bindings[55],active,pc[1:0],pulse,locals,seen,{next_seen,busy});
   wire [15:0] results={pulse[0] && !level,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
                        near_limit,busy,level,pulse,1'b0};
   for (genvar k=0;k<4;k=k+1) begin: output_tap
@@ -52,6 +65,7 @@ module temporal_tile #(parameter integer ROLE=2)(
 endmodule
 
 module temporal_array(
+  output wire [47:0] page_status,
   input wire clk, rst_n, run, cfg_rn, cfg_strobe, input wire [10:0] cfg_addr,
   input wire [7:0] cfg_data, input wire param_we, input wire [3:0] param_cell,
   input wire [15:0] param_data, input wire [41:0] events, input wire seen_clear,
@@ -114,10 +128,13 @@ module temporal_array(
         .cfg_rn(cfg_rn),.param_here(here),.param_data(param_data),
         .source(pe_source),.narrow(1'b0),.locals(taps[4*p+:4]),
         .seen_clear(seen_clear),.seen(seen[4*p+:4]));
+      assign page_status[4*p+:4]=4'd0;
       assign {tx_ready[p],rx_valid[p],fault[p],rx_data[16*p+:16]}=19'd0;
     end else begin: programmable
-      temporal_tile #(.ROLE(KIND=="T" ? 0 : KIND=="S" ? 1 : 2)) tile(
+      temporal_tile #(.ROLE(KIND=="T" ? 0 : 1)) tile(
         .clk(clk),.rst_n(rst_n),.run(run),.cfg_strobe(write_cfg && sel),
+        .page_strobe(cfg_strobe && cfg_addr[10] && cfg_addr[9:6]==p),
+        .page_status(page_status[4*p+:4]),
         .cfg_byte(cfg_addr[5:0]),.cfg_data(cfg_data),.cfg_rn(cfg_rn),
         .param_we(here),.param_data(param_data),.source(pe_source),
         .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),

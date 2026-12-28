@@ -104,7 +104,7 @@ def run(yosys, liberty, wd):
                     got = step(bv[depth*width](store),bv[depth.bit_length()-1](pc),f.Bit(pred))
                     assert int(got) == (row & 0xfffff) | (target << 20)
         area = check(model, name, yosys, wd, liberty)
-        bits = depth*(width*sites-TILES.count('S'))
+        bits = depth * width * sites
         if liberty:
             total = bits*latch + sites*(area + (loader if name=='banked' else 0))
             print(f'{name}: {bits} instruction bits, read/branch {area:.1f} um2 per PE, '

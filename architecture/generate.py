@@ -10,6 +10,7 @@ from architecture.config.loader import loader
 from architecture.peak_lower import lower
 from architecture.pe.control import phase_control
 from architecture.pe.execute import execute
+from architecture.pe.paging import fetch_guard
 from architecture.interconnect.switch import switch
 from architecture.pe.datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
 
@@ -17,7 +18,7 @@ if __name__ == '__main__':
     generate('grid12', loader, 'grid12_loader', '', output='grid12_loader.v')
     parts = [(HERE/'pe/control.v.in').read_text().rstrip()]
     with tempfile.TemporaryDirectory() as tmp:
-        for name, model in [('temporal_execute', execute), ('temporal_line_step', line_step), ('temporal_timer_step', timer_step),
+        for name, model in [('temporal_fetchguard', fetch_guard), ('temporal_execute', execute), ('temporal_line_step', line_step), ('temporal_timer_step', timer_step),
                             ('temporal_frame_admission', frame_admission), ('temporal_uart_trailer', uart_trailer),
                             ('temporal_host_capture', host_capture)]:
             path = Path(tmp) / name

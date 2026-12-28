@@ -187,7 +187,7 @@ def check_streams(image, buffers):
             continue
         site = (value & 15)-1
         read = index in (0,2)
-        if site>=12 or TILES[site] not in 'SF' or site%4 != (3 if index>=2 else 0):
+        if site>=12 or TILES[site] != 'S' or site%4 != (3 if index>=2 else 0):
             raise ValueError(f'invalid DMA binding at site {site}')
         if (site,read) in used:
             raise ValueError(f'duplicate DMA binding at site {site}')

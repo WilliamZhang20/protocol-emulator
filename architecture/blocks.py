@@ -1,6 +1,8 @@
 """Shared inventory for RTL emission and symbolic kernel verification."""
 
 from architecture.config.stage import stage
+from architecture.host.refill import page_request, page_session, page_writer
+from architecture.pe.paging import page_fence
 from architecture.crc.island import (
     boundary,
     integrity_port,
@@ -55,10 +57,10 @@ BLOCKS = {
             packets,
         ],
     ),
-    "host_interface": ("host/interface.v.in", [command, descriptor, mailbox, readback]),
+    "host_interface": ("host/interface.v.in", [page_request, page_session, page_writer, command, descriptor, mailbox, readback]),
     "temporal_fcs": ("crc/stream.v.in", [checksum]),
     "temporal_memory": ("memory/segments.v.in", [arbitrate, segment, accounting]),
-    "temporal_array": ("pe/array.v.in", [connections, services, gpio_group, temporal_pins, phase_data, feedback]),
+    "temporal_array": ("pe/array.v.in", [page_fence, connections, services, gpio_group, temporal_pins, phase_data, feedback]),
 }
 
 

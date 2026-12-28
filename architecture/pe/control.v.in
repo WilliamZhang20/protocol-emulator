@@ -1,8 +1,8 @@
 `default_nettype none
-// ROLE 0 timer, 1 serializer, 2 flexible. Configuration is written while stopped.
-module temporal_pe #(parameter integer ROLE=2)(
+// ROLE 0 timer, 1 serial with local timing. Configuration is written while stopped.
+module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
-  input wire cfg_rn, cfg_strobe, input wire [5:0] cfg_addr, input wire [7:0] cfg_data,
+  input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data,
   input wire param_we, input wire [15:0] param_data,
   input wire [5:0] events, input wire clear, din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
@@ -13,27 +13,22 @@ module temporal_pe #(parameter integer ROLE=2)(
 );
   localparam [2:0] WAIT_EVT=0, DELAY=1, COUNT=2, STREAK=3,
                    CLOCK=4, TIMEOUT=5, SHIFT=6, XFER=7;
-  // Legal S opcodes 000, 110 and 111 have identical upper two bits.
-  // Preserve the 20-bit host layout and rebuild the redundant bit on read.
-  wire [79:0] code, stored_code;
-  localparam [19:0] WORD_MASK = ROLE==1 ? 20'hbffff : 20'hfffff;
-  for (genvar i=0;i<4;i=i+1) begin: word
-    assign code[20*i+:20] = ROLE==1 ?
-      {{2{stored_code[20*i+19]}},stored_code[20*i+:18]} : stored_code[20*i+:20];
-  end
+  wire [79:0] code;
   wire [47:0] constants;
-  config_block #(.BYTES(10),.MASK({4{WORD_MASK}})) instructions(
-    .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(stored_code));
+  config_block #(.BYTES(10)) instructions(
+    .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(constants));
   reg [15:0] live;
   reg [1:0] pc;
   assign pc_out = {2'b0,pc};
   // Share a row decode across all bits of each local store.
-  wire [19:0] ins = ({20{pc==0}} & code[19:0]) |
+  wire [19:0] ins;
+  wire [19:0] raw = ({20{pc==0}} & code[19:0]) |
                     ({20{pc==1}} & code[39:20]) |
                     ({20{pc==2}} & code[59:40]) |
                     ({20{pc==3}} & code[79:60]);
+  temporal_fetchguard fetch(parked,raw,ins);
   wire [2:0] op;
   wire [1:0] operand, dest;
   wire [3:0] tag;
@@ -45,7 +40,7 @@ module temporal_pe #(parameter integer ROLE=2)(
                     ({16{operand==2}} & constants[47:32]) |
                     ({16{operand==3}} & live);
   wire frame=ROLE!=0 && (op==SHIFT || op==XFER);
-  wire timed=ROLE!=1 && op!=WAIT_EVT && op<SHIFT;
+  wire timed=op!=WAIT_EVT && op<SHIFT;
   wire counter=op==COUNT || op==STREAK;
   // The same 16 flip-flops hold remaining time or the outbound shift word.
   reg [15:0] work;
@@ -108,7 +103,7 @@ module temporal_pe #(parameter integer ROLE=2)(
   // A CLOCK-to-CLOCK transition starts the next interval without a fetch edge.
   reg entering;
   wire [15:0] count_from=(active && !entering) ? work : arg;
-  // Only dedicated timers accept external phase corrections. A flexible
+  // Only dedicated timers accept external phase corrections. A serial
   // site still supports ordinary CLOCK, counting and full-width delays.
   wire resync=ROLE==0 && op==CLOCK && sample;
   wire [15:0] dec;

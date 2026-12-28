@@ -22,6 +22,7 @@ def transition(yosys, role, fields):
         source = path.read_text()
     source += '(declare-const now |temporal_pe_s|)\n(declare-const after |temporal_pe_s|)\n'
     source += '(assert (|temporal_pe_t| now after))\n'
+    fields['parked'] = 1
     signals = {}
     for name, width in fields.items():
         wire = name.removeprefix('next_')
@@ -32,6 +33,20 @@ def transition(yosys, role, fields):
         signals[name] = z.Bool(name) if width == 1 else z.BitVec(name, width)
     solver = z.Solver()
     solver.from_string(source)
+    # Prove the blocked destination cannot launch, even with arbitrary code.
+    pc = lambda state: f'(|temporal_pe_n pc| {state})'
+    check = z.Solver()
+    check.from_string(source + f'''
+      (assert parked)
+      (assert (|temporal_pe_n run| now))
+      (assert (|temporal_pe_n rst_n| now))
+      (assert (not (|temporal_pe_n clear| now)))
+      (assert (or (distinct {pc('now')} {pc('after')})
+                  (distinct (|temporal_pe_n pulse| after) #b0000)
+                  (|temporal_pe_n tx_ready| now)))''')
+    if check.check() != z.unsat:
+        raise AssertionError('blocked row must not retire or consume TX')
+    solver.add(z.Not(signals['parked']))
     return solver, signals
 
 
@@ -48,8 +63,8 @@ def prove(solver, condition, result, name):
 
 
 def prove_handoff(solver, s, enabled):
-    """Check the compiler's actual row encoding against the F register updates."""
-    code = assemble('F', ['start', 'advance', 'last', 'finish'], transfer_program())
+    """Check the compiler's actual row encoding against the serial register updates."""
+    code = assemble('S', ['start', 'advance', 'last', 'finish'], transfer_program())
     # Same codec exclusion as the scheduler: P2 is a delay of at most 255.
     running = z.And(enabled, s['instructions.q'] == int.from_bytes(code, 'little'),
                     z.Extract(47, 40, s['constants']) == 0)
@@ -77,12 +92,11 @@ def check_role(yosys, role):
     fields = {'instructions.q': 80, 'pc': 2, 'ins': 20, 'op': 3, 'constants': 48,
               'work': 16, 'next_work': 16}
     flags = 'rst_n run clear active step sample'
-    if role != 1:
-        flags += ' entering din'
+    flags += ' entering din'
     if role != 0:
         flags += ' beat issue room tx_valid last line next_line din next_late_end'
         fields.update(ones=3, next_ones=3, dest=2, launch_data=16)
-    if role == 2:
+    if role == 1:
         flags += ' next_active tx_ready'
         fields.update(events=6, next_pc=2, next_pulse=4)
     fields.update(dict.fromkeys(flags.split(), 1))
@@ -93,28 +107,23 @@ def check_role(yosys, role):
 
     for pc in range(4):
         word = z.Extract(20*pc+19, 20*pc, s['instructions.q'])
-        if role == 1:
-            # The omitted latch reads zero regardless of the written bit.
-            word = z.Concat(z.Extract(19, 19, word), z.Extract(19, 19, word),
-                            z.Extract(17, 0, word))
         prove(solver, s['pc'] == pc, s['ins'] == word, f'role {role} row {pc}')
 
     enabled = z.And(s['rst_n'], s['run'], z.Not(s['clear']))
-    if role == 2:
+    if role == 1:
         prove_handoff(solver, s, enabled)
     cfg, work = s['constants'], s['work']
-    if role != 1:
-        phase = z.ZeroExt(1, z.Extract(47, 32, cfg))
-        span = z.ZeroExt(1, z.Extract(31, 16, cfg))
-        late = z.UGT(z.ZeroExt(1, work), phase + z.LShR(span, 1))
-        raw = z.If(late, phase + span, phase)
-        corrected = z.Extract(15, 0, z.If(z.UGT(raw, 65535), 65535, z.If(raw == 0, 1, raw)))
-        sync = z.And(role == 0, s['sample'])
-        # Expiry may reload the next interval. Test it separately when sync wins.
-        tick = z.And(enabled, s['op'] == 4, s['active'], z.Not(s['entering']), s['step'])
-        prove(solver, z.And(tick, s['din']), s['next_work'] == work, 'clock hold')
-        prove(solver, z.And(tick, z.Not(s['din']), z.Or(work != 1, sync)),
-              s['next_work'] == z.If(sync, corrected, work - 1), 'clock update')
+    phase = z.ZeroExt(1, z.Extract(47, 32, cfg))
+    span = z.ZeroExt(1, z.Extract(31, 16, cfg))
+    late = z.UGT(z.ZeroExt(1, work), phase + z.LShR(span, 1))
+    raw = z.If(late, phase + span, phase)
+    corrected = z.Extract(15, 0, z.If(z.UGT(raw, 65535), 65535, z.If(raw == 0, 1, raw)))
+    sync = z.And(role == 0, s['sample'])
+    # Expiry may reload the next interval. Test it separately when sync wins.
+    tick = z.And(enabled, s['op'] == 4, s['active'], z.Not(s['entering']), s['step'])
+    prove(solver, z.And(tick, s['din']), s['next_work'] == work, 'clock hold')
+    prove(solver, z.And(tick, z.Not(s['din']), z.Or(work != 1, sync)),
+          s['next_work'] == z.If(sync, corrected, work - 1), 'clock update')
     if role != 0:
         shift = s['op'] == 6
         frame = z.Or(shift, s['op'] == 7)
@@ -143,4 +152,4 @@ def check_role(yosys, role):
               z.And(s['next_line'] == polarity, s['next_ones'] == length), 'NRZI next state')
         prove(solver, z.Not(enabled), z.And(z.Not(s['next_line']), s['next_ones'] == 0),
               'clear and reset')
-    print('PASS register boundary', 'TSF'[role])
+    print('PASS register boundary', 'TS'[role])

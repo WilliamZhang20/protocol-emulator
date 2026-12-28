@@ -31,7 +31,7 @@ def read_demand():
 
 def report(lefs, liberty, mapped):
     ports = read_demand()
-    bits = DEPTH * (WIDTH * ports - TILES.count('S'))
+    bits = DEPTH * WIDTH * ports
     count = sum('sg13cmos5l_dlhrq_1 ' in line and '.instructions.' in line
                 for line in mapped.read_text().splitlines())
     assert count == bits, (count, bits)

@@ -120,11 +120,10 @@ def edge_return(family):
     Site, Port = family.BitVector[4], family.BitVector[9]
 
     class EdgeReturn(Peak):
-        def __call__(self, east: Bit, site: Site, top: Port, middle: Port,
+        def __call__(self, east: Bit, site: Site, middle: Port,
                      bottom: Port) -> Port:
             zero = Port(0)
-            a = east & (site == 4)
             b = site == east.ite(Site(8), Site(5))
             c = site == east.ite(Site(12), Site(9))
-            return a.ite(top, zero) | b.ite(middle, zero) | c.ite(bottom, zero)
+            return b.ite(middle, zero) | c.ite(bottom, zero)
     return EdgeReturn

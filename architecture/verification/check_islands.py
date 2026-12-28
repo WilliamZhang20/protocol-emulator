@@ -28,8 +28,8 @@ def call(model):
 def check():
     edge = call(edge_return)
     for east, selector in product(range(2), range(16)):
-        src = (0x147, 0x025, 0x183)
-        by_id = {4:src[0], 8:src[1], 12:src[2]} if east else {5:src[1], 9:src[2]}
+        src = (0x025, 0x183)
+        by_id = {8:src[0], 12:src[1]} if east else {5:src[0], 9:src[1]}
         assert edge(east, selector, *src) == by_id.get(selector, 0)
     table_vectors()
     prove_pair(table=True)

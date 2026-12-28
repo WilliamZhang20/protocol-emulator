@@ -37,7 +37,7 @@ class ScheduleTests(TestCase):
         image, meta = lower_program(self.program, self.interface)
         flag1, flag2 = [s['flag'] for s in meta['functions']['transfer']['steps'] if s['op']=='wait']
         site = flag1 // 4
-        self.assertEqual((TILES[site], flag1 % 4, flag2), ('F', 1, 4*site+2))
+        self.assertEqual((TILES[site], flag1 % 4, flag2), ('S', 1, 4*site+2))
         base = site * 64
         self.assertEqual(image[base+30] >> 6, 3)
         code = int.from_bytes(image[base:base+10], 'little')

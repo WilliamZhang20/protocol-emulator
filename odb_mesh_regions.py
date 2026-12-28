@@ -461,7 +461,20 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 pick.shuffle(cells)
                 if len(cells) < count:
                     raise click.BadParameter(f"PE {cell} has only {len(cells)} of {count} requested anchors")
-                held = cells[:count]
+                # Keep the two instruction halves equally represented in the
+                # existing anchor budget. Remaining guides cover PE-local state.
+                halves = [[], []]
+                other = []
+                for inst in cells:
+                    row = re.search(r"\.core\.instructions\.byte_q\[(\d+)\]",
+                                    inst.getName().replace("\\", ""))
+                    if row:
+                        halves[int(row[1]) // 5].append(inst)
+                    else:
+                        other.append(inst)
+                pairs = min(count // 4, len(halves[0]), len(halves[1]))
+                held = [i for pair in zip(halves[0][:pairs], halves[1][:pairs]) for i in pair]
+                held += (other + halves[0][pairs:] + halves[1][pairs:])[:count-len(held)]
                 print(f"[INFO] mesh regions: PE {cell} at ({x0+w/2:.0f}, {y1-h/2:.0f}) um, "
                       f"{len(held)} anchored")
                 nc = math.ceil(math.sqrt(count * w / h))

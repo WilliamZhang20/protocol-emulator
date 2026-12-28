@@ -12,13 +12,22 @@ public:
   static ArrayRef<StringRef> getAttributeNames() { return {}; }
 };
 
+class GridRow : public Op<GridRow, OpTrait::ZeroOperands,
+                          OpTrait::ZeroResults, OpTrait::ZeroRegions> {
+public:
+  using Op::Op;
+  MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(GridRow)
+  static StringRef getOperationName() { return "grid12.row"; }
+  static ArrayRef<StringRef> getAttributeNames() { return {}; }
+};
+
 class GridDialect : public Dialect {
 public:
   MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(GridDialect)
   static StringRef getDialectNamespace() { return "grid12"; }
   explicit GridDialect(MLIRContext *ctx)
       : Dialect(getDialectNamespace(), ctx, TypeID::get<GridDialect>()) {
-    addOperations<GridActor>();
+    addOperations<GridActor, GridRow>();
   }
 };
 

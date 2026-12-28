@@ -4,11 +4,9 @@
 # With cfg_strobe a propagated clock, CTS builds an H-tree for every gated
 # latch-enable net of the store (hundreds of 8-sink nets); on 0c5527c (job
 # 140941046531, the actor chip) it hung for over 50 min on one of them
-# (store.by[130]...en, 8 sinks in a 1 x 2 um region). The store is written
-# only while the mesh is held and every path out of its latches is false,
-# so placement and routing need no clock trees there: the strobe and its
-# decode are buffered as ordinary nets by design repair, and signoff
-# still checks the latches against cfg_strobe (with real routed delays).
+# (store.by[130]...en, 8 sinks in a 1 x 2 um region). The strobe and byte decode are
+# buffered as ordinary nets by design repair. Signoff times live instruction
+# paths against the generated clock using routed delays.
 # Timing Constraints
 create_clock -name clk -period 20.0000 [get_ports {clk}]
 set_clock_transition 0.1500 [get_clocks {clk}]

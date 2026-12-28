@@ -150,6 +150,7 @@ rows-area: rows-prove
 
 .PHONY: temporal-safety
 temporal-safety:
+	$(PEAK_PYTHON) -m architecture.verification.check_paging
 	$(PEAK_PYTHON) -m architecture.verification.prove_blocks --yosys "$(YOSYS)"
 	$(PYTHON) -m architecture.verification.check_dependencies
 	$(PEAK_PYTHON) -m architecture.verification.prove_loader --yosys "$(YOSYS)"

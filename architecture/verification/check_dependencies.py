@@ -51,12 +51,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(input_origin(image,2,3),Tap(0,2))
 
     def test_edge_locality(self):
-        self.assertEqual({p for p,r in enumerate(TILES) if r in 'SF'}, {3,4,7,8,11})
+        self.assertEqual({p for p,r in enumerate(TILES) if r == 'S'}, {4,7,8,11})
         for p in SITES:
             for port in range(4):
                 image = bytearray(896)
                 image[852+port] = p+1
-                if p in ((4,8) if port < 2 else (3,7,11)):
+                if p in ((4,8) if port < 2 else (7,11)):
                     check_streams(image,{})
                 else:
                     with self.assertRaisesRegex(ValueError,'invalid DMA binding'):
@@ -194,7 +194,7 @@ class Checks(unittest.TestCase):
             compile_array([actor])
 
     def test_conditional_livelock(self):
-        loop = Actor('x','F',(Step('x','WAIT',pred='exit',yes='end',no='y'),
+        loop = Actor('x','S',(Step('x','WAIT',pred='exit',yes='end',no='y'),
                              Step('y','WAIT',yes='x'), Step('end','WAIT')),events=(('exit',20),))
         compile_array([loop])  # Allowed to poll indefinitely without a goal.
         with self.assertRaisesRegex(ValueError,'livelock'):
@@ -209,7 +209,7 @@ class Checks(unittest.TestCase):
             check_streams(image,dict(reader=dict(base=0,bytes=12),writer=dict(base=10,bytes=5)))
         with self.assertRaisesRegex(ValueError,'contending'):
             check_streams(image,dict(reader=dict(base=0,bytes=12),reader2=dict(base=12,bytes=5)))
-        image[855] = 0x44
+        image[855] = 0x88
         with self.assertRaisesRegex(ValueError,'duplicate'):
             check_streams(image,{})
 

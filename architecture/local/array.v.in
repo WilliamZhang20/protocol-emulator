@@ -52,7 +52,7 @@ module local_array(
         local_payload frame(tx_bytes[8*p+:8],formats[8*p+:8],shifts[3*p+:3],rx,
           1'b0,4'd8,1'b0,{rx_bytes[8*p+:8],tx});
       end
-      temporal_tile #(.ROLE(KIND=="T" ? 0 : KIND=="S" ? 1 : 2)) tile(
+      temporal_tile #(.ROLE(KIND=="T" ? 0 : 1)) tile(.page_strobe(1'b0),.page_status(),
         .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(write[p]),
         .cfg_byte(addr),.cfg_data(data),.param_we(here),.param_data(param_data),.source(src[p]),
         .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),

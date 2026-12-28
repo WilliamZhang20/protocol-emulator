@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 namespace grid12 {
+inline constexpr char layout[] = "LTLTSLTSSTLS";
 // Physical selectors are those of the switch return pool. Only the PE receives
 // this compact encoding. Neither DMA nor CRC pays for another mux stage.
 struct Connections {
@@ -45,7 +46,7 @@ struct Connections {
   Connections(int site, const std::set<int> &sources,
               const std::map<int,int> &sinks = {}) {
     if (site < 0 || site >= 12) throw std::invalid_argument("invalid GRID12 site");
-    logic = "LTLSSLTFFTLS"[site] == 'L';
+    logic = layout[site] == 'L';
     offset = 64*site + (logic ? 0 : 10);
     pins = {{6,10}, {9,11}, {site<8 ? 12 : 16,12},
             {site<4 ? 13 : site<8 ? 16 : 17,13}};

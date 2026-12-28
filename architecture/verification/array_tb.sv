@@ -6,7 +6,7 @@ module array_tb;
   reg [41:0] events=0;
   wire [47:0] taps, seen;
   wire [11:0] fault;
-  temporal_array dut(.clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),
+  temporal_array dut(.page_status(),.clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
     .param_we(1'b0),.param_cell(4'd0),.param_data(16'd0),.events(events),.edge_inputs(12'b0),.dma_pool(),.integrity_pool(),
     .seen_clear(1'b0),.taps(taps),.seen(seen),.tx_valid(12'd0),.rx_ready(12'hfff),

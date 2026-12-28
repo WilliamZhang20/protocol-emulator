@@ -55,7 +55,13 @@ module tt_um_protocol_emulator (
   // Pads 0-3 on uio 0, 5, 6, 7.
   wire [7:0]   pins = {narrow ? ui_in[7:4] : 4'b1111, uio_in[7], uio_in[6], uio_in[5], uio_in[0]};
 
+  wire [47:0] page_status;
+  wire page_we, code_req, code_wait;
+  wire [10:0] page_addr, code_addr;
+  wire [7:0] page_data;
   host_interface host(
+    .page_status(page_status),.page_we(page_we),.page_addr(page_addr),.page_data(page_data),
+    .code_req(code_req),.code_addr(code_addr),.code_wait(code_wait),
     .clk(clk), .rst_n(reset_n),
     .data(ui_in), .op(uio_in[4:2]), .strobe(uio_in[1]), .read_data(read_data),
     .narrow(narrow), .read_nibble(read_nibble),
@@ -81,7 +87,7 @@ module tt_um_protocol_emulator (
   wire fabric_rn = 1'b1;
   config_store store(
     .clk(clk), .rst_n(reset_n), .clear(cfg_clear),
-    .we(cfg_we), .addr(cfg_addr), .data(cfg_data), .busy(cfg_busy),
+    .we(cfg_we || page_we), .addr(page_we ? page_addr : cfg_addr), .data(page_we ? page_data : cfg_data), .busy(cfg_busy),
     .strobe(cfg_strobe), .addr_q(cfg_addr_q), .data_q(cfg_data_q), .latch_rn(cfg_rn),
     .cfg_top(cfg_top));
 
@@ -98,11 +104,11 @@ module tt_um_protocol_emulator (
     .clk(clk), .rst_n(reset_n), .run_req(run_req), .mesh_hold(mesh_hold), .host_ev(host_ev),
     .seen(seen), .seen_clear(seen_clear),
     .param_we(param_we), .param_cell(param_cell), .param_addr(param_addr), .param_data(param_data),
-    // The store still owns strobe_ff. In the switch grid its duplicate
-    // payload flops have no consumers and synthesis can remove them.
-    .cfg_strobe(cfg_strobe), .cfg_addr(mem_addr), .cfg_data(mem_wdata), .cfg_rn(fabric_rn),
+    .page_status(page_status),
+    .cfg_strobe(cfg_strobe), .cfg_addr(cfg_addr_q), .cfg_data(cfg_data_q), .cfg_rn(fabric_rn),
     .cfg_top(cfg_top), .pins(pins), .pad_oe(pad_oe), .pad_out(pad_out), .ready(ready),
-    .host_req(mem_req), .host_we(mem_we), .host_addr(mem_addr), .host_wdata(mem_wdata),
+    .host_req(code_req || (mem_req && !code_wait)), .host_we(mem_we && !code_req),
+    .host_addr(code_req ? code_addr : mem_addr), .host_wdata(mem_wdata),
     .host_ready(mem_ready), .host_rvalid(mem_rvalid), .host_rdata(mem_rdata),
     .rd_locked(rd_locked), .rd_start(rd_start), .rd_base(rd_base), .rd_length(rd_length), .rd_active(rd_active), .rd_done(rd_done),
     .wr_start(wr_start), .wr_base(wr_base), .wr_length(wr_length), .wr_active(wr_active), .wr_done(wr_done),
@@ -118,6 +124,6 @@ module tt_um_protocol_emulator (
   assign uo_out  = narrow ? {split_out, read_nibble} : read_data;
   assign uio_out = {chip_out[3], chip_out[2], chip_out[1], 4'b0, chip_out[0]};
   assign uio_oe  = {chip_oe[3],  chip_oe[2],  chip_oe[1],  4'b0, chip_oe[0]};
-  wire unused = &{1'b0, host_valid, host_byte, cfg_rn, cfg_addr_q, cfg_data_q};
+  wire unused = &{1'b0, host_valid, host_byte, cfg_rn};
 endmodule
 `default_nettype wire

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import permutations
 
-ROWS = ("LTLS", "SLTF", "FTLS")
+ROWS = ("LTLT", "SLTS", "STLS")
 TILES = "".join(ROWS)
 COLS = len(ROWS[0])
 SITES = range(len(TILES))

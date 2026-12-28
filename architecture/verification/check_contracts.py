@@ -15,7 +15,7 @@ def run(yosys):
     image, meta = read(here / 'fixtures/regressions/spi_12mhz.mesh_3x4_temporal.plan.json')
     steps = meta['functions']['transfer']['steps']
     assert [s['flag'] for s in steps if s['op']=='wait']==[4,5]
-    assert steps[2]["cell"]==6 and image[852:854]==bytes([5,5])
+    assert steps[2]["cell"]==3 and image[852:854]==bytes([5,5])
     spec = json.loads((here/'examples/spi_response.json').read_text())
     with tempfile.TemporaryDirectory() as tmp:
         array = FrozenArray(yosys,tmp)

@@ -5,9 +5,8 @@
 # `strobe` is a flop clocked by clk, so it is declared a generated clock at
 # that flop's output: OpenSTA then times every latch's data (d_q, from clk)
 # against its enable, instead of leaving 4,156 latch pins unclocked (run
-# 45938462096). Paths from the latches into the mesh are static while the
-# mesh runs (the host writes the store only while the mesh is held, and the
-# hold is released clocks later), so they are false paths.
+# 45938462096). Revision 7 can refill inactive instruction pairs during RUN.
+# Keep those latch outputs timed through the PE fetch and execution logic.
 # Timing Constraints
 create_clock -name clk -period 20.0000 [get_ports {clk}]
 set_clock_transition 0.1500 [get_clocks {clk}]
@@ -109,7 +108,17 @@ set_max_fanout 8.0000 [current_design]   ;# the IHP library default_max_fanout: 
 create_generated_clock -name cfg_strobe -source [get_ports {clk}] -edges {1 3 5} \
     [get_pins {store.strobe_ff/Q}]
 set_propagated_clock [get_clocks {cfg_strobe}]
-set_false_path -from [get_clocks {cfg_strobe}] -to [get_clocks {clk}]
+# Only the non-instruction configuration remains immutable during RUN.
+# Match actual latch instances, so flattened names with escaped indices work.
+set static_cfg {}
+foreach latch [get_cells -hierarchical -filter {ref_name =~ sg13cmos5l_dl*} *] {
+    if {![string match {*core.instructions.*} [get_full_name $latch]]} {
+        lappend static_cfg $latch
+    }
+}
+if {[llength $static_cfg]} {
+    set_false_path -from [get_clocks {cfg_strobe}] -through [get_pins -of_objects $static_cfg -filter {name == Q}] -to [get_clocks {clk}]
+}
 # The latches close on cfg_strobe's fall, the clk edge after it rose, so
 # OpenSTA checks their data (d_q) for hold at that same clk edge, against a
 # closing edge late by the strobe flop, the byte decode and the enable tree:

@@ -6,6 +6,13 @@
 #include "llvm/Support/FileSystem.h"
 
 namespace {
+// Payload allocations grow from the bottom of each island, pages from the top.
+unsigned codeBase(unsigned site, unsigned pages, unsigned payload) {
+  require(pages <= 128 && payload <= 1024 - pages * 8,
+          "instruction pages overlap payload or exceed local SRAM");
+  return 1024 * (1 + ((site % 4) / 2)) - 8 * pages;
+}
+
 // A streaming invocation repeats the scheduled byte graph. Both descriptors
 // are live at entry, so even opposite directions cannot alias within a bank.
 struct AllocateBanks : PassWrapper<AllocateBanks, OperationPass<ModuleOp>> {
@@ -110,7 +117,7 @@ struct StreamImage {
     input(0,2,21);
     lut(0,2,0xff00); // register data alongside the two strobes
     lane(0,10,1); lane(0,11,3); // S0 -> S4
-    lane(0,0,2); lane(0,1,3);   // Turn at SB3 for F7 or the direct DMA port on SB7
+    lane(0,0,2); lane(0,1,3);   // Turn at SB3 for S7 or the direct DMA port on SB7
     int turn = 3;
     for (int s = 1; s <= turn; ++s) {
       int first = s == turn ? 10 : 0;

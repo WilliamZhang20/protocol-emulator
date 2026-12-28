@@ -72,8 +72,8 @@ def check_decode():
         target = (word >> (6 if flags & 4 else 4)) & 3
         expected = flags | target << 3 | 32 << (word & 3) | (word & 12) << 7 | (word >> 17) << 11
         assert int(decoder(f.BitVector[20](word), f.BitVector[6](events))) == expected
-    for args in [('T', [], [Step('x','SHIFT')]), ('S', [], [Step('x','CLOCK')]),
-                 ('F', [], [Step('x','WAIT',yes='bad')]), ('F', [], [Step('x','WAIT')]*5)]:
+    for args in [('T', [], [Step('x','SHIFT')]), ('F', [], [Step('x','CLOCK')]),
+                 ('S', [], [Step('x','WAIT',yes='bad')]), ('S', [], [Step('x','WAIT')]*5)]:
         try:
             assemble(*args)
         except ValueError:
@@ -109,14 +109,15 @@ def check_datapaths():
 
 
 def check_traces(work, role):
-    items = [(n, EXAMPLES[n], v) for n, v in cases() if role in ('F', EXAMPLES[n][0])]
+    items = [(n, EXAMPLES[n], v) for n, v in cases() if role in ('S', EXAMPLES[n][0])]
     if role != 'T':
         items.extend((n, prog, v) for n, prog, v, _ in [*bursts(inputs), *stress(inputs)])
     OUT.mkdir(parents=True, exist_ok=True)
     # The original PE rejected a SHIFT launch with an unread result.
     # GRID12 captures independently and detects overflow at completion.
     common = [item for item in items if item[0] != 'overrun']
-    expected = simulate(role, 4, common)
+    # The frozen reference names the combined serial and timing datapath F.
+    expected = simulate('F' if role=='S' else role, 4, common)
     items = common.copy()
     if role != 'T':
         program = next(prog for n, prog, _, _ in stress(inputs) if n == 'overrun')
@@ -141,8 +142,9 @@ def check_traces(work, role):
     path.write_text(''.join(f'{v:016x}\n' for v in vectors))
     bench = work/'trace_tb.sv'
     bench.write_text((REF/'trace_tb.sv').read_text().replace('phase_pe','temporal_pe')
+                     .replace('dut(.*)', "dut(.refill(1'b0),.parked(1'b0),.*)")
                      .replace(',.DEPTH(`DEPTH),.SPLIT(`SPLIT)',''))
-    subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TSF".index(role)}',
+    subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TS".index(role)}',
                     '-o',work/'sim',bench,ROOT/'src/temporal_pe.v', ROOT/'src/config_latch.v',
                     ROOT/'src/config_block.v'],check=True)
     data = subprocess.check_output([TOOLS/'vvp',work/'sim',f'+in={path}'],text=True)
@@ -158,5 +160,5 @@ if __name__ == '__main__':
     check_decode()
     check_datapaths()
     with tempfile.TemporaryDirectory() as tmp:
-        for role in 'TSF':
+        for role in 'TS':
             check_traces(Path(tmp),role)
