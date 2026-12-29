@@ -510,7 +510,8 @@ async def run_test(dut, port, interface, plan, test, delay=0):
                 end, err = await port.packet_head()
                 async def stored():
                     return await port.written() >= end
-                await until(dut, clock_ns, stored, timeout)
+                if not await until(dut, clock_ns, stored, timeout):
+                    raise Failure(f"line {line}: timed out waiting for packet data to commit")
                 got = {'data': [await port.mem(rx_base + i) for i in range(start, end)], 'error': bool(err)}
                 await port.packet_pop()
                 consumed[name] = end
@@ -599,7 +600,7 @@ def load(stem):
     return vector, json.loads(Path(stem + '.mesh.json').read_text()), json.loads(Path(stem + '.plan.json').read_text())
 
 
-async def run_program(dut, stem, make_port, host_delay=True):
+async def run_program(dut, stem, make_port, host_delay=True, coverage=None):
     """Every test of one program (twice with host delay if it has functions
     and host_delay); returns the failures."""
     vector, interface, plan = load(stem)
@@ -610,6 +611,9 @@ async def run_program(dut, stem, make_port, host_delay=True):
             tag = f' (host delay {delay})' if delay else ''
             try:
                 await run_test(dut, make_port(dut, vector, interface), interface, plan, test, delay)
+                if coverage:
+                    from cocotb_tests.scenario_coverage import record
+                    record(coverage, stem, test, interface, delay)
                 dut._log.info('%s: test "%s" passed%s', Path(stem).name, test['name'], tag)
             except Failure as error:
                 failures.append(f"{Path(stem).name} \"{test['name']}\"{tag}: {error}")

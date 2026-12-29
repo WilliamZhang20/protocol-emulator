@@ -90,4 +90,4 @@ Second DMA pair control offsets: 40/41 TX base, 42/43 TX length,
 
 ## Live instruction refill
 
-See [two-row paging, host registers 0x2060–67 and native MLIR examples](../architecture/config/pages.md).
+See [two-row paging, host registers 0x2060–0x206B and native MLIR examples](../architecture/config/pages.md).

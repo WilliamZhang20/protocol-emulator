@@ -10,6 +10,21 @@ Only the last write can seal the image. Invalid images force mesh hold and
 suppress run. The proof covers command ordering, not payload integrity or
 physical latch timing. See the [programming contract](config/README.md).
 
+## Delivery during boot and execution
+
+[Row delivery checks](verification/check_paging.py) sweep all 896 boot
+addresses. They compare switch and PE destinations with the flat image
+layout, exercise both islands on the same edges and check the six-cycle
+status guard after an SRAM page. The [block proofs](verification/prove_blocks.py)
+compare each PEak transition with its generated RTL. These checks do not
+prove that an external peer can pause across a refill.
+
+[Pin-level tests](../test/cocotb_tests/test_refill.py) exercise host and
+SRAM arbitration, invalid ranges and recovery in RTL and flattened gates.
+The [physical audit](../tools/refill_wires.py) traces all 640 instruction
+latch inputs through inserted buffers and rejects a data tree shared
+across PEs. It checks placement separately from functional correctness.
+
 ## What is guaranteed
 
 A launch on one edge updates a producer's registered tap after that edge.
@@ -35,15 +50,18 @@ when the exit event stays low. Neither case is an observed fixture failure.
 
 | Check | Scope |
 |---|---|
+| [check_cycles](verification/check_cycles.py) | Persistent Python and SMT instances. Checks pre-edge pins, clocked state, separate instances, reset, parking, backpressure and reload. |
+| [check_logic](verification/check_logic.py) and [prove_logic](verification/prove_logic.py) | All 8,192 LUT selector combinations, arbitrary-state equivalence of the complete logic tile to generated RTL and negative controls for configuration mutations. |
+| [prove](verification/prove.py) and [prove_state](verification/prove_state.py) | T/S register transitions, standalone datapath contracts and SMT equivalence of the generated transition, including arbitrary prior state. |
 | `prove_switch.py` | Python sweep of the 14-output PEak function, SMT equivalence to generated Verilog, no combinational SCC and SAT equivalence of the 12-switch network to an independent XY specification. All 463 stored route bits, 48 taps and 42 external events are symbolic. All 720 source bits are compared. Checks latch reset, data bit, mask, enable address and strobe. |
 | `check_dependencies.py` | Every tap to every site, multicast, corrupt routes, cyclic launches, unreachable instructions, conditional livelock and DMA conflicts. |
 | `prove_events.py` | Arbitrary one-step T/S states, WAIT priority, monotone counts during uninterrupted service, serial rank above one bit, unread byte stability and fault on overflow. Proves the handoff and failure cases above on configured production RTL. |
 | `prove_memory.py` | Both production islands with unconstrained SRAM response data. Inductive queue capacity and in-flight accounting, order for enqueue/dequeue including simultaneous operations, stalled requests, address increments, bounded service, segment arbitration and decreasing remainder. |
 | `memory/prove.py` | The three- and four-client bank arbiters give persistent requests a grant within three and four clocks respectively. Checks row-memory prototype kernels separately. |
 | `check_contracts.py` | Actual 12 MHz SPI regression configuration from reset through edge 56. Verifies exactly one TX handshake, one RX delivery, no selected stream fault and both tail tags under the example input schedule. Includes contradictory-environment and missing-finish controls. |
-| `prove_progress.py` | Induction across SPI words in the 18 standard phased images. See the [progress assumptions](README.md#verification). |
+| `prove_progress.py` | Induction across SPI words in the 18 standard phased images. The invariant tracks Q0–Q5 and allows any values in the registered LUT cofactors Q6–Q7. See the [progress assumptions](README.md#verification). |
 
-Use `make temporal-safety` for the first four checks and the SPI deadline,
+Use `make temporal-prove` for the PE, switch, memory and SPI deadline checks,
 `make rows-prove` for the row prototype and arbitration and
 `make temporal-progress` for the longer word induction. CI runs these on push.
 
@@ -57,27 +75,18 @@ An endlessly corrected clock or repeatedly broken streak can delay expiry
 indefinitely. These proofs do not establish analog setup/hold, SRAM bit-cell
 correctness, arbitrary host behavior or universal protocol termination.
 
-## Compiler and workload coverage
+## Hardware and workload coverage
 
-[The compiler pass](compiler/dependencies.py) rejects ambiguous bindings, unreachable
-PCs and cold-start cycles made solely of unseeded active or pulse dependencies.
-It checks every routed input by walking the actual packed switch bytes back
-to its source. DMA endpoints, ranges, aliases and same-direction bank conflicts
-are checked separately. LUTs, external inputs and reloadable counters may
-provide seeds. The cycle check is intentionally incomplete for those graphs.
-
-For a finite actor, `compile_array(actors, goals={'worker': 'finish'})`
-requires every control-flow path from entry to reach the named PC assuming
-each operation completes. A polling loop needs a more specific external
-contract. Ordinary streaming actors are allowed to loop.
-The 1,354 bare images have no host plans, payload schedules or required
-responses. Their static checks cannot establish end-to-end progress.
+[The route decoder](verification/route_decode.py) walks packed switch
+selectors back to their source. Fixed vectors cover every PE tap, boundary
+signal and GPIO event at every destination. These checks establish connectivity.
+End-to-end progress also depends on the host schedule and peer responses.
 
 For a whole-array response deadline, use a compiled GRID12 image and a
 [response contract](examples/spi_response.json) with the PEak Python environment.
 
 ```sh
-python3 -m architecture.compiler.lower build/contracts architecture/fixtures/regressions/programs.jsonl
+python3 -m architecture.verification.images architecture/fixtures/regressions build/contracts
 .tools/peak39/bin/python -m architecture.verification.contracts \
   build/contracts/spi_12mhz.mesh_3x4_temporal.hex \
   architecture/examples/spi_response.json \
@@ -113,7 +122,7 @@ schedules before mapping to GRID12. The packet importer has been removed.
 The original sweep covered 4,783 named tests. The checked-in GRID12 programs
 are a separate regression suite.
 
-Run `make temporal-i3c` to compile [the offset-burst program](examples/programs.jsonl)
+Run `make temporal-i3c` to replay [the offset-burst image](examples/images.jsonl)
 and replay its ten tests at all twelve clock offsets. The original implementation
 failed all twelve offsets. The compiler selects offset bursts from the explicit
 [profile](examples/i3c_sdr_12mhz.temporal.json).

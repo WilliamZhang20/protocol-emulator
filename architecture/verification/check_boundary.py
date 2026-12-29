@@ -1,0 +1,62 @@
+"""Independent pad, host arbiter and programmable packet-format oracles."""
+from itertools import product
+from random import Random
+
+from architecture.config.stage import byte_enable, static_byte
+from architecture.soc.chip import access, chip_pads
+from architecture.soc.policy import verdict
+from architecture.verification.check_paging import call
+
+
+def ports():
+    rng = Random(0x771)
+    pad, bus = call(chip_pads), call(access)
+    enable, isolate = call(byte_enable), call(static_byte)
+    for address in range(2048):
+        assert enable(1,address,address) and not enable(0,address,address)
+        assert not enable(1,address,address ^ (1 << rng.randrange(11)))
+        byte = rng.randrange(256)
+        assert isolate(1,byte) == 0 and isolate(0,byte) == byte
+        narrow = address & 1
+        ui, uio, data, host, od, levels, drive, output = [rng.randrange(256) for _ in range(8)]
+        half = data & 15
+        pins = ((ui & 240) if narrow else 240) | ((uio >> 4) & 14) | (uio & 1)
+        oe = (drive & ~host) | (host & ~(od & levels))
+        tx = (output & ~host) | (host & levels)
+        read = ((tx | ~oe) & 240) | half if narrow else data
+        def physical(x):
+            return (x & 1) | ((x & 14) << 4)
+        expected = pins | read << 8 | physical(tx) << 16 | physical(oe) << 24
+        assert pad(narrow,ui,uio,data,half,host,od,levels,drive,output) == expected
+    for request, write, code, wait in product(range(2), repeat=4):
+        got = bus(request,write,876,code,wait,1833)
+        assert got & 1 == (code or (request and not wait))
+        assert got >> 1 & 1 == (write and not code)
+        assert got >> 2 == (1833 if code else 876)
+
+
+def packets():
+    step = call(verdict)
+    for prefix, reply, minimum, early, idle, classes, bounds, fixed in (
+        (128,210,48,16,0,0x6c,0xb3,3), (37,95,11,7,2,0x87,0x85,6)
+    ):
+        rules = int.from_bytes(bytes([prefix,reply,minimum | idle<<6,early,
+                                      classes,bounds,fixed | 0x50,255]),'little')
+        def check(data=0, pos=0, kind=0, last=False, width=minimum, active=False):
+            return step(1,1,1,1,idle,active,1,1,data,last,0,0,width,0,pos,kind,0,0,1,rules)
+        for byte in range(256):
+            assert check(byte) >> 9 & 1 == (byte != prefix)
+            assert check(byte,1) >> 14 & 3 == (classes >> (2*(byte%4)) & 3)
+            assert check(byte,1,last=True) >> 20 == (byte == reply)
+        for pos in range(2,16):
+            assert check(pos=pos,kind=1,last=True) & 1 == (not bounds%16 <= pos <= bounds//16)
+            assert check(pos=pos,kind=3,last=True) & 1 == (pos != fixed)
+        for width in range(64):
+            assert check(reply,1,last=True,width=width) >> 1 & 1 == (width < minimum)
+            assert check(prefix,width=width,active=True) >> 9 & 1 == (width >= early)
+
+
+if __name__ == '__main__':
+    ports()
+    packets()
+    print('PASS pad ownership, host return isolation and two independent packet formats')

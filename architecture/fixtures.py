@@ -1,29 +1,35 @@
-"""Compile GRID12 test plans on demand and check the image and interface digest."""
-
+"""Read fixed chip inputs and authenticate the corresponding host interface."""
 from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
 
-from architecture.compiler.image import CONTRACT
-from architecture.compiler.lower import lower_program
-from architecture.compiler.program import programs
+from architecture.config.image import CONTRACT, BYTES
 
 ROOT = Path(__file__).parent / "fixtures"
+LUTS = json.loads((ROOT / "luts.json").read_text())
 
 
-@lru_cache(maxsize=3)
+def vector(name):
+    return bytes.fromhex(json.loads((ROOT / "array.json").read_text())[name])
+
+
+@lru_cache(maxsize=4)
 def suite(directory):
-    return {name: (program, host, digest) for name, program, host, digest in programs(directory / "programs.jsonl")}
+    result = {}
+    for line in (directory / "images.jsonl").read_text().splitlines():
+        record = json.loads(line)
+        name, meta = record["name"], record["interface"]
+        data = bytes.fromhex(record["hex"])
+        digest = sha256(data + json.dumps(meta, sort_keys=True).encode()).hexdigest()
+        if name in result or len(data) != BYTES or digest != record["sha256"]:
+            raise ValueError(f"invalid image {directory}/{name}")
+        result[name] = data, meta
+    return result
 
 
 def read(path):
-    name = path.name.split(".")[0]
-    program, host, digest = suite(path.parent)[name]
-    data, meta = lower_program(program, host)
-    if sha256(data + json.dumps(meta, sort_keys=True).encode()).hexdigest() != digest:
-        raise ValueError(f"unexpected GRID12 image or host interface for {path}")
-    return data, meta
+    return suite(path.parent)[path.name.split(".")[0]]
 
 
 if __name__ == "__main__":

@@ -42,43 +42,6 @@ def pad_select(family):
     return PadSelect
 
 
-@family_closure
-def payload(family):
-    """Frame a local TX byte and extract the RX byte at the serial endpoint."""
-    Bit = family.Bit
-    Byte, Shift, Word, Width, Result = [family.BitVector[n] for n in (8, 3, 16, 4, 24)]
-
-    class Payload(Peak):
-        def __call__(
-            self,
-            data: Byte,
-            fmt: Byte,
-            shift: Shift,
-            raw: Word,
-            coded_mode: Bit,
-            width: Width,
-            more: Bit,
-        ) -> Result:
-            tx = fmt[0].ite(Byte(list(data)[::-1]), data)
-            parity = fmt[5]
-            for bit in tx:
-                parity = parity ^ bit
-            even = (fmt[7] & (shift != 0)).ite(shift[0], fmt[4])
-            trailer = ~even | parity
-            prefix = Word([Bit(1)] * 5 + [parity] + list(tx) + [Bit(0)] * 2)
-            uart = Word([Bit(1)] * 6 + [trailer] + list(tx) + [Bit(0)])
-            coded = Word(list(width) + [Bit(0)] * 4 + list(tx))
-            normal = Word([Bit(0)] * 7 + [fmt[4] | more] + list(tx))
-            frame = fmt[1].ite(fmt[3].ite(prefix, uart), coded_mode.ite(coded, normal))
-            rx = fmt[3].ite(raw[2:10], fmt[2].ite(raw[1:9], raw[:8]))
-            offset = Byte(list(shift) + [Bit(0)] * 5)
-            rev = Byte(list(rx)[::-1])
-            result = fmt[0].ite(fmt[7].ite(rev >> offset, rev), rx)
-            return Result(list(frame) + list(result))
-
-    return Payload
-
-
 def lane_model(size):
     """One sparse switch or connection mux, with a statically wired input set."""
     assert size in (8, 16, 32)

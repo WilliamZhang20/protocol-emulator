@@ -32,7 +32,7 @@ LOAD_FORMAT = 'spatial.load.v1'
 
 def load_sequence(stem, vector, interface):
     """Validate host traffic against every configuration byte, including zeros."""
-    from architecture.compiler.image import load_sequence as encode_load
+    from architecture.config.image import load_sequence as encode_load
     if interface.get('logic_format') != 'lut30-paired-v2':
         raise Failure(f'{stem}: unexpected logic format')
     path = Path(stem + '.load.json')
@@ -409,9 +409,14 @@ async def chip_compiled_programs(dut):
     elif not os.environ.get('INCLUDE_EXPERIMENTAL_PROGRAMS'):
         stems = [s for s in stems if Path(s).name.split('.')[0] not in EXPERIMENTAL_PROGRAMS]
     assert stems, f'no compiled programs for {CONTRACT} in {COMPILED}'
+    coverage = os.getenv("SCENARIO_COVERAGE")
+    if coverage:
+        Path(coverage).parent.mkdir(parents=True, exist_ok=True)
+        Path(coverage).write_text("")
     failures = []
     for stem in stems:
         failures += await run_program(dut, stem, port_for(ChipPort, stem),
+                                      coverage=coverage,
                                       host_delay=not gl and Path(stem).name.split('.')[0] not in LONG_PROGRAMS)
     assert not failures, failures
 
@@ -608,8 +613,7 @@ async def chip_eight_outputs(dut):
         await FallingEdge(dut.clk)
         dut.rst_n.value = 1
         await ClockCycles(dut.clk, 2)
-        # Legacy edge I/O has six drivers. Keep all four bidirectional pads
-        # driven and rotate the last pair across the four split outputs.
+        # Drive all four bidirectional pads and all four split outputs together.
         groups = [tuple(range(8))]
         patterns = (0, 255, 0x55, 0xaa, *(1 << i for i in range(8)))
         for pads, pattern in ((pads, value) for pads in groups for value in patterns):

@@ -89,8 +89,34 @@ def audit_anchors(run):
                     if f"+ {status} " in line and (m := FLOP.match(line)):
                         result[m[1]] = (int(m[2]), int(m[3]))
             return result
+        if any(z["name"].startswith("link") for z in zones):
+            from tools.refill_wires import report
+            report(gpl, check=True)
         states = datapaths(gpl, instances=True)
         held = locations(gpl, "FIXED")
+        edge = next((z for z in zones if z["name"] == "edge" and z.get("direct_only")), None)
+        if edge:
+            x0, y0, x1, y1 = edge["box"]
+            inside = {name for name, (x, y) in held.items()
+                      if x0*1000 <= x < x1*1000 and y0*1000 <= y < y1*1000}
+            if inside != set(states["IO"]):
+                raise ValueError("I/O guide contains unrelated flops or misses edge state")
+            with gpl.open() as stream:
+                pads = 0
+                for line in stream:
+                    if line.startswith("END COMPONENTS"):
+                        break
+                    if "sg13cmos5l_dlhrq_1 + FIXED" not in line:
+                        continue
+                    fields = line.split()
+                    x, y = map(int, fields[6:8])
+                    in_box = x0*1000 <= x < x1*1000 and y0*1000 <= y < y1*1000
+                    if in_box != fields[1].startswith("fabric.pads."):
+                        raise ValueError(f"wrong I/O guide ownership for {fields[1]}")
+                    pads += in_box
+                if not pads:
+                    raise ValueError("missing pad anchors")
+            print(f"Verified {pads} pad latches and {len(inside)} edge registers in the I/O guide")
         freed = locations(release, "PLACED")
         for i in range(12):
             names = set(states[i])
@@ -109,7 +135,14 @@ def audit_anchors(run):
 
     fixed = {}
     groups = set()
+    logic_bytes = {}
+    guided_bytes = {}
     for name, kind, site, master, status, x, y in components('openroad-globalplacement'):
+        if '.paired.tile.config_.byte_q[' in name:
+            byte = name.split('.stored.')[0]
+            logic_bytes.setdefault(site, set()).add(byte)
+            if status == 'FIXED':
+                guided_bytes.setdefault(site, set()).add(byte)
         if status == 'FIXED':
             if master != 'sg13cmos5l_dlhrq_1':
                 raise ValueError(f'unknown anchor dimensions for {master}')
@@ -130,6 +163,10 @@ def audit_anchors(run):
             count = sum(name.startswith(f"fabric.array.cell_block[{p}].") for name in fixed)
             if count != inset["anchors"]:
                 raise ValueError(f"PE {p} has {count} owned anchors, expected {inset['anchors']}")
+        for site, available in logic_bytes.items():
+            expected_bytes = min(len(available), inset['anchors'])
+            if len(guided_bytes.get(site, ())) != expected_bytes:
+                raise ValueError(f"PE {site} needs guides on {expected_bytes} distinct logic bytes")
         print(f"Verified {inset['anchors']} owned latch anchors per PE")
     if len(banks) != 2:
         raise ValueError(f'expected two fixed SRAMs, found {len(banks)}')

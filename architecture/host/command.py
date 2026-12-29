@@ -131,3 +131,15 @@ def readback(family):
                 result = result | (data & Byte([selected]*8))
             return hit.ite(result, rx)
     return Readback
+
+
+@family_closure
+def param_stage(family):
+    Bit, Word = family.Bit, family.BitVector[16]
+
+    class ParamStage(Peak):
+        def __call__(self, rst_n: Bit, bank: Bit, target: Bit, commit: Bit,
+                     data: Word, held: Word) -> Word:
+            load = commit & (bank == target)
+            return rst_n.ite(load.ite(data, held), Word(0))
+    return ParamStage

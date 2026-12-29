@@ -5,19 +5,19 @@ import tempfile
 
 import z3 as z
 
-from architecture.pe.isa import assemble
-from architecture.compiler.phases import transfer_program
-
 
 def transition(yosys, role, fields):
     # Treat configuration latch outputs as free inputs. This includes every
     # program, parameter set and PC without modeling a particular load trace.
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / 'step.smt2'
+        # Preserve internal observations even when ROLE makes some bits unused.
+        probes = ' '.join('w:' + name for name in fields if not name.startswith('next_'))
         subprocess.run([yosys, '-q', '-p',
                         'read_verilog -formal -sv src/temporal_pe.v src/config_block.v src/config_latch.v; '
                         f'chparam -set ROLE {role} temporal_pe; hierarchy -top temporal_pe; proc; '
-                        'blackbox *config_block*; flatten; expose -evert c:instructions c:operands; '
+                        f'blackbox *config_block*; setattr -set keep 1 {probes}; '
+                        'flatten; expose -evert c:instructions c:operands; '
                         f'opt_clean; dffunmap; write_smt2 -wires "{path}"'], check=True)
         source = path.read_text()
     source += '(declare-const now |temporal_pe_s|)\n(declare-const after |temporal_pe_s|)\n'
@@ -64,7 +64,8 @@ def prove(solver, condition, result, name):
 
 def prove_handoff(solver, s, enabled):
     """Check the compiler's actual row encoding against the serial register updates."""
-    code = assemble('S', ['start', 'advance', 'last', 'finish'], transfer_program())
+    from architecture.fixtures import vector
+    code = vector('transfer')
     # Same codec exclusion as the scheduler: P2 is a delay of at most 255.
     running = z.And(enabled, s['instructions.q'] == int.from_bytes(code, 'little'),
                     z.Extract(47, 40, s['constants']) == 0)

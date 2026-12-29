@@ -6,6 +6,7 @@ import os
 import random
 import subprocess
 import sys
+from hashlib import sha256
 import tempfile
 from itertools import pairwise
 from pathlib import Path
@@ -15,12 +16,18 @@ from framed_run import intervals
 from grade import check_decoder, decode
 from parity_run import pulse_bits
 
-EXAMPLES = Path("protocol/mlir/examples")
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from architecture.verification.images import write
+
+COMPILER = Path(os.environ.get("GRID12_COMPILER", ROOT.parent / "protocol-emulator-compiler"))
+EXAMPLES = COMPILER / "backend/grid12/examples"
+VECTORS = json.loads(Path(__file__).with_name("mlir_vectors.json").read_text())
 HZ = 50_000_000
 NS = 1_000_000_000 // HZ
 
 
-TOOL = os.getenv("PROTOCOL_OPT", "build/protocol-opt")
+TOOL = os.getenv("PROTOCOL_OPT", COMPILER / "build/protocol-opt")
 
 
 def simulate(source, requests):
@@ -29,16 +36,14 @@ def simulate(source, requests):
 
 
 def deploy(source, hz, pins, capacity=1024, extra=()):
-    manifest = sim.ROOT / (source.stem + ".jsonl")
-    with manifest.open("w") as out:
-        subprocess.run(
-            [TOOL, source, "--grid12", str(hz), "--emit", source.stem, json.dumps(pins), str(capacity), *extra],
-            stdout=out,
-            check=True,
-        )
-    subprocess.run(
-        [sys.executable, "-m", "architecture.compiler.lower", sim.ROOT / "images", manifest], check=True
+    graph = subprocess.check_output(
+        [TOOL, source, "--grid12", str(hz), "--emit", source.stem, json.dumps(pins), str(capacity), *extra]
     )
+    digest = sha256(json.dumps(json.loads(graph), sort_keys=True).encode()).hexdigest()
+    if digest not in VECTORS:
+        raise ValueError(f"{source.stem}: no verified image for emitted graph {digest}")
+    vector = VECTORS[digest]
+    write(sim.ROOT / "images", source.stem, bytes.fromhex(vector["hex"]), vector["interface"])
 
 
 def compare(expected, actual):

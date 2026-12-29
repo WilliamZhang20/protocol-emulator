@@ -6,9 +6,9 @@ module array_tb;
   reg [41:0] events=0;
   wire [47:0] taps, seen;
   wire [11:0] fault;
-  temporal_array dut(.page_status(),.clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),
+  temporal_array dut(.page_status(),.page_link(32'd0),.link_reset_n(cfg_rn),.clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),
     .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
-    .param_we(1'b0),.param_cell(4'd0),.param_data(16'd0),.events(events),.edge_inputs(12'b0),.dma_pool(),.integrity_pool(),
+    .param_we(1'b0),.param_cell(4'd0),.param_data(32'd0),.events(events),.edge_inputs(12'b0),.dma_pool(),.integrity_pool(),
     .seen_clear(1'b0),.taps(taps),.seen(seen),.tx_valid(12'd0),.rx_ready(12'hfff),
     .tx_data(192'd0),.tx_ready(),.rx_valid(),.rx_data(),.fault(fault));
   reg [7:0] config_bytes [0:851];
@@ -24,8 +24,9 @@ module array_tb;
     cfg_rn=1;
     for(i=0;i<852;i=i+1) begin
       cfg_addr=i[10:0]; cfg_data=config_bytes[i];
-      #1; cfg_strobe=1; #1; cfg_strobe=0; #1;
+      cfg_strobe=1; cycle(); cfg_strobe=0; repeat(3) cycle();
     end
+    repeat(4) cycle();
     rst_n=1; cycle(); run=1;
     if ($test$plusargs("services")) begin
       for(i=0;i<42;i=i+1) begin

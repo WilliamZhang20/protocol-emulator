@@ -4,7 +4,9 @@ import zlib
 
 from peak import family
 from architecture.crc.edge import edge_crc
-from architecture.pe.datapath import host_capture, frame_admission, uart_trailer
+from architecture.pe.datapath import frame_admission
+from architecture.host.capture import host_capture
+from architecture.soc.framing import payload
 
 
 def reverse(x):
@@ -36,10 +38,24 @@ def check():
         after = ([int(capture)] if occupied else []) + ([1] if valid and not ready else [])
         assert after == before[pop:]
         assert int(frame_admission(f)()(f.Bit(1), f.Bit(valid), f.Bit(ready)))
-    for initial, width, parity in product(range(2), (0,10,11), range(2)):
-        bit = uart_trailer(f)()(f.Bit(1), bv[3]((-width)%8), f.Bit(initial), f.Bit(parity))
-        assert int(bit) == (parity if (width == 11 if width else initial) else 1)
-    print('PASS edge CRC-32, collision, bypass, simultaneous pop/refill and UART trailer')
+    frame = payload(f)()
+    for mode, shift, prefix, mask in product(range(256),range(8),(0,3,5),(0x52,0xad)):
+        data, raw = (mode*37+shift)%256, 0xb16d
+        tx = int(f'{data:08b}'[::-1],2) if mode & 1 else data
+        fill = int(not prefix & 4)
+        enabled = mask >> shift & 1 if mode & 128 and shift else mode >> 4 & 1
+        suffix = (bin(data).count('1') ^ (mode>>5)) & 1 if enabled else fill
+        width = 2 if mode & 8 else 1
+        bits = 7-width
+        expected = ((prefix & ((1<<width)-1)) << (16-width) | tx << (bits+1) |
+                    suffix << bits | fill*((1<<bits)-1)) if mode & 2 else (tx<<8 | 128)
+        rx = raw >> (2 if mode & 8 else 1 if mode & 4 else 0) & 255
+        if mode & 1:
+            rx = int(f'{rx:08b}'[::-1],2) >> (shift if mode & 128 else 0)
+        value = frame(bv[8](data),bv[8](mode),bv[3](shift),bv[16](raw),
+                      f.Bit(0),bv[4](8),f.Bit(1),bv[8](prefix),bv[8](mask))
+        assert int(value) == (rx<<16 | expected)
+    print('PASS CRC, host capture and configurable framing')
 
 
 if __name__ == '__main__':

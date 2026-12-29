@@ -40,13 +40,17 @@ def experimental():
     return set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
 
 
-def run(job, sim, logdir, cpu):
+def run(job, sim, logdir, cpu, *, shared=False):
     d, name = job
     tag = name if d == DIRS[0] else f'{name}.{d.name}'
     results = logdir / f'{tag}.xml'
     log = logdir / f'{tag}.log'
     results.unlink(missing_ok=True)
     env = dict(os.environ, CHIP_PROGRAM=name, CHIP_COMPILED=str(d))
+    # Run program-independent pin tests once. Keep both program consumers
+    # in every worker, including simultaneous host bit-banging.
+    if not shared:
+        env['COCOTB_TEST_FILTER'] = r'chip_compiled_programs\|chip_host_bitbang'
     t0 = time.time()
     with open(log, 'w') as f:
         # One CPU each: Verilator's runtime sizes its (here idle) thread pool
@@ -86,7 +90,7 @@ def main():
         # the others then share. Building it from every job at once races on
         # Verilator's precompiled header (Vtop__pch.h: "PCH files were found,
         # but they were invalid") and fails them all.
-        first = [run(jobs[0][0], a.sim, logdir, jobs[0][1])]
+        first = [run(jobs[0][0], a.sim, logdir, jobs[0][1], shared=True)]
         rest = ex.map(lambda j: run(j[0], a.sim, logdir, j[1]), jobs[1:])
         for name, ok, dt, log in itertools.chain(first, rest):
             print(f'  {"PASS" if ok else "FAIL"} {name} ({dt:.0f} s)', flush=True)

@@ -9,7 +9,7 @@ from architecture.verification.check_array import ROOT
 from architecture.interconnect.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
 from architecture.fixtures import read
-from architecture.compiler.dependencies import input_origin
+from architecture.verification.route_decode import input_origin
 
 
 def bit(v, i):
@@ -68,6 +68,11 @@ class Transfer:
     def reg(self, i, p, k):
         return self.w(i, core(p,k))
 
+    def logic_state(self, i, site):
+        # These images use Q0..5 for state. Leave the two registered LUT
+        # cofactors unconstrained in the induction hypothesis.
+        return field(self.reg(i, site, 'q'), 0, 6)
+
     def tap(self, i, p, k):
         return bit(self.w(i, 'taps'), 4*p+k)
 
@@ -88,7 +93,7 @@ class Transfer:
                             bit(self.w(i,'events'), self.begin) == (i==begin),
                             bit(self.w(i,'events'), self.finish) == (i==finish))
         if begin is not None:
-            self.solver.add(self.w(2,'param_cell') == self.count, self.w(2,'param_data') == self.m)
+            self.solver.add(self.w(2,'param_cell') == self.count, field(self.w(2,'param_data'),16*((self.count%4)//2),16) == self.m)
 
     def expect(self, name, *claims):
         self.goals.append((name,z.And(*claims)))
@@ -120,8 +125,8 @@ class Transfer:
         # Exactly the state needed at a word boundary. RX may still contain
         # the previous byte. The count is the number of words AFTER this one.
         f, c = self.f, self.count
-        return z.And(self.idle_clocks(i), z.Or(self.reg(i,self.open,'q')==17, z.And(more==0,self.reg(i,self.open,'q')==33)),
-                     self.reg(i,self.cs,'q')==17, self.reg(i,c,'pc')==0,
+        return z.And(self.idle_clocks(i), z.Or(self.logic_state(i, self.open)==17, z.And(more==0,self.logic_state(i, self.open)==33)),
+                     self.logic_state(i, self.cs)==17, self.reg(i,c,'pc')==0,
                      self.reg(i,c,'active'), self.reg(i,c,'work')==more,
                      self.reg(i,c,'level')==(more==0), self.reg(i,f,'active')==busy,
                      self.reg(i,f,'pc')==0, self.reg(i,f,'pulse')==0,
@@ -133,8 +138,8 @@ class Transfer:
                                           self.reg(i,f,'receive')==0)))
 
     def rearmed(self, i):
-        return z.And(self.idle_clocks(i), self.reg(i,self.cs,'q')==2,
-                     self.reg(i,self.open,'q')==0, self.reg(i,self.f,'pc')==0,
+        return z.And(self.idle_clocks(i), self.logic_state(i, self.cs)==2,
+                     self.logic_state(i, self.open)==0, self.reg(i,self.f,'pc')==0,
                      z.Not(self.reg(i,self.f,'active')), self.reg(i,self.f,'pulse')==0,
                      z.Not(self.reg(i,self.f,'late_end')), z.Not(self.port(i,'fault')),
                      z.Not(self.port(i,'rx_valid')))
@@ -227,7 +232,7 @@ class Transfer:
     def waiting(self,i):
         return z.And(self.idle_clocks(i), self.reg(i,self.f,'pc')==1,
                      z.Not(self.reg(i,self.f,'active')), self.reg(i,self.f,'pulse')==0,
-                     self.reg(i,self.cs,'q')==17, self.reg(i,self.open,'q')==0,
+                     self.logic_state(i, self.cs)==17, self.logic_state(i, self.open)==0,
                      z.Not(self.reg(i,self.f,'late_end')), self.seen(i)==1, z.Not(self.port(i,'fault')))
 
 

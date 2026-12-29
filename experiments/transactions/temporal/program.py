@@ -1,4 +1,4 @@
-"""A label-based assembler for independently stored phase programs."""
+"""Encode test stimuli for the historical 24-bit reference model."""
 from dataclasses import dataclass
 
 OPS = ('WAIT','DELAY','COUNT','STREAK','CLOCK','TIMEOUT','SHIFT','XFER')
@@ -39,15 +39,3 @@ def assemble(role, depth, signals, program):
         words.append(OPS.index(x.op)<<21 | a<<18 | b<<15 | c<<12 |
                      y<<8 | n<<4 | x.param<<2 | x.emit)
     return words
-
-
-def timer(first, period, mode, phase):
-    """Lower the actual timer configuration, preserving the two edge intervals."""
-    if mode in (4,5,6):
-        return [Step('count','COUNT' if mode==4 else 'STREAK',step='edge',param=3)]
-    if mode not in (0,1,3) or not first or not period:
-        return []
-    if first==period:
-        return [Step('loop','CLOCK','start','edge',param=1)]
-    return [Step('first','CLOCK','start','edge',yes='loop'),
-            Step('loop','CLOCK','start','edge',param=1)]

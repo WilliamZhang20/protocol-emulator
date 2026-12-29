@@ -32,7 +32,7 @@
       498.46
     ]
   ],
-  "PL_TARGET_DENSITY_PCT": 64,
+  "PL_TARGET_DENSITY_PCT": 72,
   "PNR_SDC_FILE": "dir::mesh_chip_pnr.sdc",
   "MANUAL_GLOBAL_PLACEMENTS": {
     "fabric.memory.island[0].bank.ram.pin.ck.sram_pin_cell": {
@@ -2811,8 +2811,8 @@
   "SIGNOFF_SDC_FILE": "dir::mesh_chip.sdc",
   "MESH_REGIONS": true,
   "CLOCK_PERIOD": 20,
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.25,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.25,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.08,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
   "OPENROAD_THREADS": 4,
   "PL_RESIZER_SETUP_REPAIR_TNS_PCT": 8,
   "GRT_RESIZER_SETUP_REPAIR_TNS_PCT": 12,
@@ -2842,8 +2842,8 @@
   "RUN_POST_GRT_DESIGN_REPAIR": 1,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 25,
   "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 25,
-  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
-  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 650,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 650,
   "ERROR_ON_SYNTH_CHECKS": 1,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
@@ -3022,7 +3022,7 @@
   "GRT_ALLOW_CONGESTION": 1,
   "GRT_MACRO_EXTENSION": 0,
   "GRT_ADJUSTMENT": 0.03,
-  "GRT_LAYER_ADJUSTMENTS": [0.0, 0.28, 0.05, 0.0, 0.0],
+  "GRT_LAYER_ADJUSTMENTS": [0.0, 0.44, 0.05, 0.0, 0.0],
   "GRT_OVERFLOW_ITERS": 50,
   "CTS_APPLY_NDR": "none",
   "CTS_OBSTRUCTION_AWARE": true,
@@ -3066,7 +3066,7 @@
   "MESH_SEED_SWITCHES": true,
   "MESH_SEED_SWITCH_UTIL": 0.6,
   "MESH_SEED_SWITCH_ANCHOR": "seq",
-  "MESH_SEED_ZONES": "[{\"name\": \"edge\", \"match\": \"^fabric\\\\.(?:pads|edge_units)\\\\.\", \"box\": [160, 620, 770, 707], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"host\", \"match\": \"^host\\\\.\", \"box\": [770, 620, 930, 707], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"store\", \"match\": \"^store\\\\.\", \"box\": [930, 620, 960, 707], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"mem0\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[0\\\\]\\\\.bank\\\\.\", \"box\": [153, 500, 420, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"mem1\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[1\\\\]\\\\.bank\\\\.\", \"box\": [1320, 500, 1571, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"dma0\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[0\\\\]\\\\.\", \"box\": [420, 500, 710, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"dma1\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[1\\\\]\\\\.\", \"box\": [1030, 500, 1320, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"descriptors\", \"match\": \"^fabric\\\\.memory\\\\.(reads|writes|endpoint)\", \"box\": [710, 500, 1030, 620], \"anchor\": \"seq\", \"seq_stride\": 4}, {\"name\": \"integrity0\", \"match\": \"^fabric\\\\.integrity\\\\[0\\\\]\\\\.\", \"box\": [156, 12, 244, 395], \"anchor\": \"seq\", \"seq_stride\": 1, \"direct_only\": true}, {\"name\": \"integrity1\", \"match\": \"^fabric\\\\.integrity\\\\[1\\\\]\\\\.\", \"box\": [1480, 12, 1568, 395], \"anchor\": \"seq\", \"seq_stride\": 1, \"direct_only\": true}]",
+  "MESH_SEED_ZONES": "[{\"name\": \"edge\", \"match\": \"^fabric\\\\.(?:pads|edge_units)\\\\.\", \"box\": [160, 620, 770, 707], \"anchor\": \"seq\", \"seq_stride\": 1, \"direct_only\": true}, {\"name\": \"host\", \"match\": \"^host\\\\.(?!playback\\\\[)\", \"box\": [770, 620, 930, 707], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"store\", \"match\": \"^store\\\\.\", \"box\": [930, 620, 960, 707], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"mem0\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[0\\\\]\\\\.bank\\\\.\", \"box\": [153, 500, 420, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"mem1\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[1\\\\]\\\\.bank\\\\.\", \"box\": [1320, 500, 1571, 620], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"dma0\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[0\\\\]\\\\.\", \"box\": [420, 500, 710, 580], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"dma1\", \"match\": \"^fabric\\\\.memory\\\\.island\\\\[1\\\\]\\\\.\", \"box\": [1030, 500, 1320, 580], \"anchor\": \"seq\", \"seq_stride\": 1}, {\"name\": \"descriptors\", \"match\": \"^fabric\\\\.memory\\\\.(reads|writes|endpoint)\", \"box\": [710, 500, 1030, 620], \"anchor\": \"seq\", \"seq_stride\": 4}, {\"name\": \"integrity0\", \"match\": \"^fabric\\\\.integrity\\\\[0\\\\]\\\\.\", \"box\": [156, 12, 244, 395], \"anchor\": \"seq\", \"seq_stride\": 1, \"direct_only\": true}, {\"name\": \"integrity1\", \"match\": \"^fabric\\\\.integrity\\\\[1\\\\]\\\\.\", \"box\": [1480, 12, 1568, 395], \"anchor\": \"seq\", \"seq_stride\": 1, \"direct_only\": true}, {\"name\": \"playback0\", \"match\": \"^host\\\\.playback\\\\[0\\\\]\\\\.\", \"box\": [420, 580, 710, 620], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link0_0\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[0\\\\]\\\\.row\\\\[0\\\\]\\\\.\", \"box\": [471, 400, 555, 440], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link0_1\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[0\\\\]\\\\.row\\\\[1\\\\]\\\\.\", \"box\": [471, 233, 555, 273], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link0_2\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[0\\\\]\\\\.row\\\\[2\\\\]\\\\.\", \"box\": [471, 66, 555, 106], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"playback1\", \"match\": \"^host\\\\.playback\\\\[1\\\\]\\\\.\", \"box\": [1030, 580, 1320, 620], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link1_0\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[1\\\\]\\\\.row\\\\[0\\\\]\\\\.\", \"box\": [1169, 400, 1253, 440], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link1_1\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[1\\\\]\\\\.row\\\\[1\\\\]\\\\.\", \"box\": [1169, 233, 1253, 273], \"anchor\": \"seq\", \"direct_only\": true}, {\"name\": \"link1_2\", \"match\": \"^fabric\\\\.array\\\\.island\\\\[1\\\\]\\\\.row\\\\[2\\\\]\\\\.\", \"box\": [1169, 66, 1253, 106], \"anchor\": \"seq\", \"direct_only\": true}]",
   "MESH_SEED_PE_INSET": "{\"anchors\": 36, \"state_percent\": 75, \"owned_latches\": true, \"top\": 205, \"bottom\": 0, \"bottom_x\": [164, 1560], \"columns\": [[164, 513], [513, 862], [862, 1211], [1211, 1560]]}",
   "MESH_REGION_MARGIN": 4.0,
   "MESH_REGION_CELL_LIMIT": 0.85

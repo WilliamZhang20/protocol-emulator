@@ -3,7 +3,7 @@
 from peak import Peak, family_closure
 
 from architecture.peak_mux import select
-from architecture.crc.isa import DEPTH, OPS, TABLE_OPS, WIDTH, STORE, Phase, assemble
+from architecture.crc.isa import DEPTH, OPS, TABLE_OPS, WIDTH, STORE
 
 
 def endpoint(pairs, table=False):

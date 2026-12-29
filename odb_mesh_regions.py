@@ -292,9 +292,15 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 label[o.getName()] = s
                 frontier.append(o)
 
-    # Connectivity votes can assign a shared register to a PE, or lose
-    # ownership of a PE latch on a high-fanout config net. The physical
-    # instance name is authoritative for named configuration latches.
+    # Flattened peripheral boot data can have a pad alias. Keep the
+    # upper-left guide exclusive to pad latches and edge state.
+    edge = zone_of("fabric.edge_units.seen")
+    if edge not in direct_only:
+        edge = None
+    if edge is not None:
+        for name, owner in list(label.items()):
+            if owner == edge:
+                del label[name]
     pe_latches = collections.defaultdict(list)
     pe_state = collections.defaultdict(list)
     # Yosys flattens data registers to anonymous instances. Their Q nets
@@ -302,6 +308,34 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
     if seed and json.loads(seed_pe_inset).get("state_percent"):
         for net in block.getNets():
             name = net.getName().replace("\\", "")
+            if edge is not None and zone_of(name) == edge:
+                for pin in net.getITerms():
+                    inst = pin.getInst()
+                    if pin.getMTerm().getName() == "Q" and not fixed(inst):
+                        label[inst.getName()] = edge
+                continue
+            # Parameter shadows feed six sites each. Yosys can retain the
+            # first consumer's name instead of the bank register's name.
+            shadow = re.match(r"fabric\.array\.cell_block\[(\d+)\]\..*\.(?:param_data|core\.hdata|core\.hmask)\[", name)
+            params = re.match(r"host\.playback\[(\d+)\]\.(?:params|stage\.held)\[", name)
+            if shadow or params:
+                bank = (int(shadow[1]) % 4) // 2 if shadow else int(params[1])
+                name = f"fabric.array.island[{bank}].row[1].held"
+            if name.startswith(("host.playback[", "fabric.array.island[")):
+                # Flattening names held Q after the outgoing link. Return
+                # links instead carry the index of their source row.
+                alias = re.match(r"fabric\.array\.island\[(\d+)\]\.(command|response|inject\.link)\[(\d+)\]", name)
+                if alias:
+                    bank, signal, index = alias.groups()
+                    row = int(index) - (signal == "command")
+                    name = (f"host.playback[{bank}].site" if signal == "inject.link"
+                            else f"fabric.array.island[{bank}].row[{row}].held")
+                zone = zone_of(name)
+                if zone is not None:
+                    for pin in net.getITerms():
+                        if pin.getMTerm().getName() == "Q" and not fixed(pin.getInst()):
+                            label[pin.getInst().getName()] = zone
+                continue
             match = re.match(r"fabric\.array\.cell_block\[(\d+)\]\.(?:programmable|paired)\.tile\.", name)
             if not match or ".latch." in name or ".param_data" in name or ".core.hdata" in name or ".core.hmask" in name:
                 continue
@@ -316,7 +350,17 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             if inst.getMaster().getName() != "sg13cmos5l_dlhrq_1":
                 continue
             name = inst.getName()
-            match = CELL.search(name.replace("\\", ""))
+            clean = name.replace("\\", "")
+            # A pair shares its boot data. A D-net alias can name either
+            # switch, but the physical route latch has exactly one owner.
+            if edge is not None and zone_of(clean) == edge:
+                label[name] = edge
+                continue
+            route = SWITCH.search(clean) if seed_switches else None
+            if route:
+                label[name] = n + int(route[1] or route[2])
+                continue
+            match = CELL.search(clean)
             if match:
                 owner = int(match[1])
                 label[name] = owner
@@ -487,6 +531,16 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                         halves[int(row[1]) // 5].append(inst)
                     else:
                         other.append(inst)
+                # A logic tile has a shared write enable per byte. Spread
+                # guides over distinct bytes before taking a second bit.
+                if not any(halves):
+                    by_byte = {}
+                    for inst in other:
+                        name = inst.getName().replace("\\", "")
+                        if ".paired.tile.config_.byte_q[" in name:
+                            by_byte.setdefault(name.split(".stored.")[0], inst)
+                    chosen = {i.getName() for i in by_byte.values()}
+                    other = list(by_byte.values()) + [i for i in other if i.getName() not in chosen]
                 pairs = min(count // 4, len(halves[0]), len(halves[1]))
                 held = [i for pair in zip(halves[0][:pairs], halves[1][:pairs]) for i in pair]
                 held += (other + halves[0][pairs:] + halves[1][pairs:])[:count-len(held)]

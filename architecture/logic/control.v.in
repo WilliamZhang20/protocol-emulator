@@ -12,42 +12,9 @@ module logic_pe (
 );
   reg [7:0] q;
   reg [3:0] h;
-  always @(posedge clk)
-    if (!rst_n || !run) h <= 4'd0;
-    else if (hw)        h <= (h & ~hmask) | (hdata & hmask);
-
-  wire [7:0] result;
-  wire wide = cfg[343];
-  genvar k;
-  generate for (k = 0; k < 8; k = k + 1) begin: lut
-    wire [29:0] f = cfg[30*k +: 30];
-    // Rotate only data and host flags. Enables use the original sink order.
-    wire [19:0] local_pool;
-    wire lut_enable;
-    wire [7:0] enables = {1'b0, cfg[248] ? in[7:6] : in[5:4], in[3:0], 1'b1};
-    wire enabled = enables[f[28:26]];
-    assign local_pool[19:18] = in[7:6];
-    assign local_pool[13:6] = q;
-    for (genvar i = 0; i < 6; i = i+1)
-      assign local_pool[i] = in[(i+k)%6];
-    for (genvar j = 0; j < 4; j = j+1)
-      assign local_pool[14+j] = h[(j+k)%4];
-    logic_lut lut_step(.pool(local_pool), .field(f), .result({lut_enable, result[k]}));
-    wire d;
-    if (k == 4 || k == 5) begin: cascade
-      assign d = wide && q[4] ? result[k+2] : result[k];
-    end else begin: single
-      assign d = result[k];
-    end
-    // Wide outputs continue sampling when stopped. State resets to zero.
-    always @(posedge clk)
-      if (wide && k < 4) q[k] <= rst_n && d;
-      else if (!rst_n || !run) q[k] <= f[29];
-      else if (enabled) q[k] <= d;
-  end endgenerate
-  generate for (k = 0; k < 4; k = k+1) begin: outputs
-    assign loc[k] = cfg[240+k] ? q[k+4] :
-                    cfg[244+k] ? q[(k+1)%4] : q[k];
-  end endgenerate
+  wire [7:0] next_q;
+  wire [3:0] next_h;
+  paired_step step(cfg, in, q, h, hmask, hdata, rst_n, run, hw, {next_h, loc, next_q});
+  always @(posedge clk) {h, q} <= {next_h, next_q};
 endmodule
 `default_nettype wire

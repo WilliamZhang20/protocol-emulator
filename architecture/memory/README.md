@@ -82,7 +82,7 @@ two-bank transfers through each descriptor in the SRAM testbench.
 
 The 1,354 original bare images lower to 21 distinct binding patterns
 ([histogram](profiles.json)). They lack host plans and reservations.
-The row survey counts configured directions after GRID12 placement.
+The historical row survey counted configured directions after GRID12 placement.
 An unused row costs no slots. A direction with two clients uses two slots.
 
 | Maximum simultaneous route demand per row | Bare images | Standard fixtures | Additional regressions |
@@ -191,12 +191,11 @@ Run in the repository root with the PEak and simulation environments installed.
 
 ```sh
 make rows-test
-make rows-test ROW_IMAGES=/path/to/1354/native/hex
 make rows-area LIBERTY=/path/to/sg13cmos5l_stdcell_typ_1p20V_25C.lib
 make temporal-progress
 ```
 
-The default uses one representative per binding pattern. With the original
+The frozen suite uses one representative per binding pattern and 143 vectors per configuration. With the original
 images, each buffered variant ran 1,476 tests against the behavioral SRAMs.
 These cover 1,354 placements with synthetic 17-byte streams, 98 complete
 fixture reservations with synthetic data, and 24 extra port and ownership

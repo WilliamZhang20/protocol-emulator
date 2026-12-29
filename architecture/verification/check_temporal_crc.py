@@ -10,7 +10,8 @@ import z3 as z
 from peak import family
 from pysmt.shortcuts import Solver
 
-from architecture.crc.temporal import DEPTH, STORE, Phase, assemble, endpoint
+from architecture.crc.temporal import DEPTH, STORE, endpoint
+from architecture.verification.crc_vectors import Phase, assemble
 from architecture.peak_lower import lower
 from architecture.verification.check_lanes import sd_frame
 from architecture.verification.prove import lowered

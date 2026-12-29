@@ -3,8 +3,14 @@ on: [push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [compiled_sw, compiled_nibble_sw]
     env:
-      IMAGES: architecture/fixtures
+      CHIP_COMPILED: ${{ github.workspace }}/architecture/fixtures/${{ matrix.suite }}
+      SCENARIO_COVERAGE: ${{ github.workspace }}/test/output/scenarios.jsonl
+      REFILL_COVERAGE_DIR: ${{ github.workspace }}/test/output/refill
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -30,23 +36,26 @@ jobs:
           make clean
           # Catch contract-specific driver mismatches before the long link tests.
           COCOTB_TEST_FILTER=chip_eight_outputs COCOTB_RESULTS_FILE=results_pads.xml make
-      - name: Run standard host tests
+      - name: Run host tests
         run: make -C test
-      - name: Run split-pad host tests
-        run: |
-          CHIP_COMPILED="$PWD/$IMAGES/compiled_nibble_sw" COCOTB_RESULTS_FILE=results_nibble.xml make -C test
+
+      - name: Check pin-level scenarios
+        run: python3 test/cocotb_tests/scenario_coverage.py "${{ matrix.suite }}" "$SCENARIO_COVERAGE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check refill functional coverage
+        run: python3 test/cocotb_tests/refill_coverage.py "$REFILL_COVERAGE_DIR" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test Summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: python3 tools/cocotb_summary.py test/results_pads.xml test/results.xml test/results_nibble.xml
+        run: python3 tools/cocotb_summary.py test/results_pads.xml test/results.xml
 
       - name: upload waveform and test results
         if: success() || failure()
         uses: actions/upload-artifact@v7
         with:
-          name: grid12-results
+          name: grid12-results-${{ matrix.suite }}
           path: |
             test/tb.fst
             test/results*.xml
@@ -66,16 +75,19 @@ jobs:
           version: '2026-12-02'
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r test/requirements.txt
-      - name: Replay all 14 GRID12 survey regressions
-        run: make -j2 temporal-coverage SIM=verilator
-
-      - name: Check GRID12 configuration interlock at chip pins
-        run: COCOTB_TEST_FILTER=chip_configuration_interlock make -C test GRID12=1 SIM=verilator
-
-      - name: Replay conditional F programs with both host interfaces
-        run: |
-          for suite in compiled_sw compiled_nibble_sw; do
-            out="$PWD/architecture/fixtures/$suite"
-            CHIP_COMPILED="$out" CHIP_PROGRAM=spi COCOTB_TEST_FILTER=chip_compiled_programs \
-              make -C test GRID12=1 SIM=verilator
-          done
+      - name: Measure RTL coverage across the survey, pads, refill and both host formats
+        run: make -j2 rtl-coverage
+      - name: Publish coverage summary
+        if: always()
+        run: cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: grid12-rtl-coverage
+          path: |
+            build/coverage/*.xml
+            build/coverage/*.jsonl
+            build/coverage/*.md
+            build/coverage/merged.dat
+            build/coverage/rtl.info
+            build/coverage/misses.tsv

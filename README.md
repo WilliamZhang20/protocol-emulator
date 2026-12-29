@@ -8,11 +8,13 @@ SRAM banks through the chip pins.
 
 ## GRID12 spatiotemporal branch
 
-See the [C++ protocol dialect and simulator](protocol/README.md) to test timed processes against a peer before mapping.
+The C++ MLIR compiler and simulator live in the sibling checkout at
+`../protocol-emulator-compiler/backend/grid12`. This repository owns the
+PEak hardware, generated RTL, physical design and hardware verification.
 
 The [GRID12 implementation and programming guide](architecture/README.md)
 covers the 3×4 array, PEak controller, local program format, compiler and
-physical flow. Four logic, three timer, three serial and two flexible PEs
+physical flow. Four logic, four timer and four serial PEs
 share 12 switch boxes. Pin events use fixed routes. Stream traffic uses
 two memory islands with ready/valid byte transfers.
 
@@ -26,5 +28,6 @@ GRID12 needs its own compiled images and placement profile.
 Use the [host link](docs/HOST_LINK.md) to load [revision 7 images](architecture/config/README.md).
 The [98 fixtures](architecture/fixtures/) run without an external compiler.
 Run `make temporal-coverage` for the 14 additional regression plans.
+Run `make -j2 rtl-coverage` for [whole-chip coverage and missed points](test/README.md#whole-chip-coverage).
 The [sigrok trials](experiments/sigrok/blind/) exercise independent wire decoders,
 fault injection and cycle-level pin checks.

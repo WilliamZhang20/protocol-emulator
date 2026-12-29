@@ -1,7 +1,8 @@
 # Mesh chip timing constraints: LibreLane's base constraints as written for
 # this design (final/sdc of run 45938462096), plus the configuration store.
 #
-# The store's latches (config_store, cell_config) open on `strobe` AND a byte decode.
+# The peripheral store and each of the six row stages drive their own
+# strobe. The latches open on that strobe AND a local byte decode.
 # `strobe` is a flop clocked by clk, so it is declared a generated clock at
 # that flop's output: OpenSTA then times every latch's data (d_q, from clk)
 # against its enable, instead of leaving 4,156 latch pins unclocked (run
@@ -105,20 +106,35 @@ set_max_fanout 8.0000 [current_design]   ;# the IHP library default_max_fanout: 
 # `strobe` is high for exactly one clk period per write (edges 1 3 5: rise
 # on a clk edge, fall on the next), not a 50% clock: run 45962489266 timed
 # it as one and reported a -10.9 ns gating hold at its assumed fall.
+set cfg_sources [get_pins -of_objects [get_cells -hierarchical {*strobe_ff}] -filter {name == Q}]
+if {[llength $cfg_sources] != 7} { error "Expected the store and six row strobes" }
 create_generated_clock -name cfg_strobe -source [get_ports {clk}] -edges {1 3 5} \
-    [get_pins {store.strobe_ff/Q}]
+    $cfg_sources
 set_propagated_clock [get_clocks {cfg_strobe}]
 # Only the non-instruction configuration remains immutable during RUN.
 # Match actual latch instances, so flattened names with escaped indices work.
 set static_cfg {}
+set paging_modes {}
 foreach latch [get_cells -hierarchical -filter {ref_name =~ sg13cmos5l_dl*} *] {
     if {![string match {*core.instructions.*} [get_full_name $latch]]} {
         lappend static_cfg $latch
+        if {[string match {*tile.paging.byte_q*} [get_full_name $latch]]} {
+            lappend paging_modes $latch
+        }
     }
 }
 if {[llength $static_cfg]} {
     set_false_path -from [get_clocks {cfg_strobe}] -through [get_pins -of_objects $static_cfg -filter {name == Q}] -to [get_clocks {clk}]
 }
+# Byte 16 changes only during boot with RUN low. Its Q qualifies only
+# live instruction writes with RUN high. The same pulse cannot update
+# the mode and open an instruction byte (offsets 0..9).
+if {[llength $paging_modes] != 8} { error "Expected eight paging mode latches" }
+set_false_path -hold -from [get_clocks cfg_strobe] \
+    -through [get_pins -of_objects $paging_modes -filter {name == Q}] -to [get_clocks cfg_strobe]
+# For a row stage, count its local payload capture as clock 0. Its pulse
+# rises at 1 and falls at 2. Both boot and live writers leave at least
+# four edges between captures. Transit traffic obeys the same spacing.
 # The latches close on cfg_strobe's fall, the clk edge after it rose, so
 # OpenSTA checks their data (d_q) for hold at that same clk edge, against a
 # closing edge late by the strobe flop, the byte decode and the enable tree:

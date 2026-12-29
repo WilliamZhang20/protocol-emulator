@@ -41,8 +41,8 @@ def reference(module):
     lines = ['module compare(input [47:0] taps, input [41:0] events, '
              'input [11:0] edge_inputs, input [462:0] routes, input strobe, input [10:0] addr, output mismatch);',
              'wire [215:0] actual, expected; wire [462:0] gates, enable_ref;',
-             "temporal_grid dut(.cfg_strobe(strobe),.cfg_rn(1'b1),.cfg_addr(addr),"
-             ".cfg_data(8'b0),.taps(taps),.events(events),.edge_inputs(edge_inputs),.routes(routes),.sources(actual),.gates(gates));"]
+             "temporal_grid dut(.cfg_strobe({6{strobe && addr[10:7]==4'd6}}),.cfg_rn(1'b1),.cfg_addr({6{addr[6:0]}}),"
+             ".cfg_data(48'b0),.taps(taps),.events(events),.edge_inputs(edge_inputs),.routes(routes),.sources(actual),.gates(gates));"]
     lines.append("wire [15:0] io={events[35:32],events[11:0]};")
     for p in range(12):
         lines.append(f'wire [13:0] a{p}, y{p};')
@@ -92,7 +92,7 @@ def reference(module):
                 assert pins['ARST']==module['ports']['cfg_rn']['bits']
                 assert int(params['ARST_POLARITY'],2)==0 and params['ARST_VALUE']=='0'
                 assert int(params['EN_POLARITY'],2)==1
-                assert pins['D']==[module['ports']['cfg_data']['bits'][4*(k%2)+j]]
+                assert pins['D']==[module['ports']['cfg_data']['bits'][8*(p//2)+4*(k%2)+j]]
                 address = 768 + 7*p + k//2
                 lines.append(f'assign enable_ref[{len(bits)}]=strobe && addr=={address};')
                 enables.extend(pins['EN'])

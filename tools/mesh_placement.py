@@ -6,6 +6,11 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+if __package__:
+    from .refill_wires import placement
+else:
+    from refill_wires import placement
+
 # These hierarchical latch names survive flattening in both GRID12 netlists.
 INSTANCE = re.compile(
     r"^\s*- fabric\.(?:array\.)?(cell_block\[|grid\.site\[|route_cfg_|integrity\[)(\d+)"
@@ -22,7 +27,7 @@ STATE = re.compile(
 FLOP = re.compile(r"^\s*- (\S+) sg13cmos5l_df\w+ .*?\+ (?:PLACED|FIXED) \( (\d+) (\d+) \)")
 
 
-def datapaths(path, *, instances=False):
+def datapaths(path, *, instances=False, links=False):
     flops, state = {}, defaultdict(list)
     group = None
     with path.open() as src:
@@ -35,6 +40,8 @@ def datapaths(path, *, instances=False):
             if line.lstrip().startswith("- "):
                 group = None
                 net = line.split(maxsplit=2)[1]
+                if links:
+                    group = placement(net)
                 m = STATE.match(net)
                 if m and not any(x in net for x in (".latch.", ".param_data", ".core.hdata", ".core.hmask")):
                     group = int(m[1]) if m[1] else ("CRC"+m[2] if m[2] else "IO")
@@ -125,7 +132,7 @@ def report(path, check=False, svg=None):
             print(f"  S{site} separation {abs(x - sx) + abs(y - sy):.1f} um")
 
 
-    state = datapaths(path)
+    state = datapaths(path, links=True)
     if not state:
         if check or svg:
             raise ValueError("no named state nets")
@@ -170,20 +177,21 @@ def report(path, check=False, svg=None):
     print(f"State skew: row {row_skew:.1f} um, column {col_skew:.1f} um")
     if row_skew > 83 or col_skew > 174:
         errors.append("state centers drift by more than half a grid slot")
+    links = {key: midpoint(state.pop(key), units) for key in list(state) if isinstance(key, tuple)}
     if svg:
-        draw(svg, centers, switches, groups, state, units)
+        draw(svg, centers, switches, groups, state, units, links)
     if errors:
         print("Placement warnings:", ", ".join(errors))
         if check:
             raise ValueError("misplaced grid components")
 
 
-def draw(path, centers, switches, groups, state, units):
+def draw(path, centers, switches, groups, state, units, links):
     """Plot measured positions, including the cells outside their intended slots."""
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1824 935" font-family="sans-serif">',
            '<rect width="1824" height="935" fill="#f5f8fb"/>',
            '<text x="50" y="58" font-size="34" font-weight="bold" fill="#12334a">GRID12   /   Detailed placement</text>',
-           '<text x="50" y="97" font-size="23" fill="#34536a">Configuration latches in grey · State registers in teal · Switch centers in orange · Dashed lines join each pair</text>',
+           '<text x="50" y="97" font-size="23" fill="#34536a">Configuration in grey · State in teal · Switches in orange · Refill stages in purple · Dashed lines join PE and switch</text>',
            '<g transform="translate(50 130)">',
            '<rect width="1724" height="711" fill="white" stroke="#9aabbc"/>']
     for x in (2.88,1574.4):
@@ -200,6 +208,10 @@ def draw(path, centers, switches, groups, state, units):
         out.append('</g>')
     for i, (x,y) in enumerate(switches):
         out.append(f'<rect x="{x-10:.1f}" y="{701-y:.1f}" width="20" height="20" fill="#e47b1b"/>')
+    for (bank, row), (x, y) in links.items():
+        out.append(f'<circle cx="{x:.1f}" cy="{711-y:.1f}" r="9" fill="#793ca6" stroke="white" stroke-width="2"/>')
+        if row == -1:
+            out.append(f'<text x="{x+15:.1f}" y="{718-y:.1f}" font-size="21" fill="#612987">Cursor {bank}</text>')
     for site,(x,y) in centers.items():
         name = "LTLTSLTSSTLS"[site]+str(site) if isinstance(site,int) else site
         out.append(f'<text x="{x:.1f}" y="{718-y:.1f}" font-size="23" font-weight="bold" text-anchor="middle" fill="#06354a" stroke="white" stroke-width="6" paint-order="stroke">{name}</text>')

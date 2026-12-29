@@ -7,11 +7,11 @@ from tempfile import TemporaryDirectory
 
 from architecture.interconnect.fabric import STEP, TILES, linked
 from architecture.local import memory
+from architecture.soc.framing import payload
 from architecture.local.kernels import (
     hop,
     lane_model,
     pad_select,
-    payload,
     switch_model,
 )
 from architecture.local.layout import Layout

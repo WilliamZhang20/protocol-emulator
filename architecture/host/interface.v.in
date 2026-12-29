@@ -2,10 +2,10 @@
 // Hold data stable across the synchronized strobe. One command may wait
 // behind a pending SRAM or configuration write. See docs/HOST_LINK.md.
 module host_interface (
-  input  wire [47:0] page_status,
-  output wire page_we, code_req, code_wait,
-  output wire [10:0] page_addr, code_addr,
-  output wire [7:0] page_data,
+  input  wire [7:0] page_status,
+  output wire code_req, code_wait,
+  output wire [10:0] code_addr,
+  output wire [31:0] page_link,
   input  wire         clk,
   input  wire         rst_n,
   // host pins
@@ -75,7 +75,7 @@ module host_interface (
   output reg          param_we,
   output reg  [3:0]   param_cell,
   output reg  [2:0]   param_addr,
-  output reg  [15:0]  param_data
+  output wire [31:0]  island_params
 );
   localparam CELLS = 15;
 
@@ -87,7 +87,8 @@ module host_interface (
   reg  [2:0] p_op;
   reg  [7:0] p_data;
   reg        mem_wait;                  // a read granted, its data next clock
-  wire busy   = mem_req || mem_wait || cfg_busy;
+  wire [1:0] staging;
+  wire busy   = mem_req || mem_wait || cfg_busy || code_wait || (|staging);
   wire go     = !busy && (pend || command);
   reg  [3:0] hi;                        // nibble mode: the next command's high nibble
   reg        view_hi;                   // nibble mode: uo[3:0] shows read_data[7:4]
@@ -115,28 +116,64 @@ module host_interface (
   assign cfg_addr   = addr[10:0];
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
-  // 2060 selects a site and discards a partial transfer. 2061..65
-  // stream ordered bytes. 2066..67 arm an inclusive SRAM slot range.
-  reg [3:0] page_site;
-  reg [2:0] page_index;
-  reg [7:0] page_slot, page_limit;
-  reg filling, outstanding, page_fault, armed, dirty, stale;
-  wire [26:0] next_writer;
-  wire [1:0] next_session;
-  wire [7:0] page_info;
-  wire [63:0] site_status={16'd0,page_status};
-  wire [3:0] selected=site_status[4*page_site+:4];
-  wire running=run_req && ready;
-  assign code_wait=outstanding;
-  temporal_pagerequest reader(running,selected[0],selected[2],filling,outstanding,
-    mem_req || mem_wait,cfg_busy,page_slot,page_index,{code_req,code_addr});
-  temporal_pagewriter writer(rst_n,running,ctl_wr,reg_a,c_data,selected,page_site,
-    page_index,page_slot,page_limit,filling,outstanding,page_fault,armed,
-    code_req && mem_ready,mem_rvalid,mem_rdata,{page_we,page_data,page_addr,page_info,next_writer});
-  temporal_pagesession session(rst_n,cfg_clear,run,hold,page_we,dirty,stale,next_session);
+  // Per-island cursors, one outstanding SRAM read and separate row links.
+  reg focus, turn, dirty, stale;
+  wire next_focus, next_turn, pick_east, grant;
+  wire [1:0] request, waiting, write_bank, publish, next_session;
+  wire [10:0] read_addr [0:1], dest [0:1];
+  wire [7:0] payload [0:1], info [0:1];
+  wire running = run_req && ready;
+  assign code_wait = |waiting;
+  assign code_addr = read_addr[pick_east];
+  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,
+    request[0],request[1],code_wait,mem_req || mem_wait || command || pend,cfg_busy,mem_ready,
+    {grant,pick_east,code_req,write_bank,next_turn,next_focus});
+
+  reg [15:0] param_data;
+  wire [51:0] next_mailbox;
+  for (genvar bank=0; bank<2; bank=bank+1) begin : playback
+    // Commit on the same edge as param_we. Only one island changes.
+    reg [15:0] params;
+    wire [15:0] next_params;
+    temporal_paramstage stage(rst_n,bank==1,param_cell[1],next_mailbox[12],
+      next_mailbox[35:20],params,next_params);
+    always @(posedge clk) params<=next_params;
+    assign island_params[16*bank+:16]=params;
+
+    reg [3:0] site;
+    reg [2:0] index;
+    reg filling, pending, fault, armed, dense, based, bounded;
+    reg [7:0] slot, limit, first, stop, repeats;
+    wire [3:0] status = page_status[4*bank+:4];
+    wire idle, advance, start_read, invalid, finished, draining;
+    reg [8:0] pipe;
+    wire [8:0] next_pipe;
+    temporal_delivery delivery(running,publish[bank],advance,pipe,
+      {draining,staging[bank],next_pipe});
+    assign page_link[16*bank+:16] = {publish[bank],site[3:2],site[0],
+                                     dest[bank][3:0],payload[bank]};
+    wire [42:0] next_range;
+    wire [10:0] next_writer;
+    assign waiting[bank] = pending;
+    temporal_pagerequest reader(running,status[0],status[2] || staging[bank] || draining,filling,
+      slot,index,dense,site[1],{request[bank],read_addr[bank]});
+    temporal_pagerange cursor(write_bank[bank] && reg_a==8'h60,write_bank[bank],
+      reg_a,c_data,site[1],idle,advance,slot,limit,first,stop,repeats,dense,based,bounded,
+      {finished,invalid,start_read,next_range});
+    temporal_pagewriter writer(rst_n,running,write_bank[bank],reg_a,c_data,status,
+      site,index,filling,pending,fault,armed,grant && pick_east==bank,mem_rvalid,
+      mem_rdata,start_read,invalid,finished,
+      {idle,advance,publish[bank],payload[bank],dest[bank],info[bank],next_writer});
+    always @(posedge clk) begin
+      pipe <= next_pipe;
+      {bounded,based,dense,repeats,stop,first,limit,slot} <= next_range;
+      {armed,fault,pending,filling,index,site} <= next_writer;
+    end
+  end
+  temporal_pagesession session(rst_n,cfg_clear,run,hold,|publish,dirty,stale,next_session);
   always @(posedge clk) begin
-    {armed,page_fault,outstanding,filling,page_limit,page_slot,page_index,page_site}<=next_writer;
-    {stale,dirty}<=next_session;
+    {focus,turn} <= {next_focus,next_turn};
+    {stale,dirty} <= next_session;
   end
   assign mesh_hold  = hold || !image_valid || stale;
   assign run_req    = run && !mesh_hold;
@@ -168,7 +205,7 @@ module host_interface (
 
   reg [7:0] pin_s1, pin_s2;
   wire [7:0] ctl_base;
-  wire [7:0] ctl_q=reg_a==8'h60 ? page_info : ctl_base;
+  wire [7:0] ctl_q=reg_a==8'h60 ? info[focus] : ctl_base;
   temporal_readback registers(reg_a,{4'd0,narrow,1'b0,hold,run},
     {ready,rd_active,rd_done_s,wr_active,wr_done_s,3'd0},
     {1'b0,rd2_active,rd2_done_s,wr2_active,wr2_done_s,3'd0},
@@ -178,7 +215,7 @@ module host_interface (
     {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_base);
 
   wire [61:0] next_link;
-  wire [51:0] next_mailbox;
+
   temporal_command link(rst_n,go,c_op,c_data,addr,cfg_we,rd_locked,rd_base,rd_length,
     mem_req,mem_we,mem_wait,mem_ready && !code_wait && !code_req,mem_rvalid && !code_wait,mem_addr,mem_wdata,mem_rdata,
     ctl_q,pin_s2,read_data,hi,view_hi,run,hold,narrow,bb_val,next_link);

@@ -26,7 +26,8 @@ def checksum(family):
             update = shifted ^ ((incoming ^ crc[31]).ite(Word(cfg[:32]), Word(0)))
 
             # A stalled full output takes priority over loading another input.
-            insert = streak == 5
+            threshold = Three(cfg[32:35])
+            insert = (threshold != 0) & (streak == threshold)
             trailer = skip != 0
             symbol = insert.ite(~previous, trailer.ite(crc[31], pending[7]))
             armed = (streak != 0) | ~symbol
@@ -42,7 +43,7 @@ def checksum(family):
             payload = advance & ~trailer
             flush = advance & trailer
             last = (insert & final_input & ~trailer & (count == 0)) | (
-                ~insert & trailer & (skip == 1) & (run != 5))
+                ~insert & trailer & (skip == 1) & (run != threshold))
             packed = Byte([(Three(filled[:3]) == 7-i).ite(symbol, encoded[i]) for i in range(8)])
 
             # In ordinary byte mode a load may coincide with the last bit.
@@ -58,7 +59,7 @@ def checksum(family):
             data = (accept | read).ite((accept | append).ite(tx_byte, rx_byte),
                    payload.ite(pending << Byte(1), shift.ite(pending >> Byte(1), pending)))
             left = (accept | read).ite(Four(8), (shift | payload).ite(count - Four(1), count))
-            discard = (payload & final_input & (count == 1)).ite(Five(15),
+            discard = (payload & final_input & (count == 1)).ite(Five(cfg[35:40]),
                       (flush | (load & trailer)).ite(skip - Five(1), skip))
             suffix = (load & append & tx_last).ite(cfg[69].ite(Three(2), Three(4)),
                      send.ite(tail - Three(1), tail))

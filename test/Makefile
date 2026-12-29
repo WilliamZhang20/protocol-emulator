@@ -11,6 +11,11 @@ export PYTHONPATH := $(CURDIR)/..:$(CURDIR):$(PYTHONPATH)
 
 ifeq ($(SIM),verilator)
 COMPILE_ARGS += --timing --assert -DGRID_STREAM_ASSERT -Wno-fatal
+ifeq ($(RTL_COVERAGE),1)
+COMPILE_ARGS += --coverage-line --coverage-toggle --coverage-expr
+COVERAGE_FILE ?= $(abspath $(SIM_BUILD))/coverage.dat
+SIM_ARGS += +verilator+coverage+file+$(COVERAGE_FILE)
+endif
 endif
 PROJECT_SOURCES := $(shell python3 ../architecture/sources.py)
 
@@ -31,6 +36,9 @@ endif
 
 COMPILE_ARGS += -DGRID12 -DLUT_CASCADE
 SIM_BUILD := $(SIM_BUILD)_grid12
+ifeq ($(RTL_COVERAGE),1)
+SIM_BUILD := $(SIM_BUILD)_coverage
+endif
 export CHIP_CONTRACT = mesh_3x4_temporal
 export LUT_CASCADE = 1
 export CHIP_COMPILED ?= $(abspath $(CURDIR)/../architecture/fixtures/compiled_sw)
@@ -40,7 +48,7 @@ VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPS
 COMPILE_ARGS += -I$(SRC_DIR)
 VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
-COCOTB_TEST_MODULES = cocotb_tests.test_chip
+COCOTB_TEST_MODULES = cocotb_tests.test_chip,cocotb_tests.test_refill,cocotb_tests.test_sram,cocotb_tests.test_phase
 
 include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim
 

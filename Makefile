@@ -22,7 +22,7 @@ PEAK_PYTHON ?= $(CURDIR)/.tools/peak39/bin/python
 .PHONY: help precommit verify lint sim synth-check formal install-hooks
 help:
 	@echo "GRID12 targets: temporal-rtl lint sim temporal-full temporal-check temporal-synth-check temporal-area"
-precommit: lint temporal-regression
+precommit: lint pe-branches temporal-regression
 verify: temporal-check temporal-synth-check gds-config-check temporal-full temporal-coverage
 lint: temporal-lint
 sim: temporal-full
@@ -85,8 +85,7 @@ temporal-generated-check:
 temporal-check: temporal-generated-check
 	$(PEAK_PYTHON) architecture/verification/check_model.py
 	$(PYTHON) -m architecture.verification.check_array
-	$(PYTHON) -m architecture.verification.check_packing
-	$(PYTHON) -m architecture.verification.check_phases
+	$(PYTHON) -m architecture.fixtures
 	$(PYTHON) -m architecture.verification.check_physical
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		$(RTL_SOURCES)
@@ -100,7 +99,7 @@ temporal-memory-test:
 	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/verification/memory_tb.sv $(RTL_SOURCES) $(SRAM_MODELS)
 	$(EDA_BIN)/vvp $(BUILD_DIR)/grid12/mem
 temporal-synth-check:
-	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
+	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; scc -expect 0; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
 
 .PHONY: temporal-area temporal-loader-area
 temporal-loader-area:
@@ -123,7 +122,7 @@ temporal-regression:
 .PHONY: temporal-i3c
 temporal-i3c:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12/Vtop
-	$(PYTHON) -m architecture.compiler.lower $(BUILD_DIR)/grid12/private architecture/examples/programs.jsonl
+	$(PYTHON) -m architecture.verification.images architecture/examples $(BUILD_DIR)/grid12/private
 	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets
 
 
@@ -141,16 +140,18 @@ rows-prove:
 	$(PEAK_PYTHON) -m architecture.memory.prove --yosys "$(YOSYS)"
 
 rows-test: rows-prove
-	$(PYTHON) -m architecture.memory.survey architecture/fixtures build/rows/plans.json
-	$(if $(ROW_IMAGES),$(PYTHON) -m architecture.memory.survey --check-profiles "$(ROW_IMAGES)" build/rows/images.json)
-	PYTHON="$(PYTHON)" bash architecture/memory/test.sh build/rows/plans.json $(if $(ROW_IMAGES),build/rows/images.json,architecture/memory/profiles.json)
+	bash architecture/memory/test.sh
 
 rows-area: rows-prove
 	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/memory/area.sh
 
 .PHONY: temporal-safety
 temporal-safety:
+	$(PEAK_PYTHON) -m architecture.verification.check_cycles
+	$(PEAK_PYTHON) -m architecture.verification.check_logic
+	$(PEAK_PYTHON) -m architecture.verification.prove_logic --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
+	$(PEAK_PYTHON) -m architecture.verification.check_boundary
 	$(PEAK_PYTHON) -m architecture.verification.prove_blocks --yosys "$(YOSYS)"
 	$(PYTHON) -m architecture.verification.check_dependencies
 	$(PEAK_PYTHON) -m architecture.verification.prove_loader --yosys "$(YOSYS)"
@@ -194,4 +195,56 @@ temporal-islands:
 
 .PHONY: temporal-capacity
 temporal-capacity:
-	$(PEAK_PYTHON) -m architecture.pe.capacity --yosys "$(YOSYS)" $(if $(LIBERTY),--liberty "$(LIBERTY)")
+	$(PEAK_PYTHON) -m experiments.instruction_store.capacity --yosys "$(YOSYS)" $(if $(LIBERTY),--liberty "$(LIBERTY)")
+
+.PHONY: refill-cocotb
+refill-cocotb:
+	@set -eu; mkdir -p "$(BUILD_DIR)"; \
+	out=$$(mktemp -d "$(abspath $(BUILD_DIR))/refill-coverage.XXXXXX"); \
+	echo "Coverage reports in $$out"; \
+	REFILL_COVERAGE_DIR="$$out" $(MAKE) -C test SIM=$(SIM) COCOTB_TEST_MODULES=cocotb_tests.test_refill; \
+	$(PYTHON) test/cocotb_tests/refill_coverage.py "$$out"
+
+# Keep the instrumented model separate from the fast RTL and gate regressions.
+COVERAGE_DIR = $(abspath $(BUILD_DIR)/coverage)
+COVERAGE_PROGRAMS = spi crc_link_trace dma2_tx dma2_rx usb_device_in ethernet_rx uart streams_rx2 combo_spi0h8_srx16_srx64
+.PHONY: rtl-coverage rtl-coverage-report
+rtl-coverage:
+	@mkdir -p "$(COVERAGE_DIR)"
+	@set -eu; out="$(COVERAGE_DIR)"; \
+	run_case() { \
+	  name=$$1; shift; \
+	  rm -f "$$out/$$name.dat"; \
+	  $(MAKE) -C test SIM=verilator RTL_COVERAGE=1 \
+	    COCOTB_RESULTS_FILE="$$out/$$name.xml" COVERAGE_FILE="$$out/$$name.dat" "$$@"; \
+	  test -s "$$out/$$name.dat"; \
+	}; \
+	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/fixtures/regressions" \
+	  SCENARIO_COVERAGE="$$out/survey.jsonl" COCOTB_TEST_FILTER='chip_compiled_programs\|refill\|chip_configuration_interlock'; \
+	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard'; \
+	for program in $(COVERAGE_PROGRAMS); do \
+	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_sw" \
+	    COCOTB_TEST_FILTER=chip_compiled_programs; \
+	done; \
+	run_case split CHIP_PROGRAM=spi CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_nibble_sw" \
+	  COCOTB_TEST_FILTER=chip_compiled_programs
+	$(MAKE) rtl-coverage-report
+
+rtl-coverage-report:
+	cd "$(COVERAGE_DIR)" && \
+	verilator_coverage --write merged.dat survey.dat pads.dat split.dat $(addsuffix .dat,$(COVERAGE_PROGRAMS)) && \
+	verilator_coverage --write-info rtl.info merged.dat
+	$(PYTHON) test/cocotb_tests/scenario_coverage.py regressions "$(COVERAGE_DIR)/survey.jsonl" > "$(COVERAGE_DIR)/summary.md"
+	$(PYTHON) tools/rtl_coverage.py "$(COVERAGE_DIR)/merged.dat" >> "$(COVERAGE_DIR)/summary.md"
+	@cat "$(COVERAGE_DIR)/summary.md"
+
+PE_SEED ?= 0x51a7
+.PHONY: pe-branches
+pe-branches:
+	@set -eu; for role in 0 1; do \
+	  dir="$(abspath $(BUILD_DIR))/verilator/pe_$$role"; mkdir -p "$$dir"; \
+	  $(VERILATOR) --cc --exe --build -j 3 --top-module temporal_pe -GROLE=$$role \
+	    --Mdir "$$dir" src/temporal_pe.v src/config_block.v src/config_latch.v \
+	    "$(CURDIR)/test/pe/branches.cpp"; \
+	  "$$dir/Vtemporal_pe" $$role $(PE_SEED); \
+	done

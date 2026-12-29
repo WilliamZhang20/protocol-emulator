@@ -1,25 +1,44 @@
 # GRID12 local execution
 
-See the [local interconnect experiment](local/README.md) for the opt-in PEak build,
-fixed upper-left I/O, routing image and hardware checks.
+Start with [the 3 × 4 grid](interconnect/fabric.py). Each of its four logic,
+four timer and four serial sites has a local switch. Protocol pins stay in
+the upper-left corner. SRAM and integrity units sit on the two sides.
+
+## Follow one clock edge
+
+- [Logic](logic/tile.py) owns eight LUT registers and four host flags.
+- [Timer and serial](pe/execute.py) share one instruction format and a
+  [register layout](pe/registers.py). Read [the cycle guide](pe/README.md)
+  for the order of fetch, execution and writeback.
+- [Cycle tests](verification/check_cycles.py) show how to instantiate a
+  PE once and call it repeatedly with Python or SMT inputs.
+
+For each of these PEs, one call returns the outputs visible before the edge
+and commits the next state. The Magma adapters expose the register inputs
+and outputs of that same call. The structural wrappers connect the physical
+clock and configuration latches. A combinational kernel has no clock of its own.
+
+[Programming](#revision-7-programming-rules) · [Verification](#verification) ·
+[Placement](#receive-path-and-placement) · [Earlier revisions](HISTORY.md) ·
+[Experimental interconnect](local/README.md)
 
 ## GRID12 hardware blocks
 
 | Hardware | Design source | RTL integration |
 |---|---|---|
-| Chip, host and pads | [Top level](../src/project.v), [host commands](host/command.py), [stream control](soc/streams.py), [packet policy](soc/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
+| Chip, host and pads | [Top level](soc/chip.py), [host commands](host/command.py), [stream control](soc/streams.py), [packet policy](soc/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
 | Configuration | [Stream loader](config/README.md), [write staging](config/stage.py) | [Generated loader](../src/grid12_loader.v) |
 | Array and site roles | [Fabric layout](interconnect/fabric.py), [feedback](pe/feedback.py), [ports](interconnect/ports.py) | [Array](../src/temporal_array.v) |
 | Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
-| Timer and serial PEs | [Local control](pe/control.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/control.v.in) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
+| Timer and serial PEs | [Local control](pe/decode.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/registers.py) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
 | Event switch | [Switch kernel](interconnect/switch.py), [wiring](interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
-| SRAM islands and DMA | [Stream arbiter](../src/stream_bank.v), [transfers](memory/dma.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
+| SRAM islands and DMA | [Stream arbiter](memory/arbiter.py), [transfers](memory/dma.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
 | Two island integrity units | [PEak controllers](crc/temporal.py), [DMA and switch ports](crc/island.py) | [Production image and routing](crc/temporal.md) |
 | Stream checksum | [Shared CRC and framing](crc/stream.py) | [SoC connections](../src/temporal_soc.v) |
 | Experimental row network and edge CRCs | [Controllers and lanes](memory/model.py), [edge CRC](crc/edge.py) | [Prototype](memory/rows.sv) · [diagram](memory/sram.svg) |
 
-The [compiler](compiler/mapping.py), [safety checks](SAFETY.md)
-and [placement profile](placement/profile.py) operate across blocks.
+See the [temporal PE guide](pe/README.md), [safety checks](SAFETY.md)
+and [placement profile](placement/profile.py).
 See the [measured register and switch locations](placement/grid12.svg).
 
 ## Logic tile
@@ -38,17 +57,23 @@ From the repository root run
 
 ```sh
 .tools/peak39/bin/python - <<'PY'
-from architecture.logic.isa import assemble, encode, truth_table
-from architecture.logic.tile import cycle
+from architecture.verification.lut_vectors import assemble, encode, truth_table
+from peak import family
+from architecture.logic.tile import paired_tile
 
 # LUT0 samples input 1 XOR input 2 when input 0 is high.
 xor = truth_table(lambda a, b, c, d: a ^ b)
 lut = encode(xor, pins=('in1', 'in2', 'in3', 'in0'), enable='in0')
 cfg = assemble([lut])
-first = cycle(cfg, pins=0b011)
-second = cycle(cfg, pins=0, q=first.next_q, h=first.next_h)
-assert (first.outputs, first.next_q) == (0, 1)
-assert (second.outputs, second.next_q) == (1, 1)
+f = family.PyFamily()
+tile = paired_tile(f)()
+nibble = f.BitVector[4]
+def edge(pins):
+    return tile(f.BitVector[344](cfg), f.BitVector[8](pins), nibble(0), nibble(0),
+                f.Bit(1), f.Bit(1), f.Bit(0))
+
+assert int(edge(0b011)) == 0 and int(tile.q) == 1
+assert int(edge(0)) == 1 and int(tile.q) == 1
 PY
 ```
 
@@ -64,8 +89,10 @@ otherwise Q[j].
 
 | Interpretation | Entry point | What it checks or produces |
 |---|---|---|
-| Python | [cycle](logic/tile.py) | Execute concrete instructions and inspect state |
-| Symbolic | [tile and rtl](logic/prove.py) | Prove every binary configuration, input and state against the production tile |
+| Python | [paired_tile](logic/tile.py) | Execute concrete instructions and inspect state |
+| Symbolic | [tile and rtl](verification/prove_logic.py) | Prove every binary configuration, input and state against the production tile |
+| Hardware | [paired_step](logic/tile.py) | Expose current and next register values for [Magma](peak_lower.py) |
+
 ## Editing the chip
 
 Change the PEak models listed in the [block index](#grid12-hardware-blocks), then run
@@ -75,8 +102,10 @@ pair the kernels with their wrappers. Never edit generated files under `src/`.
 A protocol change normally needs only a new compiler image. A new hardware
 operation can also require changes to the register or interface templates.
 These still describe wiring, storage, FIFO pointers and handshake logic.
-The chip shell, configuration latches and masks, physical buffers and SRAM
-wrappers are separate integration sources.
+The chip shell and [physical bindings](physical/cells.py) are also generated.
+`make temporal-generated-check` rejects changed or extra RTL in `src/` and
+checks the submission manifest. The SRAM black box is simulation and
+synthesis support and is excluded from the submission list.
 
 Run `make temporal-prove` for the symbolic checks.
 Run `make temporal-check` for regeneration, prototype comparisons, routing
@@ -85,19 +114,32 @@ and a configuration-bus traversal of the 12-site array.
 See the [PEak row-memory investigation](memory/README.md) for the isolated
 controller comparisons, workload traces and service guarantees.
 
-## Compiler inputs
+## Verification inputs
 
-The checked-in [GRID12 fixtures](fixtures/) contain logical programs, interfaces, expected digests
-and test plans. The compiler builds 896-byte images on demand and encodes host loads with [image.py](compiler/image.py).
-They run without the Spatial toolchain. [mapping.py](compiler/mapping.py)
-places actors directly on all twelve sites, including all four logic PEs.
+The [fixtures](fixtures/) contain frozen 896-byte images, host interfaces
+and test plans. [The image reader](verification/images.py) verifies and
+unpacks them for simulation. It performs no placement or routing.
+The native MLIR backend lives in `../protocol-emulator-compiler/backend/grid12`.
+See [instruction refill](config/pages.md) for the streaming ABI.
 
-Each JSONL record contains a name, a logical program and a host interface.
-Use [the I³C example](examples/programs.jsonl) as a starting point.
-A sibling `.temporal.json` with `{"qualify_outputs":[1]}` requests a logic
-site for pad 1. The [qualification pass](compiler/outputs.py) delays a change
-until two consecutive samples agree. Use it only on always-enabled open-drain
-outputs with sufficient setup margin. A single-clock pulse is suppressed.
+### Programmable packet checks
+
+[Packet policy](soc/policy.py) takes an eight-byte rule from the boot image.
+Regenerate older packet profiles before using this layout.
+
+| Byte | Meaning |
+|---|---|
+| 102–103 | Prefix value and reply byte |
+| 104 | Minimum duration in bits 5–0, idle line pair in bits 7–6 |
+| 105 | Early limit in bits 5–0, forbidden pair in bits 7–6 |
+| 106 | Four two-bit classes indexed by the second byte’s low two bits |
+| 107 | Minimum and maximum indices in low and high nibbles |
+| 108 | Fixed last index in bits 3–0. Bits 4–7 enable prefix, complement, duration and forbidden-pair checks |
+| 109 | Prefix comparison mask |
+
+Serial site byte 17 selects the two-bit prefix and inverted fill (bit 2).
+Byte 18 holds alignment parity choices. Byte 299 of the image selects the
+equal-run threshold in bits 2–0 and tail width in bits 7–3.
 
 ## Revision 7 programming rules
 
@@ -115,8 +157,20 @@ per configuration.
 All eight temporal stores now hold 80 bits. The default mode has four
 resident words. [Instruction refill](config/pages.md) uses two alternating
 pairs with host or SRAM delivery. The flattened SG13 typical area measured
-438,583 µm² including the writer and all page controls, compared with
-430,797 µm² on revision 6. These estimates exclude SRAM macros and routing.
+474,416 µm² with the stateful PEak cores, registered row links and island parameter registers, up
+4.1% from 455,573 µm² with shared refill data. These estimates exclude SRAM macros and routing.
+
+The standalone area probe and the LibreLane synthesis step use different
+mapping flows. Compare the same stage across branches. With the stateful PEak cores,
+the final LibreLane Yosys report gives **522,050 µm²**, excluding both
+SRAM macros. The GDS job for the preceding pushed revision
+[`d5c3a04`](https://github.com/WilliamZhang20/protocol-emulator/actions/runs/52420885168/job/162156368355)
+reported 483,660 µm². Global overflow was zero there, yet the detailed
+router still reported 8,147 violations after its eighth optimization
+iteration and the job reached six hours. In comparison,
+[`exp/switch-grid`](https://github.com/WilliamZhang20/protocol-emulator/actions/runs/48338497563/job/148426073408)
+finished with 511,105 µm². Track detailed routing violations and elapsed
+time alongside mapped area.
 
 ## Verification
 
@@ -134,7 +188,7 @@ These checks cover the routed SPI phases, excluding host and pad timing.
 
 Following [Donovick et al., §§3.3–3.4](https://theory.stanford.edu/~barrett/pubs/DMD%2B26.pdf),
 the same PEak family closures run as Python functions, produce SMT formulas
-and lower through Magma/CIRCT. The sequential wrapper is still Verilog.
+and lower through Magma/CIRCT. For the PEs, generated Verilog connects the state registers to the PEak transition.
 The proofs cover the following boundaries.
 
 - `make temporal-prove` compares the three PE execution kernels with independent
@@ -177,7 +231,7 @@ Each site owns 64 bytes. L uses the existing paired LUT30 layout. T and S each h
 a little-endian 80-bit integer, with PC 0 in its least significant 20 bits.
 Bytes 24–30 hold nine six-bit fields with four-bit pin selectors in order (six local event
 names, clear, data, sample). Bytes 31–32 contain four output indices
-from compiler.OUTPUTS. Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Only the refill port can update instructions during RUN.
+into the 16-entry result vector in [the tile wrapper](pe/array.v.in). Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Only the refill port can update instructions during RUN.
 
 | Bits | Field |
 |---|---|
@@ -237,7 +291,7 @@ active.
 
 ```sh
 make temporal-check temporal-synth-check
-python -m architecture.compiler.lower build/grid12/compiled_sw architecture/fixtures/compiled_sw/programs.jsonl
+python3 -m architecture.verification.images architecture/fixtures/compiled_sw build/grid12/compiled_sw
 CHIP_PROGRAM=uart make -C test GRID12=1 SIM=verilator
 ```
 
@@ -265,42 +319,114 @@ placement inventory of bare images with no host API or DMA reservations.
 
 ## Receive path and placement
 
-[Detailed placement from run 3245820](placement/grid12.svg) ·
+[Registered row links, detailed placement from run 3251394](placement/grid12.svg) ·
 [Historical placement guides](placement/anchors.svg)
 
 GRID12 uses 36 temporary configuration guides per site plus 75% of each
 tile's working registers, rounded up. The placement script identifies the
 registers by the Q nets that survive flattening. Shared configuration data,
 host parameter inputs and corner I/O are excluded. Each temporal site
-contributes nine latches from each instruction half. The switch guides
+contributes nine latches from each instruction half. On L sites, select
+one bit per distinct configuration byte before repeating any byte. The
+previous random sample put the center of L2 configuration 202 µm from
+its switch. Spreading the same 36 guides reduced that to 77 µm.
+The switch guides
 and upper-left I/O zone stay in place through global placement. All these
 guides are released before legalization.
 
-OpenROAD raised the previous 40% target to the minimum feasible density
-of 51%. At that density the placer spread logic away from the fixed state
-registers. A 64% target lets nearby logic occupy the same part of a tile.
-The die, SRAMs, mesh and routing capacity settings are unchanged.
+At 72% target density, all twelve PE state and configuration centers were
+nearest their own switch. 599 of 664 named PE state registers were nearest
+their own switch. State skew was 39.7 µm across rows and 30.2 µm down
+columns. Switch skew was 3.8 and 4.8 µm respectively. The two CRC centers
+were (200, 204) and (1524, 189) µm. The I/O center was (365, 650) µm.
 
-The two right-hand columns use identical state and configuration guides
-on the same revision 7 netlist. Each center is the coordinate-wise median.
-Distances are Manhattan. The overflow estimate comes from the last
-routability check during global placement.
+The west and east playback cursors were at (558, 601) and (1189, 601) µm.
+Their row stages descend through y = 423, 255 and 91 µm. The placement
+script uses physical switch latch names, since two switches now share one
+local configuration byte. It also resolves flattened row register aliases
+and places each parameter register group in the middle of its island.
 
-| Measurement | 18 configuration guides | State guides, 51% | State guides, 64% |
+| Instruction data at detailed placement | Shared bus | Row links |
+|---|---:|---:|
+| Data trees | 8 | 64 |
+| PEs per tree | 8 | 1 |
+| Maximum leaf loads | 130 | 11 |
+| Maximum half-perimeter span | 1,964 µm | 402 µm |
+
+Run `python3 tools/refill_wires.py --check PLACED.def` to trace instruction
+latch inputs through buffers and check cursor and row order. The spans above
+use cell locations. Add `--lengths lengths.rpt` with OpenROAD output from
+`report_wire_length -net * -global_route -file lengths.rpt` to measure the
+global routing estimate for each group of trees.
+
+Only the 304 pad latches and 36 edge registers receive upper-left I/O
+guides. Following shared boot nets had pulled 317 unrelated registers
+and latches into that corner. The post-CTS global routes with corrected
+ownership gave the following results.
+
+| Target density | Estimated wirelength (m) | Total overflow | Grid check |
+|---|---:|---:|---|
+| 66% | 4.310 | 18 | PE 2 configuration misplaced |
+| 68% | 4.284 | 12 | PE 2 configuration misplaced |
+| 70% | 4.248 | 27 | Pass |
+| 72% | 4.174 | 0 | Pass |
+
+At 72%, instruction data trees accounted for 41.0 mm of global routing
+and the row registers drove another 45.6 mm, including boot and status.
+The shared instruction data trees previously accounted for 96.0 mm.
+These groups exclude logic before the first driver. The flow stopped
+at global routing. Setup repair reported RSZ-0062 with a 1.5 ns target
+margin. Detailed routing and extracted timing remain to be checked.
+
+### Repair area at 72% placement density
+
+These runs start from the same placement before design repair. Area excludes
+both SRAM macros and includes clock and timing repair. Wirelength and
+overflow are from the first global route, before antenna and post-route repair.
+
+| Hold repair margin | Wire repair threshold | Repair buffers | Standard cells (µm²) | Wire (m) | Overflow |
+|---|---:|---:|---:|---:|---:|
+| 0.25 ns | 400 µm | 9,195 | 648,381 | 4.174 | 0 |
+| 0.08 ns | 400 µm | 7,435 | 619,641 | 4.156 | 2 |
+| 0.08 ns | 650 µm | 6,253 | 607,806 | 4.073 | 4 |
+
+On the pre-refactor netlist, the first and third rows above produced
+the following detailed-route markers after post-route timing repair.
+Iteration 0 is the initial detailed route. These are intermediate counts.
+
+| Hold margin / wire threshold | Initial | Iteration 3 | Iteration 5 | Metal2 at iteration 5 |
+|---|---:|---:|---:|---:|
+| 0.25 ns / 400 µm | 64,115 | 22,791 | 12,196 | 8,503 |
+| 0.08 ns / 650 µm | 56,517 | 14,315 | 5,727 | 4,140 |
+
+At 650 µm, extending the global router from 50 to 100 iterations reduced
+overflow from four tracks to one near (601, 227) µm and increased estimated
+wirelength to 4.105 m. The flow keeps 50 iterations because it repeats
+global routing during repair.
+
+The 650 µm threshold controls when OpenROAD inserts repeaters. The clock
+period, uncertainty, fanout limit of eight and electrical checks stay fixed.
+With signoff constraints and placement parasitics after CTS repair, the
+650 µm run had +0.08 ns fast hold and −0.32 ns slow setup, compared with
++0.25 ns and −1.47 ns originally. Check routed timing before signoff.
+Both PE and switch placement checks passed. Each instruction payload bit
+still reaches one PE with at most eleven leaf loads.
+
+**Historical density sweep with the shared bus**
+
+| Target density | Global wirelength (m) | Total overflow | State nearest own switch |
 |---|---:|---:|---:|
-| State registers nearest their own switch | 54.8% | 92.8% | 91.9% |
-| Maximum PE state center to its switch | 509.2 µm | 134.1 µm | 129.6 µm |
-| Worst state row skew | 379.9 µm | 34.0 µm | 34.0 µm |
-| Worst state column skew | 175.7 µm | 28.3 µm | 13.9 µm |
-| Maximum configuration center to switch | 383.1 µm | 299.9 µm | 168.2 µm |
-| Detailed placement half-perimeter wirelength | 2.366 m | 2.632 m | 2.342 m |
-| Global placer estimate of overflowed tiles | 8.86% | 10.17% | 3.60% |
+| 58% | 4.847 | 430 | 92.8% |
+| 62% | 4.573 | 839 | 93.7% |
+| 64% | 4.567 | 661 | 93.1% |
+| 66% | 4.464 | 595 | 93.7% |
+| 68% | 4.502 | 937 | 94.6% |
+| 70% | 4.496 | 829 | 93.8% |
+| 72% | 4.501 | 801 | 94.0% |
 
-All twelve working-state centers and all twelve configuration centers
-are closest to their own switch. Some individual cells remain outside
-their tile. The two integrity register centers are at (200, 204) and
-(1524, 204) µm. The I/O register center is at (547, 663) µm. This is
-a placement measurement. Routing and signoff require separate checks.
+Every global route in that sweep had congestion. The 64% baseline also put the PE 1
+configuration center closer to another switch. These results do not
+establish detailed routability or timing closure.
 
 Run `python3 -m architecture.placement.profile --run RUN /tmp/profile.json`
 to audit guide counts, SRAM clearance and release. Run
@@ -327,8 +453,7 @@ make temporal-regression
 
 ## Offset bursts and fractional clocks
 
-Run `make temporal-i3c` to compile the checked-in
-GRID12 example and its companion profile. The peer sweeps all twelve starting
+Run `make temporal-i3c` to replay the checked-in GRID12 image. The peer sweeps all twelve starting
 offsets of a 25-cycle, six-bit clock pattern at 50 MHz. The tests observe the
 pins at the sampling edge and again during the high interval. Discovery uses
 the slower clock in the source program.
@@ -352,11 +477,22 @@ release in the following restore step.
 
 ## Detailed routing
 
-The global router reserves 28% of Metal2 and 5% of Metal3 capacity via
+The global router reserves 44% of Metal2 and 5% of Metal3 capacity via
 `GRT_LAYER_ADJUSTMENTS`. This steers vertical wires toward Metal4 and
 leaves room for local pin access on Metal2. Keep the global overflow
 report and detailed short and spacing counts separate. A zero-overflow
 global route can still contain detailed violations.
+
+The layer sweep used the same post-CTS database and the 650 µm repair
+threshold on the pre-refactor netlist. Both runs entered detailed routing
+with five tracks of global overflow. Reserving more Metal2 reduced shorts
+and total vias. Typical post-global-route hold slack fell from 0.161 ns
+to 0.131 ns. These are intermediate estimates before extraction.
+
+| Metal2 reserve | Initial shorts on Metal2 | Initial vias | Initial markers | Iteration 1 | Iteration 5 |
+|---|---:|---:|---:|---:|---:|
+| 28% | 23,144 | 337,881 | 56,517 | 40,888 | 5,727 |
+| 44% | 14,259 | 331,250 | 43,588 | 27,474 | 3,339 |
 
 OpenROAD writes a DRC report every five iterations. Pass completed
 raw reports from one `drt-run-*` directory in iteration order. For example,
@@ -364,340 +500,3 @@ run `python3 -m architecture.placement.pressure "$dir"/*.drc-5.rpt "$dir"/*.drc-
 markers with identical rules, layers, sources and centers across reports.
 The exported marker count can differ from the optimizer’s internal count.
 Use the final DRC, LVS and extracted timing checks for signoff.
-
-## Validation at a4214fb
-
-The standard inventory contains 55 wide and 29 nibble images. All lower
-successfully. The 80 reference replays and the two additional wide cases
-(`i3c_sdr_target` and `streams_rx2_32_fast12`) passed at the RTL pins.
-The fractional SDR example passed at all twelve offsets. Track the two
-long Ethernet TX sessions separately with `make temporal-full`.
-
-The separate bare-image inventory placed 1,340 of 1,354 inputs. Eleven
-require extended frame options, two require other frame or sample controls
-and one requires a timer gate. These vectors have no host schedule or
-buffer reservations. They establish placement coverage only.
-
-| Standard-cell area in µm², SRAM excluded | Original | Compact | GRID12 |
-|---|---:|---:|---:|
-| Flattened Yosys and ABC, SG13 typical 1.20 V at 25 °C | 465,772 | 450,141 | 455,847 |
-| LibreLane synthesis | — | 470,171 | 467,062 |
-
-The original and GRID12 direct mappings used the same script and liberty
-file. The [compact measurements](https://github.com/WilliamZhang20/protocol-emulator/blob/ba81a1fd18260fc8956648f680bf895f2d98f3a5/experiments/transactions/sequencer/README.md)
-come from the earlier sequencer run. Mapping choices change the ranking.
-
-Placement-only Slurm run 3225544 stopped after Project.RestoreObstructions.
-The DEF audit verified fixed anchors during global placement and release
-at unchanged coordinates for all twelve PEs and twelve switch boxes.
-The mapped-netlist audit also checked both island zones and 396 SRAM
-pin cells. The placer flagged high fanout on cfg_rn. Detailed routing,
-extracted timing and gate-level replay remain open.
-
-## Revision 6 connection blocks and PE pins
-
-Each site has two adjacent channel connections. Both blocks have two
-independent 4:1 muxes. The horizontal block uses the fourth code of each
-existing two-bit selector, so either tap can reach any of the four
-non-fixed horizontal arrivals. Each sees both directions at the local switch.
-Both byte and nibble versions of I²C target read/write and USB device
-use the fourth code on H1. Restricting the revision 6 router to the old
-3:1 choices left both I²C target read/write images unroutable across
-the compiler's search. With 4:1 taps all 98 images compile.
-
-Every PE also has four fixed wires from those channels. The switches retain
-the same 118 outgoing lane muxes. DMA and CRC use their original switch
-return pools upstream of the PE connection blocks.
-
-```text
-  horizontal channel                    vertical channel
-    6 directed lanes                      8 directed lanes
-     |           |                         |            |
-  2 fixed    2 x 4:1                    2 fixed     2 x 4:1
-     |           |                         |            |
-     +-----------+-----------+-------------+------------+
-                             |
-                  8 physical mesh inputs
-                             |
- local feedback ----> sparse pin muxes   <---- two service signals
-                             ^                 plus I/O at S0/S1/S4
-                             |
-                    registered PE state
-```
-
-The fixed wires matter. A trial with four selectable wires alone failed
-placement or routing on 15 of the 98 fixture programs. High fan-in LUTs
-in USB and Ethernet need up to six mesh signals at once. Fixed wires let
-these inputs arrive concurrently without adding CB muxes.
-
-Lane numbers below follow the switch order E0–2, W0–2, N0–3, S0–3.
-Use bytes 0–2 on L sites and bytes 10–12 on temporal sites. Each field
-selects an entry in its row, starting at zero.
-
-| Bits | Input | Arrival lanes in selector order |
-|---|---|---|
-| 1–0 | H0 | 1, 2, 4, 5 |
-| 3–2 | H1 | 1, 4, 5, 2 |
-| 5–4 | V0 | 7, 8, 9, 12 |
-| 7–6 | V1 | 8, 11, 12, 13 |
-| 10–8 | Service 0 | First site-specific row of eight sources |
-| 15–13 | Service 1 | Second row of eight on L, four on T/S |
-
-Write zero in bits 11–12, bits 16–23 and temporal bit 15. The
-[service table](interconnect/services.def) drives PEak wiring and both
-compilers. Temporal PEs see four host pulses, seven local DMA status
-signals and packet match. Logic sites see four host pulses, both banks'
-completion pairs, their local available/last/space and five packet or
-CRC signals. Only one signal from each row can be used at once. Two
-requests in the same row require a different placement or another PE.
-
-The mesh returns only 14 arrivals and four local taps per switch.
-GPIO and service signals enter separately. The PE input fields have a six-bit
-stride. Write zero in the two high bits of each field. Codes 0–11 index
-the corresponding row of [pins.def](interconnect/pins.def), starting at
-zero. Unused entries read zero. Each row lists local source IDs.
-
-| Source ID | Signal |
-|---|---|
-| 0–1 | Constants |
-| 2–5 | Local feedback |
-| 6–9 | H0, H1, V0, V1 |
-| 10–11 | Fixed lanes 0 and 3 |
-| 12–13 | Fixed lanes 6 and 7 on the top row, 6 and 10 in the middle, 10 and 11 on the bottom |
-| 14–15 | Service 0 and 1 |
-
-Codes 12–15 select four shared GPIO signals at S0, S1 and S4. Each site
-selects its own four from the 16 I/O events with four packed nibbles,
-least significant first, in bytes 3–4 on L or 14–15 on T/S. Other sites
-read zero for codes 12–15. The pads remain in the upper left.
-
-Revision 4 let every PE pin select any of 32 sources. Revision 6 gives
-each temporal event pin four local choices, including zero. The compiler
-assigns event names to reachable pins and rewrites launch, advance,
-predicate and row DIN references. Constant predicates can use instruction
-codes directly. Clear, default data and sample bypass the instruction
-decoder, so they need their own static choices. LUT pins also have fixed
-roles and can consume different signals simultaneously. Their rows have
-7–9 local choices. A placement must satisfy every row at once.
-
-The router reserves fixed wires first and matches remaining distinct
-arrivals to muxes. Repeated consumers share a pin. For example, lane 1 can
-move to H1 so lane 2 can use H0. A third distinct service signal on one
-PE is a compile error. Recompile all older images before loading.
-
-Temporal byte 13 holds four two-bit DIN overrides, PC0 first. Code zero
-uses the dedicated data binding. Codes 1–3 reuse event inputs 0–2. The
-current PC selects the input, so the final sample still belongs to the
-outgoing row. No switch or configuration write is required at a branch.
-The native [two-channel capture](../protocol/mlir/examples/alternating_adc.mlir)
-uses two SHIFT rows per bank, one per data pin.
-
-### Area comparison
-
-The same `make temporal-area` recipe with the typical SG13 liberty mapped
-the complete top level with SRAM macros black-boxed. These are synthesis
-estimates. The floorplan dimensions are unchanged.
-
-| Design | Mapped cell area (µm²) |
-|---|---:|
-| Before revision 4 | 464,719 |
-| Four configurable inputs with original wide selectors and row DIN | 467,920 |
-| Revision 4, two CBs, fixed wires and row DIN | 454,732 |
-| Revision 5, sparse PE input muxes and shared GPIO inputs | 438,501 |
-| Revision 6, edge byte ports and restricted service and logic muxes | 430,797 |
-
-Revision 5 global routing reported zero overflow on all layers, with
-Metal2 at 65.90%, Metal3 at 61.76% and Metal4 at 19.20% utilization.
-This was a global estimate. Detailed routing still had violations at
-the time of the comparison. The revision 6 trial retains three physical
-horizontal tracks per direction and changes only the tap choices.
-
-
-## Earlier selector experiments
-
-Revision 3 timer, serial and flexible tiles used the same banked input mux as
-logic tiles. Each selector decodes the upper three bits once for eight
-lanes, then uses the low three bits to choose a lane. The local PC and
-operand selector each decode four rows once across a whole word. The
-image format, instruction depth and number of available routes are unchanged.
-
-| Direct SG13 mapping | Area (µm²) |
-|---|---:|
-| GRID12 before selector changes | 455,847 |
-| Banked event inputs | 449,216 |
-| Banked inputs and shared instruction and operand decode | 446,752 |
-
-Before revision 2, the eight stores contained 640 resettable configuration latches.
-At 27.216 µm² each they occupy 17,418 µm² before decode. The existing
-single-port 1 KiB macro measures 146.88 × 336.46 µm, or about 49,420 µm².
-A shared macro would also require local buffering or arbitration when
-multiple PCs change together. The stores remain local so coincident
-transitions have no port conflict.
-
-LibreLane run 3225960 reduced synthesis area from 467,062 to 461,529 µm².
-Typical pre-placement setup slack changed from −4.93 to −5.23 ns.
-The latter path starts at rst_n and ends at uio_out[5] through high-fanout
-control nets. The numbers precede buffering and routing. Timing remains open.
-
-## Revision 2 area and storage experiment
-
-| Standard-cell area in µm² | Prior GRID12 | Revision 2 | Compact reference |
-|---|---:|---:|---:|
-| Flattened SG13 typical | 446,617 | 440,079 | 450,141 |
-| LibreLane synthesis | 461,529 | 452,701 | 470,171 |
-
-The preceding LibreLane measurement predates the equivalent branch-selector
-portability change. Run 3226142 used the shared line register. Typical
-pre-placement worst setup slack was −2.09 ns on the reset-to-pad path.
-Timing remains open. Full routing and extracted timing were outside this run.
-
-A trial storing the two precomputed timer limits added 32 latch bits per
-timer-capable site and mapped to 447,178 µm². Keeping the full correction
-arithmetic on all F sites also cost more. A T-only correction circuit kept
-all 1,340 accepted survey placements out of 1,354, with the same 14 rejections.
-
-Run the instruction-storage comparison with the PDK SRAM LEF directory,
-standard-cell Liberty file and mapped Verilog from the same area run.
-
-```sh
-.tools/peak39/bin/python -m architecture.pe.storage \
-    "$SRAM_LEFS" "$LIBERTY" build/grid12/mapped.v
-```
-
-A legal PEak event trace requests eight independent next words together.
-The following estimates assume one separately addressed instruction per
-site, with two reads per instruction for 16-bit SRAM. They exclude
-arbitration, distribution, prefetch and data SRAM contention.
-
-| Storage | Area in µm² | Read service for eight PCs |
-|---|---:|---|
-| 628 local instruction latches | 17,092 | Concurrent combinational selection |
-| One 64×16 single-port macro | 15,240 | 16 read slots |
-| One 64×22 dual-port macro | 39,384 | At least 4 cycles if both ports read |
-| One 256×32 single-port macro | 49,488 | 8 read slots |
-
-The smallest macro saves just 1,851 µm² before adding local storage or
-wires. Even one 20-bit latch per bit of the eight current instructions
-costs about 4,355 µm² using the same resettable cell. The comparison
-uses latch area versus macro footprint and excludes the local word muxes.
-It is an architectural estimate. No third SRAM was instantiated.
-
-### Instruction capacity study
-
-Run `make temporal-capacity LIBERTY="$LIBERTY"` with the typical SG13
-library. The [PEak experiment](pe/capacity.py) checks concrete branch
-targets and refill states, then compares the emitted Magma RTL to SMT.
-This historical comparison predates revision 7. The estimates sum instruction latches, a common read/branch implementation
-and, for the banked case, combinational refill control across eight PEs.
-
-| Organization | Stored bits | Estimated area (µm²) | Increase (µm²) |
-|---|---:|---:|---:|
-| Four resident words | 628 | 23,478 | 0 |
-| Eight resident words | 1,384 | 54,708 | 31,230 |
-| Two banks of four | 1,256 | 52,197 | 28,718 |
-
-Eight resident words need two extra target bits per instruction for
-independent true and false branches. A banked store preserves the two-bit
-targets within each bank. The trial controller accepts ten ordered bytes
-into the inactive bank and swaps only at an explicit boundary after the
-last write. An abort discards partial progress. A bank cannot be refilled
-faster than ten accepted byte writes per tile. Host bandwidth and the
-shortest interval between swaps determine whether execution must stall.
-
-These estimates exclude host transport, write distribution, added state
-registers, per-row DIN expansion and timing repair. Revision 7 keeps the four-row store. Its [two-row refill mode](config/pages.md)
-uses the existing latches and supports optional SRAM playback.
-
-## Reference coverage recovery
-
-The original survey used 1,354 already-mapped reference images. Revision 2
-initially placed 1,340. All 1,289 combination images passed, leaving 14
-rejections among 65 other images. All 14 were rejected during decoding
-or lowering, before the placer could measure resource pressure.
-
-The final survey placed 1,354/1,354. See the [recovered pin contracts](SAFETY.md#recovered-pin-contracts)
-for current behavioral coverage and the [SRAM drawing](memory/sram.svg) for the
-separate row-network experiment. To check behavior, we rebuilt the 14 exceptions from
-Spatial sources, compared their hex files byte for byte with the survey,
-and replayed their host operations and pin assertions on both fabrics.
-The [native fixtures](fixtures/regressions/) preserve the programs and pin plans.
-The regression checks the compiled image and interface against saved digests. No protocol names select compiler
-rules. The four digital probes in test/peers/digital.py come from the
-companion compiler's experiments/heldout suite.
-
-| Inputs | Rejection or semantic gap | Implementation and pin evidence |
-|---|---|---|
-| ble_advertising_sync, cec_header_tx, qi_biphase_tx, sd_cmd0_window | Plain burst TX rejected alongside extended codecs | Repeat the existing byte instruction in either bit order. Independent peers check the transmitted frames. |
-| sd_4bit_interleaved, sd_parallel_receive | Continuous RX without a delimiter | Repeat SHIFT without cutting packets. Check all four reconstructed bytes for each test pattern. |
-| i3c_daa | Final completion and word pulses must differ | Carry the DMA continuation bit through the shifter. Only the last byte signals assignment. Check good and bad address parity. |
-| i2c_stretch_controller | Ordinary CLOCK rejected an auxiliary hold | Route hold to the data input, freezing the countdown. Check ACK and STOP with target holds up to 10,000 clocks. |
-| packets | Automatic launch, distinct sample edge, packet end and abort | Stop repetition at the DMA marker. Check consecutive packets and cancellation mid-byte. |
-| packet_errors, i3c_checked_write | One-word packet boundaries and parity | Check the captured trailer on acceptance. Queue the error with that byte. Test deliberately corrupted traffic. |
-| spi_12mhz | Late sample was unsupported | Capture one clock after each shift, including the final bit. The SPI peer delays its replies by one clock. |
-| can_window, can_monitor | Equal-run stuffing, CRC15 tail and counted RX | The primary stream engine shares its polynomial XOR and CRC register with other formats. It packs stuffed bits into words and passes the final width to the PE. The independent peer divides the destuffed frame by the generator for payload lengths 0–8. The monitor checks feedback ID capture. |
-
-Run `make temporal-coverage` for all 14 GRID12 plans.
-
-The 1,354-image census is historical. The GRID15 packet importer was retired.
-The 1,340 other inputs are outside
-the 14-plan replay. The CAN monitor plan checks the ID only. It leaves
-arbitration loss, retry and full-frame capture unverified.
-
-### Additional programming fields
-
-CLOCK freezes on a high data input. Tie that input low for free-running
-clocks. Serial P2 bit 10 selects delayed sampling, bit 9 enables terminal
-word detection (XFER continuation flag or SHIFT sample input), and bit 8
-loads the width from TX data bits 3–0 for packed streams. Byte 294 values
-0x40, 0x41 and 0x42 select even parity with stop, odd parity, and duplex
-packet completion respectively. The checksum mode byte 0x20 selects
-MSB-first equal-run coding with a 15-bit tail. The engine starts at the
-first zero, inserts a complement after five equal bits, and excludes
-stuff bits from the CRC. No extra instruction rows or SRAM macros are used.
-
-On the same flattened SG13 typical standard-cell flow, the recovered
-design measures 445,786 µm² excluding SRAM. That adds 5,707 µm² over
-440,079 and remains 4,355 µm² below compact reference and 19,986 µm² below
-the original chip. This is a synthesis comparison. Physical timing and
-post-route area have not been remeasured.
-
-## Conditional transfer scheduling
-
-[phases.py](compiler/phases.py) owns the one-shot lifetime checks and the optional
-cross-role schedule. Native decoding supplies the actor graph, host effects,
-DMA endpoints and output uses. Placement tries the fused graph first. Only
-a physical placement or routing conflict selects the original graph again.
-The program, tap aliases and host flag mapping are selected together.
-
-For a function-owned duplex transfer of *n* bytes, an existing counter
-saturates after *n* − 1 word completions. Its level is already high at the
-last word edge, including a one-byte transfer. The compiler checks the limit,
-launch, receive length, finish event and both waits in every caller. It
-requires exclusive primary endpoints, an unmodified serial descriptor, no
-abort and an unobserved final delay output apart from the host. The second
-delay must fit in eight bits since the high byte of P2 controls line coding.
-
-| PC | Operation | Transition | Tag |
-|---|---|---|---|
-| 0 | XFER with P0 | Loop until the counter level is high, then go to 1 | 0 |
-| 1 | Wait for finish, DELAY P1 | Go to 2 | 1 |
-| 2 | DELAY P2 | Return to 0 | 2 |
-
-The transfer and delays use the same S work register. S byte 30 bit 6 limits
-the routed active signal to PC 0. Bit 7 selects completion tags for sticky
-host flags independently of the four routed outputs. Both default to zero.
-Reusing the duplicate word/done tap for hold completion leaves the serial
-pin and clock consumers connected throughout. The final gap needs no route.
-
-On the standard suite 17 ordinary and one split-pad image use this branch.
-Together they use 272 programmable PE instances across 84 images, down from
-290. The other 66 images are byte-identical. Bare vectors lack host effects
-and retain the conservative placement. In the original experiment the two phase controls brought flattened
-typical standard-cell area to 445,822 µm². Freeing a site in a mapped program
-does not remove a site from the manufactured grid.
-
-Run `python -m architecture.verification.check_phases` for eligibility, encoding
-and fallback checks. `make temporal-prove` checks the emitted S transitions
-against the compiled words. The register proof assumes the supplied last-word
-event and the codec exclusion above. The host schedule and wire behavior are
-checked separately by the compiler tests and the two pin replays.

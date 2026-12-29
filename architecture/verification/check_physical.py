@@ -46,6 +46,16 @@ def check():
         gpl.write_text(snapshot('FIXED', limit))
         released.write_text(snapshot('PLACED', limit))
         audit_anchors(run)
+        # A fixed unrelated bit cannot substitute for a logic byte guide.
+        gpl.write_text(snapshot('FIXED', limit) +
+                       '\n- fabric.array.cell_block[0].paired.tile.config_.byte_q[6].stored.bit_[0] '
+                       'sg13cmos5l_dlhrq_1 + PLACED ( 240000 410000 ) N ;')
+        try:
+            audit_anchors(run)
+        except ValueError as error:
+            assert 'distinct logic bytes' in str(error)
+        else:
+            raise AssertionError('unrepresented logic byte accepted')
         gpl.write_text(snapshot('FIXED', limit).replace('cell_block[0].anchor',
                             'cell_block[0].anchor2 sg13cmos5l_dlhrq_1 + FIXED ( 230000 410000 ) N ;\n- fabric.array.cell_block[0].anchor'))
         try:

@@ -2,7 +2,7 @@
 // ROLE 0 timer, 1 serial with local timing. Configuration is written while stopped.
 module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
-  input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data,
+  input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data, operand_data,
   input wire param_we, input wire [15:0] param_data,
   input wire [5:0] events, input wire clear, din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
@@ -11,113 +11,37 @@ module temporal_pe #(parameter integer ROLE=1)(
   output reg [3:0] pulse, output reg level, active,
   output wire near_limit, output wire [3:0] pc_out
 );
-  localparam [2:0] WAIT_EVT=0, DELAY=1, COUNT=2, STREAK=3,
-                   CLOCK=4, TIMEOUT=5, SHIFT=6, XFER=7;
   wire [79:0] code;
   wire [47:0] constants;
   config_block #(.BYTES(10)) instructions(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
-    .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(constants));
-  reg [15:0] live;
+    .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
   reg [1:0] pc;
-  assign pc_out = {2'b0,pc};
-  // Share a row decode across all bits of each local store.
-  wire [19:0] ins;
-  wire [19:0] raw = ({20{pc==0}} & code[19:0]) |
-                    ({20{pc==1}} & code[39:20]) |
-                    ({20{pc==2}} & code[59:40]) |
-                    ({20{pc==3}} & code[79:60]);
-  temporal_fetchguard fetch(parked,raw,ins);
-  wire [2:0] op;
-  wire [1:0] operand, dest;
-  wire [3:0] tag;
-  wire launch, step, pred;
-  phase_control control(.word(ins), .events(events),
-    .result({op,operand,tag,dest,pred,step,launch}));
-  wire [15:0] arg = ({16{operand==0}} & constants[15:0]) |
-                    ({16{operand==1}} & constants[31:16]) |
-                    ({16{operand==2}} & constants[47:32]) |
-                    ({16{operand==3}} & live);
-  wire frame=ROLE!=0 && (op==SHIFT || op==XFER);
-  wire timed=op!=WAIT_EVT && op<SHIFT;
-  wire counter=op==COUNT || op==STREAK;
-  // The same 16 flip-flops hold remaining time or the outbound shift word.
-  reg [15:0] work;
-  wire [15:0] tx=work;
-  reg [15:0] receive;
+  reg [15:0] work, receive, format, live;
   reg [4:0] bits_left;
   reg [7:0] divider;
-  reg [15:0] format;
-  wire [7:0] pace=format[15:8];
-  reg lead;
-  wire beat=pace!=0 ? divider==1 : step;
-  // Externally clocked offset mode holds the launch bit through a
-  // coincident edge and registers subsequent data transitions.
-  // Coding mode is static while running. Manchester half-phase and NRZI
-  // line polarity are mutually exclusive and use the same register.
-  reg started, line;
-  wire second_half=line;
-  wire manchester=frame && constants[46];
-  wire offset_phase=format[5] && pace==0;
-  // Run-length coding is local to the serial datapath. Stuffing consumes
-  // a wire beat without consuming a payload bit or changing the local PC.
-  wire nrzi=frame && constants[45];
-  wire immediate=nrzi && constants[43];
-  wire [15:0] launch_data=immediate ? constants[31:16] : tx_data;
   reg [2:0] ones;
-  wire stuffed, code_fault, next_line;
-  wire [2:0] next_ones;
-  temporal_line_step coding(.ones(ones),.line(line),.din(din),.tx(tx[14]),
-    .rx(op==SHIFT && !immediate),.stuffing(nrzi && constants[44]),
-    .result({next_ones,next_line,code_fault,stuffed}));
-  wire input_bit=nrzi ? line==din : din;
-  wire advance=beat && !stuffed && (!manchester || second_half) && !lead && !(offset_phase && started);
-  // P2[10] delays the input aperture one cycle without moving TX or done.
-  reg late_bit, late_end;
-  wire delayed=op==XFER && constants[42];
-  wire capture=op==XFER ? (delayed ? late_bit : sample) : advance;
-  // After seven shifts bit 14 contains the DMA continuation flag.
-  wire end_word=constants[41] && (op==XFER ? !tx[14] : sample);
-  wire [15:0] sampled=capture ? {receive[14:0],input_bit} : receive;
-  // Descriptor bit 7 terminates a frame on its last sample (opposite clock phase).
-  wire terminal=format[7] ? (sample && !lead) : advance;
-  wire last=frame && active && terminal && bits_left==1;
-  // P2[15] enables a continuous frame until clear. Offset bursts repeat
-  // on the same PC while their prefetched input is valid.
-  wire issue=(launch || (last && (offset_phase || constants[47]))) && !(last && end_word);
-  wire room=!rx_valid || rx_ready;
-  wire admit;
-  temporal_frame_admission admission(op==SHIFT, tx_valid, room, admit);
-  // SHIFT is receive-only. XFER takes one prefetched word on launch.
-  // Never stretch a bit already on the wire for downstream backpressure.
-  assign tx_ready=run && rst_n && !clear && frame && op==XFER && issue &&
-                  (!active || (last && dest==pc)) && room;
-  wire raw_serial=frame && active ? tx[15] : 1'b1;
-  reg serial_q;
-  always @(posedge clk) serial_q<=raw_serial;
-  assign serial=nrzi ? active && line :
-                manchester ? active && (tx[15] ^ !second_half) :
-                (offset_phase && !started) ? serial_q : raw_serial;
-  assign near_limit=timed && counter && (level || (active && work==1));
-  // A CLOCK-to-CLOCK transition starts the next interval without a fetch edge.
-  reg entering;
-  wire [15:0] count_from=(active && !entering) ? work : arg;
-  // Only dedicated timers accept external phase corrections. A serial
-  // site still supports ordinary CLOCK, counting and full-width delays.
-  wire resync=ROLE==0 && op==CLOCK && sample;
-  wire [15:0] dec;
-  temporal_timer_step arithmetic(.count(count_from),.phase(constants[47:32]),
-    .period(constants[31:16]),.correct(resync),.result(dec));
-  wire [111:0] next_state;
-  temporal_execute execute(rst_n,run,clear,din,param_we,param_data,constants,
-    op,operand,dest,tag,ins[16:14],launch,step,pred,arg,frame,timed,counter,resync,
-    count_from,dec,tx_valid,tx_data,rx_ready,room,admit,issue,beat,advance,last,
-    end_word,delayed,sampled,manchester,nrzi,immediate,launch_data,next_line,
-    next_ones,code_fault,pc,work,active,level,rx_data,rx_valid,fault,receive,
-    bits_left,divider,format,lead,line,ones,entering,late_end,live,next_state);
+  reg lead, started, line, entering, late_bit, late_end, serial_q;
+  assign pc_out = {2'b0,pc};
+
+  wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,
+    lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
+  wire [112:0] next_state;
+  // Local observation points for arbitrary-state proofs.
+  wire [19:0] ins;
+  wire [2:0] op;
+  wire [1:0] dest;
+  wire [3:0] tag;
+  wire [15:0] arg, launch_data;
+  wire launch, step, pred, beat, issue, room, advance, last;
+  temporal_transition step_pe(ROLE!=0,rst_n,run,parked,code,constants,events,
+    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,
+    {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
+     near_limit,serial,tx_ready,next_state});
+
   always @(posedge clk)
-    {live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,
-     receive,fault,rx_valid,rx_data,pulse,level,active,work,pc}<=next_state;
+    {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,
+     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <= next_state;
 endmodule
 `default_nettype wire

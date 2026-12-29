@@ -67,7 +67,7 @@ cell models from that same library. Both simulations use the SRAM model.
 
 ```sh
 d=experiments/sigrok/blind
-python3 -m architecture.compiler.lower build/blind/images "$d/programs.jsonl"
+python3 -m architecture.verification.images "$d" build/blind/images
 bash "$d/build.sh"
 python3 "$d/run.py" --count 1
 make temporal-area BUILD_DIR=build/blind LIBERTY="$LIBERTY"
@@ -109,7 +109,7 @@ After building the simulators above, run the following from the repository root.
 
 ```sh
 d=experiments/sigrok/blind
-python3 -m architecture.compiler.lower build/blind/images "$d/stress.jsonl"
+python3 -m architecture.verification.images "$d" build/blind/images
 logs=$(mktemp -d)
 mkdir -p "$logs/stress" "$logs/smoke"
 python3 "$d/stress_run.py" >"$logs/stress/0.log"
@@ -125,7 +125,7 @@ not prove arbitrary protocol programs deadlock-free.
 
 ## Raw-byte compiler trials
 
-[Native inputs](framed.jsonl) use two operations in the [GRID12 compiler](../../../architecture/compiler/operations.py).
+[Frozen inputs](images.jsonl) exercise two framing operations.
 The host loads one image per trial. Each program handles one packet per run.
 The tests drive the host and GPIO pins and never inspect internal state.
 
@@ -160,7 +160,7 @@ Set `FOUR_STATE=1` for an additional Icarus replay.
 
 ```sh
 d=experiments/sigrok/blind
-python3 -m architecture.compiler.lower build/blind/images "$d/framed.jsonl"
+python3 -m architecture.verification.images "$d" build/blind/images
 bash "$d/build.sh"
 python3 "$d/framed_run.py" --sigrok --gates --jobs 4
 python3 "$d/parity_run.py" --gates --jobs 4
@@ -182,7 +182,7 @@ and output decisions. End-to-end timing is checked by simulation.
 
 ### Raw payload to GPIO
 
-The original survey table describes the baseline. [These programs](integrity.jsonl)
+The original survey table describes the baseline. [These images](images.jsonl)
 replace its host-side checksums and line construction. Each handles one reply
 or packet per run. The host still supplies the Maple header and payload.
 Bus arbitration and turnaround are outside this transmit test.
@@ -201,7 +201,7 @@ requests followed by valid requests and Maple packets of 0, 1, 2, 3, 7 and
 
 ```sh
 d=experiments/sigrok/blind
-python3 -m architecture.compiler.lower build/blind/images "$d/integrity.jsonl"
+python3 -m architecture.verification.images "$d" build/blind/images
 bash "$d/build.sh"
 python3 "$d/integrity_run.py" --sigrok --jobs 4
 ```

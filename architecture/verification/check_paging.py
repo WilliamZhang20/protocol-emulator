@@ -1,7 +1,9 @@
 """Independent checks of the refill protocol, including the byte/half boundary."""
 from itertools import product
 from peak import family
-from architecture.host.refill import page_writer, page_request, page_session
+from architecture.config.links import inject, row_hop, row_tap, row_return, switch_tap
+from architecture.host.command import param_stage
+from architecture.host.refill import delivery, page_port, page_range, page_writer, page_request, page_session
 from architecture.pe.paging import page_fence, fetch_guard
 
 
@@ -9,6 +11,7 @@ def call(model):
     cls = model(family.PyFamily())
     kinds = cls.input_t.field_dict
     step = cls()
+
     def invoke(*args):
         assert len(args) == len(kinds)
         return int(step(*(t(v) for t, v in zip(kinds.values(), args))))
@@ -30,35 +33,162 @@ def check():
             assert word >> 6 == blocked
             assert fetch(blocked, 0xfffff) == (0 if blocked else 0xfffff)
 
-    request, writer = call(page_request), call(page_writer)
-    for pending, user, busy, full, auto in product(range(2), repeat=5):
-        for slot in (0,127,128,255):
-            for k in range(5):
-                result = request(1,1,full,auto,pending,user,busy,slot,k)
-                assert result & 2047 == 8*slot+k
-                assert result >> 11 == (auto and not (pending or user or busy or full))
+    check_links()
+    check_delivery_timing()
+    check_port()
+    check_ranges()
+    check_writer()
+    check_session()
+
+
+def check_links():
+    send, hop, tap, switch, reply = map(call, (inject, row_hop, row_tap, switch_tap, row_return))
+    for address in range(896):
+        data = address * 73 & 255
+        written = []
+        for bank in range(2):
+            packet = send(bank, 1, address, data, 0)
+            for row in range(3):
+                state = hop(1, row, packet, 0) & 0x7ffff
+                control = hop(1, row, 0, state)
+                fire = control >> 20
+                payload = state & 0x3ffff
+                packet = payload | ((control >> 19 & 1) << 18)
+                if not fire:
+                    continue
+                pair = 2*row + bank
+                route = switch(payload, fire)
+                if route >> 15:
+                    offset = route >> 8 & 127
+                    assert offset // 14 == pair
+                    written.append((768+offset, route & 255))
+                for side in range(2):
+                    pe = tap(row, side, payload, fire)
+                    if pe >> 14:
+                        written.append((128*pair+64*side+(pe >> 8 & 63), pe & 255))
+        assert written == ([(address, data)] if address < 852 else []), address
+
+    for bank, site, offset in product(range(2), range(6), range(10)):
+        packet = send(bank, 0, 0, 0, 0x8000 | site << 12 | offset << 8 | 0xa5)
+        assert packet == 1 << 18 | site << 14 | offset << 8 | 0xa5
+        assert switch(packet & 0x3ffff, 1) == 0
+        status = 0
+        for row in reversed(range(3)):
+            status = reply(row, site, 2*row+1, 2*row+2, status)
+        assert status == site+1
+
+    stage = call(param_stage)
+    for bank, target, commit in product(range(2), repeat=3):
+        assert stage(1, bank, target, commit, 0xabcd, 123) == (
+            0xabcd if bank == target and commit else 123)
+    interlock = call(delivery)
+    for last in range(2):
+        pipe = interlock(1, 1, last, 0) & 511
+        for tick in range(1, 8):
+            out = interlock(1, 0, 0, pipe)
+            assert out >> 9 & 1 == (tick <= 3)
+            assert out >> 10 == (last and tick <= 6)
+            pipe = out & 511
+
+
+def check_delivery_timing():
+    """Check both islands on the same edges, including bottom-to-top changes."""
+    send, hop, tap = map(call, (inject, row_hop, row_tap))
+    held = [[0]*3 for _ in range(2)]
+    due = {}
+    for tick in range(100):
+        observed = []
+        for bank in range(2):
+            packet = 0
+            if tick < 96 and tick % 4 == 0:
+                site = (5-tick//4+bank) % 6
+                offset, data = (tick//4) % 10, tick+bank
+                link = 0x8000 | site << 12 | offset << 8 | data
+                packet = send(bank, 0, 0, 0, link)
+                due.setdefault(tick+site//2+1, []).append((bank, site, offset, data))
+            for row, old in enumerate(held[bank]):
+                control = hop(1, row, packet, old)
+                held[bank][row] = control & 0x7ffff
+                packet = (old & 0x3ffff) | ((control >> 19 & 1) << 18)
+                for side in range(2):
+                    result = tap(row, side, held[bank][row] & 0x3ffff, control >> 20)
+                    if result >> 14:
+                        observed.append((bank, 2*row+side, result >> 8 & 63, result & 255))
+        assert observed == due.pop(tick, []), (tick, observed)
+    assert not due
+
+
+def check_port():
+    port = call(page_port)
+    for turn, west, east, waiting, user, busy, ready, write in product(range(2), repeat=8):
+        out = port(1,write,0x61,0,0,turn,west,east,waiting,user,busy,ready)
+        issue = (west or east) and not (waiting or user or busy or write)
+        bank = east and (turn or not west)
+        assert out >> 4 & 1 == issue
+        assert out >> 5 & 1 == bank
+        assert out >> 6 == (issue and ready)
+        assert out >> 1 & 1 == (1-bank if issue and ready else turn)
+    for focus, bank, offset in product(range(2),range(2),(0x60,0x61,0x69)):
+        out = port(1,1,offset,bank,focus,0,1,1,0,0,0,1)
+        target = focus if offset == 0x61 else bank
+        assert out & 1 == target
+        assert out >> 2 & 3 == (0 if offset == 0x69 else 1 << target)
+
+
+def check_ranges():
+    reader, cursor = call(page_request), call(page_range)
+    for bank, dense in product(range(2), repeat=2):
+        slots = range(204) if dense else range(bank*128,bank*128+128)
+        for slot in slots:
+            for i in range(5):
+                addr = 1024*bank + 4 + slot*5 if dense else slot*8
+                assert reader(1,1,0,1,slot,i,dense,bank) == 2048 + addr + i
+        for base in (0,1,126,127,128,129,202,203,204,255):
+            for end in range(256):
+                state = cursor(0,1,0x6a if dense else 0x67,end,bank,1,0,
+                               base,0,base,0,0,0,1,0)
+                legal = base in slots and end in slots and base <= end
+                assert state >> 43 & 3 == (1 if legal else 2)
+    for first, stop, end, repeat in product((0,3),range(8),range(8),range(3)):
+        state = cursor(0,1,0x6a,end,0,1,0,first,0,first,stop,repeat,0,1,1)
+        legal = first <= end and (not repeat or first <= stop <= end and (stop-first)%2)
+        assert state >> 43 & 3 == (1 if legal else 2)
+        if not legal:
+            continue
+        expected = list(range(first,stop+1))*repeat + list(range(first,end+1))
+        for i, slot in enumerate(expected):
+            assert state & 255 == slot
+            state = cursor(0,0,0,0,0,0,1,slot,end,first,stop,state>>32&255,1,1,1)
+            assert state >> 45 == (i == len(expected)-1)
+
+
+def check_writer():
+    writer = call(page_writer)
     for site in (1,3,4,6,7,8,9,11):
         for owner, full, auto in product(range(2), repeat=3):
             for k, byte in product(range(5), repeat=2):
                 state = 1 + 2*owner + 4*full
-                value = writer(1,1,not auto,0x61+byte,0xad,state,site,k,3,4,
-                               auto,auto,0,1,0,1,0xca)
+                value = writer(1,1,not auto,0x61+byte,0xad,state,site,k,
+                               auto,auto,0,1,0,1,0xca,0,0,0)
                 accept = not full and (auto or byte == k)
-                assert value >> 54 == accept
+                assert value >> 38 & 1 == accept
                 if accept:
-                    assert value >> 46 & 255 == (0xca if auto else 0xad)
-                    assert value >> 35 & 2047 == 1024 + 64*site + 5*(1-owner) + k
+                    assert value >> 30 & 255 == (0xca if auto else 0xad)
+                    assert value >> 19 & 2047 == 1024 + 64*site + 5*(1-owner) + k
                     assert value >> 4 & 7 == (k+1)%5
-        for slot in (0,1,126,127,128,129,254,255):
-            for end in range(256):
-                value = writer(1,1,1,0x67,end,1,site,0,slot,0,0,0,0,1,0,0,0)
-                assert value >> 23 & 1 == (slot <= end and slot//128 == end//128 == site%4//2)
+
+    for response in (0,1):
+        abort = writer(1,1,1,0x60,4,1,1,4,1,1,0,1,0,response,99,0,0,0)
+        assert abort >> 38 & 1 == 0 and abort & 0x7ff == (4 | 1024 | (1-response)<<8)
+
+
+def check_session():
     session = call(page_session)
     assert session(1,0,1,0,1,0,0) == 1
     assert session(1,0,0,0,0,1,0) == 3
     assert session(1,0,1,0,0,1,1) == 3
     assert session(1,1,0,1,0,1,1) == 0
-    print('PASS page ownership, store addresses, branch fences, local SRAM ranges and restart')
+    print('PASS row delivery, parameter commits, page ownership, branch fences, local SRAM ranges and restart')
 
 
 if __name__ == '__main__':

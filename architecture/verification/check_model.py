@@ -9,10 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT/'experiments/transactions/temporal'
 sys.path[:0] = [str(ROOT), str(REF)]
 from peak import family
-from architecture.pe.isa import assemble, Step
-from architecture.pe.control import phase_control
+from architecture.pe.decode import phase_control
 from architecture.pe.datapath import line_step, timer_step
-from architecture.pe.storage import read_demand
+from experiments.instruction_store.storage import read_demand
 from architecture.interconnect.pins import LOGIC, TEMPORAL
 from architecture.interconnect.ports import (connections, phase_data, services,
                                               gpio_group, logic_pins, temporal_pins)
@@ -72,13 +71,6 @@ def check_decode():
         target = (word >> (6 if flags & 4 else 4)) & 3
         expected = flags | target << 3 | 32 << (word & 3) | (word & 12) << 7 | (word >> 17) << 11
         assert int(decoder(f.BitVector[20](word), f.BitVector[6](events))) == expected
-    for args in [('T', [], [Step('x','SHIFT')]), ('F', [], [Step('x','CLOCK')]),
-                 ('S', [], [Step('x','WAIT',yes='bad')]), ('S', [], [Step('x','WAIT')]*5)]:
-        try:
-            assemble(*args)
-        except ValueError:
-            continue
-        raise AssertionError(args)
 
 
 def check_datapaths():
@@ -130,7 +122,11 @@ def check_traces(work, role):
                              [0,0,0,1,0,0,0,1,1,0], [0,0,1,0,0,0,1,1-drain,1,1-drain]])
     vectors = []
     for _, (_, signals, params, steps), trace in items:
-        code = assemble(role, signals, steps)
+        # The independent trace model stores both branch targets in nibbles.
+        from program import assemble
+        words = assemble('F' if role == 'S' else role, 4, signals, steps)
+        code = sum(((w >> 12 << 8) | (w >> 8 & 3) << 6 | (w & 63)) << (20*i)
+                   for i,w in enumerate(words)).to_bytes(10,'little')
         cfg = dict(enumerate(code))
         for i, value in enumerate(params):
             cfg.update(enumerate(value.to_bytes(2, 'little'), 48+2*i))
@@ -142,7 +138,7 @@ def check_traces(work, role):
     path.write_text(''.join(f'{v:016x}\n' for v in vectors))
     bench = work/'trace_tb.sv'
     bench.write_text((REF/'trace_tb.sv').read_text().replace('phase_pe','temporal_pe')
-                     .replace('dut(.*)', "dut(.refill(1'b0),.parked(1'b0),.*)")
+                     .replace('dut(.*)', "dut(.operand_data(cfg_data),.refill(1'b0),.parked(1'b0),.*)")
                      .replace(',.DEPTH(`DEPTH),.SPLIT(`SPLIT)',''))
     subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TS".index(role)}',
                     '-o',work/'sim',bench,ROOT/'src/temporal_pe.v', ROOT/'src/config_latch.v',

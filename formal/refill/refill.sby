@@ -1,0 +1,21 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+cover: mode cover
+cover: depth 20
+
+[engines]
+prove: abc pdr
+cover: smtbmc boolector
+
+[script]
+read -formal -sv host_interface.v temporal_array.v refill_properties.sv
+prep -top refill_properties
+
+[files]
+../../src/host_interface.v
+../../src/temporal_array.v
+refill_properties.sv

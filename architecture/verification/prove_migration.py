@@ -23,8 +23,8 @@ CASES = [
     ('temporal_memory', 'temporal_memory stream_reader stream_writer stream_bank',
      'stream_bank stream_reader stream_writer'),
     ('edge_io', 'edge_io io_pe', 'io_pe'),
-    ('temporal_array', 'temporal_array config_block tile_logic cell_config logic_pe '
-     'temporal_grid temporal_pe sink_mux fabric_tap', 'config_block logic_pe cell_config temporal_grid temporal_pe'),
+    ('temporal_array', 'temporal_array config_block tile_logic logic_pe '
+     'temporal_grid temporal_pe sink_mux fabric_tap', 'config_block logic_pe temporal_grid temporal_pe'),
     ('temporal_soc', 'temporal_soc temporal_memory temporal_array temporal_pe temporal_fcs '
      'packet_policy edge_io config_block page_rx', 'config_block temporal_array edge_io '
      'temporal_memory page_rx packet_policy temporal_fcs temporal_packets'),

@@ -2,18 +2,16 @@
 
 import z3 as z
 
-from architecture.compiler.framing import transmitter
-from architecture.compiler.pulse_pair import receiver
-from architecture.compiler.pulse_width import reverse_buffer
-from architecture.logic.prove import bit, bv, prove, tile, word
+from architecture.fixtures import LUTS
+from architecture.verification.prove_logic import bit, bv, prove, tile, word
 
 
 def transition(model, actor, state, signals):
-    pins = [bool(src) if src in (0, 1) else signals[src] for src in actor.bindings()]
+    pins = [bool(src) if src in (0, 1) else signals[tuple(src) if isinstance(src,list) else src] for src in actor[1]]
     return z.simplify(
         z.substitute(
             model[0],
-            (z.BitVec("cfg", 344), bv(actor.lut, 344)),
+            (z.BitVec("cfg", 344), bv(int(actor[0],16), 344)),
             (z.BitVec("q", 8), state),
             (z.BitVec("pins", 8), word(pins + [False] * (8 - len(pins)))),
             (z.Bool("rst_n"), z.BoolVal(True)),
@@ -23,7 +21,7 @@ def transition(model, actor, state, signals):
 
 
 def check_buffer(model):
-    actor = reverse_buffer(("load_pin", 0), ("data_pin", 0), ("enable_pin", 0))
+    actor = LUTS['buffer']
     initial, payload = z.BitVecs("initial payload", 8)
 
     def step(state, load, data, enable=True):
@@ -58,7 +56,7 @@ def check_crc(model):
         ("checksum", 3): bit(state, 7),
     }
     for poly in range(128, 256):
-        actors = {a.name: a for a in transmitter(8, checksum="crc8", polynomial=poly)}
+        actors = LUTS[str(poly)]
         if poly == 128:
             sample = transition(model, actors["sample"], state, pins)
             prove(z.Solver(), bit(sample, 2) != z.And(active, z.Xor(data, bit(state, 7))))
@@ -70,7 +68,7 @@ def check_crc(model):
 
 
 def check_receiver(model):
-    actors = {a.name: a for a in receiver()[0]}
+    actors = LUTS['receiver']
     zero, one, second, done, left, right, collision = z.Bools(
         "zero one second done left right collision"
     )
@@ -98,7 +96,7 @@ def check_receiver(model):
 
 
 def check(model, checksum, parity):
-    actors = {a.name: a for a in transmitter(8, checksum=checksum, parity=parity)}
+    actors = LUTS[checksum+parity]
 
     def step(name, state, signals):
         return transition(model, actors[name], state, signals)

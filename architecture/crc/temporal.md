@@ -1,6 +1,6 @@
 # Temporal integrity controllers
 
-[PEak model and assembler](temporal.py) · [Verification and synthesis](../verification/check_temporal_crc.py)
+[PEak model](temporal.py) · [Verification and synthesis](../verification/check_temporal_crc.py)
 
 One controller has a two-bit PC and four 11-bit instructions. One wide
 controller owns four 16-bit histories. Two island controllers each own two.
@@ -67,8 +67,7 @@ With direct mode disabled the original PE mailbox bindings remain available.
 
 With `table=True`, opcode 7 becomes CRC8. Each PC indexes one additional
 selector bit, so successive phases can change polynomials without a reload.
-The assembler returns the 44 instruction bits below four selector bits per
-island. The wrapper packs both 44-bit programs first, then both four-bit
+Each island has 44 instruction bits and four selector bits. The wrapper packs both 44-bit programs first, then both four-bit
 selector fields, in island order from the least significant end.
 
 | Operation | Default | `alternate=True` |
@@ -86,6 +85,10 @@ need additional handling. The test divides `123456789` by each generator,
 compares the remainder and feeds it back to check for zero residue.
 
 ## Compiler interface
+
+The native GRID12 backend in the compiler checkout supports CRC profiles
+on DMA streams. The JSON example below documents historical actor inputs
+for the verification corpus. The general Python mapper has been removed.
 
 The optional `program.islands` object accepts `west` and `east` independently.
 For example, this fragment routes a raw west reader to an east writer and
@@ -121,7 +124,7 @@ and `crc_fault` when the corresponding interface is enabled. Prefix a
 signal with `west.` or `east.` to route it to a PE or another port.
 The compiler allocates the same tracks for these connections and PE events.
 
-Each phase uses [the shared assembler](isa.py). Source 0 observes DMA
+The [instruction layout](isa.py) defines the phase width and opcodes. Source 0 observes DMA
 `read` or `write`. Source 1 uses the mesh. The seven checker control keys
 are `data`, `data1`, `enable`, `enable1`, `end`, `ack` and `shift`. Omitted
 inputs are zero. In particular, a zero acknowledgement holds the completed

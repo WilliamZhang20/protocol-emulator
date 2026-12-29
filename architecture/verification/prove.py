@@ -9,10 +9,9 @@ from pysmt.shortcuts import Solver
 from peak import family
 
 from architecture.verification.smt import check
-from architecture.pe.control import phase_control
-from architecture.pe.execute import execute
-from architecture.pe.paging import fetch_guard
-from architecture.pe.datapath import line_step, timer_step, frame_admission, uart_trailer, host_capture
+from architecture.pe.decode import phase_control
+from architecture.blocks import BLOCKS, module
+from architecture.pe.datapath import line_step, timer_step
 from architecture.verification.prove_state import check_role
 
 
@@ -70,7 +69,7 @@ def timer(f):
 def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
     """Compare the shipped module directly to the symbolic PEak interpretation."""
     step = model(f)
-    inputs = {name: kind(name=f"{module}_{name}") for name, kind in step.input_t.field_dict.items()}
+    inputs = {name: kind(name=f"{module}_input_{name}") for name, kind in step.input_t.field_dict.items()}
     value = step()(*inputs.values())
     with Solver(name='z3') as bridge:
         expected = bridge.converter.convert(value.value)
@@ -83,8 +82,8 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
     source += f'(declare-const dut_state |{module}_s|)\n'
     for name, arg in inputs.items():
         sort = 'Bool' if isinstance(arg, f.Bit) else f'(_ BitVec {len(arg)})'
-        source += f'(declare-const {module}_{name} {sort})\n'
-        source += f'(assert (= {module}_{name} (|{module}_n {name}| dut_state)))\n'
+        source += f'(declare-const {module}_input_{name} {sort})\n'
+        source += f'(assert (= {module}_input_{name} (|{module}_n {name}| dut_state)))\n'
     output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
     source += f'(declare-const emitted {output.sort().sexpr()})\n'
     wire = f'(|{module}_n result| dut_state)'
@@ -115,9 +114,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     for proof in (decoder, serial, timer):
         proof(family.SMTFamily())
-    for kernel, name in [(fetch_guard, 'temporal_fetchguard'), (execute, 'temporal_execute'), (phase_control, 'phase_control'), (line_step, 'temporal_line_step'),
-                         (timer_step, 'temporal_timer_step'), (frame_admission, 'temporal_frame_admission'),
-                         (uart_trailer, 'temporal_uart_trailer'), (host_capture, 'temporal_host_capture')]:
-        lowered(family.SMTFamily(), kernel, name, args.yosys)
+    for kernel in BLOCKS['temporal_pe'][1]:
+        lowered(family.SMTFamily(), kernel, module(kernel, 'temporal_pe'), args.yosys)
     for role in range(2):
         check_role(args.yosys, role)

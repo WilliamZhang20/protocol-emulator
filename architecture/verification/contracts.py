@@ -33,6 +33,8 @@ def check(array, image, contract):
             if len(row)!=5 and not (key=='expect' and row[5:] in (['once'],['eventually'])):
                 raise ValueError(f'bad quantifier {row}')
             signals.add(port)
+            if port == 'param_data':
+                signals.add('param_cell')
     r = array.specialize(image,sorted(signals | {'run','rst_n'}))
     s = z.Solver()
     for i in range(end+1):
@@ -43,6 +45,9 @@ def check(array, image, contract):
         matches = []
         for t in range(lo,hi+1):
             v = r.wire(t,port)
+            if port == 'param_data':
+                east = r.wire(t, 'param_cell') & 2 != 0
+                v = z.If(east, z.Extract(31,16,v), z.Extract(15,0,v))
             matches.append(v==bool(value) if z.is_bool(v) else v & mask == value)
         if row[5:]==['once']:
             return z.PbEq([(item,1) for item in matches],1)

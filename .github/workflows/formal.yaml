@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   grid-formal:
-    name: SRAM wrapper
+    name: SRAM, stream reader and refill
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,3 +26,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - run: make -C formal all BUILD_DIR=$PWD/build/formal
+      - name: Save formal coverage traces
+        uses: actions/upload-artifact@v7
+        with:
+          name: refill-cover-witnesses
+          path: build/formal/refill/cover/engine_0/*.vcd
+          if-no-files-found: error

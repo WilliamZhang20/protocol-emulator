@@ -35,7 +35,7 @@ def exercise(layout):
                     even = (sh & 1) if f & 128 and sh else (f >> 4) & 1
                     if f & 2:
                         frame = (
-                            (tx << 6 | parity << 5 | 31)
+                            (tx << 6 | (parity or not even) << 5 | 31)
                             if f & 8
                             else (tx << 7 | (parity or not even) << 6 | 63)
                         )
@@ -44,7 +44,7 @@ def exercise(layout):
                     byte = (raw >> (2 if f & 8 else 1 if f & 4 else 0)) & 255
                     if f & 1:
                         byte = int(f"{byte:08b}"[::-1], 2) >> (sh if f & 128 else 0)
-                    assert call(d, f, sh, raw, packed, w, more) == frame | byte << 16
+                    assert call(d, f, sh, raw, packed, w, more, 0, 0xaa) == frame | byte << 16
         elif name in MODELS:
             check_memory(name, call)
         elif name == "local_hop":

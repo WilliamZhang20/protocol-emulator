@@ -14,8 +14,7 @@ the first refill. Pages alternate between bytes 5–9 and bytes 0–4. Each
 branch target's low bit selects the row. A change of the high bit consumes
 the next complete page. Loops within a pair can repeat indefinitely.
 
-Only the inactive pair accepts writes. The shared staged configuration
-bus commits one byte per transaction. A complete waiting pair blocks
+Only the inactive pair accepts writes. A complete waiting pair blocks
 further writes until consumed. If a branch arrives early, its source retires
 once and the destination executes WAIT never until all five bytes arrive.
 The parked PC is visible at the destination. Host flags and DMA handshakes
@@ -31,85 +30,101 @@ costs five writes plus staging, and SRAM adds five arbitrated reads. Neither
 path promises a new word every cycle. After modifying any page, stopping
 RUN or entering hold requires a complete boot reload before restarting.
 
+## Physical delivery
+
+```
+                    host commands
+                  /               \
+    west SRAM → cursor 0        cursor 1 ← east SRAM
+                  ↓   ↑           ↓   ↑
+                P0   P1         P2   P3
+                  ↓   ↑           ↓   ↑
+                P4   P5         P6   P7
+                  ↓   ↑           ↓   ↑
+                P8   P9        P10  P11
+```
+
+Each downward arrow is a register boundary. A byte stops at its target row.
+Only the addressed PE gets a write pulse. Each upward arrow carries four
+status bits for the selected site. The two lower rows register their replies.
+The controller sends the three site-select bits to the row decoders in its
+own island. No live instruction byte drives every PE.
+
+Count the top register load as edge 0. The selected row loads at edge 0,
+1 or 2, opens its latch one edge later and closes it on the following edge.
+The writer holds off the next launch for three cycles. After the fifth SRAM
+byte it also waits through edge 6 for the bottom row's status to return.
+Host reads can observe status in transit. Poll for the required state.
+
 ## Host commands
 
-Use the usual host byte or nibble protocol with RUN active. The single writer
-services one target at a time. Completed pages stay with their PE.
+With RUN active, the byte and nibble host links both reach two refill
+cursors. Each bank can serve one site at a time. West covers columns 0–1
+and east covers 2–3. A completed page remains at its PE when the cursor
+moves. The cursors share one SRAM return path. Each has its own write link.
+At most one read is outstanding. Contending cursors alternate by accepted
+byte. Host commands take priority, so sustained host activity can delay refill.
 
 | Register | Operation |
 |---|---|
-| 0x2060 write | Select the zero-based site and abort any partial transfer or automatic sequence. This also acknowledges a fault. |
-| 0x2060 read | Bit 0 enabled, 1 upper half owned, 2 full next page, 3 parked, 4 automatic playback, 5 outstanding read, 6 fault, 7 armed. |
-| 0x2061–65 | Write all five bytes in order after selection. Reselect for each new host page. |
-| 0x2066–67 | Write first and inclusive last absolute SRAM slot. The second write starts autonomous playback. |
+| 0x2060 write | Select a site, abort its bank's partial transfer or sequence, acknowledge fault and clear repeat settings |
+| 0x2060 read | Focused bank status. Bits 0 through 7 indicate enabled, upper half owned, next page full, parked, playback active, outstanding read, fault and armed |
+| 0x2061–65 | Write five bytes in order to the selected site |
+| 0x2066 | Set the first SRAM slot |
+| 0x2067 | Set the last aligned slot, inclusive, and start |
+| 0x2068 | Set additional passes over the prefix, 0–255 |
+| 0x2069 | Write a site number to focus its bank without changing that bank's selected site or aborting playback |
+| 0x206A | Set the last compact slot, inclusive, and start |
+| 0x206B | Set the inclusive last slot of the prefix to repeat |
 
-For host delivery, wait for automatic and outstanding bits to clear, select
-the site, check enabled and wait for full to clear. Send five bytes and
-check fault and armed both cleared. An incorrect offset or a write to a
-full half faults. Reselect and restart at byte zero. Continue feeding pages
-without a hardware program length limit.
+For manual delivery, focus the bank and wait for playback and outstanding
+reads to clear. Select the site, check enabled and wait for space. Write all
+five bytes. Fault and armed must both clear. Reselect and start at byte zero
+after an out-of-order write or a write to a full half. Repeat for each page.
+The host can keep feeding pages indefinitely.
 
-SRAM records are eight-byte aligned. Store the five bytes followed by
-three reserved zeros. Slot n starts at byte 8n. West sites use slots 0–127,
-east sites 128–255. A range must ascend within the target bank. Stage
-records before playback and keep them immutable until the reader finishes.
-The controller shares the host SRAM port and waits behind active host
-accesses. The two payload DMA ports retain their round-robin service.
-A 256-byte reservation holds 32 records and leaves 768 bytes of local
-payload capacity. Full-bank ping-pong leaves no space for code.
+## SRAM layout and replay
 
-## Native compilation
+| Format | Slots | Byte address | Capacity per bank |
+|---|---|---|---|
+| Aligned | West 0–127, east 128–255 | 8 × slot | 128 pages, three padding bytes per page |
+| Compact | 0–203 in either bank | bank base + 4 + 5 × slot | 204 pages, first four bytes free |
 
-Build protocol-opt using the [C++ MLIR instructions](../../protocol/README.md).
-From the repository root run
+A full compact bank adds 408 instructions to the two boot rows. Stage
+ascending, bank-local records before playback and keep them immutable.
+The same bank also holds payload data. Reserve disjoint byte ranges.
+A full 1 KiB payload leaves no room for instructions.
+
+Select, write the first slot, optionally set the repeat boundary and count,
+then start with the appropriate last-slot register. A repeated prefix must
+contain an even number of pages so each pass starts in the same physical
+half. The program must branch to the intended entry row on each pass.
+After the extra passes the cursor continues through the remaining records.
+There is no arbitrary SRAM jump. A local branch inside a pair can loop
+without consuming a record.
+
+## Native compiler and verification
+
+From the compiler checkout, build the C++ MLIR tool as described in
+`backend/grid12/README.md`. For example, run
 
 ```sh
-build/protocol-opt protocol/mlir/examples/grid12/pages.mlir --pages build/host
-build/protocol-opt protocol/mlir/examples/grid12/prefetch.mlir --pages build/auto
+mkdir -p build
+build/protocol-opt backend/grid12/examples/grid12/pages.mlir --pages build/host
+build/protocol-opt backend/grid12/examples/grid12/replay.mlir --pages build/replay
+bash backend/grid12/test-stream.sh
 ```
 
-The target accepts a module of ordered grid12.row operations. Each takes
-a label and opcode. The yes and no labels default to the current row.
-Launch (start), step and pred default to always (1), with 0 for never and
-2–7 for the six physical event bindings. Param and tag default to zero.
-Declare the physical site with grid12.site and up to three 16-bit constants
-with grid12.params. Branches may target either row of the same or next
-pair. An older page must be supplied as a new record. This explicit
-low-level interface does not automatically partition high-level processes.
+`grid12.auto_pages` keeps up to four rows resident. Longer sequences are
+partitioned in order into one- or two-row groups using explicit idle exits.
+A backedge must stay within a group. The compiler cannot infer when an
+external peer permits a pause. `grid12.sram` selects playback and
+`grid12.compact` selects five-byte records. `grid12.loop_pages` and
+`grid12.repeats` require an even prefix followed by an exit page.
+When extending a base image, supply the bank's payload high-water mark in
+`grid12.payload_bytes`. Use `grid12.export_tags` to opt in to tag observations.
 
-The compiler emits PREFIX.bin for boot, PREFIX.pages for subsequent
-records and JSON with site, page count and byte base. The optional last
-argument is a revision 7 base image whose static bindings are retained.
-Use an otherwise unused temporal site. With grid12.sram the compiler
-reserves records down from the end of the local bank. When supplying a
-base image, specify grid12.payload_bytes as the exclusive high-water mark
-of all local live payload allocations, including both DMA directions.
-The compiler rejects overlap with that reservation. A raw boot image
-contains no runtime descriptor lifetimes, so the caller must declare this
-bound accurately. Without a base image the default taps expose the four
-completion tags.
-
-To combine a native ping-pong stream with pages in one compilation, append
-`--pages protocol/mlir/examples/grid12/prefetch.mlir` to the
-`--grid12 HZ --ping-pong PREFIX PINS BLOCK_BYTES` command. The compiler
-computes the payload high-water mark from the assigned DMA buffers and
-rejects a PE occupied by alternating capture. With four records (32 bytes)
-and duplex payload, 496 bytes per direction fit in the bank. A 497-byte
-block in each direction exceeds capacity. The combined command emits
-the same stream header and the page records. The CRC and page options
-are separate in this command.
-
-Use [Program.h](../../protocol/mlir/Program.h) with the same bus as
-Stream.h. Call stage before RUN and play after RUN for SRAM, or call
-refill with each record in host mode. A false return means retry later.
-
-## Length regression
-
-`protocol/mlir/test-stream.sh` assembles and executes a host program with
-2,048 refills and an east SRAM program with 128 refills (slots 128–255).
-Each pair contains one live instruction and one trap. The live instruction
-selects a pseudorandom row of the next pair. A wrong entry stalls permanently.
-The test checks host ownership after each pair and a unique terminal tag
-through the pins. This exercises 2,049 and 129 live instructions respectively,
-including the boot pair. These lengths describe test cases. The host path
-can keep supplying more pairs, and the SRAM path shares capacity with data.
+The hardware checkout replays fixed artifacts with `bash test/stream/run.sh`.
+The [driver](../../test/stream/Program.h) shows host transactions and
+[the cocotb scoreboards](../../test/cocotb_tests/test_refill.py) check
+arbitration, faults and recovery through the pins.

@@ -174,10 +174,21 @@ def main() -> None:
             "missing placement guides")
     zones = json.loads(config["MESH_SEED_ZONES"])
     io = next(z for z in zones if re.search(z["match"], "fabric.edge_units.seen"))
+    require(io.get("direct_only"), "shared boot nets must not propagate pad ownership")
     left, bottom, right, top = io["box"]
     require(io["anchor"] == "seq" and 0 <= left < right <= 770 and 620 <= bottom < top <= 711,
             "protocol I/O must remain in the upper left")
     for i in range(2):
+        ceiling = 711
+        for row in range(-1, 3):
+            net = (f"host.playback[{i}].slot" if row == -1
+                   else f"fabric.array.island[{i}].row[{row}].held")
+            guide = next(z for z in zones if re.search(z["match"], net))
+            left, bottom, right, top = guide["box"]
+            require(guide["anchor"] == "seq" and bottom < top <= ceiling
+                    and (right < 862 if i == 0 else left > 862),
+                    f"wrong island or row for {net}")
+            ceiling = bottom
         checker = next(z for z in zones if re.search(z["match"], f"fabric.integrity[{i}].sequencer"))
         left, bottom, right, top = checker["box"]
         require(checker["name"] == f"integrity{i}" and checker["anchor"] == "seq"

@@ -21,11 +21,16 @@ def paired_tile(family):
     Config = family.BitVector[344]
     Byte = family.BitVector[8]
     Nibble = family.BitVector[4]
-    Result = family.BitVector[16]
 
     class PairedTile(Peak):
-        def __call__(self, cfg: Config, pins: Byte, q: Byte, h: Nibble,
-                     hmask: Nibble, hdata: Nibble, rst_n: Bit, run: Bit, hw: Bit) -> Result:
+        def __init__(self, q=None, h=None):
+            # The lowering pass supplies the register outputs at the clock boundary.
+            self.q = family.gen_attr_register(Byte, 0)() if q is None else q
+            self.h = family.gen_attr_register(Nibble, 0)() if h is None else h
+
+        def __call__(self, cfg: Config, pins: Byte, hmask: Nibble, hdata: Nibble,
+                     rst_n: Bit, run: Bit, hw: Bit) -> Nibble:
+            q, h = self.q, self.h
             instructions = [decode(cfg[k * LUT_BITS:(k + 1) * LUT_BITS])
                             for k in range(LUT_COUNT)]
             values = [evaluate(local_pool(k, pins, q, h), inst)
@@ -53,8 +58,25 @@ def paired_tile(family):
                 outputs.append(cfg[OUTPUT_BASE + k].ite(q[k + 4], low))
             written = (h & ~hmask) | (hdata & hmask)
             next_h = (rst_n & run).ite(hw.ite(written, h), Nibble(0))
-            return Byte(next_q).concat(Nibble(outputs)).concat(next_h)
+            self.q, self.h = Byte(next_q), next_h
+            return Nibble(outputs)
     return PairedTile
+
+
+@family_closure
+def paired_step(family):
+    """Expose Q and D to Magma and the arbitrary-state proof."""
+    Bit = family.Bit
+    Config, Byte, Nibble, Result = [family.BitVector[n] for n in (344, 8, 4, 16)]
+    Tile = paired_tile(family)
+
+    class PairedStep(Peak):
+        def __call__(self, cfg: Config, pins: Byte, q: Byte, h: Nibble,
+                     hmask: Nibble, hdata: Nibble, rst_n: Bit, run: Bit, hw: Bit) -> Result:
+            tile = Tile(q, h)
+            outputs = tile(cfg, pins, hmask, hdata, rst_n, run, hw)
+            return tile.q.concat(outputs).concat(tile.h)
+    return PairedStep
 
 
 class Step(NamedTuple):
@@ -71,12 +93,6 @@ def cycle(cfg, pins, *, q=0, h=0, rst_n=True, run=True, hw=False, hmask=0, hdata
     """Run one cycle using ordinary integers, including the current Q and H state."""
     py = family.PyFamily()
     bits = py.BitVector
-    result = paired_tile(py)()(bits[344](cfg), bits[8](pins), bits[8](q), bits[4](h),
+    result = paired_step(py)()(bits[344](cfg), bits[8](pins), bits[8](q), bits[4](h),
                                bits[4](hmask), bits[4](hdata), py.Bit(rst_n), py.Bit(run), py.Bit(hw))
     return Step(*map(int, unpack(result)))
-
-
-def lower(path):
-    """Emit the whole D-input network for equivalence checking without changing src/."""
-    from architecture.peak_lower import lower as emit
-    emit(paired_tile, 'paired_step', path)

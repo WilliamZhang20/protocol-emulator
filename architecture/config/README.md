@@ -7,15 +7,17 @@ host byte or nibble link
           |                                           |
   staged address, byte and strobe                 mesh hold
           |
-          +----- local decode ---- PE operation and route latches
-          +----- local decode ---- switch and pad latches
-          +----- local decode ---- stream control latches
+          +----- west row links ---- P0/1, P4/5, P8/9 and their switches
+          +----- east row links ---- P2/3, P6/7, P10/11 and their switches
+          +----- peripheral decode ---- pads, framing and stream controls
 ```
 
 The host serializes the image in byte order. The cursor reuses the host
-address register. A staged bus still fans out to local decoders. No shift
-clock traverses the array. Configuration occupies no SRAM space. Both SRAMs
-remain available for protocol data. Runtime parameter writes are separate.
+address register. Bytes 0–767 select one PE and bytes 768–851 select one
+switch. Both use the registered [row links](pages.md#physical-delivery).
+Peripheral fields still use the staged boot bus. The boot image occupies
+no SRAM space. Runtime parameter writes update a 16-bit register in the
+selected island on the same edge as the host commit.
 
 1. Write CTRL at 0x2000 with 6 (14 in nibble mode) to hold and arm.
 2. Set the address once to 0x1000. Send 896 auto-incrementing write commands
@@ -61,4 +63,4 @@ The chip_configuration_interlock cocotb test uses only the host and pins.
 
 ## Live instruction refill
 
-See [two-row paging, host registers 0x2060–67 and native MLIR examples](pages.md).
+See [two-row paging, host registers 0x2060–0x206B and native MLIR examples](pages.md).

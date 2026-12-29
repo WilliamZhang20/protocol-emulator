@@ -4,10 +4,8 @@ import tempfile
 
 import z3 as z
 
-from architecture.compiler.mapping import Actor, compile_array
 from architecture.interconnect.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
-from architecture.pe.isa import Step
 from architecture.verification.prove_state import transition, prove
 
 
@@ -74,24 +72,10 @@ def local(yosys, role):
     print('PASS conditional operation progress and event priority','TS'[role],flush=True)
 
 
-def relay(name, site, events, program):
-    return Actor(name,TILES[site],program,events=events,
-                 exports=('pulse0','pulse1'),site=site)
-
-
 def network(yosys):
-    # Two actual routed PEs, northbound. Sender pulses on any
-    # external edge. Receiver must arm first. The pulse is not a sticky flag.
-    a = relay('sender',9,(('send',20),),(Step('fire','WAIT','send'),))
-    b = relay('sink',1,(('arm',21),('byte',('sender',0))),
-              (Step('idle','WAIT','arm',yes='take',emit=1),
-               Step('take','WAIT','byte',yes='idle')))
-    # An independent, deliberately non-terminating pair of PCs. Neither
-    # transition produces the requested pulse1. A running PC need not progress.
-    c = relay('spin',7,(('exit',22),),
-              (Step('x','WAIT',pred='exit',yes='end',no='y'),
-               Step('y','WAIT',yes='x'),Step('end','WAIT',emit=1)))
-    image,_ = compile_array([a,b,c])
+    # Site 9 fires toward site 1. Site 7 spins until event 2.
+    from architecture.fixtures import vector
+    image = vector('events')
     with tempfile.TemporaryDirectory() as wd:
         def pc(p):
             return f'cell_block[{p}].programmable.tile.core.pc'
