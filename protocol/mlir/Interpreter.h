@@ -37,6 +37,8 @@ struct Local {
   uint64_t bits = 0, index = 0;
   bool collision = false, invalid = false;
   std::vector<Time> edges;
+  std::vector<unsigned> lanes;
+  Time lowSince = Never;
   Time entered = 0;
   Accumulation group;
   std::optional<Effects> pending;
@@ -147,6 +149,17 @@ struct Simulation {
     s.tick = now;
   }
 
+  Key framedBytes(Operation *tx) {
+    auto check = tx->getOperand(0).getDefiningOp<AppendOp>();
+    auto body = check.getBody().getDefiningOp<PayloadOp>();
+    Key bytes = buffers.at(body.getBuffer().str());
+    uint8_t residue = 0;
+    for (uint8_t b : bytes)
+      residue = check.getChecksum() == "sum8" ? residue + b : residue ^ b;
+    bytes.push_back(static_cast<char>(residue));
+    return bytes;
+  }
+
   void enter(const Key &name, const Key &label) {
     if (label.empty()) {
       active.erase(name);
@@ -169,7 +182,24 @@ struct Simulation {
     auto *a = action(q);
     if (auto op = dyn_cast<BiphaseOp>(a))
       frame(s, op);
-    if (a->getNumOperands()) {
+    if (auto tx = dyn_cast<AlternatingOp>(a)) {
+      // Each data bit has a setup interval and a falling clock edge.
+      s.lanes = {2,0,2,0,2,0,2,0,2,3};
+      for (uint8_t byte : framedBytes(a)) {
+        for (int bit=7; bit>=0; --bit) {
+          unsigned data = ((byte >> bit) & 1u) << (bit & 1);
+          s.lanes.push_back(data | (bit & 1 ? 1u : 2u));
+          s.lanes.push_back(data);
+        }
+        s.lanes.push_back(1);
+      }
+      s.lanes.insert(s.lanes.end(), {0,1,0,2,3});
+      s.tick = now;
+    } else if (auto tx = dyn_cast<PulseReplyOp>(a)) {
+      require(framedBytes(a).size() == 5, "expected four sensor bytes");
+      if (!pins.at(tx.getPin().str()))
+        s.lowSince = now;
+    } else if (a->getNumOperands()) {
       if (auto p = a->getOperand(0).getDefiningOp<PeriodicOp>())
         s.tick = after(now, p.getPeriodNs());
       if (auto tx = dyn_cast<SerializeOp>(a))
@@ -187,6 +217,49 @@ struct Simulation {
 
   bool advance(const Key &name, Local &s) {
     auto *a = action(s.phase);
+    if (auto tx = dyn_cast<AlternatingOp>(a)) {
+      if (s.tick != now)
+        return false;
+      auto value = s.lanes.at(s.index++);
+      emit(name, "drive", tx.getFirst(), value & 1);
+      emit(name, "drive", tx.getSecond(), value >> 1);
+      if (s.index == s.lanes.size())
+        return true;
+      s.tick = after(now, tx.getHalfNs());
+      return false;
+    }
+    if (auto tx = dyn_cast<PulseReplyOp>(a)) {
+      if (s.edges.empty()) {
+        if (edge(tx.getPin(), 0))
+          s.lowSince = now;
+        if (!edge(tx.getPin(), 1) || s.lowSince == Never ||
+            uint64_t(now - s.lowSince) < tx.getQualifyNs())
+          return false;
+        // Release guard, acknowledgement and space, then 40 MSB-first bits.
+        Time t = after(now, 30000);
+        auto pulse = [&](Time duration) {
+          s.edges.push_back(t);
+          t = after(t, duration);
+        };
+        pulse(80000);
+        pulse(80000);
+        for (uint8_t byte : framedBytes(a))
+          for (int bit=7; bit>=0; --bit) {
+            pulse(tx.getLowNs());
+            pulse((byte >> bit) & 1 ? tx.getOneNs() : tx.getZeroNs());
+          }
+        pulse(tx.getLowNs());
+        s.edges.push_back(t);
+        s.tick = s.edges.front();
+      }
+      if (now != s.tick)
+        return false;
+      emit(name, "drive", tx.getPin(), s.index & 1); // 1 releases the line
+      if (++s.index == s.edges.size())
+        return true;
+      s.tick = s.edges[s.index];
+      return false;
+    }
     if (auto pair = dyn_cast<PulsePairOp>(a)) {
       bool zero = edge(pair.getZero(), 0), one = edge(pair.getOne(), 0);
       if (!zero && !one)

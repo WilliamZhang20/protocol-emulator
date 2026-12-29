@@ -39,6 +39,7 @@ struct Graph {
   std::map<Key, Type> channels;
 
   explicit Graph(ModuleOp module) {
+    Names duplex;
     Marking drivers, writers, senders, receivers;
     auto own = [&](Marking &owners, StringRef port, const Key &name) {
       auto it = owners.emplace(port.str(), name);
@@ -77,7 +78,24 @@ struct Graph {
           continue;
         }
         auto *a = action(q);
-        if (auto c = dyn_cast<CaptureOp>(a)) {
+        if (isa<AlternatingOp, PulseReplyOp>(a)) {
+          auto check = a->getOperand(0).getDefiningOp<AppendOp>();
+          reads.insert(check.getBody().getDefiningOp<PayloadOp>().getBuffer().str());
+          auto output = [&](StringRef pin) {
+            outputs.insert(pin.str());
+            own(drivers, pin, name);
+          };
+          if (auto pair = dyn_cast<AlternatingOp>(a)) {
+            output(pair.getFirst());
+            output(pair.getSecond());
+          } else {
+            // The peer owns the request interval, the sensor owns the reply.
+            auto pin = cast<PulseReplyOp>(a).getPin();
+            inputs.insert(pin.str());
+            own(drivers, pin, name);
+            duplex.insert(pin.str());
+          }
+        } else if (auto c = dyn_cast<CaptureOp>(a)) {
           inputs.insert(c.getPin().str());
           writes.insert(c.getBuffer().str());
           own(writers, c.getBuffer(), name);
@@ -97,6 +115,7 @@ struct Graph {
     }
     for (auto &pin : outputs)
       require(!inputs.count(pin), "ambiguous peer pin " + pin);
+    outputs.insert(duplex.begin(), duplex.end());
     for (auto &buffer : writes)
       require(!reads.count(buffer), "ambiguous buffer " + buffer);
     for (auto &[key, _] : channels)

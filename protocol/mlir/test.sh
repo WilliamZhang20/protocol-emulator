@@ -200,3 +200,14 @@ echo "PASS page labels, boundaries, local allocation and overlap diagnostics"
 reject 'overlap payload' "$stream" "${target[@]}" "$pins" 497 --pages "$examples/grid12/prefetch.mlir"
 reject 'capture PE' "$examples/alternating_adc.mlir" "${target[@]}" '{"sck":0,"miso":1,"aux":2}' 8 --pages "$pages"
 echo "PASS combined page and ping-pong allocation"
+
+sensor="$examples/sensor.mlir"
+dual="$examples/dual.mlir"
+reject 'four bytes' "$sensor" --grid12 1000000 --emit sensor '{"sda":0}' 5
+reject 'GPIO 0 and 1' "$dual" --grid12 50000000 --emit dual '{"a":1,"b":0}' 64
+reject '50 MHz' "$dual" --grid12 1000000
+sed 's/sum8/xor8/' "$sensor" >"$tmp/wrong.mlir"
+reject 'sensor timing or checksum' "$tmp/wrong.mlir" --grid12 1000000
+sed 's/%frame on/%body on/' "$sensor" >"$tmp/disconnected.mlir"
+reject 'single-use' "$tmp/disconnected.mlir"
+echo "PASS raw sender graph connectivity, checksums, pin and timing constraints"

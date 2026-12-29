@@ -240,7 +240,7 @@ for explicit acknowledgement, multiple phases or simultaneous checkers.
 
 The long run uses sigrok-cli on PATH or SIGROK_CLI.
 The [test harness](../experiments/sigrok/blind/mlir_run.py) sends stimulus
-to the native executable before generating each image, then drives only
+to the native executable and drives the generated images through
 host and GPIO pins. It compares traces and SRAM readback.
 
 | Example | Demonstrated mapping and limits |
@@ -248,7 +248,16 @@ host and GPIO pins. It compares traces and SRAM readback.
 | [Periodic RX](mlir/examples/receiver.mlir) | One shifter, two alternating PCs, one writer. Exact integer period of 1–255 clocks. A falling edge on sample eight belongs only to the finishing byte. |
 | [SPI](mlir/examples/duplex.mlir) | One externally clocked byte per direction, one output latch and a registered join. Mode 3 peer with 6–20 clock half-periods. TX changes after three clocks, completion after five. |
 | [Wiegand](mlir/examples/wiegand.mlir) | Two parity windows, collision and completion pins. Five-clock verdict latency. |
+| [AM230x](mlir/examples/sensor.mlir) | Four raw bytes. The chip qualifies the request, appends the sum, and drives an open-drain reply on GPIO 0 at 1 MHz. The test allows six clocks of accumulated synchronization and launch latency. |
+| [Maple Bus](mlir/examples/dual.mlir) | Raw header and payload. The chip appends XOR, alternates clock and data roles and generates delimiters on GPIO 0 and 1 at 50 MHz. TX only. |
 | [Qi](mlir/examples/qi.mlir) | Framed differential biphase TX. Compare every edge relative to the first driven edge, excluding DMA launch latency. Independently decoded by sigrok. |
+
+The two raw senders use a single-use octet stream from `protocol.payload`
+through `protocol.append` into a timed transmitter. The C++ pass checks the
+graph, clock, checksum and GPIO bindings before selecting the existing PEak
+actor expansion. The native interpreter evaluates the graph independently.
+Neither sender requires a host-generated waveform or checksum. Both use
+the west reader and the whole fabric. Unsupported profiles fail compilation.
 
 [Logic lowering](mlir/Logic.h) enumerates a small process using the same
 transition evaluator as the interpreter. Each phase must use the same external

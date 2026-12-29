@@ -59,7 +59,21 @@ json::Object emitProgram(ModuleOp module, StringRef name,
     streams[key] = std::move(entry);
     buffers[physical] = json::Object{{"base", base + 1024 * east}, {"bytes", bytes}};
   };
-  if (nodes.count("pulse_pair")) {
+  if (nodes.count("alternating") || nodes.count("pulse_reply")) {
+    require(nodes.size() == 1 && logic.empty(), "framed sender requires exclusive fabric");
+    if (nodes.count("alternating")) {
+      auto a = nodes.at("alternating");
+      require(pin(text(a,"first")) == 0 && pin(text(a,"second")) == 1,
+              "alternating sender requires GPIO 0 and 1");
+      operation = json::Object{{"op", "alternating_tx"}};
+    } else {
+      auto a = nodes.at("pulse_reply");
+      require(pin(text(a,"pin")) == 0 && capacity == 4,
+              "sensor requires GPIO 0 and four bytes");
+      operation = json::Object{{"op", "pulse_width_tx"}};
+    }
+    dma("payload", "reader", capacity, 0);
+  } else if (nodes.count("pulse_pair")) {
     auto a = nodes.at("pulse_pair");
     require(nodes.size() == 1 && text(a, "zero") != "done" &&
                 text(a, "one") != "done" && text(a, "zero") != "valid" &&

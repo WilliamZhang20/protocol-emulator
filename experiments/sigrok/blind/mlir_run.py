@@ -325,6 +325,67 @@ def qi(values, sigrok, source):
     print("PASS Qi", len(cases), "IR/GPIO traces", "and sigrok" if sigrok else "")
 
 
+def raw_senders(count, sigrok):
+    """The host supplies raw bytes. Compare native graph, resolved pads and decoder."""
+    from integrity_run import dual, sensor
+
+    for name, fn, rate, pins, capacity, buffer in (
+        ("dual", dual, HZ, {"a": 0, "b": 1}, 1024, "packet"),
+        ("sensor", sensor, 1_000_000, {"sda": 0}, 4, "reading"),
+    ):
+        source = EXAMPLES / (name + ".mlir")
+        deploy(source, rate, pins, capacity)
+        if fn == sensor:
+            # Resolve the exact qualification threshold at the pin.
+            for width in (749, 750):
+                host = sim.Host(name)
+                host.start(bytes(4))
+                host.wait(35)
+                host.commands.append(f"{width} 1 0 224 1\n")
+                assert any(p & 16 for _, p in host.capture(300)) == (width == 750)
+        requests, observations = [], []
+        for i in range(count):
+            host, _, capture, decoder, expected = fn(i, random.Random(f"graph/{name}/{i}"))
+            if sigrok:
+                check_decoder(decoder, decode(decoder, host.rate, capture), expected)
+            req = {"buffers": {buffer: expected[:-1].hex()}, "until_ns": 10000000,
+                   "initial": {}, "peer": []}
+            if fn == sensor:
+                # Include a rejected short request before each valid request.
+                req["initial"] = {"sda": 1}
+                req["peer"] = [[1000, {"sda": 0}], [501000, {"sda": 1}],
+                               [901000, {"sda": 0}], [1901000, {"sda": 1}]]
+                # Compare each open-drain edge from release of the request.
+                t = 0
+                edges = []
+                for duration, value in capture[2:]:
+                    if t:
+                        edges.append((t, value & 1))
+                    t += duration * 1000
+                observations.append(edges)
+            else:
+                # The final idle level merges into the trailing high interval.
+                observations.append([v & 3 for n, v in capture[1:-1]
+                                     for _ in range(n // 12)] + [3])
+            requests.append(req)
+        for result, obs in zip(simulate(source, requests), observations, strict=True):
+            assert not result["blocked"]
+            trace = [e for e in result["trace"] if e["kind"] == "drive"]
+            if fn == sensor:
+                # Synchronizer and row launch add up to six clocks in total.
+                assert len(trace) == len(obs) == 84
+                for event, (t, v) in zip(trace, obs, strict=True):
+                    assert event["value"] == v and 0 <= t - (event["ns"] - 1901000) <= 6000
+            else:
+                assert len(trace) == len(obs) * 2
+                for i, v in enumerate(obs):
+                    a, b = trace[2*i:2*i+2]
+                    assert a["ns"] == b["ns"] == 240*i
+                    assert (a["name"], b["name"]) == ("a", "b")
+                    assert a["value"] | (b["value"] << 1) == v
+        print("PASS", decoder, count, "raw payload IR/GPIO traces", "and sigrok" if sigrok else "")
+
+
 def wiegand(source):
     cases = []
     rng = random.Random(233)
@@ -379,6 +440,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         sim.ROOT = Path(tmp)
         n = 12 if args.quick else 256
+        raw_senders(n, args.sigrok)
         reactive(n * 4)
         periodic(n)
         edge_crc("west", "crc8", 8, 0x07)

@@ -102,3 +102,14 @@ are separate in this command.
 Use [Program.h](../../protocol/mlir/Program.h) with the same bus as
 Stream.h. Call stage before RUN and play after RUN for SRAM, or call
 refill with each record in host mode. A false return means retry later.
+
+## Length regression
+
+`protocol/mlir/test-stream.sh` assembles and executes a host program with
+2,048 refills and an east SRAM program with 128 refills (slots 128–255).
+Each pair contains one live instruction and one trap. The live instruction
+selects a pseudorandom row of the next pair. A wrong entry stalls permanently.
+The test checks host ownership after each pair and a unique terminal tag
+through the pins. This exercises 2,049 and 129 live instructions respectively,
+including the boot pair. These lengths describe test cases. The host path
+can keep supplying more pairs, and the SRAM path shares capacity with data.

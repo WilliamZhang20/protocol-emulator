@@ -18,6 +18,28 @@ class Scope<string name> : Op<ProtocolDialect, name, [SingleBlock, NoTerminator]
 def ProcessOp : Scope<"process">;
 def PhaseOp : Scope<"phase">;
 
+// Variable-length octet streams are fused into a single hardware sender.
+def OctetsType : TypeDef<ProtocolDialect, "Octets"> { let mnemonic = "octets"; let assemblyFormat = ""; }
+def PayloadOp : Action<"payload"> {
+  let arguments = (ins StrAttr:$buffer);
+  let results = (outs OctetsType:$bytes);
+  let assemblyFormat = "$buffer attr-dict";
+}
+def AppendOp : Action<"append"> {
+  let arguments = (ins OctetsType:$body, StrAttr:$checksum);
+  let results = (outs OctetsType:$frame);
+  let assemblyFormat = "$body $checksum attr-dict";
+}
+def AlternatingOp : Action<"alternating"> {
+  let arguments = (ins OctetsType:$frame, StrAttr:$first, StrAttr:$second, I64Attr:$half_ns);
+  let assemblyFormat = "$frame `to` $first $second `half` $half_ns `ns` attr-dict";
+}
+def PulseReplyOp : Action<"pulse_reply"> {
+  let arguments = (ins OctetsType:$frame, StrAttr:$pin, I64Attr:$qualify_ns,
+                       I64Attr:$low_ns, I64Attr:$zero_ns, I64Attr:$one_ns);
+  let assemblyFormat = "$frame `on` $pin `qualify` $qualify_ns `ns` `low` $low_ns `ns` `zero` $zero_ns `ns` `one` $one_ns `ns` attr-dict";
+}
+
 def EdgeOp : Action<"edge"> {
   let arguments = (ins StrAttr:$pin, I64Attr:$level);
   let results = (outs EventType:$event);

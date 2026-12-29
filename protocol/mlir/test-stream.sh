@@ -30,4 +30,8 @@ verilator --cc --exe --build -j 6 --assert --timing -Wno-fatal \
   --top-module tt_um_protocol_emulator --Mdir "$out/obj" $rtl \
   test/models/RM_IHPSG13_1P_{core_behavioral,1024x8_c2}_bm_bist.v \
   -CFLAGS "-I$PWD/$out -I$PWD/protocol/mlir" "$PWD/protocol/mlir/stream_pins.cpp"
+"$out/obj/Vtt_um_protocol_emulator" --generate
+for name in bank long; do
+  "$tool" "$out/$name.mlir" --pages "$out/$name"
+done
 "$out/obj/Vtt_um_protocol_emulator"

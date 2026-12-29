@@ -173,6 +173,10 @@ def main() -> None:
             and config["MESH_REGION_GUIDANCE"] and config["MESH_SEED_SWITCHES"],
             "missing placement guides")
     zones = json.loads(config["MESH_SEED_ZONES"])
+    io = next(z for z in zones if re.search(z["match"], "fabric.edge_units.seen"))
+    left, bottom, right, top = io["box"]
+    require(io["anchor"] == "seq" and 0 <= left < right <= 770 and 620 <= bottom < top <= 711,
+            "protocol I/O must remain in the upper left")
     for i in range(2):
         checker = next(z for z in zones if re.search(z["match"], f"fabric.integrity[{i}].sequencer"))
         left, bottom, right, top = checker["box"]
@@ -222,8 +226,9 @@ def main() -> None:
     require(len(strips) == 2, "each SRAM needs a reserved pin strip")
     inset = json.loads(config["MESH_SEED_PE_INSET"])
     require(inset.get("owned_latches") and inset.get("anchors", 0) > 0
+            and 0 < inset.get("state_percent", 0) <= 100
             and config["MESH_SEED_SWITCH_ANCHOR"] == "seq",
-            "each PE needs its own latch anchors and each switch needs its sequential anchors")
+            "each PE needs its own state and latch anchors and each switch needs its sequential anchors")
     columns = inset["columns"]
     require(len(columns) == config["MESH_COLS"] and
             all(left < right for left, right in columns) and

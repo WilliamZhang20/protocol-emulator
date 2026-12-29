@@ -74,6 +74,39 @@ def audit_anchors(run):
                     name, kind, site, master, status, x, y = match.groups()
                     yield name, kind, int(site), master, status, int(x), int(y)
 
+    # Check anonymous state anchors separately from named latches. The old
+    # database has only configuration anchors, so leave its audit intact.
+    if inset.get("state_percent"):
+        from tools.mesh_placement import datapaths, FLOP
+        gpl, = run.glob("*-openroad-globalplacement/*.def")
+        release, = run.glob("*-project-restoreobstructions/*.def")
+        def locations(path, status):
+            result = {}
+            with path.open() as src:
+                for line in src:
+                    if line.startswith("END COMPONENTS"):
+                        break
+                    if f"+ {status} " in line and (m := FLOP.match(line)):
+                        result[m[1]] = (int(m[2]), int(m[3]))
+            return result
+        states = datapaths(gpl, instances=True)
+        held = locations(gpl, "FIXED")
+        freed = locations(release, "PLACED")
+        for i in range(12):
+            names = set(states[i])
+            actual = names.intersection(held)
+            if not names or len(actual) != (len(names)*inset["state_percent"]+99)//100:
+                raise ValueError(f"wrong state anchor count for PE {i}")
+            for name in actual:
+                if freed.get(name) != held[name]:
+                    raise ValueError(f"state anchor moved or remained fixed {name}")
+                x,y = held[name]
+                left,right = columns[i%4]
+                if x < 1000*left or x+12960 > 1000*right:
+                    raise ValueError(f"state anchor outside column {name}")
+                mesh.append((name,i,x,y))
+        print("Verified state anchors and release for 12 PEs")
+
     fixed = {}
     groups = set()
     for name, kind, site, master, status, x, y in components('openroad-globalplacement'):

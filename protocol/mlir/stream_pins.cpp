@@ -277,7 +277,64 @@ void checkPrefetch() {
   if (p.get()>>4 != 15) throw std::runtime_error("lost a phase during prefetch");
 }
 
-int main() {
+// A branch into the wrong row parks forever. Vary the entry row to catch
+// stale or duplicated pairs, and reserve tag 3 for the final completion.
+void stretch(bool automatic, bool generate) {
+  const unsigned count = automatic ? 128 : 2048;
+  const unsigned site = automatic ? 7 : 4;
+  const std::string path = automatic ? "build/stream/bank" : "build/stream/long";
+  if (generate) {
+    std::ofstream out(path+".mlir");
+    out << "module attributes {grid12.site = " << site << " : i64"
+        << (automatic ? ", grid12.sram" : "") << "} {\n";
+    unsigned rng = 1234567, entry = 0;
+    for (unsigned i=0;i<=count;++i) {
+      rng = 1664525u*rng + 1013904223u;
+      unsigned next = rng >> 31;
+      for (unsigned j=0;j<2;++j) {
+        out << R"(  "grid12.row"() {op="WAIT", label="r)" << 2*i+j << '"';
+        if (j!=entry) out << ", start=0:i64";
+        else if (i<count) out << ", idle, yes=\"r" << 2*i+2+next << "\", tag=" << i%3 << ":i64";
+        else out << ", tag=3:i64, yes=\"r" << 2*i+1-j << '"';
+        out << "} : () -> ()\n";
+      }
+      entry = next;
+    }
+    out << "}\n";
+    if (!out) throw std::runtime_error("cannot write stress program");
+    return;
+  }
+  Peer p((path+".bin").c_str(),false);
+  grid12::Program<Peer> program(p,site);
+  Bytes data(count*8);
+  std::ifstream in(path+".pages",std::ios::binary);
+  if (!in.read(reinterpret_cast<char*>(data.data()),data.size()) || in.peek()!=EOF)
+    throw std::runtime_error("incorrect stress program size");
+  if (automatic) program.stage(1024,data.data(),count);
+  p.address(0x2000); p.put(1);
+  if (automatic) {
+    program.play(1024,count);
+    p.tick(count*150);
+  } else {
+    program.select();
+    for (unsigned i=0;i<count;++i) {
+      p.tick(1+(i*71)%193);
+      if ((program.status() & 0x7f)!=(9 | ((i%2)<<1)) || !program.refill(data.data()+8*i))
+        throw std::runtime_error("lost host page "+std::to_string(i));
+    }
+  }
+  p.tick(64);
+  if (program.status()!=1) throw std::runtime_error("unexpected final page owner or stall");
+  p.address(0x2010+site/2);
+  if (((p.get()>>(4*(site%2)))&15)!=15) throw std::runtime_error("missing terminal tag");
+  printf("PASS %u %s refills (%u linked rows)\n",count,automatic?"SRAM":"host",2*(count+1));
+}
+
+int main(int argc, char **argv) {
+  if (argc==2 && std::string(argv[1])=="--generate") {
+    for (bool automatic : {false,true}) stretch(automatic,true);
+    return 0;
+  }
   // Lane 1 must yield the first mux to lane 2. Fanout uses just one tap.
   grid12::Connections cb(5,{7,8,16,42,43});
   if (cb.pins.at(7)!=6 || cb.pins.at(8)!=7 || cb.pins.at(16)!=13 ||
@@ -304,6 +361,7 @@ int main() {
   for (unsigned site : {1,3,4,6,7,8,9,11})
     for (bool automatic : {false,true}) checkPages(site,automatic);
   checkPrefetch();
+  for (bool automatic : {false,true}) stretch(automatic,false);
   puts("PASS host and SRAM page refill on all eight sites, stalls, abort and restart");
   check("build/stream/spi.bin",spi::streamPlan,true,true);
   check("build/stream/paged_spi.bin",spi::streamPlan,true,true,false,true);

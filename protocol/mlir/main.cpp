@@ -34,7 +34,7 @@ using namespace mlir;
 using namespace protocol;
 
 void ProtocolDialect::initialize() {
-  addTypes<EventType>();
+  addTypes<EventType, OctetsType>();
   addOperations<
 #define GET_OP_LIST
 #include "op-defs.inc"
@@ -75,7 +75,8 @@ LogicalResult normalize(PhaseOp phase, const Names &labels,
   // Require a local single-use SSA path before collapsing the three actions.
   for (auto &op : body) {
     if (!isa<EdgeOp, PeriodicOp, WaitOp, SampleOp, CollectOp, WriteOp,
-             CaptureOp, SerializeOp, JoinOp, PulsePairOp, BiphaseOp>(op))
+             CaptureOp, SerializeOp, JoinOp, PulsePairOp, BiphaseOp, PayloadOp,
+             AppendOp, AlternatingOp, PulseReplyOp>(op))
       return op.emitError("expected a protocol action");
     if (!op.getDiscardableAttrs().empty())
       return op.emitError("unexpected action attribute");
@@ -104,12 +105,23 @@ LogicalResult normalize(PhaseOp phase, const Names &labels,
     sample.erase();
   }
   Operation &sink = body.back();
-  if (!isa<CaptureOp, WaitOp, SerializeOp, JoinOp, PulsePairOp, BiphaseOp>(
-          sink))
+  if (!isa<CaptureOp, WaitOp, SerializeOp, JoinOp, PulsePairOp, BiphaseOp,
+           AlternatingOp, PulseReplyOp>(sink))
     return sink.emitError("expected one terminal action");
-  if (body.getOperations().size() != 1 + sink.getNumOperands())
+  bool framed = isa<AlternatingOp, PulseReplyOp>(sink);
+  if (framed) {
+    auto check = sink.getOperand(0).getDefiningOp<AppendOp>();
+    if (!check || !check.getBody().getDefiningOp<PayloadOp>() ||
+        body.getOperations().size() != 3)
+      return sink.emitError("expected payload -> append -> transmitter");
+    if (check.getChecksum() != "xor8" && check.getChecksum() != "sum8")
+      return check.emitError("unsupported checksum");
+    if (auto pair = dyn_cast<AlternatingOp>(sink);
+        pair && pair.getFirst() == pair.getSecond())
+      return pair.emitError("alternating pins must be distinct");
+  } else if (body.getOperations().size() != 1 + sink.getNumOperands())
     return phase.emitError("unexpected or disconnected operations");
-  if (sink.getNumOperands()) {
+  if (!framed && sink.getNumOperands()) {
     auto *trigger = sink.getOperand(0).getDefiningOp();
     if (!isa<EdgeOp, PeriodicOp>(trigger) ||
         (isa<WaitOp>(sink) && !isa<EdgeOp>(trigger)))

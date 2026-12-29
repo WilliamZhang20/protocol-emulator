@@ -164,7 +164,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 return ZONE0 + z
         return None
 
-    def seed(net):
+    def net_owner(net):
         name = net.getName().replace("\\", "")     # OpenROAD escapes [ ] in names
         if seed_switches:
             m = SWITCH.search(name)
@@ -187,7 +187,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
     for net in block.getNets():
         if net.getSigType() in ("POWER", "GROUND", "CLOCK"):
             continue
-        s = seed(net)
+        s = net_owner(net)
         if s is None:
             continue
         if seed_switches and SWITCH.search(net.getName().replace("\\", "")):
@@ -224,7 +224,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
         for net in block.getNets():
             if net.getSigType() in ("POWER", "GROUND", "CLOCK"):
                 continue
-            s_ = seed(net)
+            s_ = net_owner(net)
             if s_ is None:
                 continue
             pins = net.getITerms()
@@ -296,6 +296,21 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
     # ownership of a PE latch on a high-fanout config net. The physical
     # instance name is authoritative for named configuration latches.
     pe_latches = collections.defaultdict(list)
+    pe_state = collections.defaultdict(list)
+    # Yosys flattens data registers to anonymous instances. Their Q nets
+    # retain the owning tile. Never follow shared D, enable, clock or reset.
+    if seed and json.loads(seed_pe_inset).get("state_percent"):
+        for net in block.getNets():
+            name = net.getName().replace("\\", "")
+            match = re.match(r"fabric\.array\.cell_block\[(\d+)\]\.(?:programmable|paired)\.tile\.", name)
+            if not match or ".latch." in name or ".param_data" in name or ".core.hdata" in name or ".core.hmask" in name:
+                continue
+            for pin in net.getITerms():
+                inst = pin.getInst()
+                if pin.getMTerm().getName() == "Q" and inst.getMaster().getName() == "sg13cmos5l_dfrbpq_1":
+                    owner = int(match[1])
+                    label[inst.getName()] = owner
+                    pe_state[owner].append(inst)
     if seed and (rows, cols) == (3, 4):
         for inst in insts:
             if inst.getMaster().getName() != "sg13cmos5l_dlhrq_1":
@@ -451,7 +466,7 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
             print(f"[INFO] mesh regions: zone {zone['name']}: {len(members.get(k, []))} instances, {za:.0f} um2, "
                   f"box ({bx0:.0f}, {by0:.0f})-({bx1:.0f}, {by1:.0f}), utilization {za / ((bx1 - bx0) * (by1 - by0)):.2f}, "
                   f"{len(held)} anchored ({mode})")
-        # Optional sparse PE placement anchors during global placement.
+        # Hold a mix of configuration and working state during global placement.
         count = inset.get("anchors", 0)
         if count:
             pick = random.Random(20261206)
@@ -475,15 +490,29 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                 pairs = min(count // 4, len(halves[0]), len(halves[1]))
                 held = [i for pair in zip(halves[0][:pairs], halves[1][:pairs]) for i in pair]
                 held += (other + halves[0][pairs:] + halves[1][pairs:])[:count-len(held)]
+                percent = inset.get("state_percent", 0)
+                if percent:
+                    state = sorted(pe_state[cell], key=lambda i: i.getName())
+                    if not state or not 0 < percent <= 100:
+                        raise click.BadParameter(f"invalid state anchor selection for PE {cell}")
+                    pick.shuffle(state)
+                    held += state[:math.ceil(len(state) * percent / 100)]
+                    pick.shuffle(held)
                 print(f"[INFO] mesh regions: PE {cell} at ({x0+w/2:.0f}, {y1-h/2:.0f}) um, "
                       f"{len(held)} anchored")
-                nc = math.ceil(math.sqrt(count * w / h))
-                nr = math.ceil(count / nc)
+                # Reserve the outer edge for the CRC and the inner edge
+                # for the switch. At 349 um per column seven 12.96 um
+                # registers fit across the 28% guide strip.
+                nc = min(7, math.ceil(math.sqrt(len(held) * .53)))
+                nr = math.ceil(len(held) / nc)
+                if (.28*w/nc < max(i.getMaster().getWidth() for i in held)/dbu or
+                        .68*h/nr < max(i.getMaster().getHeight() for i in held)/dbu):
+                    raise click.BadParameter(f"PE {cell} guides exceed slot capacity")
                 for j, inst in enumerate(held):
                     r, c = divmod(j, nc)
-                    fraction = .30 + .25 * (c + .5) / nc
+                    fraction = .25 + .28 * (c + .5) / nc
                     x = x0 + w * (1 - fraction if cell % cols == cols-1 else fraction)
-                    y = y1 - h * (.25 + .5 * (r + .5) / nr)
+                    y = y1 - h * (.16 + .68 * (r + .5) / nr)
                     if cell // cols == rows - 1 and "bottom_x" in inset:
                         lo, hi = inset["bottom_x"]
                         x = min(hi, max(lo, x))

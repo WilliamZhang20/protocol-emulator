@@ -20,7 +20,7 @@ fixed upper-left I/O, routing image and hardware checks.
 
 The [compiler](compiler/mapping.py), [safety checks](SAFETY.md)
 and [placement profile](placement/profile.py) operate across blocks.
-See the [measured anchor locations](placement/anchors.svg).
+See the [measured register and switch locations](placement/grid12.svg).
 
 ## Logic tile
 
@@ -265,32 +265,41 @@ placement inventory of bare images with no host API or DMA reservations.
 
 ## Receive path and placement
 
-[Placement drawing from run 3228405](placement/anchors.svg) ·
-[Proposed SRAM connections](memory/sram.svg)
+[Detailed placement from run 3245537](placement/grid12.svg) ·
+[Historical placement guides](placement/anchors.svg)
 
-Revision 7 keeps 18 configuration latches per PE as temporary anchors,
-plus sequential switch anchors. Four anchors come from each instruction
-half at temporal sites. The rest come from other local configuration. The placement script identifies
-each latch by its instance hierarchy before assigning cells to slots. The
-audit checks the exact count per PE, column bounds, row order, SRAM
-clearance and release. Run `python tools/mesh_placement.py <placed.def>`
-after release to measure PE and switch latch centers, row and column
-alignment, and the fraction of each PE's latches closest to its own switch.
-These measurements describe the placed grid. The seed count alone cannot
-establish that the placer preserved it.
+GRID12 uses 36 temporary configuration guides per site plus 75% of each
+tile's working registers, rounded up. The placement script identifies the
+registers by the Q nets that survive flattening. Shared configuration data,
+host parameter inputs and corner I/O are excluded. Each temporal site
+contributes nine latches from each instruction half. The switch guides
+and upper-left I/O zone stay in place through global placement. All these
+guides are released before legalization.
 
-The historical debug placement run held 77 PE latches and 418 switch latches across
-all twelve sites, then released them without moving their origins. The
-previous guides placed 67 anchor footprints inside the SRAMs in run 3225960.
-All rows now share four 349 µm columns spanning x = 164–1560 µm. The DEF
-audit checks both macro footprints and every anchored latch before release.
-These are temporary placement guides. The macro placements remain fixed.
+OpenROAD detailed placement on the same revision 7 netlist gave these
+results. Each center is the coordinate-wise median. Distances are Manhattan.
 
-Run 3228405 stopped after anchor release. OpenROAD reported VPWR and VGND
-grid connectivity warnings, low target density and high configuration-reset
-fanout. Routing and timing closure remain open. This run uses the production
-memory strip. The two proposed edge controllers still need placement zones.
+| Measurement | 18 configuration guides | Selected placement |
+|---|---:|---:|
+| Maximum PE state center to its switch | 509.2 µm | 134.1 µm |
+| Worst state row skew | 379.9 µm | 34.0 µm |
+| Worst state column skew | 175.7 µm | 28.3 µm |
+| Maximum configuration center to switch | 383.1 µm | 299.9 µm |
+| Detailed placement half-perimeter wirelength | 2.366 m | 2.632 m |
+| Global placer estimate of overflowed tiles | 8.86% | 10.17% |
 
+All twelve working-state centers and all twelve configuration centers
+are closest to their own switch. Some individual cells remain outside
+their tile. The two integrity register centers are at (200, 204) and
+(1524, 204) µm. The I/O register center is at (547, 663) µm. This is
+a placement measurement. Routing and signoff require separate checks.
+
+Run `python3 -m architecture.placement.profile --run RUN /tmp/profile.json`
+to audit guide counts, SRAM clearance and release. Run
+`python3 tools/mesh_placement.py --check --svg grid.svg PLACED.def`
+after detailed placement to check grid order, state drift, nearest switch,
+I/O and integrity locations. The plot shows configuration latches and
+named register outputs. It omits combinational gates and wiring.
 
 The primary receive stream can compare each accepted byte before a one-entry
 gate. Bytes 290–293 hold the value, mask, gate tap and capture tap. The latter

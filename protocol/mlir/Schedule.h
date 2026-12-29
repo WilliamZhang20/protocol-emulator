@@ -117,7 +117,25 @@ struct Schedule : PassWrapper<Schedule, OperationPass<ModuleOp>> {
       return process.emitError(
           "unsupported: explicit loop requires a start edge");
 
-    if (isa<CaptureOp, SerializeOp>(action)) {
+    if (isa<AlternatingOp, PulseReplyOp>(action)) {
+      auto check = action.getOperand(0).getDefiningOp<AppendOp>();
+      auto payload = check.getBody().getDefiningOp<PayloadOp>();
+      text("role", action.getName().stripDialect());
+      text("buffer", payload.getBuffer());
+      text("checksum", check.getChecksum());
+      for (auto attr : action.getAttrs())
+        put(attr.getName().getValue(), attr.getValue());
+      if (auto pair = dyn_cast<AlternatingOp>(action)) {
+        if (check.getChecksum() != "xor8" || hz != 50000000 || pair.getHalfNs() != 240)
+          return action.emitError("alternating sender requires xor8, 50 MHz and 240 ns");
+      } else {
+        auto sensor = cast<PulseReplyOp>(action);
+        if (check.getChecksum() != "sum8" || hz != 1000000 ||
+            sensor.getQualifyNs() != 750000 || sensor.getLowNs() != 50000 ||
+            sensor.getZeroNs() != 28000 || sensor.getOneNs() != 70000)
+          return action.emitError("unsupported sensor timing or checksum");
+      }
+    } else if (isa<CaptureOp, SerializeOp>(action)) {
       bool rx = isa<CaptureOp>(action);
       text("role", rx ? "shift" : "xfer");
       if (action.getAttrOfType<IntegerAttr>("count").getInt() != 8)
