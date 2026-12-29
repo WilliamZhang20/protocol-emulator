@@ -25,8 +25,8 @@ See [check_cycles](../verification/check_cycles.py) for a running example.
 The `transition` adapter supplies arbitrary register contents to the same PE
 for Magma and SMT. [Control wiring](control.v.in) connects the clock, the
 instruction and operand latches, and named observation wires for proofs.
-The [array](array.v.in) connects each site to its switch. [Feedback](feedback.py)
+The [array](../mesh/array.v.in) connects each site to its switch. [Feedback](feedback.py)
 tracks completion outside the PE.
 
-[Refill transport](../host/refill.py) · [Page format](../config/pages.md) ·
+[Refill transport](../chip/refill.py) · [Page format](../config/pages.md) ·
 [Logic PE](../logic/tile.py) · [Architecture index](../README.md)

@@ -105,8 +105,8 @@ pad synchronizers, host and memory controllers.
 
 ## Migration measurements
 
-The [switch kernel](interconnect/switch.py) owns all fourteen selections and legal turns.
-[Structural RTL](interconnect/grid.v.in) retains configuration latches, boundary masks,
+The [switch kernel](mesh/switch.py) owns all fourteen selections and legal turns.
+[Structural RTL](mesh/grid.v.in) retains configuration latches, boundary masks,
 named physical track buffers and the twelve instances. The deterministic mesh
 and elastic byte plane remain independent.
 
@@ -145,11 +145,12 @@ SRAM macros. The separate row-lane and CRC prototypes are outside both runs.
 
 ## Migration equivalence
 
-Run `make temporal-migration-check` in a checkout containing commit
-`f8994dc`. The [SAT harness](verification/prove_migration.py) compares
-the previous and current RTL with shared arbitrary register state and inputs.
-It checks the next state and outputs of each selected specialization, including
-the three PE roles. At a cut instance both sides get the same child outputs
+Run `make temporal-migration-check` with Git history available. The
+[SAT harness](verification/prove_migration.py) compares the current host,
+stream CRC and DMA controllers against `ed6d111`. It separately replays the
+original PEak migration from `f8994dc` to `3706472`, including the three PE
+roles that existed then. Each comparison uses shared arbitrary register state
+and inputs to check next state and outputs. At a cut instance both sides get the same child outputs
 and must drive equal child inputs. This checks the parent independently of
 the child. Physical cells, timing and untested parameter choices are outside
 this comparison. Shallow checkouts can run `make temporal-generated-check`

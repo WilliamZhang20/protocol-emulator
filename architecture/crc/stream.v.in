@@ -11,36 +11,18 @@ module temporal_fcs(
   output wire tail_valid, output wire [7:0] tail_byte,
   output wire checking, failed
 );
-  // Equal-run mode shares the CRC state, input byte, bit counter and
-  // polynomial XOR with the other stream formats. Stop at a full output
-  // byte until the serializer takes it. A partial last byte carries width.
-  wire equal_run=cfg[71:64]==8'h20;
-  wire direct=&cfg[71:70];
-  wire append=cfg[71] && !direct, verify=cfg[70] && !direct;
   reg [31:0] state;
-  reg [7:0] pending;
-  reg [3:0] count;
+  reg [7:0] pending, encoded;
+  reg [3:0] count, filled;
   reg [4:0] skip;
-  reg [2:0] tail;
-  reg overrun;
-  assign serial=!state[31];
-  reg [7:0] encoded;
-  reg [3:0] filled;
-  reg [2:0] streak;
-  reg previous, final_input, finished;
-  wire insert_bit=streak==5;
-  wire trailer_phase=skip!=0;
-  wire full=filled==8 || finished;
-  assign consume=equal_run && !full && !insert_bit && count==0 && !trailer_phase && !final_input;
-  assign packed_width=filled;
-  assign tail_valid=equal_run ? full : append && tail!=0 && count==0;
-  for (genvar i=0;i<8;i=i+1) assign tail_byte[i]=equal_run ? encoded[i] : !state[31-i];
-  assign checking=verify && (count!=0 || rx_take);
-  assign failed=verify && boundary && (overrun || state!=cfg[63:32]);
+  reg [2:0] tail, streak;
+  reg overrun, previous, final_input, finished;
+  wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,
+                         overrun,tail,skip,count,pending,state};
   wire [70:0] next_state;
   temporal_checksum step(enabled,rd_start,wr_start,cfg,control,tx_valid,tx_take,tx_last,
-    rx_take,boundary,tx_byte,rx_byte,state,pending,count,skip,tail,overrun,encoded,
-    filled,streak,previous,final_input,finished,next_state);
+    rx_take,boundary,tx_byte,rx_byte,current,
+    {failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state});
   always @(posedge clk)
     {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state}<=next_state;
 endmodule

@@ -9,8 +9,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from architecture.blocks import ARRAY_MUXES, BLOCKS, module
-from architecture.interconnect.fabric import TILES
-from architecture.interconnect.pins import SERVICES
+from architecture.mesh.fabric import TILES
+from architecture.mesh.pins import SERVICES
 from architecture.peak_lower import lower
 from architecture.physical.cells import SRAM, bindings
 
@@ -19,7 +19,7 @@ SRC = HERE.parent / 'src'
 
 def wrapper(template):
     text = (HERE / template).read_text().replace('@ROLES@', TILES)
-    if template == 'pe/array.v.in':
+    if template == 'mesh/array.v.in':
         for name, (a, b) in SERVICES.items():
             # Short banks repeat their four inputs. Their high select bit is masked.
             wires = a + b * (8 // len(b))

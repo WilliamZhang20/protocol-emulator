@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 BASELINE = 'f8994dcf53503a151111782064ab2e3de0cfb2e6'
+MIGRATED = '3706472195308121e215b2c5f99e99a324b4bbec'
 # top, files, child boundaries
 CASES = [
     ('host_interface', 'host_interface grid12_loader', ''),
@@ -23,19 +24,18 @@ CASES = [
     ('temporal_memory', 'temporal_memory stream_reader stream_writer stream_bank',
      'stream_bank stream_reader stream_writer'),
     ('edge_io', 'edge_io io_pe', 'io_pe'),
-    ('temporal_array', 'temporal_array config_block tile_logic logic_pe '
-     'temporal_grid temporal_pe sink_mux fabric_tap', 'config_block logic_pe temporal_grid temporal_pe'),
+    ('temporal_array', 'temporal_array config_block tile_logic cell_config logic_pe '
+     'temporal_grid temporal_pe sink_mux fabric_tap', 'config_block logic_pe cell_config temporal_grid temporal_pe'),
     ('temporal_soc', 'temporal_soc temporal_memory temporal_array temporal_pe temporal_fcs '
      'packet_policy edge_io config_block page_rx', 'config_block temporal_array edge_io '
      'temporal_memory page_rx packet_policy temporal_fcs temporal_packets'),
 ]
 
 
-def compare(yosys, reference, top, files, cuts, params=''):
+def compare(yosys, reference, candidate, top, files, cuts, params=''):
     script = []
-    for side, folder in [('gold', reference), ('gate', Path('src'))]:
-        paths = ' '.join(f'"{folder}/{name}.v"' for name in files.split()
-                         if side == "gold" or name != "sink_mux")
+    for side, folder in [('gold', reference), ('gate', candidate)]:
+        paths = ' '.join(f'"{folder}/{name}.v"' for name in files.split())
         script.append(f'read_verilog -nosynthesis -sv -DGRID12 -DLUT_CASCADE {paths}')
         if params:
             script.append(f'chparam -set {params} {top}')
@@ -44,7 +44,8 @@ def compare(yosys, reference, top, files, cuts, params=''):
             script.append('blackbox ' + ' '.join(f'*{n}*' for n in cuts.split()))
         script.append('flatten')
         if top in ('stream_reader', 'stream_writer'):
-            script.append('opt_clean')
+            # Fold depth-specific constants before matching live register bits.
+            script.append('opt_expr; opt_clean; opt_expr; opt_clean')
         if cuts:
             script.append('expose -evert ' + ' '.join(f't:*{n}*' for n in cuts.split()))
         script += ['expose -cut -dff w:*', f'rename {top} {side}', f'design -stash {side}']
@@ -58,18 +59,42 @@ def compare(yosys, reference, top, files, cuts, params=''):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--yosys', default='yosys')
+    parser.add_argument('--controllers-from', metavar='COMMIT',
+                        help='compare host, CRC and DMA controllers only')
     args = parser.parse_args()
+    cases = CASES
+    if args.controllers_from:
+        controllers = {'host_interface', 'temporal_fcs', 'stream_reader', 'stream_writer'}
+        cases = [case for case in CASES if case[0] in controllers]
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
-        for name in sorted({n for _, files, _ in CASES for n in files.split()}):
-            old = 'mesh' if name == 'packet_policy' else name
-            source = subprocess.check_output(['git', 'show', f'{BASELINE}:src/{old}.v'])
-            (root/f'{name}.v').write_bytes(source)
+        names = {n for _, files, _ in cases for n in files.split()}
+        if args.controllers_from:
+            extract(root, args.controllers_from, names)
+            for top, files, cuts in cases:
+                compare(args.yosys, root, Path('src'), top, files, cuts)
+                if top in ('stream_reader', 'stream_writer'):
+                    for depth in (1, 3, 4, 8):
+                        compare(args.yosys, root, Path('src'), top, files, cuts, f'DEPTH {depth}')
+            return
+
+        migrated = root / 'migrated'
+        migrated.mkdir()
+        extract(root, BASELINE, names)
+        extract(migrated, MIGRATED, names)
         for role in range(3):
-            compare(args.yosys, root, 'temporal_pe', 'temporal_pe config_block',
+            compare(args.yosys, root, migrated, 'temporal_pe', 'temporal_pe config_block',
                     'config_block', f'ROLE {role}')
-        for top, files, cuts in CASES:
-            compare(args.yosys, root, top, files, cuts, 'UNITS 4' if top == 'edge_io' else '')
+        for top, files, cuts in cases:
+            compare(args.yosys, root, migrated, top, files, cuts,
+                    'UNITS 4' if top == 'edge_io' else '')
+
+
+def extract(folder, commit, names):
+    for name in sorted(names):
+        old = 'mesh' if commit == BASELINE and name == 'packet_policy' else name
+        source = subprocess.check_output(['git', 'show', f'{commit}:src/{old}.v'])
+        (folder / f'{name}.v').write_bytes(source)
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@ import tempfile
 
 import z3 as z
 
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
 from architecture.verification.prove_state import transition, prove
 

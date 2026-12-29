@@ -7,7 +7,7 @@ import tempfile
 
 from peak import family
 from architecture.verification.prove import lowered
-from architecture.interconnect.switch import switch
+from architecture.mesh.switch import switch
 
 
 def sweep():

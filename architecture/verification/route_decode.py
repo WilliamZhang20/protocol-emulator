@@ -1,6 +1,6 @@
 """Independent checks on actor dependencies and the emitted routing bytes."""
-from architecture.interconnect.pins import LOGIC, TEMPORAL, service_rows
-from architecture.interconnect.fabric import SWITCH_BASE, TILES, Tap
+from architecture.mesh.pins import LOGIC, TEMPORAL, service_rows
+from architecture.mesh.fabric import SWITCH_BASE, TILES, Tap
 
 
 def origin(image, site, selector):

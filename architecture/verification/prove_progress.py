@@ -6,7 +6,7 @@ import tempfile
 import z3 as z
 
 from architecture.verification.check_array import ROOT
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 from architecture.verification.formal_array import FrozenArray
 from architecture.fixtures import read
 from architecture.verification.route_decode import input_origin

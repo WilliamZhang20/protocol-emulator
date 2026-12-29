@@ -2,8 +2,8 @@
 from itertools import product
 from peak import family
 from architecture.config.links import inject, row_hop, row_tap, row_return, switch_tap
-from architecture.host.command import param_stage
-from architecture.host.refill import delivery, page_port, page_range, page_writer, page_request, page_session
+from architecture.io.command import param_stage
+from architecture.chip.refill import delivery, refill_port, page_range, page_writer, page_request, page_session
 from architecture.pe.paging import page_fence, fetch_guard
 
 
@@ -119,7 +119,15 @@ def check_delivery_timing():
 
 
 def check_port():
-    port = call(page_port)
+    f = family.PyFamily()
+    Port = refill_port(f)
+
+    def port(reset, write, offset, east, focus, turn, west, right, wait, user, busy, ready):
+        unit = Port(f.BitVector[2](focus | turn << 1))
+        args = (reset, write, offset, east, west, right, wait, user, busy, ready)
+        pins = unit(*(kind(arg) for kind, arg in zip(Port.input_t.field_dict.values(), args)))
+        return int(unit.state) | int(pins) << 2
+
     for turn, west, east, waiting, user, busy, ready, write in product(range(2), repeat=8):
         out = port(1,write,0x61,0,0,turn,west,east,waiting,user,busy,ready)
         issue = (west or east) and not (waiting or user or busy or write)

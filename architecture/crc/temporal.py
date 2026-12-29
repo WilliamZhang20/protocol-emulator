@@ -1,12 +1,13 @@
-"""Experimental temporal integrity endpoint. One PC owns one or two lane pairs."""
+"""Temporal integrity endpoint. One PC owns one or two lane pairs."""
 
 from peak import Peak, family_closure
 
 from architecture.peak_mux import select
+from architecture.state import register
 from architecture.crc.isa import DEPTH, OPS, TABLE_OPS, WIDTH, STORE
 
 
-def endpoint(pairs, table=False):
+def integrity_engine(pairs, table=False):
     if pairs not in (1, 2):
         raise ValueError(pairs)
 
@@ -22,13 +23,16 @@ def endpoint(pairs, table=False):
         Profile = family.BitVector[DEPTH] if table else Word
         # Data byte (low bits carry simultaneous serial inputs), advance mask, end.
         Input = family.BitVector[9 + 2 * pairs]
-        Result = family.BitVector[size + 7]
+        Status = family.BitVector[4]
 
         def update(old, bit, polynomial, kind, width):
             feedback = bit ^ old[width - 1]
             return (old << kind(1)) ^ feedback.ite(polynomial, kind(0))
 
         class Endpoint(Peak):
+            def __init__(self, current=None):
+                self.state = register(family, State, current)
+
             def __call__(
                 self,
                 reset: Bit,
@@ -38,8 +42,8 @@ def endpoint(pairs, table=False):
                 polynomial: Profile,
                 source0: Input,
                 source1: Input,
-                current: State,
-            ) -> Result:
+            ) -> Status:
+                current = self.state
                 acc = Acc(current[:size])
                 pc = current[size : size + 2]
                 pending = current[size + 2]
@@ -103,16 +107,49 @@ def endpoint(pairs, table=False):
                 value = pending.ite(held, step)
                 valid = pending.ite(~release, bus[8 + 2 * pairs])
                 state = State(list(value) + next_pc + [valid])
-                return Result(
-                    list(reset.ite(State(0), state))
-                    + [
-                        ~reset & pending & paired,
-                        ~reset & fail,
-                        ~reset & ~pending & inst[3],
-                        ~reset & commit,
-                    ]
-                )
+                self.state = reset.ite(State(0), state)
+                return Status([~reset & pending & paired, ~reset & fail,
+                               ~reset & ~pending & inst[3], ~reset & commit])
 
         return Endpoint
+
+    return kernel
+
+
+def endpoint(pairs, table=False):
+    """Expose the accumulator and PC to synthesis and the single-edge proof."""
+    engine = integrity_engine(pairs, table)
+
+    @family_closure
+    def kernel(family):
+        Bit = family.Bit
+        size = pairs * 32
+        Peer = family.BitVector[3]
+        State = family.BitVector[size + 3]
+        Program = family.BitVector[STORE]
+        Profile = family.BitVector[DEPTH] if table else family.BitVector[32]
+        # Data byte (low bits carry simultaneous serial inputs), advance mask, end.
+        Input = family.BitVector[9 + 2 * pairs]
+        Result = family.BitVector[size + 7]
+
+        Engine = engine(family)
+
+        class EndpointStep(Peak):
+            def __call__(
+                self,
+                reset: Bit,
+                ack: Bit,
+                peer: Peer,
+                code: Program,
+                polynomial: Profile,
+                source0: Input,
+                source1: Input,
+                current: State,
+            ) -> Result:
+                unit = Engine(current)
+                flags = unit(reset, ack, peer, code, polynomial, source0, source1)
+                return unit.state.concat(flags)
+
+        return EndpointStep
 
     return kernel

@@ -81,7 +81,7 @@ selects an entry in its row, starting at zero.
 | 15–13 | Service 1 | Second row of eight on L, four on T/S |
 
 Write zero in bits 11–12, bits 16–23 and temporal bit 15. The
-[service table](interconnect/services.def) drives PEak wiring and both
+[service table](mesh/services.def) drives PEak wiring and both
 compilers. Temporal PEs see four host pulses, seven local DMA status
 signals and packet match. Logic sites see four host pulses, both banks'
 completion pairs, their local available/last/space and five packet or
@@ -91,7 +91,7 @@ requests in the same row require a different placement or another PE.
 The mesh returns only 14 arrivals and four local taps per switch.
 GPIO and service signals enter separately. The PE input fields have a six-bit
 stride. Write zero in the two high bits of each field. Codes 0–11 index
-the corresponding row of [pins.def](interconnect/pins.def), starting at
+the corresponding row of [pins.def](mesh/pins.def), starting at
 zero. Unused entries read zero. Each row lists local source IDs.
 
 | Source ID | Signal |

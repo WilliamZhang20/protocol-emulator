@@ -1,8 +1,15 @@
-# GRID12 local execution
+# GRID12 architecture
 
-Start with [the 3 × 4 grid](interconnect/fabric.py). Each of its four logic,
+Start with [the 3 × 4 grid](mesh/fabric.py). Each of its four logic,
 four timer and four serial sites has a local switch. Protocol pins stay in
 the upper-left corner. SRAM and integrity units sit on the two sides.
+
+| Directory | What it owns |
+|---|---|
+| [mesh](mesh/) | Array wiring, switch tracks, PE connection blocks and service taps |
+| [io](io/) | External pads, GPIO events, host commands and link state |
+| [chip](chip/) | Top-level integration, instruction refill, packet framing and stream control |
+| [memory](memory/) | SRAM arbitration, bank ports and DMA channels |
 
 ## Follow one clock edge
 
@@ -10,29 +17,41 @@ the upper-left corner. SRAM and integrity units sit on the two sides.
 - [Timer and serial](pe/execute.py) share one instruction format and a
   [register layout](pe/registers.py). Read [the cycle guide](pe/README.md)
   for the order of fetch, execution and writeback.
-- [Cycle tests](verification/check_cycles.py) show how to instantiate a
-  PE once and call it repeatedly with Python or SMT inputs.
+- [Host link](io/link.py) samples the pins, retains stalled commands and
+  updates the address and memory transaction registers.
+- [Refill](chip/refill.py) tracks each island's cursor, outstanding read and
+  five-byte write. The [PE fence](pe/paging.py) stalls a branch into an
+  incomplete half.
+- [DMA channels](memory/channel.py) track FIFO occupancy and outstanding reads.
+  [Segment cursors](memory/segments.py) split transfers at bank boundaries.
+- [Integrity units](crc/temporal.py) retain the accumulator, PC and pending
+  result. The [stream engine](crc/stream.py) handles byte framing and trailers.
 
-For each of these PEs, one call returns the outputs visible before the edge
-and commits the next state. The Magma adapters expose the register inputs
-and outputs of that same call. The structural wrappers connect the physical
-clock and configuration latches. A combinational kernel has no clock of its own.
+For each clocked model, one call returns the outputs visible before the edge
+and commits the next state. See the [PE](verification/check_cycles.py) and
+[controller](verification/check_controllers.py) tests for multi-cycle examples.
+The [register helper](state.py) allocates storage in the model's constructor.
+Only the synthesis and proof adapters inject an arbitrary current value.
+The wrappers connect the physical clock, storage arrays and configuration
+latches. A combinational kernel has no clock of its own.
 
 [Programming](#revision-7-programming-rules) · [Verification](#verification) ·
 [Placement](#receive-path-and-placement) · [Earlier revisions](HISTORY.md) ·
-[Experimental interconnect](local/README.md)
+[Experimental interconnect](../experiments/local_routing/README.md)
 
 ## GRID12 hardware blocks
 
 | Hardware | Design source | RTL integration |
 |---|---|---|
-| Chip, host and pads | [Top level](soc/chip.py), [host commands](host/command.py), [stream control](soc/streams.py), [packet policy](soc/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
+| Chip integration | [Top level](chip/top.v.in), [stream control](chip/streams.py), [packet policy](chip/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
+| Host interface | [Link](io/link.py), [commands](io/command.py), [capture](io/capture.py) | [Host](../src/host_interface.v) |
+| External I/O | [Pad multiplexing](io/pads.py), [GPIO drivers](io/gpio.py), [event inputs](io/datapath.py) | [Edge I/O](../src/edge_io.v) |
 | Configuration | [Stream loader](config/README.md), [write staging](config/stage.py) | [Generated loader](../src/grid12_loader.v) |
-| Array and site roles | [Fabric layout](interconnect/fabric.py), [feedback](pe/feedback.py), [ports](interconnect/ports.py) | [Array](../src/temporal_array.v) |
+| Array and site roles | [Fabric layout](mesh/fabric.py), [feedback](pe/feedback.py), [ports](mesh/ports.py) | [Array](../src/temporal_array.v) |
 | Logic PE | [Paired LUTs](logic/) | [Logic tile](../src/tile_logic.v) |
 | Timer and serial PEs | [Local control](pe/decode.py), [execution](pe/execute.py), [datapaths](pe/datapath.py), [registers](pe/registers.py) | [Shared core specialized by ROLE](../src/temporal_pe.v) |
-| Event switch | [Switch kernel](interconnect/switch.py), [wiring](interconnect/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
-| SRAM islands and DMA | [Stream arbiter](memory/arbiter.py), [transfers](memory/dma.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
+| Event switch | [Switch kernel](mesh/switch.py), [wiring](mesh/grid.v.in) | [Event mesh](../src/temporal_grid.v) |
+| SRAM islands and DMA | [Stream arbiter](memory/arbiter.py), [FIFO control](memory/channel.py), [ports](memory/ports.py), [segments](memory/segments.py) | [Production memory](../src/temporal_memory.v) |
 | Two island integrity units | [PEak controllers](crc/temporal.py), [DMA and switch ports](crc/island.py) | [Production image and routing](crc/temporal.md) |
 | Stream checksum | [Shared CRC and framing](crc/stream.py) | [SoC connections](../src/temporal_soc.v) |
 | Experimental row network and edge CRCs | [Controllers and lanes](memory/model.py), [edge CRC](crc/edge.py) | [Prototype](memory/rows.sv) · [diagram](memory/sram.svg) |
@@ -124,7 +143,7 @@ See [instruction refill](config/pages.md) for the streaming ABI.
 
 ### Programmable packet checks
 
-[Packet policy](soc/policy.py) takes an eight-byte rule from the boot image.
+[Packet policy](chip/policy.py) takes an eight-byte rule from the boot image.
 Regenerate older packet profiles before using this layout.
 
 | Byte | Meaning |
@@ -177,6 +196,12 @@ time alongside mapped area.
 See [event delivery and progress](SAFETY.md) for proof boundaries, compiler
 contracts and counterexamples. The entire 14-output switch function is one
 PEak closure with twelve physical instances.
+
+Run `python3 -m architecture.verification.prove_migration --controllers-from ed6d111`
+with Yosys on PATH to compare the host link, stream CRC and both DMA directions
+against the design before the controller refactor. The check compares outputs
+and next state from arbitrary shared register values at FIFO depths 1, 2, 3,
+4 and 8. It requires the reference commit in your Git history.
 
 `make temporal-progress` specializes the production array for all 18 standard
 phased SPI images and checks an inductive word boundary, including a symbolic
@@ -231,7 +256,7 @@ Each site owns 64 bytes. L uses the existing paired LUT30 layout. T and S each h
 a little-endian 80-bit integer, with PC 0 in its least significant 20 bits.
 Bytes 24–30 hold nine six-bit fields with four-bit pin selectors in order (six local event
 names, clear, data, sample). Bytes 31–32 contain four output indices
-into the 16-entry result vector in [the tile wrapper](pe/array.v.in). Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Only the refill port can update instructions during RUN.
+into the 16-entry result vector in [the tile wrapper](mesh/array.v.in). Bytes 48–53 contain P0 through P2. P3 initializes from P0 while held and accepts live parameter writes. Only the refill port can update instructions during RUN.
 
 | Bits | Field |
 |---|---|

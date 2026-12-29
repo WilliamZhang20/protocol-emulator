@@ -12,9 +12,9 @@ from peak import family
 from architecture.pe.decode import phase_control
 from architecture.pe.datapath import line_step, timer_step
 from experiments.instruction_store.storage import read_demand
-from architecture.interconnect.pins import LOGIC, TEMPORAL
-from architecture.interconnect.ports import (connections, phase_data, services,
-                                              gpio_group, logic_pins, temporal_pins)
+from architecture.mesh.pins import LOGIC, TEMPORAL
+from architecture.io.gpio import gpio_group
+from architecture.mesh.ports import connections, logic_pins, phase_data, services, temporal_pins
 from verify import EXAMPLES, cases, inputs, simulate, TOOLS, OUT
 from wire_cases import bursts, stress
 

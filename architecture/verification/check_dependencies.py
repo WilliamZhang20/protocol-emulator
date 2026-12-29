@@ -3,7 +3,7 @@ import json
 import unittest
 
 from architecture.fixtures import ROOT
-from architecture.interconnect.fabric import EDGE, IO_EVENTS, IO_SITES, SITES, SWITCH_BASE, SWITCH_BYTES, Tap
+from architecture.mesh.fabric import EDGE, IO_EVENTS, IO_SITES, SITES, SWITCH_BASE, SWITCH_BYTES, Tap
 from architecture.verification.route_decode import origin
 
 

@@ -3,20 +3,6 @@ from peak import Peak, family_closure
 
 
 @family_closure
-def access(family):
-    """The read response is reserved from grant through return."""
-    Bit = family.Bit
-    Addr, Result = family.BitVector[11], family.BitVector[13]
-
-    class Access(Peak):
-        def __call__(self, mem_req: Bit, mem_we: Bit, mem_addr: Addr,
-                     code_req: Bit, code_wait: Bit, code_addr: Addr) -> Result:
-            mem = [code_req | (mem_req & ~code_wait), mem_we & ~code_req]
-            return Result(mem + list(code_req.ite(code_addr, mem_addr)))
-    return Access
-
-
-@family_closure
 def chip_pads(family):
     Bit = family.Bit
     Nibble, Byte, Result = [family.BitVector[n] for n in (4, 8, 32)]

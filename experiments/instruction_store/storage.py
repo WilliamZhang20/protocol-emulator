@@ -5,7 +5,7 @@ import re
 
 from peak import family
 from architecture.pe.decode import phase_control
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 from architecture.pe.isa import DEPTH, WIDTH
 
 

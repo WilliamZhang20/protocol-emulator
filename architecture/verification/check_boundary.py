@@ -3,8 +3,9 @@ from itertools import product
 from random import Random
 
 from architecture.config.stage import byte_enable, static_byte
-from architecture.soc.chip import access, chip_pads
-from architecture.soc.policy import verdict
+from architecture.io.pads import chip_pads
+from architecture.memory.arbiter import access
+from architecture.chip.policy import verdict
 from architecture.verification.check_paging import call
 
 

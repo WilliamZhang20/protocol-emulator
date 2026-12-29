@@ -6,7 +6,7 @@ import subprocess
 import z3 as z
 
 from architecture.verification.check_array import SOURCES
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 
 
 class FrozenArray:

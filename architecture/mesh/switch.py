@@ -2,7 +2,7 @@
 from peak import Peak, family_closure
 
 from architecture.peak_mux import select
-from architecture.interconnect.fabric import LANES, forward
+from architecture.mesh.fabric import LANES, forward
 
 
 @family_closure

@@ -1,6 +1,6 @@
 """GRID12 configuration format and host writes."""
 
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 
 CONTRACT = "mesh_3x4_temporal"
 REVISION = 7

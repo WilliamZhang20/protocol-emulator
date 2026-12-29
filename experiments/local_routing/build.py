@@ -5,16 +5,16 @@ from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from architecture.interconnect.fabric import STEP, TILES, linked
-from architecture.local import memory
-from architecture.soc.framing import payload
-from architecture.local.kernels import (
+from architecture.mesh.fabric import STEP, TILES, linked
+from architecture.memory import ports as memory
+from architecture.chip.framing import payload
+from experiments.local_routing.kernels import (
     hop,
     lane_model,
     pad_select,
     switch_model,
 )
-from architecture.local.layout import Layout
+from experiments.local_routing.layout import Layout
 from architecture.peak_lower import lower
 
 HERE = Path(__file__).parent

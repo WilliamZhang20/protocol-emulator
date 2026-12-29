@@ -77,6 +77,7 @@ temporal-rtl:
 	$(PEAK_PYTHON) architecture/generate.py
 
 temporal-migration-check:
+	$(PYTHON) -m architecture.verification.prove_migration --yosys "$(YOSYS)" --controllers-from ed6d111
 	$(PYTHON) -m architecture.verification.prove_migration --yosys "$(YOSYS)"
 
 temporal-generated-check:
@@ -148,6 +149,7 @@ rows-area: rows-prove
 .PHONY: temporal-safety
 temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_cycles
+	$(PEAK_PYTHON) -m architecture.verification.check_controllers
 	$(PEAK_PYTHON) -m architecture.verification.check_logic
 	$(PEAK_PYTHON) -m architecture.verification.prove_logic --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
@@ -175,18 +177,18 @@ LOCAL_OPTIONS ?= --topology column --sparse 1
 LOCAL_FLAGS = -DGRID12 -DLUT_CASCADE -DGRID12_LOCAL
 .PHONY: local-rtl local-check local-area local-sweep
 local-rtl:
-	$(PEAK_PYTHON) -m architecture.local.build --output $(BUILD_DIR)/local/fabric.v $(LOCAL_OPTIONS)
+	$(PEAK_PYTHON) -m experiments.local_routing.build --output $(BUILD_DIR)/local/fabric.v $(LOCAL_OPTIONS)
 local-check: local-rtl
-	$(PEAK_PYTHON) -m architecture.local.check --yosys "$(YOSYS)" --build $(BUILD_DIR)/local $(LOCAL_OPTIONS)
+	$(PEAK_PYTHON) -m experiments.local_routing.check --yosys "$(YOSYS)" --build $(BUILD_DIR)/local $(LOCAL_OPTIONS)
 	$(YOSYS) -Q -p 'read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; check -assert; scc -expect 0'
 local-area: local-rtl
 	test -f "$(LIBERTY)"
 	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY)'
 local-sweep:
-	$(PYTHON) -m architecture.local.sweep --directory $(BUILD_DIR)/local-sweep --liberty "$(LIBERTY)" $(CASES)
+	$(PYTHON) -m experiments.local_routing.sweep --directory $(BUILD_DIR)/local-sweep --liberty "$(LIBERTY)" $(CASES)
 .PHONY: local-matrix
 local-matrix:
-	$(PEAK_PYTHON) -m architecture.local.check --matrix --yosys "$(YOSYS)" --build $(BUILD_DIR)/local-matrix
+	$(PEAK_PYTHON) -m experiments.local_routing.check --matrix --yosys "$(YOSYS)" --build $(BUILD_DIR)/local-matrix
 
 .PHONY: temporal-islands
 temporal-check: temporal-islands
@@ -221,7 +223,7 @@ rtl-coverage:
 	}; \
 	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/fixtures/regressions" \
 	  SCENARIO_COVERAGE="$$out/survey.jsonl" COCOTB_TEST_FILTER='chip_compiled_programs\|refill\|chip_configuration_interlock'; \
-	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard'; \
+	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard'; \
 	for program in $(COVERAGE_PROGRAMS); do \
 	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_sw" \
 	    COCOTB_TEST_FILTER=chip_compiled_programs; \

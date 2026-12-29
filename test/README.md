@@ -32,6 +32,11 @@ tag. The RTL coverage gate requires every execution branch point to fire.
 
 ## Whole-chip coverage
 
+Use the same OSS CAD Suite release as the [coverage job](../.github/workflows/test.yaml)
+(`2026-07-29`, Verilator 5.051). The coverage floors depend on this version's
+branch and toggle instrumentation. After changing simulators, rebuild the
+instrumented model in `test/sim_build/rtl_grid12_coverage` from scratch.
+
 Run `make -j2 rtl-coverage` from the repository root. The instrumented
 Verilator build replays all 14 survey programs, configuration interlocks,
 refill, pads, both host formats and selected simultaneous DMA, logic,
@@ -57,6 +62,9 @@ does not establish that a receiver consumed the data.
 
 The [SRAM scoreboard](cocotb_tests/test_sram.py) writes and reads every
 address in each host mode, including increments across bank and page edges.
+Its DMA test boots a blank configuration, then checks both reader and writer
+descriptors on both banks. With the endpoints disabled, valid descriptors
+must stall and invalid ranges must finish without committing any writes.
 The [PE scoreboards](cocotb_tests/test_phase.py) check all 16 row and
 data-source combinations against four pin patterns, check retirement tags
 and compare output selection at all four logic sites. Masked host writes

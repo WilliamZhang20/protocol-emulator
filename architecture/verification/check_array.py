@@ -3,8 +3,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from architecture.interconnect.fabric import SITES, TILES, LANES, linked
-from architecture.interconnect.pins import service_rows
+from architecture.mesh.fabric import SITES, TILES, LANES, linked
+from architecture.mesh.pins import service_rows
 from architecture.fixtures import vector
 
 ROOT = Path(__file__).resolve().parents[2]

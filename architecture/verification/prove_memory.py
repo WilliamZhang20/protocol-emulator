@@ -53,7 +53,13 @@ def fifo(m,b,read):
     s.add(w('rst_n'),valid(0))
     prove(s,True,valid(1),'occupancy and read pipeline induction')
     n = w('count')
-    push, pop = w('push'), w('pop')
+    def dequeue(t):
+        if read:
+            return z.And(w('valid', t), w('consume', t))
+        return z.And(w('req', t), w('ready', t))
+
+    push = w('rvalid') if read else z.And(w('valid'), w('accept_ready'))
+    pop = dequeue(0)
     data = 'data' if read else 'wdata'
     incoming = w('rdata' if read else 'data')
     def second(t):
@@ -78,7 +84,7 @@ def fifo(m,b,read):
         prove(s,z.And(n==0,live),z.Or(*(w('valid',i) for i in range(6))),
               'active nonempty descriptor supplies first byte within six observations')
     else:
-        prove(s,n!=0,z.Or(*(w('pop',i) for i in range(3))),'writer drains in three')
+        prove(s,n!=0,z.Or(*(dequeue(i) for i in range(3))),'writer drains in three')
         prove(s,w('remaining')!=0,z.Or(*(w('accept_ready',i) for i in range(4))),
               'writer capacity returns')
     print('PASS production',b,engine,'inductive capacity, FIFO order and service',flush=True)

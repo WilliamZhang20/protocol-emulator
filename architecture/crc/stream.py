@@ -1,20 +1,29 @@
 """Shared bit-serial CRC, equal-run packing and trailer sequencing."""
 from peak import Peak, family_closure
 
+from architecture.state import Layout, register
+
+
+STREAM = Layout("StreamState", crc=32, pending=8, count=4, skip=5, tail=3,
+                overrun=1, encoded=8, filled=4, streak=3, previous=1,
+                final_input=1, finished=1)
+
 
 @family_closure
-def checksum(family):
+def stream_engine(family):
     Bit = family.Bit
-    Three, Four, Five, Byte, Word, Config, Result = [
-        family.BitVector[n] for n in (3, 4, 5, 8, 32, 72, 71)]
+    Three, Four, Five, Byte, Word, Config, State, Pins = [
+        family.BitVector[n] for n in (3, 4, 5, 8, 32, 72, STREAM.width, 17)]
 
-    class Checksum(Peak):
+    class StreamEngine(Peak):
+        def __init__(self, current=None):
+            self.state = register(family, State, current)
+
         def __call__(self, enabled: Bit, rd_start: Bit, wr_start: Bit, cfg: Config,
                      control: Four, tx_valid: Bit, tx_take: Bit, tx_last: Bit,
-                     rx_take: Bit, boundary: Bit, tx_byte: Byte, rx_byte: Byte,
-                     crc: Word, pending: Byte, count: Four, skip: Five, tail: Three,
-                     overrun: Bit, encoded: Byte, filled: Four, streak: Three,
-                     previous: Bit, final_input: Bit, finished: Bit) -> Result:
+                     rx_take: Bit, boundary: Bit, tx_byte: Byte, rx_byte: Byte) -> Pins:
+            (crc, pending, count, skip, tail, overrun, encoded, filled, streak,
+             previous, final_input, finished) = STREAM.unpack(self.state)
             pack = Byte(cfg[64:72]) == 32
             direct = cfg[70] & cfg[71]
             append, verify = cfg[71] & ~direct, cfg[70] & ~direct
@@ -66,11 +75,38 @@ def checksum(family):
             collision = overrun | (read & count.bvugt(Four(1)))
             width = (reset | drain).ite(Four(0), emit.ite(filled + Four(1), filled))
             repeat = (reset | end).ite(Three(0), emit.ite(run, streak))
-            return Result(list(value) + list(data) + list(reset.ite(Four(0), left)) +
+            self.state = State(list(value) + list(data) + list(reset.ite(Four(0), left)) +
                           list(reset.ite(Five(cfg[64:69]), discard)) +
                           list(reset.ite(Three(0), suffix)) + [~reset & collision] +
                           list(emit.ite(packed, encoded)) + list(width) + list(repeat) +
                           [reset | emit.ite(symbol, previous),
                            ~reset & ~end & accept.ite(tx_last, final_input),
                            ~reset & ~drain & (finished | (emit & last))])
-    return Checksum
+
+            # The byte handshake has a fixed five-bit stuffing boundary.
+            consume = pack & ~full & (streak != 5) & (count == 0) & ~trailer & ~final_input
+            valid = pack.ite(full, append & (tail != 0) & (count == 0))
+            out = pack.ite(encoded, Byte([~crc[31-i] for i in range(8)]))
+            checking = verify & ((count != 0) | rx_take)
+            failed = verify & boundary & (overrun | (crc != cfg[32:64]))
+            return Pins([~crc[31], consume] + list(filled) + [valid] + list(out) +
+                        [checking, failed])
+    return StreamEngine
+
+
+@family_closure
+def checksum(family):
+    Bit = family.Bit
+    Four, Byte, Config, State, Result = [family.BitVector[n] for n in (4, 8, 72, STREAM.width, STREAM.width + 17)]
+    Engine = stream_engine(family)
+
+    class ChecksumStep(Peak):
+        def __call__(self, enabled: Bit, rd_start: Bit, wr_start: Bit, cfg: Config,
+                     control: Four, tx_valid: Bit, tx_take: Bit, tx_last: Bit,
+                     rx_take: Bit, boundary: Bit, tx_byte: Byte, rx_byte: Byte,
+                     current: State) -> Result:
+            unit = Engine(current)
+            pins = unit(enabled, rd_start, wr_start, cfg, control, tx_valid, tx_take,
+                        tx_last, rx_take, boundary, tx_byte, rx_byte)
+            return unit.state.concat(pins)
+    return ChecksumStep

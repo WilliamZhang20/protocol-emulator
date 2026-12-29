@@ -7,7 +7,7 @@ import tempfile
 import z3 as z
 from peak import family
 
-from architecture.config.loader import loader
+from architecture.config.loader import image_loader, loader
 from architecture.verification.formal_array import Relation
 from architecture.verification.prove import lowered
 from architecture.verification.prove_state import prove
@@ -66,18 +66,17 @@ if __name__ == '__main__':
     args = parser.parse_args()
     lowered(family.SMTFamily(),loader,'grid12_loader',args.yosys,'src/grid12_loader.v')
     f = family.PyFamily()
-    step = loader(f)()
-    state = 0
+    unit = image_loader(f)()
+
     def cycle(address, command, go, clear=False):
-        return int(step(f.BitVector[2](state), f.BitVector[16](address),
-                        f.BitVector[3](command), f.Bit(go), f.Bit(1),
-                        f.Bit(clear), f.Bit(1)))
-    state = cycle(0x2000, 2, True, True)
-    assert state == 1
+        accepted = unit(f.BitVector[16](address), f.BitVector[3](command),
+                        f.Bit(go), f.Bit(1), f.Bit(clear), f.Bit(1))
+        return int(unit.state) | int(accepted) << 2
+
+    assert cycle(0x2000, 2, True, True) == 1
     for address in range(0x1000, 0x1380):
+        state = int(unit.state)
         assert cycle(address, 2, False) == state
         assert cycle(address, 6, True) == state
-        result = cycle(address, 2, True)
-        assert result == (7 if address == 0x137f else 6)
-        state = result & 3
+        assert cycle(address, 2, True) == (7 if address == 0x137f else 6)
     host(args.yosys)

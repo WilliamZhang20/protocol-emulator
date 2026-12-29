@@ -10,7 +10,7 @@ import z3 as z
 from peak import family
 from pysmt.shortcuts import Solver
 
-from architecture.crc.temporal import DEPTH, STORE, endpoint
+from architecture.crc.temporal import DEPTH, STORE, endpoint, integrity_engine
 from architecture.verification.crc_vectors import Phase, assemble
 from architecture.peak_lower import lower
 from architecture.verification.check_lanes import sd_frame
@@ -61,7 +61,7 @@ class Engine:
         image = assemble(*phases, table=table)
         self.code = image & ((1 << STORE) - 1)
         self.profile = image >> STORE if table else poly
-        self.model = endpoint(pairs, table)(family.PyFamily())()
+        self.model = integrity_engine(pairs, table)(family.PyFamily())()
         self.pc = self.acc = self.pending = 0
 
     def cycle(self, a=0, b=0, ack=False, reset=False, peer=0):
@@ -78,9 +78,9 @@ class Engine:
                 f.BitVector[DEPTH if self.table else 32](self.profile),
                 bundle(a),
                 bundle(b),
-                f.BitVector[shift + 3](current),
             )
         )
+        got = int(self.model.state) | got << (shift + 3)
         phase = self.phases[self.pc]
         failed = self.pending and phase.verify and self.acc != 0
         flags = (

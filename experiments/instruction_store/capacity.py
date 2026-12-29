@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 from peak import Peak, family, family_closure
-from architecture.interconnect.fabric import TILES
+from architecture.mesh.fabric import TILES
 from architecture.peak_lower import lower
 from architecture.peak_mux import select
 from architecture.verification.prove import lowered

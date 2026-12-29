@@ -12,36 +12,18 @@ module temporal_fcs(
   output wire tail_valid, output wire [7:0] tail_byte,
   output wire checking, failed
 );
-  // Equal-run mode shares the CRC state, input byte, bit counter and
-  // polynomial XOR with the other stream formats. Stop at a full output
-  // byte until the serializer takes it. A partial last byte carries width.
-  wire equal_run=cfg[71:64]==8'h20;
-  wire direct=&cfg[71:70];
-  wire append=cfg[71] && !direct, verify=cfg[70] && !direct;
   reg [31:0] state;
-  reg [7:0] pending;
-  reg [3:0] count;
+  reg [7:0] pending, encoded;
+  reg [3:0] count, filled;
   reg [4:0] skip;
-  reg [2:0] tail;
-  reg overrun;
-  assign serial=!state[31];
-  reg [7:0] encoded;
-  reg [3:0] filled;
-  reg [2:0] streak;
-  reg previous, final_input, finished;
-  wire insert_bit=streak==5;
-  wire trailer_phase=skip!=0;
-  wire full=filled==8 || finished;
-  assign consume=equal_run && !full && !insert_bit && count==0 && !trailer_phase && !final_input;
-  assign packed_width=filled;
-  assign tail_valid=equal_run ? full : append && tail!=0 && count==0;
-  for (genvar i=0;i<8;i=i+1) assign tail_byte[i]=equal_run ? encoded[i] : !state[31-i];
-  assign checking=verify && (count!=0 || rx_take);
-  assign failed=verify && boundary && (overrun || state!=cfg[63:32]);
+  reg [2:0] tail, streak;
+  reg overrun, previous, final_input, finished;
+  wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,
+                         overrun,tail,skip,count,pending,state};
   wire [70:0] next_state;
   temporal_checksum step(enabled,rd_start,wr_start,cfg,control,tx_valid,tx_take,tx_last,
-    rx_take,boundary,tx_byte,rx_byte,state,pending,count,skip,tail,overrun,encoded,
-    filled,streak,previous,final_input,finished,next_state);
+    rx_take,boundary,tx_byte,rx_byte,current,
+    {failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state});
   always @(posedge clk)
     {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state}<=next_state;
 endmodule
@@ -60,19 +42,8 @@ module temporal_checksum(
                 boundary,
   input  [7:0]  tx_byte,
                 rx_byte,
-  input  [31:0] crc,
-  input  [7:0]  pending,
-  input  [3:0]  count,
-  input  [4:0]  skip,
-  input  [2:0]  tail,
-  input         overrun,
-  input  [7:0]  encoded,
-  input  [3:0]  filled,
-  input  [2:0]  streak,
-  input         previous,
-                final_input,
-                finished,
-  output [70:0] result
+  input  [70:0] current,
+  output [87:0] result
 );
 
   wire        _GEN = cfg[71:64] == 8'h20;
@@ -82,68 +53,98 @@ module temporal_checksum(
   wire        _GEN_3 =
     ~enabled | _GEN_0 & control[0] | _GEN_1 & rd_start | _GEN_2 & (wr_start | boundary);
   wire        _GEN_4 = ~_GEN & ~_GEN_0 & ~_GEN_3;
-  wire        _GEN_5 = _GEN_4 & _GEN_1 & (|tail) & count == 4'h0 & tx_take;
-  wire [31:0] _GEN_6 = {crc[30:0], 1'h0};
-  wire        _GEN_7 = filled == 4'h8 | finished;
-  wire        _GEN_8 = (|(cfg[34:32])) & streak == cfg[34:32];
-  wire        _GEN_9 = ~_GEN_8 & count == 4'h0 & ~(|skip) & ~final_input;
+  wire        _GEN_5 =
+    _GEN_4 & _GEN_1 & (|(current[51:49])) & current[43:40] == 4'h0 & tx_take;
+  wire [31:0] _GEN_6 = {current[30:0], 1'h0};
+  wire        _GEN_7 = current[64:61] == 4'h8 | current[70];
+  wire        _GEN_8 = (|(cfg[34:32])) & current[67:65] == cfg[34:32];
+  wire        _GEN_9 =
+    ~_GEN_8 & current[43:40] == 4'h0 & ~(|(current[48:44])) & ~(current[69]);
   wire        _GEN_10 = _GEN & ~_GEN_7 & ~_GEN_9 & ~_GEN_3;
   wire        _GEN_11 = _GEN_10 & ~_GEN_8;
-  wire        _GEN_12 = _GEN_11 & (|skip);
-  wire        _GEN_13 = _GEN_4 & (|count);
-  wire        _GEN_14 = _GEN_11 & ~(|skip);
-  wire        _GEN_15 = _GEN_8 ? ~previous : (|skip) ? crc[31] : pending[7];
-  wire        _GEN_16 = (|streak) | ~_GEN_15;
+  wire        _GEN_12 = _GEN_11 & (|(current[48:44]));
+  wire        _GEN_13 = _GEN_4 & (|(current[43:40]));
+  wire        _GEN_14 = _GEN_11 & ~(|(current[48:44]));
+  wire        _GEN_15 =
+    _GEN_8 ? ~(current[68]) : (|(current[48:44])) ? current[31] : current[39];
+  wire        _GEN_16 = (|(current[67:65])) | ~_GEN_15;
   wire        _GEN_17 = _GEN & _GEN_7 & tx_take & ~_GEN_3;
-  wire        _GEN_18 = _GEN_17 & finished;
+  wire        _GEN_18 = _GEN_17 & current[70];
   wire        _GEN_19 = _GEN & ~_GEN_7 & _GEN_9 & tx_valid & ~_GEN_3;
   wire        _GEN_20 = _GEN_4 & ~_GEN_5 & (_GEN_1 & tx_take | _GEN_2 & rx_take);
-  wire        _GEN_21 = _GEN_20 & ~(|skip);
-  wire [2:0]  _GEN_22 = (streak & {3{previous ^ ~_GEN_15}}) + 3'h1 & {3{_GEN_16}};
+  wire        _GEN_21 = _GEN_20 & ~(|(current[48:44]));
+  wire [2:0]  _GEN_22 =
+    (current[67:65] & {3{current[68] ^ ~_GEN_15}}) + 3'h1 & {3{_GEN_16}};
   assign result =
-    {~_GEN_3 & ~_GEN_17
-       & (finished | _GEN_10
-          & (_GEN_8 & final_input & ~(|skip) & count == 4'h0 | ~_GEN_8 & (|skip)
-             & skip == 5'h1 & _GEN_22 != cfg[34:32])),
-     ~_GEN_3 & ~_GEN_18 & (_GEN_19 ? tx_last : final_input),
-     _GEN_3 | (_GEN_10 ? _GEN_15 : previous),
-     _GEN_3 | _GEN_18 ? 3'h0 : _GEN_10 ? _GEN_22 : streak,
-     _GEN_3 | _GEN_17 ? 4'h0 : _GEN_10 ? filled + 4'h1 : filled,
+    {_GEN_2 & boundary & (current[52] | current[31:0] != cfg[63:32]),
+     _GEN_2 & ((|(current[43:40])) | rx_take),
+     _GEN
+       ? current[60:53]
+       : {~(current[24]),
+          ~(current[25]),
+          ~(current[26]),
+          ~(current[27]),
+          ~(current[28]),
+          ~(current[29]),
+          ~(current[30]),
+          ~(current[31])},
+     _GEN ? _GEN_7 : _GEN_1 & (|(current[51:49])) & current[43:40] == 4'h0,
+     current[64:61],
+     _GEN & ~_GEN_7 & current[67:65] != 3'h5 & current[43:40] == 4'h0
+       & ~(|(current[48:44])) & ~(current[69]),
+     ~(current[31]),
+     ~_GEN_3 & ~_GEN_17
+       & (current[70] | _GEN_10
+          & (_GEN_8 & current[69] & ~(|(current[48:44])) & current[43:40] == 4'h0
+             | ~_GEN_8 & (|(current[48:44])) & current[48:44] == 5'h1
+             & _GEN_22 != cfg[34:32])),
+     ~_GEN_3 & ~_GEN_18 & (_GEN_19 ? tx_last : current[69]),
+     _GEN_3 | (_GEN_10 ? _GEN_15 : current[68]),
+     _GEN_3 | _GEN_18 ? 3'h0 : _GEN_10 ? _GEN_22 : current[67:65],
+     _GEN_3 | _GEN_17 ? 4'h0 : _GEN_10 ? current[64:61] + 4'h1 : current[64:61],
      _GEN_10
-       ? {filled[2:0] == 3'h0 ? _GEN_15 : encoded[7],
-          filled[2:0] == 3'h1 ? _GEN_15 : encoded[6],
-          filled[2:0] == 3'h2 ? _GEN_15 : encoded[5],
-          filled[2:0] == 3'h3 ? _GEN_15 : encoded[4],
-          filled[2:0] == 3'h4 ? _GEN_15 : encoded[3],
-          filled[2:0] == 3'h5 ? _GEN_15 : encoded[2],
-          filled[2:0] == 3'h6 ? _GEN_15 : encoded[1],
-          (&(filled[2:0])) ? _GEN_15 : encoded[0]}
-       : encoded,
-     ~_GEN_3 & (overrun | _GEN_21 & (|(count[3:1]))),
+       ? {current[63:61] == 3'h0 ? _GEN_15 : current[60],
+          current[63:61] == 3'h1 ? _GEN_15 : current[59],
+          current[63:61] == 3'h2 ? _GEN_15 : current[58],
+          current[63:61] == 3'h3 ? _GEN_15 : current[57],
+          current[63:61] == 3'h4 ? _GEN_15 : current[56],
+          current[63:61] == 3'h5 ? _GEN_15 : current[55],
+          current[63:61] == 3'h6 ? _GEN_15 : current[54],
+          (&(current[63:61])) ? _GEN_15 : current[53]}
+       : current[60:53],
+     ~_GEN_3 & (current[52] | _GEN_21 & (|(current[43:41]))),
      _GEN_3
        ? 3'h0
        : _GEN_20 & _GEN_1 & tx_last
            ? (cfg[69] ? 3'h2 : 3'h4)
-           : _GEN_5 ? tail - 3'h1 : tail,
+           : _GEN_5 ? current[51:49] - 3'h1 : current[51:49],
      _GEN_3
        ? cfg[68:64]
-       : _GEN_14 & final_input & count == 4'h1
+       : _GEN_14 & current[69] & current[43:40] == 4'h1
            ? cfg[39:35]
-           : _GEN_12 | _GEN_20 & (|skip) ? skip - 5'h1 : skip,
-     _GEN_3 ? 4'h0 : _GEN_19 | _GEN_21 ? 4'h8 : _GEN_13 | _GEN_14 ? count - 4'h1 : count,
+           : _GEN_12 | _GEN_20 & (|(current[48:44]))
+               ? current[48:44] - 5'h1
+               : current[48:44],
+     _GEN_3
+       ? 4'h0
+       : _GEN_19 | _GEN_21
+           ? 4'h8
+           : _GEN_13 | _GEN_14 ? current[43:40] - 4'h1 : current[43:40],
      _GEN_19 | _GEN_21
        ? (_GEN_19 | _GEN_1 ? tx_byte : rx_byte)
-       : _GEN_14 ? {pending[6:0], 1'h0} : _GEN_13 ? {1'h0, pending[7:1]} : pending,
+       : _GEN_14
+           ? {current[38:32], 1'h0}
+           : _GEN_13 ? {1'h0, current[39:33]} : current[39:32],
      _GEN_3
        ? (_GEN ? 32'h0 : cfg[69] ? 32'hFFFF0000 : 32'hFFFFFFFF)
        : _GEN_18
            ? 32'h0
            : _GEN_13 | _GEN_0 & control[1] | _GEN_14 & _GEN_16
                ? _GEN_6
-                 ^ ((_GEN ? pending[7] : _GEN_0 ? control[3] : pending[0]) ^ crc[31]
+                 ^ ((_GEN ? current[39] : _GEN_0 ? control[3] : current[32]) ^ current[31]
                       ? cfg[31:0]
                       : 32'h0)
                : _GEN_12 | _GEN_0 & ~(control[1]) & control[2]
                    ? _GEN_6
-                   : _GEN_5 ? {crc[23:0], 8'h0} : crc};
+                   : _GEN_5 ? {current[23:0], 8'h0} : current[31:0]};
 endmodule

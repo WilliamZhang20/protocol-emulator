@@ -74,7 +74,7 @@ All six edge sites also have the memory tracks described below.
 
 ## SRAM attaches to the two outside columns
 
-[Bank and edge datapaths](memory.py) are PEak family closures. The two
+[Bank and edge datapaths](../../architecture/memory/ports.py) are PEak family closures. The two
 1 KiB SRAMs each have a local reader, writer, FIFO pair and host arbiter.
 West DMA accepts only 0x000–0x3ff, east only 0x400–0x7ff. A wrong-bank,
 zero-length or boundary-crossing request completes with the channel error
@@ -111,7 +111,7 @@ must route timing, data and any framing explicitly.
 ## Local image contract
 
 Keep the 896-byte ordered stream, hold, clear, busy and release sequence in
-[the loader contract](../config/README.md). Each 64-byte site page travels as
+[the loader contract](../../architecture/config/README.md). Each 64-byte site page travels as
 a valid token, address and data through registered hops. One clock after a
 hop captures the packet it asserts the local write strobe if the page matches.
 The existing host store spaces writes so data holds through strobe closure.
@@ -150,7 +150,7 @@ test uses eight clocks per command, or 7,168 clocks for the image body.
 checks the Python family and compares Magma RTL with SMT. Each switch lane
 is proved for arbitrary inputs and route words. The independent checks
 exercise every selector code and the configuration hop control states.
-[pins_tb.sv](pins_tb.sv) uses only the public pins. It programs a round trip
+[pins_tb.sv](../../architecture/verification/pins_tb.sv) uses only the public pins. It programs a round trip
 through site 10, exercises push-pull and open-drain drive, checks simultaneous
 three-byte transfers in opposite directions across the middle row, tests
 same-bank loopback at the top and bottom, exercises both east pages, rejects cross-bank descriptors

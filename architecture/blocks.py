@@ -1,16 +1,12 @@
 """Shared inventory for RTL emission and symbolic kernel verification."""
 
-from architecture.config.loader import loader
+from architecture.chip.framing import payload
+from architecture.chip.policy import verdict
+from architecture.chip.refill import delivery, page_issue, page_port, page_range, page_request, page_session, page_writer
+from architecture.chip.streams import edge_return, endpoint, header, ingress, ownership, packets
 from architecture.config.links import inject, row_hop, row_return, row_tap, switch_tap
+from architecture.config.loader import loader
 from architecture.config.stage import byte_enable, stage, static_byte
-from architecture.soc.framing import payload
-from architecture.host.capture import host_capture
-from architecture.host.refill import delivery, page_port, page_range, page_request, page_session, page_writer
-from architecture.interconnect.switch import switch
-from architecture.pe.datapath import frame_admission, line_step, timer_step
-from architecture.pe.decode import phase_control
-from architecture.pe.execute import transition
-from architecture.pe.paging import fetch_guard, page_fence
 from architecture.crc.island import (
     boundary,
     integrity_port,
@@ -20,26 +16,36 @@ from architecture.crc.island import (
     take_byte,
 )
 from architecture.crc.stream import checksum
-from architecture.host.command import command, descriptor, mailbox, param_stage, readback
-from architecture.interconnect.datapath import datapath as event
-from architecture.interconnect.ports import (
-    connections, flags, gpio_group, logic_pins, pads, phase_data, services, temporal_pins,
-)
-from architecture.local.memory import receive, route, transmit
+from architecture.io.capture import host_capture
+from architecture.io.command import param_stage, readback
+from architecture.io.datapath import datapath as event
+from architecture.io.gpio import flags, gpio_group, pads
+from architecture.io.link import descriptor_step, link_step
+from architecture.io.pads import chip_pads
 from architecture.logic.tile import paired_step
-from architecture.memory.arbiter import arbiter
-from architecture.memory.dma import page, transfer
+from architecture.memory.arbiter import access, arbiter
+from architecture.memory.channel import reader_ring, reader_step, writer_ring, writer_step
+from architecture.memory.dma import page
+from architecture.memory.ports import receive, route, transmit
 from architecture.memory.segments import accounting, arbitrate, segment
+from architecture.mesh.ports import connections, logic_pins, phase_data, services, temporal_pins
+from architecture.mesh.switch import switch
+from architecture.pe.datapath import frame_admission, line_step, timer_step
+from architecture.pe.decode import phase_control
+from architecture.pe.execute import transition
 from architecture.pe.feedback import feedback
-from architecture.soc.chip import access, chip_pads
-from architecture.soc.policy import verdict
-from architecture.soc.streams import edge_return, endpoint, header, ingress, ownership, packets
+from architecture.pe.paging import fetch_guard, page_fence
 
 # Keep array muxes for these kernels. Scalar muxes are the default elsewhere.
 ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
 
 KERNEL_NAMES = {
     loader: "grid12_loader",
+    checksum: "temporal_checksum",
+    reader_step: "temporal_reader_channel",
+    reader_ring: "temporal_reader_ring",
+    writer_ring: "temporal_writer_ring",
+    writer_step: "temporal_writer_channel",
     switch: "temporal_switch_kernel",
     paired_step: "paired_step",
     event: "io_event",
@@ -58,21 +64,21 @@ BLOCKS = {
     "temporal_pe": ("pe/control.v.in", [
         fetch_guard, transition, line_step, timer_step, frame_admission, phase_control,
     ]),
-    "temporal_grid": ("interconnect/grid.v.in", [switch]),
-    "project": ("soc/chip.v.in", [access, chip_pads]),
+    "temporal_grid": ("mesh/grid.v.in", [switch]),
+    "project": ("chip/top.v.in", [access, chip_pads]),
     "logic_pe": ("logic/control.v.in", [paired_step]),
-    "io_pe": ("interconnect/io.v.in", [event]),
+    "io_pe": ("io/io.v.in", [event]),
     "stream_bank": ("memory/bank.v.in", [arbiter]),
-    "tile_logic": ("interconnect/logic.v.in", [logic_pins, flags]),
-    "edge_io": ("interconnect/edge.v.in", [pads, flags]),
-    "packet_policy": ("soc/policy.v.in", [verdict]),
+    "tile_logic": ("logic/tile.v.in", [logic_pins, flags]),
+    "edge_io": ("io/edge.v.in", [pads, flags]),
+    "packet_policy": ("chip/policy.v.in", [verdict]),
     "config_block": ("config/block.v.in", [byte_enable]),
     "config_store": ("config/store.v.in", [stage]),
     "page_rx": ("memory/page.v.in", [page]),
-    "stream_reader": ("memory/reader.v.in", [transfer]),
-    "stream_writer": ("memory/writer.v.in", [transfer]),
+    "stream_reader": ("memory/reader.v.in", [reader_step, reader_ring]),
+    "stream_writer": ("memory/writer.v.in", [writer_step, writer_ring]),
     "temporal_soc": (
-        "soc/integration.v.in",
+        "chip/integration.v.in",
         [
             payload,
             host_capture,
@@ -93,13 +99,13 @@ BLOCKS = {
             packets,
         ],
     ),
-    "host_interface": ("host/interface.v.in", [
-        delivery, page_port, page_range, page_request, page_session, page_writer,
-        command, descriptor, mailbox, param_stage, readback,
+    "host_interface": ("io/host_interface.v.in", [
+        delivery, page_issue, page_port, page_range, page_request, page_session, page_writer,
+        link_step, descriptor_step, param_stage, readback,
     ]),
     "temporal_fcs": ("crc/stream.v.in", [checksum]),
     "temporal_memory": ("memory/segments.v.in", [arbitrate, segment, accounting]),
-    "temporal_array": ("pe/array.v.in", [
+    "temporal_array": ("mesh/array.v.in", [
         inject, row_hop, row_tap, switch_tap, row_return, static_byte, page_fence,
         connections, services, gpio_group, temporal_pins, phase_data, feedback,
     ]),
@@ -113,6 +119,4 @@ def module(model, output):
         return KERNEL_NAMES[model]
     if model is flags:
         return "temporal_" + output + "_flags"
-    if model is transfer:
-        return "temporal_" + output.removeprefix("stream_") + "_transfer"
     return "temporal_" + model.Py.__name__.lower()

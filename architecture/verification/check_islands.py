@@ -10,10 +10,10 @@ from peak import family
 from architecture.crc import island
 from architecture.fixtures import vector
 from architecture.verification.crc_vectors import Phase, assemble
-from architecture.local import memory
-from architecture.local.check import check_memory
+from architecture.memory import ports as memory
+from architecture.verification.check_ports import check_memory
 from architecture.sources import FILES
-from architecture.soc.streams import edge_return
+from architecture.chip.streams import edge_return
 from architecture.verification.check_temporal_crc import prove_pair, table_vectors
 
 
@@ -113,7 +113,7 @@ def pins():
                 "pins_tb",
                 "-o",
                 wd / "test",
-                "architecture/local/pins_tb.sv",
+                "architecture/verification/pins_tb.sv",
                 *[Path("src") / f for f in FILES],
                 *Path("test/models").glob("RM_IHPSG13_1P*.v"),
             ],

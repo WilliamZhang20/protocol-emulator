@@ -81,29 +81,24 @@ module host_interface (
 
   // ---- command decode -------------------------------------------------------
   reg  s1, s2, s_prev;                  // strobe synchroniser
-  wire command = s2 && !s_prev;
+  wire command, go, ctl_wr;
 
   reg        pend;                      // one command held while busy
   reg  [2:0] p_op;
   reg  [7:0] p_data;
   reg        mem_wait;                  // a read granted, its data next clock
   wire [1:0] staging;
-  wire busy   = mem_req || mem_wait || cfg_busy || code_wait || (|staging);
-  wire go     = !busy && (pend || command);
   reg  [3:0] hi;                        // nibble mode: the next command's high nibble
   reg        view_hi;                   // nibble mode: uo[3:0] shows read_data[7:4]
-  wire [7:0] in_data = narrow ? {hi, data[3:0]} : data;
-  wire [2:0] c_op   = pend ? p_op   : op;
-  wire [7:0] c_data = pend ? p_data : in_data;
+  wire [2:0] c_op;
+  wire [7:0] c_data;
   assign read_nibble = view_hi ? read_data[7:4] : read_data[3:0];
 
   reg  [15:0] addr;
   reg         run, hold, rd_done_s, wr_done_s;
   wire [3:0]  region = addr[15:12];
   wire [7:0]  reg_a  = addr[7:0];
-  wire wr     = go && c_op == 3'd2;
   wire rd     = go && c_op == 3'd3;
-  wire ctl_wr = wr && region == 4'd2;
 
   // The auto-incrementing host cursor serializes the entire image. A
   // successful last write is still held through store.strobe_ff and settle.
@@ -125,9 +120,10 @@ module host_interface (
   wire running = run_req && ready;
   assign code_wait = |waiting;
   assign code_addr = read_addr[pick_east];
-  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,
-    request[0],request[1],code_wait,mem_req || mem_wait || command || pend,cfg_busy,mem_ready,
-    {grant,pick_east,code_req,write_bank,next_turn,next_focus});
+  temporal_pageissue issue(rst_n,ctl_wr,turn,request[0],request[1],code_wait,
+    mem_req || mem_wait || command || pend,cfg_busy,{pick_east,code_req});
+  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,code_req,pick_east,
+    mem_ready,{grant,write_bank,next_turn,next_focus});
 
   reg [15:0] param_data;
   wire [51:0] next_mailbox;
@@ -216,27 +212,29 @@ module host_interface (
 
   wire [61:0] next_link;
 
-  temporal_command link(rst_n,go,c_op,c_data,addr,cfg_we,rd_locked,rd_base,rd_length,
-    mem_req,mem_we,mem_wait,mem_ready && !code_wait && !code_req,mem_rvalid && !code_wait,mem_addr,mem_wdata,mem_rdata,
-    ctl_q,pin_s2,read_data,hi,view_hi,run,hold,narrow,bb_val,next_link);
-  temporal_mailbox mailbox_step(rst_n,command && busy,go,pend,op,p_op,in_data,p_data,
-    ctl_wr,reg_a,c_data,param_cell,param_addr,param_data,bb_oe,bb_od,next_mailbox);
+  wire [18:0] next_sync;
+  wire [132:0] current = {
+    pin_s2,pin_s1,s_prev,s2,s1,
+    bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend,
+    bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,mem_wait,mem_we,mem_req,addr};
+  temporal_linkstep link(rst_n,strobe,pins,op,data,cfg_busy,|staging,cfg_we,
+    rd_locked,rd_base,rd_length,code_req,code_wait,mem_ready,mem_rvalid,mem_rdata,
+    ctl_q,current,{c_data,c_op,ctl_wr,go,command,next_sync,next_mailbox,next_link});
   wire [22:0] next_rd;
-  temporal_descriptor rd_step(rst_n,ctl_wr && !rd_locked,reg_a,c_data,
-    rd_base,rd_length,rd_done_s,rd_done,8'h06,next_rd);
+  temporal_descriptorstep rd_step(rst_n,ctl_wr && !rd_locked,reg_a,c_data,
+    {rd_done_s,rd_length,rd_base},rd_done,8'h06,next_rd);
   wire [22:0] next_wr;
-  temporal_descriptor wr_step(rst_n,ctl_wr,reg_a,c_data,
-    wr_base,wr_length,wr_done_s,wr_done,8'h0c,next_wr);
+  temporal_descriptorstep wr_step(rst_n,ctl_wr,reg_a,c_data,
+    {wr_done_s,wr_length,wr_base},wr_done,8'h0c,next_wr);
   wire [22:0] next_rd2;
-  temporal_descriptor rd2_step(rst_n,ctl_wr,reg_a,c_data,
-    rd2_base,rd2_length,rd2_done_s,rd2_done,8'h44,next_rd2);
+  temporal_descriptorstep rd2_step(rst_n,ctl_wr,reg_a,c_data,
+    {rd2_done_s,rd2_length,rd2_base},rd2_done,8'h44,next_rd2);
   wire [22:0] next_wr2;
-  temporal_descriptor wr2_step(rst_n,ctl_wr,reg_a,c_data,
-    wr2_base,wr2_length,wr2_done_s,wr2_done,8'h4c,next_wr2);
+  temporal_descriptorstep wr2_step(rst_n,ctl_wr,reg_a,c_data,
+    {wr2_done_s,wr2_length,wr2_base},wr2_done,8'h4c,next_wr2);
 
   always @(posedge clk) begin
-    {s_prev,s2,s1} <= rst_n ? {s2,s1,strobe} : 3'b0;
-    {pin_s2,pin_s1} <= rst_n ? {pin_s1,pins} : 16'hffff;
+    {pin_s2,pin_s1,s_prev,s2,s1} <= next_sync;
     {bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,
      mem_wait,mem_we,mem_req,addr} <= next_link;
     {bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend} <= next_mailbox;
