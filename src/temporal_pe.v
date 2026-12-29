@@ -4,6 +4,7 @@
 module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
   input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data, operand_data,
+  input wire paging, next_owner, next_full,
   input wire param_we, input wire [15:0] param_data,
   input wire [5:0] events, input wire clear, din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
@@ -14,6 +15,10 @@ module temporal_pe #(parameter integer ROLE=1)(
 );
   wire [79:0] code;
   wire [47:0] constants;
+  wire [7:0] next_classes;
+  reg [7:0] classes;
+  temporal_tapclasses taps(code,paging,next_owner,next_full,next_classes);
+  always @(posedge clk) classes <= next_classes;
   config_block #(.BYTES(10)) instructions(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
@@ -37,7 +42,7 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [15:0] arg, launch_data;
   wire launch, step, pred, beat, issue, room, advance, last;
   temporal_transition step_pe(ROLE!=0,rst_n,run,parked,code,constants,events,
-    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,
+    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,classes,
     {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
      near_limit,serial,tx_ready,next_state});
 
@@ -54,6 +59,29 @@ module temporal_fetchguard(
 );
 
   assign result = parked ? 20'h0 : raw;
+endmodule
+
+module temporal_tapclasses(
+  input  [79:0] code,
+  input         mode,
+                owner,
+                full,
+  output [7:0]  result
+);
+
+  wire _GEN = ~mode | full | ~owner;
+  wire _GEN_0 = ~mode | full | ~owner;
+  wire _GEN_1 = ~mode | full | owner;
+  wire _GEN_2 = ~mode | full | owner;
+  assign result =
+    {_GEN_2 & (code[79:77] == 3'h6 | (&(code[79:77]))),
+     _GEN_2 & (code[79:77] == 3'h2 | code[79:77] == 3'h3),
+     _GEN_1 & (code[59:57] == 3'h6 | (&(code[59:57]))),
+     _GEN_1 & (code[59:57] == 3'h2 | code[59:57] == 3'h3),
+     _GEN_0 & (code[39:37] == 3'h6 | (&(code[39:37]))),
+     _GEN_0 & (code[39:37] == 3'h2 | code[39:37] == 3'h3),
+     _GEN & (code[19:17] == 3'h6 | (&(code[19:17]))),
+     _GEN & (code[19:17] == 3'h2 | code[19:17] == 3'h3)};
 endmodule
 
 module temporal_transition(
@@ -73,6 +101,7 @@ module temporal_transition(
   input  [15:0]  tx_data,
   input          rx_ready,
   input  [112:0] current,
+  input  [7:0]   classes,
   output [184:0] result
 );
 
@@ -185,7 +214,12 @@ module temporal_transition(
   wire        _GEN_64 = _GEN_9 & _GEN_11 & _GEN_12;
   wire        _GEN_65 = _GEN_44 & ~(current[18]);
   wire        _GEN_66 = _GEN_44 & _GEN_12 & ((&(_GEN_1[19:17])) | _GEN_38);
-  wire        _GEN_67 = ~(_GEN_8 & current[18]) | current[17];
+  wire [1:0]  _GEN_67 =
+    (current[1:0] == 2'h0 ? classes[1:0] : 2'h0)
+    | (current[1:0] == 2'h1 ? classes[3:2] : 2'h0)
+    | (current[1:0] == 2'h2 ? classes[5:4] : 2'h0)
+    | ((&(current[1:0])) ? classes[7:6] : 2'h0);
+  wire        _GEN_68 = serial_site & _GEN_67[1];
   assign result =
     {_GEN_17,
      _GEN_16,
@@ -205,15 +239,17 @@ module temporal_transition(
      _GEN_3,
      _GEN_1[19:17],
      _GEN_1,
-     _GEN_19 & _GEN_20 & (current[19] | current[18] & current[17:2] == 16'h1),
-     _GEN_12
+     _GEN_67[0] & (current[19] | current[18] & current[17:2] == 16'h1),
+     _GEN_68 & constants[45]
        ? current[18] & current[89]
-       : _GEN_14
+       : _GEN_68 & constants[46]
            ? current[18] & (current[17] ^ ~(current[89]))
-           : _GEN_15 & ~(current[88]) ? current[112] : _GEN_67,
+           : _GEN_15 & ~(current[88])
+               ? current[112]
+               : ~(_GEN_68 & current[18]) | current[17],
      _GEN_5 & _GEN_8 & (&(_GEN_1[19:17])) & _GEN_42 & (~(current[18]) | _GEN_17 & _GEN_40)
        & _GEN_43,
-     _GEN_67,
+     ~(_GEN_8 & current[18]) | current[17],
      rst_n ? (param_we ? param_data : current[111:96]) : constants[15:0],
      _GEN_5 & _GEN_58 & _GEN_17 & _GEN_43,
      _GEN_5 & _GEN_8 & current[18] & _GEN_58 & _GEN_16 & ~_GEN_17,

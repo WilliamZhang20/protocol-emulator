@@ -2,6 +2,7 @@
 from peak import Peak, family_closure
 
 from architecture.primitives.registers import register
+from architecture.sequencer.isa import COUNT, DEPTH, OP, SHIFT, STREAK, WIDTH, XFER
 
 
 @family_closure
@@ -52,3 +53,21 @@ def fetch_guard(family):
         def __call__(self, parked: Bit, raw: Word) -> Word:
             return parked.ite(Word(0), raw)
     return FetchGuard
+
+
+@family_closure
+def tap_classes(family):
+    """Predecode the next visible rows before the PC selects a mesh output."""
+    Bit = family.Bit
+    Program, Classes = family.BitVector[DEPTH * WIDTH], family.BitVector[2 * DEPTH]
+
+    class TapClasses(Peak):
+        def __call__(self, code: Program, mode: Bit, owner: Bit, full: Bit) -> Classes:
+            rows = []
+            for i in range(DEPTH):
+                op = code[i * WIDTH:(i + 1) * WIDTH][OP]
+                visible = ~mode | full | (owner == Bit(i // 2))
+                rows.extend([visible & ((op == COUNT) | (op == STREAK)),
+                             visible & ((op == SHIFT) | (op == XFER))])
+            return Classes(rows)
+    return TapClasses

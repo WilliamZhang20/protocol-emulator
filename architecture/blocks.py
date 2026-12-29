@@ -35,7 +35,7 @@ from architecture.timer_pe.datapath import timer_step
 from architecture.sequencer.decode import phase_control
 from architecture.sequencer.execute import transition
 from architecture.serial_pe.framing import endpoint, payload
-from architecture.sequencer.paging import fetch_guard, page_fence
+from architecture.sequencer.paging import fetch_guard, page_fence, tap_classes
 
 # Keep array muxes for these kernels. Scalar muxes are the default elsewhere.
 ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
@@ -63,7 +63,7 @@ KERNEL_NAMES = {
 BLOCKS = {
     "grid12_loader": (None, [loader]),
     "temporal_pe": ("sequencer/control.v.in", [
-        fetch_guard, transition, line_step, timer_step, frame_admission, phase_control,
+        fetch_guard, tap_classes, transition, line_step, timer_step, frame_admission, phase_control,
     ]),
     "temporal_grid": ("mesh/grid.v.in", [switch]),
     "project": ("project.v.in", [access, reset_control, chip_pads]),

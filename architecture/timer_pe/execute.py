@@ -8,7 +8,7 @@ class Timer:
         self.family = family
         self.timer = timer_step(family)()
 
-    def step(self, q, phase, write, tick, counter, serial_site, sample,
+    def step(self, q, phase, write, tick, counter, tap_counter, serial_site, sample,
              param_we, param_data, din, constants):
         Bit = self.family.Bit
         Op, Tag = self.family.BitVector[3], self.family.BitVector[4]
@@ -21,7 +21,7 @@ class Timer:
         count_from = (active & ~q.entering).ite(q.work, arg)
         resync = ~serial_site & clock & sample
         dec = self.timer(count_from, constants[32:], constants[16:32], resync)
-        near_limit = timed & counter & (q.level | (active & (q.work == 1)))
+        near_limit = tap_counter & (q.level | (active & (q.work == 1)))
 
         count = tick & timed & counter
         override = param_we & (phase.operand == 3)

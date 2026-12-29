@@ -14,7 +14,7 @@ class Serializer:
         self.coding = line_step(family)()
         self.admit = frame_admission(family)()
 
-    def step(self, q, phase, updates, tick, frame, nrzi, constants, din,
+    def step(self, q, phase, updates, tick, frame, tap_frame, nrzi, constants, din,
              sample, tx_valid, tx_data, rx_ready):
         Bit = self.family.Bit
         Op, Tag, Length, Byte, Word = [self.family.BitVector[n] for n in (3, 4, 5, 8, 16)]
@@ -45,9 +45,10 @@ class Serializer:
         admit = self.admit(op == SHIFT, tx_valid, room)
         tx_ready = tick & frame & (op == XFER) & issue & (~active | (last & same)) & room
         raw_serial = (frame & active).ite(work[15], Bit(1))
-        serial = (offset & ~q.started).ite(q.serial_q, raw_serial)
-        serial = manchester.ite(active & (work[15] ^ ~line), serial)
-        serial = nrzi.ite(active & line, serial)
+        pin = (tap_frame & active).ite(work[15], one)
+        serial = (offset & ~q.started).ite(q.serial_q, pin)
+        serial = (tap_frame & constants[SerialMode.MANCHESTER]).ite(active & (work[15] ^ ~line), serial)
+        serial = (tap_frame & constants[SerialMode.NRZI]).ite(active & line, serial)
 
         updates.assign(serial_q=raw_serial,
                        late_bit=tick & frame & active & delayed & advance & ~last,

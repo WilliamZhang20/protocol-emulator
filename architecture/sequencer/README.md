@@ -41,3 +41,19 @@ tracks completion outside the PE.
 
 [Refill transport](../programming/refill.py) · [Page format](../programming/pages.md) ·
 [Logic PE](../logic_pe/tile.py) · [Architecture index](../README.md)
+
+## Mesh outputs during refill
+
+The mesh needs two opcode tests per serial row and one per timer row.
+[TapClasses](paging.py) samples them with the upcoming owner and full bits.
+The PC selects among those local bits. The instruction latches and the host
+run signal can no longer drive those tests through a switch chain in one cycle.
+
+The last byte is already visible through its open latch when the clock
+publishes the page. That edge captures the new tests too. An unpublished
+row gives the same tap values as WAIT. No execution or mesh cycle is added.
+The first running edge requires the normal boot settle interval.
+
+[The symbolic check](../verification/formal/prove_taps.py) compares both
+outputs and the complete next state with direct decode while the inactive
+page changes.

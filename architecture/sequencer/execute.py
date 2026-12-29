@@ -33,7 +33,8 @@ def sequencer(family):
     Trace = family.BitVector[69]
 
     class Sequencer(Peak):
-        def __init__(self, state=None):
+        def __init__(self, state=None, classes=None):
+            self.classes = classes
             self.state = family.gen_attr_register(State, 0)() if state is None else state
             self.fetch = fetch_guard(family)()
             self.decode = phase_control(family)()
@@ -69,6 +70,13 @@ def sequencer(family):
             tick = enabled & ~clear
             counter = (op == COUNT) | (op == STREAK)
             frame = serial_site & ((op == SHIFT) | (op == XFER))
+            # The standalone model has a complete instruction. The tile samples
+            # both predicates for every row at the page publication edge.
+            tap_counter, tap_frame = counter, frame
+            if self.classes is not None:
+                rows = [self.classes[2*i:2*i+2] for i in range(DEPTH)]
+                selected = select_row(PC, q.pc, rows)
+                tap_counter, tap_frame = selected[0], serial_site & selected[1]
             nrzi = frame & constants[SerialMode.NRZI]
             zero, one = Bit(0), Bit(1)
             updates = Updates(q, pulse=Tag(0), started=zero, entering=zero,
@@ -85,9 +93,9 @@ def sequencer(family):
                   work=Word(0), pc=PC(0))
             write(tick & (op == WAIT) & phase.launch, pc=phase.dest, pulse=phase.tag)
 
-            link = self.serializer.step(q, phase, updates, tick, frame, nrzi, constants, din,
+            link = self.serializer.step(q, phase, updates, tick, frame, tap_frame, nrzi, constants, din,
                                         sample, tx_valid, tx_data, rx_ready)
-            near_limit = self.timer.step(q, phase, write, tick, counter, serial_site, sample,
+            near_limit = self.timer.step(q, phase, write, tick, counter, tap_counter, serial_site, sample,
                                          param_we, param_data, din, constants)
             self.state = State(updates.bits())
             trace = Trace(list(ins) + list(op) + list(phase.dest) + list(phase.tag)
@@ -106,14 +114,15 @@ def transition(family):
     Bit = family.Bit
     Events, Word, Constants, Program, State, Result = [
         family.BitVector[n] for n in (6, 16, 48, 80, WIDTH, WIDTH+72)]
+    Classes = family.BitVector[2 * DEPTH]
     PE = sequencer(family)
 
     class Transition(Peak):
         def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
                      code: Program, constants: Constants, events: Events,
                      clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
-                     tx_valid: Bit, tx_data: Word, rx_ready: Bit, current: State) -> Result:
-            pe = PE(current)
+                     tx_valid: Bit, tx_data: Word, rx_ready: Bit, current: State, classes: Classes) -> Result:
+            pe = PE(current, classes)
             signals = pe(serial_site, rst_n, run, parked, code, constants, events, clear,
                          din, sample, param_we, param_data, tx_valid, tx_data, rx_ready)
             pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])

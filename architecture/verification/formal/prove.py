@@ -9,6 +9,7 @@ from pysmt.shortcuts import Solver
 from peak import family
 
 from architecture.verification.formal.smt import check
+from architecture.verification.formal.prove_taps import prove_taps
 from architecture.sequencer.decode import phase_control
 from architecture.blocks import BLOCKS, module
 from architecture.serial_pe.datapath import line_step
@@ -113,6 +114,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--yosys', default='yosys')
     args = parser.parse_args()
+    prove_taps()
     for proof in (decoder, serial, timer):
         proof(family.SMTFamily())
     for kernel in BLOCKS['temporal_pe'][1]:

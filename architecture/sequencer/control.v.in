@@ -3,6 +3,7 @@
 module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
   input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data, operand_data,
+  input wire paging, next_owner, next_full,
   input wire param_we, input wire [15:0] param_data,
   input wire [5:0] events, input wire clear, din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
@@ -13,6 +14,10 @@ module temporal_pe #(parameter integer ROLE=1)(
 );
   wire [79:0] code;
   wire [47:0] constants;
+  wire [7:0] next_classes;
+  reg [7:0] classes;
+  temporal_tapclasses taps(code,paging,next_owner,next_full,next_classes);
+  always @(posedge clk) classes <= next_classes;
   config_block #(.BYTES(10)) instructions(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
@@ -36,7 +41,7 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [15:0] arg, launch_data;
   wire launch, step, pred, beat, issue, room, advance, last;
   temporal_transition step_pe(ROLE!=0,rst_n,run,parked,code,constants,events,
-    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,
+    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,classes,
     {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
      near_limit,serial,tx_ready,next_state});
 

@@ -16,6 +16,7 @@ static void tick(Vtemporal_pe &pe) {
 }
 
 static void configure(Vtemporal_pe &pe, int pc, unsigned word, unsigned length) {
+    pe.paging = pe.next_owner = pe.next_full = 0;
     pe.run = pe.rst_n = pe.cfg_rn = 0;
     pe.events = pe.din = pe.sample = pe.parked = pe.tx_valid = pe.rx_ready = 0;
     pe.param_we = pe.param_data = pe.clear = pe.refill = pe.cfg_strobe = 0;

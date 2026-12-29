@@ -49,6 +49,7 @@ module temporal_tile #(parameter integer ROLE=1)(
   always @(posedge clk) {full,owner}<={next_full,next_owner};
   temporal_pe #(.ROLE(ROLE)) core(
     .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(cfg_strobe),
+    .paging(mode[0]),.next_owner(next_owner),.next_full(next_full),
     .operand_data(boot_data),.refill(refill),.parked(page_status[3]),.cfg_addr(cfg_byte),.cfg_data(cfg_data),.param_we(param_we),.param_data(param_data),
     .events(s[5:0]),.clear(s[6]),.din(phase_din),.sample(s[8]),
     .tx_valid(tx_valid),.tx_data(tx_data),.tx_ready(tx_ready),
