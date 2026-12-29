@@ -57,7 +57,9 @@ def paired_tile(family):
                 low = cfg[ADJACENT_BASE + k].ite(q[(k + 1) % 4], q[k])
                 outputs.append(cfg[OUTPUT_BASE + k].ite(q[k + 4], low))
             written = (h & ~hmask) | (hdata & hmask)
-            next_h = (rst_n & run).ite(hw.ite(written, h), Nibble(0))
+            # Bit muxes keep the generated host register portable to Yosys.
+            next_h = Nibble([(rst_n & run) & hw.ite(new, old)
+                             for new, old in zip(written, h)])
             self.q, self.h = Byte(next_q), next_h
             return Nibble(outputs)
     return PairedTile
