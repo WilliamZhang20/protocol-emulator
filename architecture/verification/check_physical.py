@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from architecture.placement.profile import ROOT, audit_anchors, profile
+from architecture.placement.profile import ROOT, audit_anchors, audit_reset, profile
 
 
 def check():
@@ -32,6 +32,21 @@ def check():
 
     with TemporaryDirectory() as temp:
         run = Path(temp)
+        pair = run/'reset.def'
+        sample = ('- reset_meta sg13cmos5l_dfrbpq_1 + PLACED ( 850000 660000 ) N ;\n'
+                  '- reset_sync sg13cmos5l_dfrbpq_1 + PLACED ( 850000 656220 ) FS ;\n'
+                  '- meta ( reset_sync D ) ( reset_meta Q ) + USE SIGNAL ;\n')
+        pair.write_text(sample)
+        audit_reset(pair)
+        for bad in (sample.replace('656220', '406000'),
+                    sample.replace('+ USE', '( extra D ) + USE')):
+            pair.write_text(bad)
+            try:
+                audit_reset(pair)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('unsafe reset placement accepted')
         # Extend this synthetic last column to the macro edge to test contact.
         columns[-1][1] = east
         config['MESH_SEED_PE_INSET'] = json.dumps(dict(columns=columns,owned_latches=True,anchors=1))

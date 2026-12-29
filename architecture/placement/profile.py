@@ -37,6 +37,30 @@ def audit(cfg, mapped):
           len(cfg['MANUAL_GLOBAL_PLACEMENTS']),'SRAM pin cells')
 
 
+def audit_reset(path):
+    """Check the private synchronizer net after legalization."""
+    cells = {}
+    linked = False
+    with path.open() as src:
+        for line in src:
+            if 'reset_meta' not in line and 'reset_sync' not in line:
+                continue
+            fields = line.split()
+            if fields[0] == '-' and fields[1] in ('reset_meta', 'reset_sync'):
+                cells[fields[1]] = tuple(map(int, fields[6:8]))
+            elif '( reset_meta Q )' in line:
+                linked = set(re.findall(r'\( (\S+) (\S+) \)', line)) == {
+                    ('reset_meta', 'Q'), ('reset_sync', 'D')}
+    if not cells:  # Older placement snapshots predate the synchronizer.
+        return
+    if len(cells) != 2 or not linked:
+        raise ValueError('reset_meta must drive reset_sync directly and exclusively')
+    distance = sum(abs(a-b) for a,b in zip(cells['reset_meta'], cells['reset_sync'])) / 1000
+    print(f'Reset synchronizer separation {distance:.2f} um Manhattan')
+    if distance > 50:
+        raise ValueError('reset synchronizer spread across placement zones')
+
+
 def audit_anchors(run):
     """Verify per-site anchors in the actual GPL DEF and their release."""
     # SG13G2 LEF dimensions in DEF units (1000 DBU/um). Both SRAMs are
@@ -195,6 +219,8 @@ def audit_anchors(run):
     if fixed:
         raise ValueError(f'{len(fixed)} missing anchors after release')
     print(f'Verified GPL anchors and release for 12 PEs, 12 switches and {len(islands)} integrity units')
+    for path in run.glob('*-openroad-detailedplacement/*.def'):
+        audit_reset(path)
 
 
 if __name__=='__main__':

@@ -572,6 +572,20 @@ def regions(reader, rows, cols, cell_bits, margin, target, cell_limit, charge_gp
                         x = min(hi, max(lo, x))
                     pos[inst.getName()] = (x, y)
                     anchored.append(inst)
+        # The reset synchronizer crosses the host and fabric zones. Keep its
+        # private settling net short, then let detailed placement legalize both.
+        meta, sync = block.findInst("reset_meta"), block.findInst("reset_sync")
+        if meta or sync:
+            if not (meta and sync):
+                raise click.BadParameter("incomplete reset synchronizer")
+            host = next((z for z in zones if z["name"] == "host"), None)
+            x, y, right, top = host["box"] if host else (cx0, cy0, cx1, cy1)
+            x, y = (x + right) / 2, (y + top) / 2
+            pos["reset_meta"] = (x, y)
+            pos["reset_sync"] = (x, y - meta.getMaster().getHeight() / dbu)
+            for inst in (meta, sync):
+                if inst not in anchored:
+                    anchored.append(inst)
         # Unassigned logic: the mean of its seeded neighbours, a few passes
         # outward; whatever no pass reaches starts at the core centre.
         rest = [i for i in insts if i.getName() not in pos]
