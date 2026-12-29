@@ -42,3 +42,18 @@ def payload(family):
             return Result(list(frame) + list(result))
 
     return Payload
+
+
+@family_closure
+def endpoint(family):
+    Bit = family.Bit
+    Select, Byte, Result = [family.BitVector[n] for n in (3, 8, 12)]
+
+    class Endpoint(Peak):
+        def __call__(self, enabled: Bit, put: Bit, align: Bit, take: Bit,
+                     data: Byte, full: Bit, tx_latch: Byte, alignment: Select) -> Result:
+            occupied = enabled & (put | (full & ~take))
+            payload = enabled.ite(put.ite(data, tx_latch), Byte(0))
+            shift = align.ite(Select(0) - Select(data[:3]), alignment)
+            return Result([occupied] + list(payload) + list(enabled.ite(shift, Select(0))))
+    return Endpoint

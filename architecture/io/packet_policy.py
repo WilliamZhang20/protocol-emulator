@@ -60,3 +60,52 @@ def verdict(family):
             return Result([fault, wait, skip] + list(duration) + [fail] + list(next_count) +
                           list(run.ite(next_kind, Pair(0))) + [next_reject, pending, expect, retry, commit])
     return Verdict
+
+
+@family_closure
+def ingress(family):
+    Bit = family.Bit
+    Byte, Result = family.BitVector[8], family.BitVector[29]
+
+    class Ingress(Peak):
+        def __call__(self, run: Bit, transfer: Bit, learn: Bit, gated: Bit,
+                     gate_open: Bit, space: Bit, data: Byte, mask: Byte, expected: Byte,
+                     pending: Bit, learned: Bit, capture: Bit, buffered: Byte,
+                     captured: Byte, reference: Byte) -> Result:
+            equal = ((data ^ learned.ite(reference, expected)) & mask) == 0
+            take = transfer & run
+            save = take & learn
+            store = take & gated & gate_open
+            return Result([take & equal, take & ~equal, save,
+                           store | (run & pending & ~space), run & (learned | capture)] +
+                          list(store.ite(data, buffered)) + list(save.ite(data, captured)) +
+                          list((run & capture).ite(captured, reference)))
+    return Ingress
+
+
+@family_closure
+def header(family):
+    Bit = family.Bit
+    Pos, Byte, Pattern, Result = [family.BitVector[n] for n in (3, 8, 24, 16)]
+
+    class Header(Peak):
+        def __call__(self, run: Bit, start: Bit, enabled: Bit, boundary: Bit,
+                     transfer: Bit, delimiter: Bit, checking: Bit, wait_end: Bit,
+                     pending: Bit, valid: Bit, buffered: Byte, data: Byte,
+                     pattern: Pattern, position: Pos, different: Bit, header_ok: Bit,
+                     check_ok: Bit, compare: Bit, verify: Bit, failed: Bit) -> Result:
+            end = boundary & valid
+            keep = run & ~start
+            wanted = (position == 1).ite(Byte(pattern[:8]),
+                     (position == 2).ite(Byte(pattern[8:16]), Byte(pattern[16:])))
+            mismatch = different | (transfer & (position != 0) & (data != wanted))
+            advance = transfer & (position != 5)
+            index = (keep & ~end).ite(advance.ite(position + Pos(1), position), Pos(0))
+            matched = end.ite(compare & (position == 4) & ~different, header_ok)
+            checked = end.ite(verify & ~failed, check_ok)
+            save = run & ~boundary & transfer
+            delayed = enabled & ~start & (delimiter | pending) & (checking | wait_end)
+            return Result(list(index) + [keep & ~end & mismatch, keep & matched,
+                          keep & checked, run & ~boundary & (transfer | valid), delayed] +
+                          list(save.ite(data, buffered)))
+    return Header

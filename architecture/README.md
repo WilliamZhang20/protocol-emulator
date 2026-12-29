@@ -7,9 +7,12 @@ the upper-left corner. SRAM and integrity units sit on the two sides.
 | Directory | What it owns |
 |---|---|
 | [mesh](mesh/) | Array wiring, switch tracks, PE connection blocks and service taps |
-| [io](io/) | External pads, GPIO events, host commands and link state |
-| [chip](chip/) | Top-level integration, instruction refill, packet framing and stream control |
-| [memory](memory/) | SRAM arbitration, bank ports and DMA channels |
+| [io](io/) | External pads, GPIO events, host commands, packet checks and link state |
+| [config](config/) | Boot image, instruction refill and island links |
+| [pe](pe/) | Timer and serial execution, byte framing and local instruction pages |
+| [logic](logic/) | LUTs and registered feedback |
+| [crc](crc/) | Island integrity units and stream checksum |
+| [memory](memory/) | SRAM arbitration, bank ports, DMA channels and packet descriptors |
 
 ## Follow one clock edge
 
@@ -19,7 +22,7 @@ the upper-left corner. SRAM and integrity units sit on the two sides.
   for the order of fetch, execution and writeback.
 - [Host link](io/link.py) samples the pins, retains stalled commands and
   updates the address and memory transaction registers.
-- [Refill](chip/refill.py) tracks each island's cursor, outstanding read and
+- [Refill](config/refill.py) tracks each island's cursor, outstanding read and
   five-byte write. The [PE fence](pe/paging.py) stalls a branch into an
   incomplete half.
 - [DMA channels](memory/channel.py) track FIFO occupancy and outstanding reads.
@@ -43,7 +46,8 @@ latches. A combinational kernel has no clock of its own.
 
 | Hardware | Design source | RTL integration |
 |---|---|---|
-| Chip integration | [Top level](chip/top.v.in), [stream control](chip/streams.py), [packet policy](chip/policy.py) | [GRID12 SoC](../src/temporal_soc.v) |
+| Top-level wiring | [Tiny Tapeout wrapper](project.v.in), [fabric and peripherals](temporal_soc.v.in) | [Project](../src/project.v), [GRID12 SoC](../src/temporal_soc.v) |
+| Packet path | [Serial framing](pe/framing.py), [receive checks](io/packet_policy.py), [DMA descriptors](memory/descriptors.py) | [Packet policy](../src/packet_policy.v), [GRID12 SoC](../src/temporal_soc.v) |
 | Host interface | [Link](io/link.py), [commands](io/command.py), [capture](io/capture.py) | [Host](../src/host_interface.v) |
 | External I/O | [Pad multiplexing](io/pads.py), [GPIO drivers](io/gpio.py), [event inputs](io/datapath.py) | [Edge I/O](../src/edge_io.v) |
 | Configuration | [Stream loader](config/README.md), [write staging](config/stage.py) | [Generated loader](../src/grid12_loader.v) |
@@ -143,7 +147,7 @@ See [instruction refill](config/pages.md) for the streaming ABI.
 
 ### Programmable packet checks
 
-[Packet policy](chip/policy.py) takes an eight-byte rule from the boot image.
+[Packet policy](io/packet_policy.py) takes an eight-byte rule from the boot image.
 Regenerate older packet profiles before using this layout.
 
 | Byte | Meaning |

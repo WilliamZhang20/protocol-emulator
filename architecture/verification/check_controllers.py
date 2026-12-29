@@ -2,7 +2,7 @@
 from peak import family
 
 from architecture.io.link import BOX, LINK, host_link, stream_descriptor
-from architecture.chip.refill import (page_cursor, refill_port, refill_session,
+from architecture.config.refill import (page_cursor, refill_port, refill_session,
                                       refill_writer, return_pipeline)
 from architecture.crc.stream import STREAM, stream_engine
 from architecture.memory.channel import channel

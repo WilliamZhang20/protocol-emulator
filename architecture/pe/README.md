@@ -28,5 +28,5 @@ instruction and operand latches, and named observation wires for proofs.
 The [array](../mesh/array.v.in) connects each site to its switch. [Feedback](feedback.py)
 tracks completion outside the PE.
 
-[Refill transport](../chip/refill.py) · [Page format](../config/pages.md) ·
+[Refill transport](../config/refill.py) · [Page format](../config/pages.md) ·
 [Logic PE](../logic/tile.py) · [Architecture index](../README.md)

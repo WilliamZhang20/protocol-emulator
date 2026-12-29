@@ -6,7 +6,7 @@ from peak import family
 from architecture.crc.edge import edge_crc
 from architecture.pe.datapath import frame_admission
 from architecture.io.capture import host_capture
-from architecture.chip.framing import payload
+from architecture.pe.framing import payload
 
 
 def reverse(x):

@@ -45,7 +45,7 @@ reuse. This is a synthetic recovery action, not part of the SD protocol.
 ## Two island-local controllers with selectable polynomials
 
 Production GRID12 instantiates two table controllers in
-[the SoC](../chip/integration.v.in). [PEak port logic](island.py) connects
+[the SoC](../temporal_soc.v.in). [PEak port logic](island.py) connects
 each one to a DMA byte tap and its own switch. The existing west FCS block
 still handles older images with framing, stuffing and trailer insertion.
 The separate GRID12_LOCAL experiment uses its original switch interface.

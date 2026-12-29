@@ -13,7 +13,7 @@ from architecture.verification.crc_vectors import Phase, assemble
 from architecture.memory import ports as memory
 from architecture.verification.check_ports import check_memory
 from architecture.sources import FILES
-from architecture.chip.streams import edge_return
+from architecture.memory.ports import edge_return
 from architecture.verification.check_temporal_crc import prove_pair, table_vectors
 
 

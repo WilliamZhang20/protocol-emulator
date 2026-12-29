@@ -5,7 +5,7 @@ from random import Random
 from architecture.config.stage import byte_enable, static_byte
 from architecture.io.pads import chip_pads, reset_control
 from architecture.memory.arbiter import access
-from architecture.chip.policy import verdict
+from architecture.io.packet_policy import verdict
 from architecture.verification.check_paging import call
 
 

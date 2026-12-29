@@ -3,7 +3,7 @@ from itertools import product
 from peak import family
 from architecture.config.links import inject, row_hop, row_tap, row_return, switch_tap
 from architecture.io.command import param_stage
-from architecture.chip.refill import delivery, refill_port, page_range, page_writer, page_request, page_session
+from architecture.config.refill import delivery, refill_port, page_range, page_writer, page_request, page_session
 from architecture.pe.paging import page_fence, fetch_guard
 
 

@@ -214,3 +214,19 @@ MODELS = {
     "local_expose": expose,
     "local_feed": feed,
 }
+
+
+@family_closure
+def edge_return(family):
+    """Select one row of an outer column using the one-based endpoint ABI."""
+    Bit = family.Bit
+    Site, Port = family.BitVector[4], family.BitVector[9]
+
+    class EdgeReturn(Peak):
+        def __call__(self, east: Bit, site: Site, middle: Port,
+                     bottom: Port) -> Port:
+            zero = Port(0)
+            b = site == east.ite(Site(8), Site(5))
+            c = site == east.ite(Site(12), Site(9))
+            return b.ite(middle, zero) | c.ite(bottom, zero)
+    return EdgeReturn
