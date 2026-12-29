@@ -223,7 +223,7 @@ rtl-coverage:
 	}; \
 	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/fixtures/regressions" \
 	  SCENARIO_COVERAGE="$$out/survey.jsonl" COCOTB_TEST_FILTER='chip_compiled_programs\|refill\|chip_configuration_interlock'; \
-	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard'; \
+	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard\|reset_isolation'; \
 	for program in $(COVERAGE_PROGRAMS); do \
 	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_sw" \
 	    COCOTB_TEST_FILTER=chip_compiled_programs; \

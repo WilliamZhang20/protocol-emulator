@@ -48,7 +48,7 @@ VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPS
 COMPILE_ARGS += -I$(SRC_DIR)
 VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
-COCOTB_TEST_MODULES = cocotb_tests.test_chip,cocotb_tests.test_refill,cocotb_tests.test_sram,cocotb_tests.test_phase
+COCOTB_TEST_MODULES = cocotb_tests.test_chip,cocotb_tests.test_refill,cocotb_tests.test_sram,cocotb_tests.test_phase,cocotb_tests.test_reset
 
 include $(shell $(COCOTB_CONFIG) --makefiles)/Makefile.sim
 

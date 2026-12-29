@@ -19,6 +19,18 @@ Peripheral fields still use the staged boot bus. The boot image occupies
 no SRAM space. Runtime parameter writes update a 16-bit register in the
 selected island on the same edge as the host commit.
 
+## Reset and pad ownership
+
+Assert `rst_n` low at power-up. Either `rst_n=0` or `ena=0` disables the
+bidirectional drivers and forces both output data buses low without a clock.
+The dedicated outputs remain driven low. Observe the cell's minimum reset
+pulse width. After both inputs return high, leave the host strobe low for
+two rising edges before issuing commands. A stopped clock keeps the pads
+isolated. The two release flops hold the host and fabric in reset across
+those edges, including when the entire reset pulse occurred between clocks.
+
+## Load a complete image
+
 1. Write CTRL at 0x2000 with 6 (14 in nibble mode) to hold and arm.
 2. Set the address once to 0x1000. Send 896 auto-incrementing write commands
    through 0x137f, including zero bytes. Respect host busy. Idle cycles and

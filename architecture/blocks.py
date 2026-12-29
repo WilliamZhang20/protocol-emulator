@@ -21,7 +21,7 @@ from architecture.io.command import param_stage, readback
 from architecture.io.datapath import datapath as event
 from architecture.io.gpio import flags, gpio_group, pads
 from architecture.io.link import descriptor_step, link_step
-from architecture.io.pads import chip_pads
+from architecture.io.pads import chip_pads, reset_control
 from architecture.logic.tile import paired_step
 from architecture.memory.arbiter import access, arbiter
 from architecture.memory.channel import reader_ring, reader_step, writer_ring, writer_step
@@ -65,7 +65,7 @@ BLOCKS = {
         fetch_guard, transition, line_step, timer_step, frame_admission, phase_control,
     ]),
     "temporal_grid": ("mesh/grid.v.in", [switch]),
-    "project": ("chip/top.v.in", [access, chip_pads]),
+    "project": ("chip/top.v.in", [access, reset_control, chip_pads]),
     "logic_pe": ("logic/control.v.in", [paired_step]),
     "io_pe": ("io/io.v.in", [event]),
     "stream_bank": ("memory/bank.v.in", [arbiter]),

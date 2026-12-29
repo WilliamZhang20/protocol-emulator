@@ -3,7 +3,7 @@ from itertools import product
 from random import Random
 
 from architecture.config.stage import byte_enable, static_byte
-from architecture.io.pads import chip_pads
+from architecture.io.pads import chip_pads, reset_control
 from architecture.memory.arbiter import access
 from architecture.chip.policy import verdict
 from architecture.verification.check_paging import call
@@ -11,6 +11,9 @@ from architecture.verification.check_paging import call
 
 def ports():
     rng = Random(0x771)
+    control = call(reset_control)
+    for rst_n, ena, released in product(range(2), repeat=3):
+        assert control(rst_n, ena, released) == (1 + 2*released if rst_n and ena else 0)
     pad, bus = call(chip_pads), call(access)
     enable, isolate = call(byte_enable), call(static_byte)
     for address in range(2048):
@@ -28,7 +31,9 @@ def ports():
         def physical(x):
             return (x & 1) | ((x & 14) << 4)
         expected = pins | read << 8 | physical(tx) << 16 | physical(oe) << 24
-        assert pad(narrow,ui,uio,data,half,host,od,levels,drive,output) == expected
+        args = (narrow, ui, uio, data, half, host, od, levels, drive, output)
+        assert pad(1, *args) == expected
+        assert pad(0, *args) == pins
     for request, write, code, wait in product(range(2), repeat=4):
         got = bus(request,write,876,code,wait,1833)
         assert got & 1 == (code or (request and not wait))

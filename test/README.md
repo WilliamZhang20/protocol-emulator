@@ -30,6 +30,11 @@ The separate cocotb `branch_scoreboard` checks all eight predicate selectors
 at the chip pins. It counts a transition only after the successor emits its
 tag. The RTL coverage gate requires every execution branch point to fire.
 
+The [reset isolation test](cocotb_tests/test_reset.py) stops the clock while
+the host or mesh owns the pads. It pulses reset and deselect independently,
+checks all output buses before the next edge and verifies that the old image
+cannot restart. Run it on RTL or gates with `COCOTB_TEST_FILTER=reset_isolation`.
+
 ## Whole-chip coverage
 
 Use the same OSS CAD Suite release as the [coverage job](../.github/workflows/test.yaml)

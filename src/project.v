@@ -13,7 +13,22 @@ module tt_um_protocol_emulator (
   input  wire       clk,
   input  wire       rst_n
 );
-  wire reset_n = rst_n && ena;
+  wire clear_n, reset_n, pads_active;
+  temporal_resetcontrol guard(rst_n,ena,reset_n,{pads_active,clear_n});
+  // Only the second stage fans out to the synchronous reset inputs.
+`ifdef SYNTHESIS
+  wire meta;
+  (* keep, async_reg = "true" *) sg13cmos5l_dfrbpq_1 reset_meta(
+    .CLK(clk), .RESET_B(clear_n), .D(1'b1), .Q(meta));
+  (* keep, async_reg = "true" *) sg13cmos5l_dfrbpq_1 reset_sync(
+    .CLK(clk), .RESET_B(clear_n), .D(meta), .Q(reset_n));
+`else
+  reg [1:0] release_q;
+  always @(posedge clk or negedge clear_n)
+    if (!clear_n) release_q <= 2'b00;
+    else release_q <= {release_q[0],1'b1};
+  assign reset_n = release_q[1];
+`endif
 
   // host link: the last read byte, and nibble mode (host_interface.v)
   wire         narrow;
@@ -54,7 +69,7 @@ module tt_um_protocol_emulator (
   wire [31:0]   param_data;
 
   wire [7:0] pins, pad_oe, pad_out;
-  temporal_chippads pads(narrow,ui_in,uio_in,read_data,read_nibble,
+  temporal_chippads pads(pads_active,narrow,ui_in,uio_in,read_data,read_nibble,
     bb_oe,bb_od,bb_val,pad_oe,pad_out,{uio_oe,uio_out,uo_out,pins});
 
   wire [7:0] page_status;
@@ -141,8 +156,20 @@ module temporal_access(
      code_req | mem_req & ~code_wait};
 endmodule
 
+module temporal_resetcontrol(
+  input        rst_n,
+               ena,
+               released,
+  output [1:0] result
+);
+
+  wire _GEN = rst_n & ena;
+  assign result = {_GEN & released, _GEN};
+endmodule
+
 module temporal_chippads(
-  input         narrow,
+  input         active,
+                narrow,
   input  [7:0]  ui,
                 uio,
                 data,
@@ -155,17 +182,20 @@ module temporal_chippads(
   output [31:0] result
 );
 
-  wire [7:0] _GEN = host & (~drain | ~value) | ~host & drive;
-  wire [7:0] _GEN_0 = host & value | ~host & output_bits;
+  wire [3:0] _GEN = narrow ? ui[7:4] : 4'hF;
+  wire [7:0] _GEN_0 = host & (~drain | ~value) | ~host & drive;
+  wire [7:0] _GEN_1 = host & value | ~host & output_bits;
   assign result =
-    {_GEN[3:1],
-     4'h0,
-     _GEN[0],
-     _GEN_0[3:1],
-     4'h0,
-     _GEN_0[0],
-     narrow ? {~(_GEN[7:4]) | _GEN_0[7:4], half} : data,
-     narrow ? ui[7:4] : 4'hF,
-     uio[7:5],
+    {active
+       ? {_GEN_0[3:1],
+          4'h0,
+          _GEN_0[0],
+          _GEN_1[3:1],
+          4'h0,
+          _GEN_1[0],
+          narrow ? {~(_GEN_0[7:4]) | _GEN_1[7:4], half} : data,
+          _GEN,
+          uio[7:5]}
+       : {24'h0, _GEN, uio[7:5]},
      uio[0]};
 endmodule
