@@ -5,7 +5,7 @@ import tempfile
 
 from architecture.mesh.fabric import SITES, TILES, LANES, linked
 from architecture.mesh.pins import service_rows
-from architecture.fixtures import vector
+from architecture.verification.fixtures import vector
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT/'.tools/oss-cad-suite/bin'
@@ -46,7 +46,7 @@ def check():
         wd = Path(name)
         (wd/'image').write_text(''.join(f'{v:02x}\n' for v in image))
         subprocess.run([tool('iverilog'),'-g2012','-DGRID12','-DLUT_CASCADE','-s','array_tb',
-                        '-o',wd/'sim',Path(__file__).with_name('array_tb.sv'),
+                        '-o',wd/'sim',Path(__file__).parent/'rtl/array_tb.sv',
                         *(ROOT/'src'/f'{s}.v' for s in SOURCES)],check=True)
         data = subprocess.check_output([tool('vvp'),wd/'sim',f'+image={wd}/image'],text=True)
         got = [int(line,16) for line in data.splitlines() if len(line)==12]

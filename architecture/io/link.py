@@ -2,7 +2,7 @@
 from peak import Peak, family_closure
 
 from architecture.io.command import command, descriptor, mailbox
-from architecture.state import Layout, register
+from architecture.primitives.registers import Layout, register
 
 
 LINK = Layout("Link", addr=16, req=1, we=1, wait=1, mem_addr=11, mem_data=8,

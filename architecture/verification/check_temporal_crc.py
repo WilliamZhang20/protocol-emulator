@@ -11,10 +11,9 @@ from peak import family
 from pysmt.shortcuts import Solver
 
 from architecture.crc.temporal import DEPTH, STORE, endpoint, integrity_engine
-from architecture.verification.crc_vectors import Phase, assemble
+from architecture.verification.crc_vectors import Phase, assemble, sd_frame
 from architecture.peak_lower import lower
-from architecture.verification.check_lanes import sd_frame
-from architecture.verification.prove import lowered
+from architecture.verification.formal.prove import lowered
 
 
 def reference(op, acc, bus, poly, pairs, alternate=False):

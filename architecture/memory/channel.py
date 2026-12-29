@@ -2,7 +2,7 @@
 from peak import Peak, family_closure
 
 from architecture.memory.dma import transfer
-from architecture.state import Layout, register
+from architecture.primitives.registers import Layout, register
 
 
 def layout(compact):

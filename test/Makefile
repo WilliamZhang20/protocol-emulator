@@ -41,7 +41,7 @@ SIM_BUILD := $(SIM_BUILD)_coverage
 endif
 export CHIP_CONTRACT = mesh_3x4_temporal
 export LUT_CASCADE = 1
-export CHIP_COMPILED ?= $(abspath $(CURDIR)/../architecture/fixtures/compiled_sw)
+export CHIP_COMPILED ?= $(abspath $(CURDIR)/../architecture/verification/vectors/compiled_sw)
 export PYTHONPATH := $(CURDIR)/..:$(PYTHONPATH)
 
 VERILOG_SOURCES += models/RM_IHPSG13_1P_core_behavioral_bm_bist.v models/RM_IHPSG13_1P_1024x8_c2_bm_bist.v

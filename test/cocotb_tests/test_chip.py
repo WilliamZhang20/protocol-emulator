@@ -1,5 +1,5 @@
 """The mesh chip at its pins (FABRIC_REORG.md step 6): every compiled program
-(architecture/fixtures/compiled_sw/*.plan.json) loaded and run through
+(architecture/verification/vectors/compiled_sw/*.plan.json) loaded and run through
 the Tiny Tapeout pins only, so the same test runs on the RTL and on the
 gate-level netlist (AGENTS.md).
 
@@ -25,20 +25,20 @@ from cocotb_tests.invariants import Failure
 from cocotb_tests.runner import run_program
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'architecture/fixtures/compiled_sw'))
+COMPILED = Path(os.environ.get('CHIP_COMPILED', ROOT / 'architecture/verification/vectors/compiled_sw'))
 CONTRACT = 'mesh_3x4_temporal'
 LOAD_FORMAT = 'spatial.load.v1'
 
 
 def load_sequence(stem, vector, interface):
     """Validate host traffic against every configuration byte, including zeros."""
-    from architecture.config.image import load_sequence as encode_load
+    from architecture.verification.host_load import load_sequence as encode_load
     if interface.get('logic_format') != 'lut30-paired-v2':
         raise Failure(f'{stem}: unexpected logic format')
     path = Path(stem + '.load.json')
     if path.exists():
         seq = json.loads(path.read_text())
-    elif (ROOT / 'architecture/fixtures') in path.resolve().parents:
+    elif (ROOT / 'architecture/verification/vectors') in path.resolve().parents:
         seq = encode_load(vector.to_bytes(896, 'little'), interface)
     else:
         raise Failure(f'{path.name} missing')

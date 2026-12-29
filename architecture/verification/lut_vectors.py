@@ -1,5 +1,5 @@
 """Pack LUT test vectors in explicit physical slot order."""
-from architecture.logic.isa import (
+from architecture.logic_pe.isa import (
     ADJACENT_BASE, ALT_ENABLE, ENABLE, ENABLES, INITIAL, LUT_BITS, LUT_COUNT,
     OUTPUT_BASE, PIN_BANKS, SELECTORS, TRUTH, WIDE_BIT,
 )

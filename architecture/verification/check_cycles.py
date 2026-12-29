@@ -1,8 +1,8 @@
 """Exercise persistent PEak instances across clock edges without the RTL adapters."""
 from peak import family
 
-from architecture.logic.tile import paired_tile
-from architecture.pe.execute import temporal_pe
+from architecture.logic_pe.tile import paired_tile
+from architecture.temporal_pe.execute import temporal_pe
 
 
 def edge(pe, **inputs):

@@ -6,13 +6,13 @@ from pathlib import Path
 import tempfile
 
 from architecture.verification.contracts import check
-from architecture.verification.formal_array import FrozenArray
-from architecture.fixtures import read
+from architecture.verification.formal.array_model import FrozenArray
+from architecture.verification.fixtures import read
 
 
 def run(yosys):
-    here = Path(__file__).resolve().parents[1]
-    image, meta = read(here / 'fixtures/regressions/spi_12mhz.mesh_3x4_temporal.plan.json')
+    here = Path(__file__).resolve().parent
+    image, meta = read(here / 'vectors/regressions/spi_12mhz.mesh_3x4_temporal.plan.json')
     steps = meta['functions']['transfer']['steps']
     assert [s['flag'] for s in steps if s['op']=='wait']==[4,5]
     assert steps[2]["cell"]==3 and image[852:854]==bytes([5,5])

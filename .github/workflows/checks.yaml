@@ -12,7 +12,7 @@ jobs:
           sudo apt-get install -y verilator yosys iverilog jq libz3-4 sigrok-cli
       - name: Check paired LUT wiring and registered feedback
         run: |
-          iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/verification/paired_tb.sv
+          iverilog -g2012 -DLUT_CASCADE -o /tmp/paired src/logic_pe.v architecture/verification/rtl/paired_tb.sv
           vvp /tmp/paired
       - name: Test SRAM wrapper
         run: make memory-test stream-test
@@ -21,7 +21,7 @@ jobs:
           make pe-branches temporal-rtl-proof temporal-synth-check temporal-memory-test EDA_BIN=/usr/bin YOSYS=yosys
           python3 -m architecture.verification.check_array
           python3 -m architecture.verification.check_physical
-          python3 -m architecture.fixtures
+          python3 -m architecture.verification.fixtures
       - name: Replay raw-byte framing and pulse-pair parity on GPIO
         run: |
           d=experiments/sigrok/blind
@@ -51,7 +51,7 @@ jobs:
       - name: Check GRID12 RTL, prove PEak kernels and stress the row memory
         run: |
           python -m architecture.verification.check_framing
-          python -m architecture.verification.check_lanes
+          python -m experiments.crc_lanes.check
           make temporal-generated-check PEAK_PYTHON=python
           make temporal-prove temporal-islands temporal-capacity rows-test PEAK_PYTHON=python YOSYS=yosys
       - name: Prove routed SPI handoffs for all standard phased images

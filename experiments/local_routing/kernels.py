@@ -2,7 +2,7 @@
 
 from peak import Peak, family_closure
 
-from architecture.peak_mux import select
+from architecture.primitives.mux import select
 
 
 @family_closure

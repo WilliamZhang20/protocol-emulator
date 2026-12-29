@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 from shutil import copyfile
 
-from architecture.config.image import CONTRACT, load_sequence
-from architecture.fixtures import suite
+from architecture.verification.host_load import CONTRACT, load_sequence
+from architecture.verification.fixtures import suite
 
 
 def write(directory, name, image, interface):

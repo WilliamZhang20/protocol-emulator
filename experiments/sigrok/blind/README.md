@@ -215,7 +215,7 @@ context switching. The four logic tiles hold 32 registered bits together.
 These constraints motivate a parallel mode for sustained reception. They
 do not rule out slower buffered algorithms.
 
-The [PEak experiment](../../../architecture/crc/lanes.py) reuses the 71
+The [PEak experiment](../../crc_lanes/lanes.py) reuses the 71
 checksum registers and adds eight. It holds 64 remainder bits, a high nibble,
 an output byte and three flags. The source cannot pause for the sink.
 A pending byte survives stalls. Completing another byte while blocked
@@ -238,7 +238,7 @@ The production chip still has the original FCS. The existing four-pin
 readback test and the registered CRC experiment run separately.
 
 ```sh
-.tools/peak39/bin/python -m architecture.verification.check_lanes
+.tools/peak39/bin/python -m experiments.crc_lanes.check
 # Add --liberty PATH for synthesis. Yosys, Icarus and vvp must be available.
 ```
 

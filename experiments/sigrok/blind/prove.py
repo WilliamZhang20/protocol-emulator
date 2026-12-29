@@ -6,8 +6,8 @@ import tempfile
 import z3 as z
 from sim import image
 
-from architecture.verification.formal_array import FrozenArray
-from architecture.verification.prove_progress import bit, core
+from architecture.verification.formal.array_model import FrozenArray
+from architecture.verification.formal.prove_progress import bit, core
 
 
 def prove(label, premises, claim):

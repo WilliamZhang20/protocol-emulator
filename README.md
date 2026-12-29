@@ -25,8 +25,8 @@ GRID12 needs its own compiled images and placement profile.
 
 ## Running the chip
 
-Use the [host link](docs/HOST_LINK.md) to load [revision 7 images](architecture/config/README.md).
-The [98 fixtures](architecture/fixtures/) run without an external compiler.
+Use the [host link](docs/HOST_LINK.md) to load [revision 7 images](architecture/programming/README.md).
+The [98 fixtures](architecture/verification/vectors/) run without an external compiler.
 Run `make temporal-coverage` for the 14 additional regression plans.
 Run `make -j2 rtl-coverage` for [whole-chip coverage and missed points](test/README.md#whole-chip-coverage).
 The [sigrok trials](experiments/sigrok/blind/) exercise independent wire decoders,

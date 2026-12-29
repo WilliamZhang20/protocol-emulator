@@ -1,7 +1,7 @@
 """Condition a synchronized input or a software event."""
 from peak import Peak, family, family_closure
 
-from architecture.peak_mux import select
+from architecture.primitives.mux import select
 
 
 @family_closure

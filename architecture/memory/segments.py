@@ -1,7 +1,7 @@
 """Two-bank descriptor issue, retirement and endpoint accounting."""
 from peak import Peak, family_closure
 
-from architecture.state import register
+from architecture.primitives.registers import register
 
 
 @family_closure

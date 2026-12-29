@@ -12,8 +12,8 @@ import tempfile
 from peak import Peak, family, family_closure
 from architecture.mesh.fabric import TILES
 from architecture.peak_lower import lower
-from architecture.peak_mux import select
-from architecture.verification.prove import lowered
+from architecture.primitives.mux import select
+from architecture.verification.formal.prove import lowered
 
 
 def fetch(depth, width):

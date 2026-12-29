@@ -1,36 +1,15 @@
 """Independent byte oracle and exhaustive host queue transitions."""
 from itertools import product
-import zlib
 
 from peak import family
-from architecture.crc.edge import edge_crc
-from architecture.pe.datapath import frame_admission
+from architecture.temporal_pe.datapath import frame_admission
 from architecture.io.capture import host_capture
-from architecture.pe.framing import payload
-
-
-def reverse(x):
-    return int(f'{x:032b}'[::-1], 2)
+from architecture.temporal_pe.framing import payload
 
 
 def check():
     f = family.PyFamily()
     bv = f.BitVector
-    step = edge_crc(f)()
-    for route in range(1, 4):
-        def tick(state, events=0, data=0, clear=False):
-            return int(step(f.Bit(clear), bv[2](route), bv[3](events), bv[24](data),
-                            bv[32](0x04c11db7), bv[32](0xffffffff), bv[45](state)))
-        state = tick(0, 7, clear=True)
-        for i, byte in enumerate(b'123456789'):
-            mask = 1 << (route-1)
-            data = 0xffffff ^ ((255-byte) << (8*(route-1)))
-            state = tick(state, 7, data)
-            assert tick(state, mask) >> 44
-            for _ in range(7):
-                state = tick(state, 7 ^ mask, 0xffffff)
-            assert state >> 40 == 1
-            assert reverse(tick(state) & 0xffffffff) ^ 0xffffffff == zlib.crc32(b'123456789'[:i+1])
     queue = host_capture(f)()
     for held, valid, pop in product(range(2), repeat=3):
         ready, capture, occupied = map(int, queue(*map(f.Bit, (1,1,held,valid,pop))))
@@ -55,7 +34,7 @@ def check():
         value = frame(bv[8](data),bv[8](mode),bv[3](shift),bv[16](raw),
                       f.Bit(0),bv[4](8),f.Bit(1),bv[8](prefix),bv[8](mask))
         assert int(value) == (rx<<16 | expected)
-    print('PASS CRC, host capture and configurable framing')
+    print('PASS host capture and configurable framing')
 
 
 if __name__ == '__main__':

@@ -242,7 +242,7 @@ faster than ten accepted byte writes per tile. Host bandwidth and the
 shortest interval between swaps determine whether execution must stall.
 
 These estimates exclude host transport, write distribution, added state
-registers, per-row DIN expansion and timing repair. Revision 7 keeps the four-row store. Its [two-row refill mode](config/pages.md)
+registers, per-row DIN expansion and timing repair. Revision 7 keeps the four-row store. Its [two-row refill mode](programming/pages.md)
 uses the existing latches and supports optional SRAM playback.
 
 ## Reference coverage recovery
@@ -253,7 +253,7 @@ rejections among 65 other images. All 14 were rejected during decoding
 or lowering, before the placer could measure resource pressure.
 
 The final survey placed 1,354/1,354. See the [recovered pin contracts](SAFETY.md#recovered-pin-contracts)
-for current behavioral coverage and the [SRAM drawing](memory/sram.svg) for the
+for current behavioral coverage and the [SRAM drawing](../experiments/row_memory/sram.svg) for the
 separate row-network experiment. To check behavior, we rebuilt the 14 exceptions from
 Spatial sources, compared their hex files byte for byte with the survey,
 and replayed their host operations and pin assertions on both fabrics.

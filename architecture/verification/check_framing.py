@@ -2,8 +2,8 @@
 
 import z3 as z
 
-from architecture.fixtures import LUTS
-from architecture.verification.prove_logic import bit, bv, prove, tile, word
+from architecture.verification.fixtures import LUTS
+from architecture.verification.formal.prove_logic import bit, bv, prove, tile, word
 
 
 def transition(model, actor, state, signals):

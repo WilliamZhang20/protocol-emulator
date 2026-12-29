@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT/'experiments/transactions/temporal'
 sys.path[:0] = [str(ROOT), str(REF)]
 from peak import family
-from architecture.pe.decode import phase_control
-from architecture.pe.datapath import line_step, timer_step
-from experiments.instruction_store.storage import read_demand
+from architecture.temporal_pe.decode import phase_control
+from architecture.temporal_pe.datapath import line_step, timer_step
+from architecture.verification.instruction_reads import read_demand
 from architecture.mesh.pins import LOGIC, TEMPORAL
 from architecture.io.gpio import gpio_group
 from architecture.mesh.ports import connections, logic_pins, phase_data, services, temporal_pins

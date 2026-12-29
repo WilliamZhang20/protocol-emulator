@@ -13,7 +13,7 @@ from architecture.memory.ports import MODELS
 from architecture.mesh.fabric import TILES
 from architecture.sources import FILES
 from architecture.verification.check_ports import check_memory
-from architecture.verification.prove import lowered
+from architecture.verification.formal.prove import lowered
 
 
 def exercise(layout):
@@ -156,7 +156,7 @@ def replay(layout, wd, all_rows=False):
             "pins_tb",
             "-o",
             wd / "sim",
-            Path("architecture/verification/pins_tb.sv"),
+            Path("architecture/verification/rtl/pins_tb.sv"),
             rtl,
             *files,
             *models,

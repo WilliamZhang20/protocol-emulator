@@ -10,7 +10,7 @@ import tempfile
 
 import z3 as z
 
-from architecture.verification.formal_array import FrozenArray
+from architecture.verification.formal.array_model import FrozenArray
 
 
 INPUTS = dict(events=42, seen_clear=1, param_we=1, param_cell=4, param_data=16,

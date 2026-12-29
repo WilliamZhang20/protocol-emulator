@@ -8,7 +8,7 @@ jobs:
       matrix:
         suite: [compiled_sw, compiled_nibble_sw]
     env:
-      CHIP_COMPILED: ${{ github.workspace }}/architecture/fixtures/${{ matrix.suite }}
+      CHIP_COMPILED: ${{ github.workspace }}/architecture/verification/vectors/${{ matrix.suite }}
       SCENARIO_COVERAGE: ${{ github.workspace }}/test/output/scenarios.jsonl
       REFILL_COVERAGE_DIR: ${{ github.workspace }}/test/output/refill
     steps:

@@ -1,7 +1,7 @@
 """One GRID12 event switch. Boundary masks and track buffers are structural."""
 from peak import Peak, family_closure
 
-from architecture.peak_mux import select
+from architecture.primitives.mux import select
 from architecture.mesh.fabric import LANES, forward
 
 

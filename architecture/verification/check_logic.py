@@ -3,9 +3,9 @@ from random import Random
 
 from peak import family
 
-from architecture.logic.datapath import datapath
+from architecture.logic_pe.datapath import datapath
 from architecture.verification.lut_vectors import assemble, encode, truth_table
-from architecture.logic.tile import Step, cycle
+from architecture.logic_pe.tile import Step, cycle
 
 
 def check():

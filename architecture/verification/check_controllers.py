@@ -2,12 +2,12 @@
 from peak import family
 
 from architecture.io.link import BOX, LINK, host_link, stream_descriptor
-from architecture.config.refill import (page_cursor, refill_port, refill_session,
+from architecture.programming.refill import (page_cursor, refill_port, refill_session,
                                       refill_writer, return_pipeline)
 from architecture.crc.stream import STREAM, stream_engine
 from architecture.memory.channel import channel
 from architecture.memory.segments import bank_reservation, segment_cursor
-from architecture.pe.paging import resident_pages
+from architecture.temporal_pe.paging import resident_pages
 from architecture.verification.check_cycles import edge, value
 
 

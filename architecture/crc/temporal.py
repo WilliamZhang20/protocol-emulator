@@ -2,8 +2,8 @@
 
 from peak import Peak, family_closure
 
-from architecture.peak_mux import select
-from architecture.state import register
+from architecture.primitives.mux import select
+from architecture.primitives.registers import register
 from architecture.crc.isa import DEPTH, OPS, TABLE_OPS, WIDTH, STORE
 
 

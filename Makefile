@@ -67,18 +67,18 @@ memory-test:
 
 .PHONY: temporal-prove temporal-rtl-proof
 temporal-rtl-proof:
-	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/verification/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
+	$(YOSYS) -Q -p 'read_verilog -sv src/temporal_pe.v architecture/verification/formal/kernels.sv; prep -top temporal_contract -flatten; sat -verify -prove ok 1 -show-inputs'
 
 temporal-prove: temporal-rtl-proof temporal-safety
-	$(PEAK_PYTHON) -m architecture.verification.prove --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove --yosys "$(YOSYS)"
 
 .PHONY: temporal-rtl temporal-check temporal-generated-check temporal-migration-check
 temporal-rtl:
 	$(PEAK_PYTHON) architecture/generate.py
 
 temporal-migration-check:
-	$(PYTHON) -m architecture.verification.prove_migration --yosys "$(YOSYS)" --controllers-from ed6d111
-	$(PYTHON) -m architecture.verification.prove_migration --yosys "$(YOSYS)"
+	$(PYTHON) -m architecture.verification.formal.prove_migration --yosys "$(YOSYS)" --controllers-from ed6d111
+	$(PYTHON) -m architecture.verification.formal.prove_migration --yosys "$(YOSYS)"
 
 temporal-generated-check:
 	$(PEAK_PYTHON) architecture/generate.py --check
@@ -86,7 +86,7 @@ temporal-generated-check:
 temporal-check: temporal-generated-check
 	$(PEAK_PYTHON) architecture/verification/check_model.py
 	$(PYTHON) -m architecture.verification.check_array
-	$(PYTHON) -m architecture.fixtures
+	$(PYTHON) -m architecture.verification.fixtures
 	$(PYTHON) -m architecture.verification.check_physical
 	$(VERILATOR) --lint-only -DGRID12 -DLUT_CASCADE --top-module temporal_array \
 		$(RTL_SOURCES)
@@ -97,14 +97,14 @@ temporal-lint:
 	$(VERILATOR) --lint-only -DFUNCTIONAL -DGRID12 -DLUT_CASCADE --top-module tt_um_protocol_emulator $(RTL_SOURCES) $(SRAM_MODELS)
 temporal-memory-test:
 	mkdir -p $(BUILD_DIR)/grid12
-	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/verification/memory_tb.sv $(RTL_SOURCES) $(SRAM_MODELS)
+	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/verification/rtl/memory_tb.sv $(RTL_SOURCES) $(SRAM_MODELS)
 	$(EDA_BIN)/vvp $(BUILD_DIR)/grid12/mem
 temporal-synth-check:
 	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; scc -expect 0; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
 
 .PHONY: temporal-area temporal-loader-area
 temporal-loader-area:
-	YOSYS="$(YOSYS)" PEAK_PYTHON="$(PEAK_PYTHON)" LIBERTY="$(LIBERTY)" bash architecture/config/area.sh
+	YOSYS="$(YOSYS)" PEAK_PYTHON="$(PEAK_PYTHON)" LIBERTY="$(LIBERTY)" bash experiments/loader/area.sh
 
 # Keep the trial netlist on the production mapping recipe.
 AREA_SOURCES = $(foreach file,$(RTL_SOURCES),$(if $(filter $(file),$(AREA_REPLACE)),$(BUILD_DIR)/$(notdir $(file)),$(file)))
@@ -123,44 +123,45 @@ temporal-regression:
 .PHONY: temporal-i3c
 temporal-i3c:
 	$(MAKE) -C test GRID12=1 SIM=verilator sim_build/rtl_grid12/Vtop
-	$(PYTHON) -m architecture.verification.images architecture/examples $(BUILD_DIR)/grid12/private
+	$(PYTHON) -m architecture.verification.images architecture/verification/examples $(BUILD_DIR)/grid12/private
 	GRID12=1 CHIP_CONTRACT=mesh_3x4_temporal $(PYTHON) experiments/transactions/temporal/fractional.py . $(BUILD_DIR)/grid12/private $(BUILD_DIR)/grid12/offsets
 
 
 .PHONY: temporal-coverage
 temporal-coverage:
-	CHIP_COMPILED="$(CURDIR)/architecture/fixtures/regressions" COCOTB_TEST_FILTER=chip_compiled_programs $(MAKE) -C test SIM=$(SIM)
+	CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/regressions" COCOTB_TEST_FILTER=chip_compiled_programs $(MAKE) -C test SIM=$(SIM)
 
 .PHONY: temporal-progress rows-prove rows-test rows-area
 temporal-progress:
-	$(PEAK_PYTHON) -m architecture.verification.prove_progress --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_progress --yosys "$(YOSYS)"
 
 rows-prove:
-	$(PEAK_PYTHON) -m architecture.memory.generate --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m experiments.row_memory.generate --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m experiments.row_memory.check_crc
 	$(PEAK_PYTHON) -m architecture.verification.check_streams
-	$(PEAK_PYTHON) -m architecture.memory.prove --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m experiments.row_memory.prove --yosys "$(YOSYS)"
 
 rows-test: rows-prove
-	bash architecture/memory/test.sh
+	bash experiments/row_memory/test.sh
 
 rows-area: rows-prove
-	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash architecture/memory/area.sh
+	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash experiments/row_memory/area.sh
 
 .PHONY: temporal-safety
 temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_cycles
 	$(PEAK_PYTHON) -m architecture.verification.check_controllers
 	$(PEAK_PYTHON) -m architecture.verification.check_logic
-	$(PEAK_PYTHON) -m architecture.verification.prove_logic --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_logic --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
 	$(PEAK_PYTHON) -m architecture.verification.check_boundary
-	$(PEAK_PYTHON) -m architecture.verification.prove_blocks --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_blocks --yosys "$(YOSYS)"
 	$(PYTHON) -m architecture.verification.check_dependencies
-	$(PEAK_PYTHON) -m architecture.verification.prove_loader --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_loader --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_outputs
-	$(PEAK_PYTHON) -m architecture.verification.prove_switch --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.verification.prove_events --yosys "$(YOSYS)"
-	$(PEAK_PYTHON) -m architecture.verification.prove_memory --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_switch --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_events --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_memory --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_contracts --yosys "$(YOSYS)"
 
 .PHONY: stream-test
@@ -221,14 +222,14 @@ rtl-coverage:
 	    COCOTB_RESULTS_FILE="$$out/$$name.xml" COVERAGE_FILE="$$out/$$name.dat" "$$@"; \
 	  test -s "$$out/$$name.dat"; \
 	}; \
-	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/fixtures/regressions" \
+	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/regressions" \
 	  SCENARIO_COVERAGE="$$out/survey.jsonl" COCOTB_TEST_FILTER='chip_compiled_programs\|refill\|chip_configuration_interlock'; \
 	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard\|reset_isolation'; \
 	for program in $(COVERAGE_PROGRAMS); do \
-	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_sw" \
+	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/compiled_sw" \
 	    COCOTB_TEST_FILTER=chip_compiled_programs; \
 	done; \
-	run_case split CHIP_PROGRAM=spi CHIP_COMPILED="$(CURDIR)/architecture/fixtures/compiled_nibble_sw" \
+	run_case split CHIP_PROGRAM=spi CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/compiled_nibble_sw" \
 	  COCOTB_TEST_FILTER=chip_compiled_programs
 	$(MAKE) rtl-coverage-report
 

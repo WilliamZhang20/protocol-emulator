@@ -3,7 +3,7 @@
 from peak import Peak, family_closure
 
 from architecture.crc.temporal import STORE, WIDTH, endpoint
-from architecture.peak_mux import select
+from architecture.primitives.mux import select
 
 integrity_step = endpoint(1, table=True)
 

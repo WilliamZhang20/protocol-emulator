@@ -1,6 +1,6 @@
 """Connection blocks, PE input banks and phase data selection."""
 from peak import Peak, family_closure
-from architecture.peak_mux import select
+from architecture.primitives.mux import select
 
 from architecture.mesh.pins import LOGIC, TEMPORAL
 

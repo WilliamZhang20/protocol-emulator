@@ -1,9 +1,5 @@
 """Shared inventory for RTL emission and symbolic kernel verification."""
 
-from architecture.config.links import inject, row_hop, row_return, row_tap, switch_tap
-from architecture.config.loader import loader
-from architecture.config.refill import delivery, page_issue, page_port, page_range, page_request, page_session, page_writer
-from architecture.config.stage import byte_enable, stage, static_byte
 from architecture.crc.island import (
     boundary,
     integrity_port,
@@ -20,21 +16,25 @@ from architecture.io.gpio import flags, gpio_group, pads
 from architecture.io.link import descriptor_step, link_step
 from architecture.io.packet_policy import header, ingress, verdict
 from architecture.io.pads import chip_pads, reset_control
-from architecture.logic.tile import paired_step
+from architecture.logic_pe.tile import paired_step
 from architecture.memory.arbiter import access, arbiter
 from architecture.memory.channel import reader_ring, reader_step, writer_ring, writer_step
 from architecture.memory.descriptors import ownership, packets
 from architecture.memory.dma import page
 from architecture.memory.ports import edge_return, receive, route, transmit
 from architecture.memory.segments import accounting, arbitrate, segment
+from architecture.mesh.feedback import feedback
 from architecture.mesh.ports import connections, logic_pins, phase_data, services, temporal_pins
 from architecture.mesh.switch import switch
-from architecture.pe.datapath import frame_admission, line_step, timer_step
-from architecture.pe.decode import phase_control
-from architecture.pe.execute import transition
-from architecture.pe.feedback import feedback
-from architecture.pe.framing import endpoint, payload
-from architecture.pe.paging import fetch_guard, page_fence
+from architecture.programming.links import inject, row_hop, row_return, row_tap, switch_tap
+from architecture.programming.loader import loader
+from architecture.programming.refill import delivery, page_issue, page_port, page_range, page_request, page_session, page_writer
+from architecture.programming.stage import byte_enable, stage, static_byte
+from architecture.temporal_pe.datapath import frame_admission, line_step, timer_step
+from architecture.temporal_pe.decode import phase_control
+from architecture.temporal_pe.execute import transition
+from architecture.temporal_pe.framing import endpoint, payload
+from architecture.temporal_pe.paging import fetch_guard, page_fence
 
 # Keep array muxes for these kernels. Scalar muxes are the default elsewhere.
 ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
@@ -58,22 +58,22 @@ KERNEL_NAMES = {
 }
 
 # The transition inlines its submodules. Standalone copies expose their
-# individual ports to the combinational contracts in verification/kernels.sv.
+# individual ports to the combinational contracts in verification/formal/kernels.sv.
 BLOCKS = {
     "grid12_loader": (None, [loader]),
-    "temporal_pe": ("pe/control.v.in", [
+    "temporal_pe": ("temporal_pe/control.v.in", [
         fetch_guard, transition, line_step, timer_step, frame_admission, phase_control,
     ]),
     "temporal_grid": ("mesh/grid.v.in", [switch]),
     "project": ("project.v.in", [access, reset_control, chip_pads]),
-    "logic_pe": ("logic/control.v.in", [paired_step]),
+    "logic_pe": ("logic_pe/control.v.in", [paired_step]),
     "io_pe": ("io/io.v.in", [event]),
     "stream_bank": ("memory/bank.v.in", [arbiter]),
-    "tile_logic": ("logic/tile.v.in", [logic_pins, flags]),
+    "tile_logic": ("logic_pe/tile.v.in", [logic_pins, flags]),
     "edge_io": ("io/edge.v.in", [pads, flags]),
     "packet_policy": ("io/packet_policy.v.in", [verdict]),
-    "config_block": ("config/block.v.in", [byte_enable]),
-    "config_store": ("config/store.v.in", [stage]),
+    "config_block": ("programming/block.v.in", [byte_enable]),
+    "config_store": ("programming/store.v.in", [stage]),
     "page_rx": ("memory/page.v.in", [page]),
     "stream_reader": ("memory/reader.v.in", [reader_step, reader_ring]),
     "stream_writer": ("memory/writer.v.in", [writer_step, writer_ring]),

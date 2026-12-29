@@ -8,12 +8,11 @@ from pathlib import Path
 from peak import family
 
 from architecture.crc import island
-from architecture.fixtures import vector
+from architecture.verification.fixtures import vector
 from architecture.verification.crc_vectors import Phase, assemble
 from architecture.memory import ports as memory
 from architecture.verification.check_ports import check_memory
 from architecture.sources import FILES
-from architecture.memory.ports import edge_return
 from architecture.verification.check_temporal_crc import prove_pair, table_vectors
 
 
@@ -25,7 +24,7 @@ def call(model):
 
 
 def check():
-    edge = call(edge_return)
+    edge = call(memory.edge_return)
     for east, selector in product(range(2), range(16)):
         src = (0x025, 0x183)
         by_id = {8:src[0], 12:src[1]} if east else {5:src[0], 9:src[1]}
@@ -113,7 +112,7 @@ def pins():
                 "pins_tb",
                 "-o",
                 wd / "test",
-                "architecture/verification/pins_tb.sv",
+                "architecture/verification/rtl/pins_tb.sv",
                 *[Path("src") / f for f in FILES],
                 *Path("test/models").glob("RM_IHPSG13_1P*.v"),
             ],

@@ -2,11 +2,11 @@
 
 from itertools import product
 
-from architecture.logic.tile import cycle
+from architecture.logic_pe.tile import cycle
 
 
 def check():
-    from architecture.fixtures import LUTS
+    from architecture.verification.fixtures import LUTS
     lut = int(LUTS['qualifier'][0], 16)
     assert cycle(lut, 0, run=False).next_q == 3
     for held, previous, sample in product(range(2), repeat=3):

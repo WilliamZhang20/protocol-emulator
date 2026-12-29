@@ -1,4 +1,5 @@
 """Pack explicit CRC stimulus fields for the island scoreboards."""
+from binascii import crc_hqx
 from dataclasses import dataclass
 
 from architecture.crc.isa import DEPTH, OPS, STORE, TABLE_OPS, WIDTH
@@ -46,3 +47,13 @@ def assemble(*phases, table=False):
         code |= word << (pc * WIDTH)
         code |= int(phase.alternate) << (STORE + pc)
     return code
+
+
+def sd_frame(block):
+    data = [n for byte in block for n in (byte >> 4, byte & 15)]
+    checks = []
+    for i in range(4):
+        stream = int("".join(str(n >> i & 1) for n in data), 2).to_bytes(128, "big")
+        checks.append(crc_hqx(stream, 0))
+    tail = [sum((c >> bit & 1) << i for i, c in enumerate(checks)) for bit in range(15, -1, -1)]
+    return data, tail, checks

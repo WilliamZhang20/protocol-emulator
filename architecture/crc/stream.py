@@ -1,7 +1,7 @@
 """Shared bit-serial CRC, equal-run packing and trailer sequencing."""
 from peak import Peak, family_closure
 
-from architecture.state import Layout, register
+from architecture.primitives.registers import Layout, register
 
 
 STREAM = Layout("StreamState", crc=32, pending=8, count=4, skip=5, tail=3,

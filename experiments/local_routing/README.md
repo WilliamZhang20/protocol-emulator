@@ -111,7 +111,7 @@ must route timing, data and any framing explicitly.
 ## Local image contract
 
 Keep the 896-byte ordered stream, hold, clear, busy and release sequence in
-[the loader contract](../../architecture/config/README.md). Each 64-byte site page travels as
+[the loader contract](../../architecture/programming/README.md). Each 64-byte site page travels as
 a valid token, address and data through registered hops. One clock after a
 hop captures the packet it asserts the local write strobe if the page matches.
 The existing host store spaces writes so data holds through strobe closure.
@@ -150,7 +150,7 @@ test uses eight clocks per command, or 7,168 clocks for the image body.
 checks the Python family and compares Magma RTL with SMT. Each switch lane
 is proved for arbitrary inputs and route words. The independent checks
 exercise every selector code and the configuration hop control states.
-[pins_tb.sv](../../architecture/verification/pins_tb.sv) uses only the public pins. It programs a round trip
+[pins_tb.sv](../../architecture/verification/rtl/pins_tb.sv) uses only the public pins. It programs a round trip
 through site 10, exercises push-pull and open-drain drive, checks simultaneous
 three-byte transfers in opposite directions across the middle row, tests
 same-bank loopback at the top and bottom, exercises both east pages, rejects cross-bank descriptors
