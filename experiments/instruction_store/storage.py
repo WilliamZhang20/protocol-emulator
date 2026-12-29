@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import re
 
-from architecture.temporal_pe.isa import DEPTH, WIDTH
+from architecture.sequencer.isa import DEPTH, WIDTH
 from architecture.verification.instruction_reads import read_demand
 
 

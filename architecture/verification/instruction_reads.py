@@ -1,8 +1,8 @@
 """Concurrent instruction fetches across the temporal sites."""
 from peak import family
-from architecture.temporal_pe.decode import phase_control
+from architecture.sequencer.decode import phase_control
 from architecture.mesh.fabric import TILES
-from architecture.temporal_pe.isa import WIDTH
+from architecture.sequencer.isa import WIDTH
 
 
 def read_demand():

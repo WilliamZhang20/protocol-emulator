@@ -7,7 +7,7 @@ from architecture.programming.refill import (page_cursor, refill_port, refill_se
 from architecture.crc.stream import STREAM, stream_engine
 from architecture.memory.channel import channel
 from architecture.memory.segments import bank_reservation, segment_cursor
-from architecture.temporal_pe.paging import resident_pages
+from architecture.sequencer.paging import resident_pages
 from architecture.verification.check_cycles import edge, value
 
 

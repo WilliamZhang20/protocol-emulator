@@ -30,11 +30,12 @@ from architecture.programming.links import inject, row_hop, row_return, row_tap,
 from architecture.programming.loader import loader
 from architecture.programming.refill import delivery, page_issue, page_port, page_range, page_request, page_session, page_writer
 from architecture.programming.stage import byte_enable, stage, static_byte
-from architecture.temporal_pe.datapath import frame_admission, line_step, timer_step
-from architecture.temporal_pe.decode import phase_control
-from architecture.temporal_pe.execute import transition
-from architecture.temporal_pe.framing import endpoint, payload
-from architecture.temporal_pe.paging import fetch_guard, page_fence
+from architecture.serial_pe.datapath import frame_admission, line_step
+from architecture.timer_pe.datapath import timer_step
+from architecture.sequencer.decode import phase_control
+from architecture.sequencer.execute import transition
+from architecture.serial_pe.framing import endpoint, payload
+from architecture.sequencer.paging import fetch_guard, page_fence
 
 # Keep array muxes for these kernels. Scalar muxes are the default elsewhere.
 ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
@@ -61,7 +62,7 @@ KERNEL_NAMES = {
 # individual ports to the combinational contracts in verification/formal/kernels.sv.
 BLOCKS = {
     "grid12_loader": (None, [loader]),
-    "temporal_pe": ("temporal_pe/control.v.in", [
+    "temporal_pe": ("sequencer/control.v.in", [
         fetch_guard, transition, line_step, timer_step, frame_admission, phase_control,
     ]),
     "temporal_grid": ("mesh/grid.v.in", [switch]),

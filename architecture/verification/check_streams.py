@@ -2,9 +2,9 @@
 from itertools import product
 
 from peak import family
-from architecture.temporal_pe.datapath import frame_admission
+from architecture.serial_pe.datapath import frame_admission
 from architecture.io.capture import host_capture
-from architecture.temporal_pe.framing import payload
+from architecture.serial_pe.framing import payload
 
 
 def check():

@@ -1,7 +1,7 @@
 """PEak event selection and conditional branch for one persistent operation."""
 from peak import Peak, family_closure
 from architecture.primitives.mux import select
-from architecture.temporal_pe.isa import WIDTH, START, STEP, PRED, TRUE_PC, FALSE_PC, TAG, PARAM, OP
+from architecture.sequencer.isa import WIDTH, START, STEP, PRED, TRUE_PC, FALSE_PC, TAG, PARAM, OP
 
 
 @family_closure

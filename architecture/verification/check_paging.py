@@ -4,7 +4,7 @@ from peak import family
 from architecture.programming.links import inject, row_hop, row_tap, row_return, switch_tap
 from architecture.io.command import param_stage
 from architecture.programming.refill import delivery, refill_port, page_range, page_writer, page_request, page_session
-from architecture.temporal_pe.paging import page_fence, fetch_guard
+from architecture.sequencer.paging import page_fence, fetch_guard
 
 
 def call(model):

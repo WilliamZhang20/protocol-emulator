@@ -1,0 +1,121 @@
+"""A call returns pre-edge pins and commits one timer or serial PE clock."""
+from collections import namedtuple
+
+from peak import Peak, family_closure, name_outputs
+
+from architecture.serial_pe.execute import Serializer
+from architecture.serial_pe.format import SerialMode
+from architecture.timer_pe.execute import Timer
+from architecture.sequencer.decode import phase_control
+from architecture.sequencer.isa import COUNT, DEPTH, SHIFT, START, STREAK, WAIT, WIDTH as ROW_BITS, XFER
+from architecture.sequencer.paging import fetch_guard
+from architecture.sequencer.registers import WIDTH, Updates, unpack
+
+
+Phase = namedtuple("Phase", "launch step pred dest tag operand op source arg same")
+Outputs = namedtuple("Outputs", "tx_ready serial near_limit rx_data rx_valid fault pulse level active pc trace")
+
+
+def select_row(kind, index, words):
+    """One shared row decode for all bits of the selected word."""
+    result = kind(0)
+    for i, word in enumerate(words):
+        result |= (index == i).ite(kind(word), kind(0))
+    return result
+
+
+@family_closure
+def sequencer(family):
+    Bit = family.Bit
+    PC, Op, Tag, Length, Events, Byte, Word, Instruction, Constants, Program = [
+        family.BitVector[n] for n in (2, 3, 4, 5, 6, 8, 16, 20, 48, 80)]
+    State = family.BitVector[WIDTH]
+    Trace = family.BitVector[69]
+
+    class Sequencer(Peak):
+        def __init__(self, state=None):
+            self.state = family.gen_attr_register(State, 0)() if state is None else state
+            self.fetch = fetch_guard(family)()
+            self.decode = phase_control(family)()
+            self.serializer = Serializer(family)
+            self.timer = Timer(family)
+
+        @property
+        def registers(self):
+            return unpack(self.state)
+
+        def _fetch(self, q, parked, code, constants, events):
+            rows = [code[i*ROW_BITS:(i+1)*ROW_BITS] for i in range(DEPTH)]
+            raw = select_row(Instruction, q.pc, rows)
+            ins = self.fetch(parked, raw)
+            control = self.decode(ins, events)
+            launch, step, pred = control[0], control[1], control[2]
+            dest, tag, operand, op = control[3:5], control[5:9], control[9:11], control[11:14]
+            source = ins[START]
+            arg = select_row(Word, operand, [constants[:16], constants[16:32], constants[32:], q.live])
+            return ins, Phase(launch, step, pred, dest, tag, operand, op, source, arg, dest == q.pc)
+
+        @name_outputs(tx_ready=Bit, serial=Bit, near_limit=Bit, rx_data=Word, rx_valid=Bit,
+                      fault=Bit, pulse=Tag, level=Bit, active=Bit, pc=PC, trace=Trace)
+        def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
+                     code: Program, constants: Constants, events: Events,
+                     clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
+                     tx_valid: Bit, tx_data: Word, rx_ready: Bit):
+            q = self.registers
+            ins, phase = self._fetch(q, parked, code, constants, events)
+            op, arg = phase.op, phase.arg
+            active = q.active
+            enabled = rst_n & run
+            tick = enabled & ~clear
+            counter = (op == COUNT) | (op == STREAK)
+            frame = serial_site & ((op == SHIFT) | (op == XFER))
+            nrzi = frame & constants[SerialMode.NRZI]
+            zero, one = Bit(0), Bit(1)
+            updates = Updates(q, pulse=Tag(0), started=zero, entering=zero,
+                              live=rst_n.ite(param_we.ite(param_data, q.live), Word(constants[:16])))
+            write = updates.write
+            write(~enabled, pc=PC(0), work=Word(0), active=zero,
+                  level=rst_n & counter & (arg == 0), rx_valid=zero, fault=zero,
+                  line=zero, ones=Op(0), receive=Word(0), rx_data=Word(0),
+                  bits_left=Length(0), divider=Byte(0), fmt=Word(0), lead=zero)
+            write(enabled & rx_ready, rx_valid=zero)
+            write(enabled & q.late_end, rx_data=Word([din] + list(q.rx_data[:15])), rx_valid=one)
+            write(enabled & clear, pulse=(nrzi & active).ite(Tag(2), Tag(0)),
+                  line=zero, ones=Op(0), active=zero, level=counter & (arg == 0),
+                  work=Word(0), pc=PC(0))
+            write(tick & (op == WAIT) & phase.launch, pc=phase.dest, pulse=phase.tag)
+
+            link = self.serializer.step(q, phase, updates, tick, frame, nrzi, constants, din,
+                                        sample, tx_valid, tx_data, rx_ready)
+            near_limit = self.timer.step(q, phase, write, tick, counter, serial_site, sample,
+                                         param_we, param_data, din, constants)
+            self.state = State(updates.bits())
+            trace = Trace(list(ins) + list(op) + list(phase.dest) + list(phase.tag)
+                          + list(arg) + list(link.launch_data)
+                          + [phase.launch, phase.step, phase.pred, link.beat, link.issue,
+                             link.room, link.advance, link.last])
+            return Outputs(link.tx_ready, link.pin, near_limit, q.rx_data, q.rx_valid, q.fault,
+                           q.pulse, q.level, q.active, q.pc, trace)
+
+    return Sequencer
+
+
+@family_closure
+def transition(family):
+    """Expose the register boundary to Magma and the one-step SMT proof."""
+    Bit = family.Bit
+    Events, Word, Constants, Program, State, Result = [
+        family.BitVector[n] for n in (6, 16, 48, 80, WIDTH, WIDTH+72)]
+    PE = sequencer(family)
+
+    class Transition(Peak):
+        def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
+                     code: Program, constants: Constants, events: Events,
+                     clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
+                     tx_valid: Bit, tx_data: Word, rx_ready: Bit, current: State) -> Result:
+            pe = PE(current)
+            signals = pe(serial_site, rst_n, run, parked, code, constants, events, clear,
+                         din, sample, param_we, param_data, tx_valid, tx_data, rx_ready)
+            pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])
+            return pe.state.concat(pins).concat(signals.trace)
+    return Transition

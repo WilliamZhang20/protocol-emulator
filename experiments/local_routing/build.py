@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from architecture.mesh.fabric import STEP, TILES, linked
 from architecture.memory import ports as memory
-from architecture.temporal_pe.framing import payload
+from architecture.serial_pe.framing import payload
 from experiments.local_routing.kernels import (
     hop,
     lane_model,

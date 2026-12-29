@@ -257,7 +257,7 @@ for current behavioral coverage and the [SRAM drawing](../experiments/row_memory
 separate row-network experiment. To check behavior, we rebuilt the 14 exceptions from
 Spatial sources, compared their hex files byte for byte with the survey,
 and replayed their host operations and pin assertions on both fabrics.
-The [native fixtures](fixtures/regressions/) preserve the programs and pin plans.
+The [native fixtures](verification/vectors/regressions/) preserve the programs and pin plans.
 The regression checks the compiled image and interface against saved digests. No protocol names select compiler
 rules. The four digital probes in test/peers/digital.py come from the
 companion compiler's experiments/heldout suite.

@@ -9,9 +9,10 @@ from pysmt.shortcuts import Solver
 from peak import family
 
 from architecture.verification.formal.smt import check
-from architecture.temporal_pe.decode import phase_control
+from architecture.sequencer.decode import phase_control
 from architecture.blocks import BLOCKS, module
-from architecture.temporal_pe.datapath import line_step, timer_step
+from architecture.serial_pe.datapath import line_step
+from architecture.timer_pe.datapath import timer_step
 from architecture.verification.formal.prove_state import check_role
 
 

@@ -1,6 +1,6 @@
-# Timer and serial PEs
+# Shared instruction sequencer
 
-Start in [TemporalPE](execute.py). Instantiate it once per site. On every
+Start in [Sequencer](execute.py). Instantiate it once per site. On every
 call the input ports supply the current four 20-bit rows, constants, events
 and stream handshakes. The instance retains its [registers](registers.py).
 See [check_cycles](../verification/check_cycles.py) for a running example.
@@ -23,8 +23,8 @@ host or SRAM.
    with its launch input tied low.
 2. `__call__` sets defaults and handles reset, clear, live parameters and WAIT.
    All reads use the same snapshot of the previous state.
-3. `_serial` handles SHIFT and XFER on S sites. It samples the old shift word
-   before a simultaneous reload. `_time` handles DELAY, COUNT, STREAK, CLOCK
+3. [Serializer.step](../serial_pe/execute.py) handles SHIFT and XFER on S sites. It samples the old shift word
+   before a simultaneous reload. [Timer.step](../timer_pe/execute.py) handles DELAY, COUNT, STREAK, CLOCK
    and TIMEOUT on both roles. Only T accepts external phase correction.
    Timing and shifting share the 16-bit work register.
 4. Conditional writes to the same field take priority in source order.

@@ -2,7 +2,7 @@
 from peak import family
 
 from architecture.logic_pe.tile import paired_tile
-from architecture.temporal_pe.execute import temporal_pe
+from architecture.sequencer.execute import sequencer
 
 
 def edge(pe, **inputs):
@@ -28,7 +28,7 @@ def logic(f):
 
 
 def temporal(f):
-    timer, serial = temporal_pe(f)(), temporal_pe(f)()
+    timer, serial = sequencer(f)(), sequencer(f)()
     # Start and step are always true. Both operations branch to row 1.
     start_step = (1 << 14) | (1 << 11) | (1 << 4)
     delay = dict(rst_n=1, run=1, code=(1 << 17) | start_step, constants=2)
