@@ -265,7 +265,7 @@ placement inventory of bare images with no host API or DMA reservations.
 
 ## Receive path and placement
 
-[Detailed placement from run 3245537](placement/grid12.svg) ·
+[Detailed placement from run 3245820](placement/grid12.svg) ·
 [Historical placement guides](placement/anchors.svg)
 
 GRID12 uses 36 temporary configuration guides per site plus 75% of each
@@ -276,17 +276,25 @@ contributes nine latches from each instruction half. The switch guides
 and upper-left I/O zone stay in place through global placement. All these
 guides are released before legalization.
 
-OpenROAD detailed placement on the same revision 7 netlist gave these
-results. Each center is the coordinate-wise median. Distances are Manhattan.
+OpenROAD raised the previous 40% target to the minimum feasible density
+of 51%. At that density the placer spread logic away from the fixed state
+registers. A 64% target lets nearby logic occupy the same part of a tile.
+The die, SRAMs, mesh and routing capacity settings are unchanged.
 
-| Measurement | 18 configuration guides | Selected placement |
-|---|---:|---:|
-| Maximum PE state center to its switch | 509.2 µm | 134.1 µm |
-| Worst state row skew | 379.9 µm | 34.0 µm |
-| Worst state column skew | 175.7 µm | 28.3 µm |
-| Maximum configuration center to switch | 383.1 µm | 299.9 µm |
-| Detailed placement half-perimeter wirelength | 2.366 m | 2.632 m |
-| Global placer estimate of overflowed tiles | 8.86% | 10.17% |
+The two right-hand columns use identical state and configuration guides
+on the same revision 7 netlist. Each center is the coordinate-wise median.
+Distances are Manhattan. The overflow estimate comes from the last
+routability check during global placement.
+
+| Measurement | 18 configuration guides | State guides, 51% | State guides, 64% |
+|---|---:|---:|---:|
+| State registers nearest their own switch | 54.8% | 92.8% | 91.9% |
+| Maximum PE state center to its switch | 509.2 µm | 134.1 µm | 129.6 µm |
+| Worst state row skew | 379.9 µm | 34.0 µm | 34.0 µm |
+| Worst state column skew | 175.7 µm | 28.3 µm | 13.9 µm |
+| Maximum configuration center to switch | 383.1 µm | 299.9 µm | 168.2 µm |
+| Detailed placement half-perimeter wirelength | 2.366 m | 2.632 m | 2.342 m |
+| Global placer estimate of overflowed tiles | 8.86% | 10.17% | 3.60% |
 
 All twelve working-state centers and all twelve configuration centers
 are closest to their own switch. Some individual cells remain outside

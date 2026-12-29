@@ -32,7 +32,7 @@
       498.46
     ]
   ],
-  "PL_TARGET_DENSITY_PCT": 40,
+  "PL_TARGET_DENSITY_PCT": 64,
   "PNR_SDC_FILE": "dir::mesh_chip_pnr.sdc",
   "MANUAL_GLOBAL_PLACEMENTS": {
     "fabric.memory.island[0].bank.ram.pin.ck.sram_pin_cell": {
