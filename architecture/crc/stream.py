@@ -1,8 +1,8 @@
 """Shared bit-serial CRC, equal-run packing and trailer sequencing."""
 from peak import Peak, family_closure
 
-from architecture.primitives.transition import state_step
 from architecture.primitives.registers import Layout, register
+from architecture.primitives.transition import state_step
 
 
 STREAM = Layout("StreamState", crc=32, pending=8, count=4, skip=5, tail=3,
@@ -43,17 +43,25 @@ def stream_engine(family):
             armed = (streak != 0) | ~symbol
             same = Three([~(previous ^ symbol)] * 3)
             run = ((streak & same) + Three(1)) & Three([armed] * 3)
+            # Zero disables stuffing. At one, mark inserted bits with 2 so
+            # only source bits can request another insertion.
+            run = (threshold == 0).ite(Three([armed, Bit(0), Bit(0)]),
+                  (threshold == 1).ite(Three([armed & ~insert, insert, Bit(0)]), run))
             full = (filled == 8) | finished
             request = ~insert & (count == 0) & ~trailer & ~final_input
             emit = pack & ~full & ~request & ~reset
             drain = pack & full & tx_take & ~reset
             end = drain & finished
-            accept = pack & ~full & request & tx_valid & ~reset
+            consume = pack & enabled & ~full & request
+            accept = consume & tx_valid
             advance = emit & ~insert
             payload = advance & ~trailer
             flush = advance & trailer
+            final_bit = (trailer & (skip == 1)) | (
+                ~trailer & final_input & (count == 1) & (Five(cfg[35:40]) == 0))
+            stuff_next = (threshold != 0) & (run == threshold)
             last = (insert & final_input & ~trailer & (count == 0)) | (
-                ~insert & trailer & (skip == 1) & (run != threshold))
+                ~insert & final_bit & ~stuff_next)
             packed = Byte([(Three(filled[:3]) == 7-i).ite(symbol, encoded[i]) for i in range(8)])
 
             # In ordinary byte mode a load may coincide with the last bit.
@@ -76,16 +84,14 @@ def stream_engine(family):
             collision = overrun | (read & count.bvugt(Four(1)))
             width = (reset | drain).ite(Four(0), emit.ite(filled + Four(1), filled))
             repeat = (reset | end).ite(Three(0), emit.ite(run, streak))
-            self.state = State(list(value) + list(data) + list(reset.ite(Four(0), left)) +
-                          list(reset.ite(Five(cfg[64:69]), discard)) +
-                          list(reset.ite(Three(0), suffix)) + [~reset & collision] +
-                          list(emit.ite(packed, encoded)) + list(width) + list(repeat) +
-                          [reset | emit.ite(symbol, previous),
-                           ~reset & ~end & accept.ite(tx_last, final_input),
-                           ~reset & ~drain & (finished | (emit & last))])
+            self.state = State(STREAM.pack(
+                crc=value, pending=data, count=reset.ite(Four(0), left),
+                skip=reset.ite(Five(cfg[64:69]), discard), tail=reset.ite(Three(0), suffix),
+                overrun=~reset & collision, encoded=emit.ite(packed, encoded), filled=width,
+                streak=repeat, previous=reset | emit.ite(symbol, previous),
+                final_input=~reset & ~end & accept.ite(tx_last, final_input),
+                finished=~reset & ~drain & (finished | (emit & last))))
 
-            # The byte handshake has a fixed five-bit stuffing boundary.
-            consume = pack & ~full & (streak != 5) & (count == 0) & ~trailer & ~final_input
             valid = pack.ite(full, append & (tail != 0) & (count == 0))
             out = pack.ite(encoded, Byte([~crc[31-i] for i in range(8)]))
             checking = verify & ((count != 0) | rx_take)

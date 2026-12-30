@@ -74,11 +74,16 @@ module temporal_checksum(
   wire        _GEN_16 = (|(current[67:65])) | ~_GEN_15;
   wire        _GEN_17 = _GEN & _GEN_7 & tx_take & ~_GEN_3;
   wire        _GEN_18 = _GEN_17 & current[70];
-  wire        _GEN_19 = _GEN & ~_GEN_7 & _GEN_9 & tx_valid & ~_GEN_3;
-  wire        _GEN_20 = _GEN_4 & ~_GEN_5 & (_GEN_1 & tx_take | _GEN_2 & rx_take);
-  wire        _GEN_21 = _GEN_20 & ~(|(current[48:44]));
-  wire [2:0]  _GEN_22 =
-    (current[67:65] & {3{current[68] ^ ~_GEN_15}}) + 3'h1 & {3{_GEN_16}};
+  wire        _GEN_19 = _GEN & enabled & ~_GEN_7 & _GEN_9;
+  wire        _GEN_20 = _GEN_19 & tx_valid;
+  wire        _GEN_21 = _GEN_4 & ~_GEN_5 & (_GEN_1 & tx_take | _GEN_2 & rx_take);
+  wire        _GEN_22 = _GEN_21 & ~(|(current[48:44]));
+  wire [2:0]  _GEN_23 =
+    cfg[34:32] == 3'h0
+      ? {2'h0, _GEN_16}
+      : cfg[34:32] == 3'h1
+          ? {1'h0, _GEN_8, _GEN_16 & ~_GEN_8}
+          : (current[67:65] & {3{current[68] ^ ~_GEN_15}}) + 3'h1 & {3{_GEN_16}};
   assign result =
     {_GEN_2 & boundary & (current[52] | current[31:0] != cfg[63:32]),
      _GEN_2 & ((|(current[43:40])) | rx_take),
@@ -94,17 +99,18 @@ module temporal_checksum(
           ~(current[31])},
      _GEN ? _GEN_7 : _GEN_1 & (|(current[51:49])) & current[43:40] == 4'h0,
      current[64:61],
-     _GEN & ~_GEN_7 & current[67:65] != 3'h5 & current[43:40] == 4'h0
-       & ~(|(current[48:44])) & ~(current[69]),
+     _GEN_19,
      ~(current[31]),
      ~_GEN_3 & ~_GEN_17
        & (current[70] | _GEN_10
           & (_GEN_8 & current[69] & ~(|(current[48:44])) & current[43:40] == 4'h0
-             | ~_GEN_8 & (|(current[48:44])) & current[48:44] == 5'h1
-             & _GEN_22 != cfg[34:32])),
-     ~_GEN_3 & ~_GEN_18 & (_GEN_19 ? tx_last : current[69]),
+             | ~_GEN_8
+             & ((|(current[48:44])) & current[48:44] == 5'h1 | ~(|(current[48:44]))
+                & current[69] & current[43:40] == 4'h1 & cfg[39:35] == 5'h0)
+             & ~((|(cfg[34:32])) & _GEN_23 == cfg[34:32]))),
+     ~_GEN_3 & ~_GEN_18 & (_GEN_20 ? tx_last : current[69]),
      _GEN_3 | (_GEN_10 ? _GEN_15 : current[68]),
-     _GEN_3 | _GEN_18 ? 3'h0 : _GEN_10 ? _GEN_22 : current[67:65],
+     _GEN_3 | _GEN_18 ? 3'h0 : _GEN_10 ? _GEN_23 : current[67:65],
      _GEN_3 | _GEN_17 ? 4'h0 : _GEN_10 ? current[64:61] + 4'h1 : current[64:61],
      _GEN_10
        ? {current[63:61] == 3'h0 ? _GEN_15 : current[60],
@@ -116,26 +122,26 @@ module temporal_checksum(
           current[63:61] == 3'h6 ? _GEN_15 : current[54],
           (&(current[63:61])) ? _GEN_15 : current[53]}
        : current[60:53],
-     ~_GEN_3 & (current[52] | _GEN_21 & (|(current[43:41]))),
+     ~_GEN_3 & (current[52] | _GEN_22 & (|(current[43:41]))),
      _GEN_3
        ? 3'h0
-       : _GEN_20 & _GEN_1 & tx_last
+       : _GEN_21 & _GEN_1 & tx_last
            ? (cfg[69] ? 3'h2 : 3'h4)
            : _GEN_5 ? current[51:49] - 3'h1 : current[51:49],
      _GEN_3
        ? cfg[68:64]
        : _GEN_14 & current[69] & current[43:40] == 4'h1
            ? cfg[39:35]
-           : _GEN_12 | _GEN_20 & (|(current[48:44]))
+           : _GEN_12 | _GEN_21 & (|(current[48:44]))
                ? current[48:44] - 5'h1
                : current[48:44],
      _GEN_3
        ? 4'h0
-       : _GEN_19 | _GEN_21
+       : _GEN_20 | _GEN_22
            ? 4'h8
            : _GEN_13 | _GEN_14 ? current[43:40] - 4'h1 : current[43:40],
-     _GEN_19 | _GEN_21
-       ? (_GEN_19 | _GEN_1 ? tx_byte : rx_byte)
+     _GEN_20 | _GEN_22
+       ? (_GEN_20 | _GEN_1 ? tx_byte : rx_byte)
        : _GEN_14
            ? {current[38:32], 1'h0}
            : _GEN_13 ? {1'h0, current[39:33]} : current[39:32],
