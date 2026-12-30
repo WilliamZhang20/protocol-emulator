@@ -17,8 +17,11 @@ module page_rx #(parameter N=2, parameter W=8) (
   wire [N-1:0] choices = |high ? high : eligible;
   wire [N-1:0] selected = choices & -choices;
   for (genvar i=0; i<N; i=i+1) begin: slot
-    temporal_page step(run,ready,valid,owner[i],request[i],counts[(W+1)*i+W],selected[i],
-      {next_owner[i],commit[i],grant[i],eligible[i]});
+    temporal_page step (
+      .run(run), .ready(ready), .valid(valid), .owner(owner[i]), .request(request[i]),
+      .full(counts[(W+1)*i+W]), .selected(selected[i]),
+      .result({next_owner[i],commit[i],grant[i],eligible[i]})
+    );
   end
   always @(posedge clk) begin
     owner <= next_owner;

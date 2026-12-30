@@ -4,7 +4,7 @@ from peak import Peak, family_closure
 
 
 def adapter(engine, registers, *, before=None):
-    """Insert Q ports into the model signature, preserving the positional RTL ABI."""
+    """The only bridge to PEak signature internals. Insert Q at the declared boundary."""
     inputs = dict(engine.input_t.field_dict)
     if inputs.keys() & registers.keys():
         raise ValueError("register port shadows a model input")

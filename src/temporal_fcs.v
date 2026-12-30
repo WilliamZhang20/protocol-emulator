@@ -26,9 +26,22 @@ module temporal_fcs(
   reg finished;
   wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state};
   wire [70:0] next_state;
-  temporal_checksum step(enabled,rd_start,wr_start,cfg,control,tx_valid,tx_take,tx_last,
-    rx_take,boundary,tx_byte,rx_byte,current,
-    {failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state});
+  temporal_checksum step (
+    .enabled(enabled),
+    .rd_start(rd_start),
+    .wr_start(wr_start),
+    .cfg(cfg),
+    .control(control),
+    .tx_valid(tx_valid),
+    .tx_take(tx_take),
+    .tx_last(tx_last),
+    .rx_take(rx_take),
+    .boundary(boundary),
+    .tx_byte(tx_byte),
+    .rx_byte(rx_byte),
+    .current(current),
+    .result({failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state})
+  );
   always @(posedge clk) {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state} <= next_state;
 endmodule
 `default_nettype wire

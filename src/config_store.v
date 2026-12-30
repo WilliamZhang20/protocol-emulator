@@ -20,7 +20,10 @@ module config_store (
 );
   reg staged, settle, clear_q;
   wire [21:0] next_stage;
-  temporal_stage step(rst_n,clear,we,busy,strobe,addr,data,addr_q,data_q,next_stage);
+  temporal_stage step (
+    .rst_n(rst_n), .clear(clear), .we(we), .busy(busy), .strobe(strobe), .addr(addr), .data(data),
+    .held_addr(addr_q), .held_data(data_q), .result(next_stage)
+  );
   always @(posedge clk) {clear_q,settle,staged,data_q,addr_q}<=next_stage;
 
   // The strobe flop is a kept IHP cell, store.strobe_ff, so the SDC can name

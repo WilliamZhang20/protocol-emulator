@@ -43,9 +43,14 @@ module edge_io #(
 `endif
     end
 
-    temporal_pads drivers(run,c[51:40],s,{ov[u],oe[u]});
+    temporal_pads drivers (
+      .run(run), .cfg(c[51:40]), .signals(s), .result({ov[u],oe[u]})
+    );
     wire [3:0] next_seen;
-    temporal_edge_io_flags history(run,seen_clear,locals[4*u+:4],seen[4*u+:4],next_seen);
+    temporal_edge_io_flags history (
+      .run(run), .clear(seen_clear), .events(locals[4*u+:4]), .seen(seen[4*u+:4]),
+      .result(next_seen)
+    );
     always @(posedge clk) seen[4*u+:4]<=next_seen;
   end endgenerate
 

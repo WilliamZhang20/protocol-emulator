@@ -20,11 +20,11 @@ def prove_powerup(yosys):
     # The low 96 next-state bits are execution state. The parameter register
     # loads configuration and serial_q samples the old line on this edge.
     check('temporal_pe', 'temporal_transition', [
-        ('-set rst_n 0', 'result[95:0]'),
+        ('-set rst_n 0', 'next_state[95:0]'),
         ('-set rst_n 0 -set-all-undef current -set-all-undef code '
-         '-set-all-undef constants -set-all-undef classes', 'result[95:0]'),
-        ('-set run 0', 'result[62:58]'),
-        ('-set rst_n 0', 'result[113]'),
+         '-set-all-undef constants -set-all-undef classes', 'next_state[95:0]'),
+        ('-set run 0', 'next_state[62:58]'),
+        ('-set rst_n 0', 'tx_ready'),
     ])
     # Empty queues may keep stale payloads. Check their validity and ownership.
     check('temporal_soc', 'temporal_endpoint', [('-set enabled 0', 'result')])

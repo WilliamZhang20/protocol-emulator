@@ -23,9 +23,13 @@ module packet_policy(
   reg [1:0] kind;
   reg [5:0] low;
   wire [17:0] next_policy;
-  temporal_verdict step(run,policy[0],policy[1],policy[2],pair,rx_active,valid,ready,
-    word[7:0],word[8],word[9],tx_last,low,failed,count,kind,reject,echo_pending,
-    awaiting_ack,rules,{next_policy,skip_crc,wait_eop,fault});
+  temporal_verdict step (
+    .run(run), .check(policy[0]), .framed(policy[1]), .lock(policy[2]), .pair(pair),
+    .rx_active(rx_active), .valid(valid), .ready(ready), .data(word[7:0]), .last(word[8]),
+    .bad(word[9]), .tx_last(tx_last), .low(low), .failed(failed), .count(count), .kind(kind),
+    .reject(reject), .echo(echo_pending), .awaiting(awaiting_ack), .rules(rules),
+    .result({next_policy,skip_crc,wait_eop,fault})
+  );
   always @(posedge clk)
     {commit,retry,awaiting_ack,echo_pending,reject,kind,count,failed,low}<=next_policy;
 endmodule

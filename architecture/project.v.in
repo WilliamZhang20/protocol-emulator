@@ -13,7 +13,9 @@ module tt_um_protocol_emulator (
   input  wire       rst_n
 );
   wire clear_n, reset_n, pads_active;
-  temporal_resetcontrol guard(rst_n,ena,reset_n,{pads_active,clear_n});
+  temporal_resetcontrol guard (
+    .rst_n(rst_n), .ena(ena), .released(reset_n), .result({pads_active,clear_n})
+  );
   // Only the second stage fans out to the synchronous reset inputs.
 `ifdef SYNTHESIS
   wire meta;
@@ -68,8 +70,11 @@ module tt_um_protocol_emulator (
   wire [31:0]   param_data;
 
   wire [7:0] pins, pad_oe, pad_out;
-  temporal_chippads pads(pads_active,narrow,ui_in,uio_in,read_data,read_nibble,
-    bb_oe,bb_od,bb_val,pad_oe,pad_out,{uio_oe,uio_out,uo_out,pins});
+  temporal_chippads pads (
+    .active(pads_active), .narrow(narrow), .ui(ui_in), .uio(uio_in), .data(read_data),
+    .half(read_nibble), .host(bb_oe), .drain(bb_od), .value(bb_val), .drive(pad_oe),
+    .output_bits(pad_out), .result({uio_oe,uio_out,uo_out,pins})
+  );
 
   wire [7:0] page_status;
   wire code_req, code_wait;
@@ -103,8 +108,10 @@ module tt_um_protocol_emulator (
   wire fabric_rn = 1'b1;
   wire bus_req, bus_we;
   wire [10:0] bus_addr;
-  temporal_access access(mem_req,mem_we,mem_addr,code_req,code_wait,code_addr,
-    {bus_addr,bus_we,bus_req});
+  temporal_access access (
+    .mem_req(mem_req), .mem_we(mem_we), .mem_addr(mem_addr), .code_req(code_req),
+    .code_wait(code_wait), .code_addr(code_addr), .result({bus_addr,bus_we,bus_req})
+  );
   config_store store(
     .clk(clk), .rst_n(reset_n), .clear(cfg_clear),
     .we(cfg_we), .addr(cfg_addr), .data(cfg_data), .busy(cfg_busy),

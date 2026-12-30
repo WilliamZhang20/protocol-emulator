@@ -16,7 +16,9 @@ module config_block #(
     localparam integer ADDR = BASE + b;
     if (MASK[8*b +: 8] != 8'd0) begin: stored
       wire en;
-      temporal_byteenable decode(strobe,addr,ADDR[10:0],en);
+      temporal_byteenable decode (
+        .strobe(strobe), .addr(addr), .target(ADDR[10:0]), .result(en)
+      );
       for (j = 0; j < 8; j = j + 1) begin: bit_
         if (MASK[8*b + j]) begin: latch_
           config_latch latch(.d(data[j]), .en(en), .rn(rn), .q(q[8*b + j]));

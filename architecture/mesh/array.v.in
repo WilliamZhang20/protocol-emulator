@@ -14,7 +14,9 @@ module temporal_tile #(parameter integer ROLE=1)(
   output wire fault
 );
   wire [7:0] boot_data;
-  temporal_staticbyte isolate(run,cfg_data,boot_data);
+  temporal_staticbyte isolate (
+    .running(run), .data(cfg_data), .result(boot_data)
+  );
   wire [71:0] bindings;
   // S can scope busy to the entry row and observe completion tags
   // independently of the four routed outputs. Both modes default off.
@@ -26,7 +28,9 @@ module temporal_tile #(parameter integer ROLE=1)(
   sink_mux #(.SINKS(9)) sinks(.sel(bindings[53:0]),.narrow(1'b0),
     .source(source),.sinks(s));
 `else
-  temporal_array_pins pins({source[17:0],2'b10}, bindings[53:0], s);
+  temporal_array_pins pins (
+    .pool({source[17:0],2'b10}), .code(bindings[53:0]), .result(s)
+  );
 `endif
   wire [3:0] pulse, pc;
   wire level,active,near_limit,serial,final_high,tap15;
@@ -34,7 +38,9 @@ module temporal_tile #(parameter integer ROLE=1)(
   wire phase_din;
   config_block #(.BASE(13)) data_config(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(data_rows));
-  temporal_phasedata select_data(pc[1:0],data_rows,s[7],s[2:0],phase_din);
+  temporal_phasedata select_data (
+    .pc(pc[1:0]), .code(data_rows), .data(s[7]), .events(s[2:0]), .result(phase_din)
+  );
   wire [7:0] mode;
 `ifdef GRID12_LOCAL
   assign mode=0; // The experimental local routing table occupies byte 16.
@@ -44,8 +50,10 @@ module temporal_tile #(parameter integer ROLE=1)(
 `endif
   reg owner, full;
   wire refill, next_owner, next_full;
-  temporal_pagefence fence(run,mode[0],pc[1],owner,full,page_strobe,cfg_byte[3:0],
-    {page_status,refill,next_full,next_owner});
+  temporal_pagefence fence (
+    .run(run), .mode(mode[0]), .half(pc[1]), .owner(owner), .full(full), .strobe(page_strobe),
+    .offset(cfg_byte[3:0]), .result({page_status,refill,next_full,next_owner})
+  );
   always @(posedge clk) {full,owner}<={next_full,next_owner};
   temporal_pe #(.ROLE(ROLE)) core(
     .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(cfg_strobe),
@@ -59,9 +67,12 @@ module temporal_tile #(parameter integer ROLE=1)(
   // Only registered state may feed back into the event network.
   wire busy;
   wire [3:0] next_seen;
-  temporal_feedback feedback(rst_n && run,seen_clear,ROLE==1 && bindings[54],
-    ROLE==1 && bindings[55],active,pc[1:0],pulse,locals,seen,
-    ROLE==1 && mode[1],final_high,level,{tap15,next_seen,busy});
+  temporal_feedback feedback (
+    .enabled(rst_n && run), .clear(seen_clear), .entry_only(ROLE==1 && bindings[54]),
+    .use_tags(ROLE==1 && bindings[55]), .active(active), .pc(pc[1:0]), .pulse(pulse),
+    .taps(locals), .seen(seen), .release_high(ROLE==1 && mode[1]), .final_high(final_high),
+    .level(level), .result({tap15,next_seen,busy})
+  );
   wire [15:0] results={tap15,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
                        near_limit,busy,level,pulse,1'b0};
   for (genvar k=0;k<4;k=k+1) begin: output_tap
@@ -107,7 +118,10 @@ module temporal_array(
     wire [15:0] link=page_link[16*b+:16];
     wire [18:0] command [0:3];
     wire [3:0] response [0:3];
-    temporal_inject inject(b==1,write_cfg,cfg_addr,cfg_data,link,command[0]);
+    temporal_inject inject (
+      .east(b==1), .boot(write_cfg), .addr(cfg_addr), .data(cfg_data), .link(link),
+      .result(command[0])
+    );
     assign response[3]=0;
     assign page_status[4*b+:4]=response[0];
     for (genvar r=0;r<3;r=r+1) begin: row
@@ -116,7 +130,10 @@ module temporal_array(
       reg [18:0] held;
       wire [18:0] next_held;
       wire forward, trigger, fire;
-      temporal_rowhop hop(link_reset_n,ROW,command[r],held,{trigger,forward,next_held});
+      temporal_rowhop hop (
+        .reset_n(link_reset_n), .row(ROW), .incoming(command[r]), .held(held),
+        .result({trigger,forward,next_held})
+      );
       always @(posedge clk) held<=next_held;
       assign command[r+1]={forward,held[17:0]};
 `ifdef SYNTHESIS
@@ -128,16 +145,22 @@ module temporal_array(
       assign fire=pulse;
 `endif
       localparam integer PAIR=BASE/2;
-      temporal_switchtap routes(held[17:0],fire,
-        {switch_write[PAIR],switch_addr[7*PAIR+:7],switch_data[8*PAIR+:8]});
+      temporal_switchtap routes (
+        .held(held[17:0]), .fire(fire),
+        .result({switch_write[PAIR],switch_addr[7*PAIR+:7],switch_data[8*PAIR+:8]})
+      );
       for (genvar c=0;c<2;c=c+1) begin: column
         localparam integer P=BASE+c;
-        temporal_rowtap tap(ROW,c==1,held[17:0],fire,
-          {tile_write[P],tile_addr[6*P+:6],tile_data[8*P+:8]});
+        temporal_rowtap tap (
+          .row(ROW), .side(c==1), .held(held[17:0]), .fire(fire),
+          .result({tile_write[P],tile_addr[6*P+:6],tile_data[8*P+:8]})
+        );
       end
       wire [3:0] reply;
-      temporal_rowreturn status(ROW,link[14:12],tile_status[4*BASE+:4],
-        tile_status[4*BASE+4+:4],response[r+1],reply);
+      temporal_rowreturn status (
+        .row(ROW), .site(link[14:12]), .left(tile_status[4*BASE+:4]),
+        .right(tile_status[4*BASE+4+:4]), .below(response[r+1]), .result(reply)
+      );
       if (r==0) assign response[r]=reply;
       else begin: returning
         reg [3:0] upstream;
@@ -152,14 +175,18 @@ module temporal_array(
     wire [5:0] local_addr=tile_addr[6*p+:6];
     wire sel=tile_write[p] && !run;
     wire [7:0] static_data;
-    temporal_staticbyte isolate(run,local_data,static_data);
+    temporal_staticbyte isolate (
+      .running(run), .data(local_data), .result(static_data)
+    );
     wire here=param_we && param_cell==p;
     // Mesh arrivals terminate here. DMA and integrity still see the raw switch.
     wire [23:0] cb_code;
     wire [3:0] cb;
     config_block #(.BASE(KIND=="L" ? 0 : 10),.BYTES(3),.MASK(KIND=="L" ? 24'h00e7ff : 24'h0067ff)) connections_cfg(
       .strobe(sel),.addr({5'd0,local_addr}),.data(static_data),.rn(cfg_rn),.q(cb_code));
-    temporal_connections connections(sources[18*p+4+:14],cb_code[7:0],cb);
+    temporal_connections connections (
+      .arrivals(sources[18*p+4+:14]), .code(cb_code[7:0]), .result(cb)
+    );
     wire [1:0] service;
     wire [15:0] status_inputs;
     if (KIND=="L") begin: logic_status
@@ -169,7 +196,9 @@ module temporal_array(
       if (p%4<2) assign status_inputs=@WEST_TIME@;
       else assign status_inputs=@EAST_TIME@;
     end
-    temporal_services pick_service(status_inputs,{cb_code[15:13],cb_code[10:8]},service);
+    temporal_services pick_service (
+      .events(status_inputs), .code({cb_code[15:13],cb_code[10:8]}), .result(service)
+    );
     wire [13:0] lanes=sources[18*p+4+:14];
     // Fixed channel wires do not use switch or CB selection bits.
     wire [1:0] vertical;
@@ -182,7 +211,9 @@ module temporal_array(
       wire [15:0] gpio_code;
       config_block #(.BASE(KIND=="L" ? 3 : 14),.BYTES(2)) gpio_cfg(
         .strobe(sel),.addr({5'd0,local_addr}),.data(static_data),.rn(cfg_rn),.q(gpio_code));
-      temporal_gpiogroup group(io_inputs,gpio_code,gpio);
+      temporal_gpiogroup group (
+        .events(io_inputs), .code(gpio_code), .result(gpio)
+      );
     end else assign gpio=0;
     wire [59:0] pe_source={42'b0,gpio,service,vertical,lanes[3],lanes[0],cb,sources[18*p+:4]};
     if (KIND=="L") begin: paired

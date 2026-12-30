@@ -17,7 +17,13 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [47:0] constants;
   wire [7:0] next_classes;
   reg [7:0] classes;
-  temporal_tapclasses taps(code,paging,next_owner,next_full,next_classes);
+  temporal_tapclasses taps (
+    .code(code),
+    .mode(paging),
+    .owner(next_owner),
+    .full(next_full),
+    .result(next_classes)
+  );
   always @(posedge clk) classes <= next_classes;
   config_block #(.BYTES(10)) instructions(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
@@ -58,12 +64,55 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [2:0] op;
   wire [1:0] dest;
   wire [3:0] tag;
-  wire [15:0] arg, launch_data;
-  wire launch, step, pred, beat, issue, room, advance, last;
-  temporal_transition step_pe(ROLE!=0,rst_n,run,parked,code,constants,events,
-    clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,classes,
-    {final_high,frame_events,last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
-     near_limit,serial,tx_ready,next_state});
+  wire [15:0] arg;
+  wire [15:0] launch_data;
+  wire launch;
+  wire step;
+  wire pred;
+  wire beat;
+  wire issue;
+  wire room;
+  wire advance;
+  wire last;
+  temporal_transition step_pe (
+    .serial_site(ROLE!=0),
+    .rst_n(rst_n),
+    .run(run),
+    .parked(parked),
+    .code(code),
+    .constants(constants),
+    .events(events),
+    .clear(clear),
+    .din(din),
+    .sample(sample),
+    .param_we(param_we),
+    .param_data(param_data),
+    .tx_valid(tx_valid),
+    .tx_data(tx_data),
+    .rx_ready(rx_ready),
+    .current(current),
+    .classes(classes),
+    .next_state(next_state),
+    .tx_ready(tx_ready),
+    .serial(serial),
+    .near_limit(near_limit),
+    .frame_events(frame_events),
+    .final_high(final_high),
+    .ins(ins),
+    .op(op),
+    .dest(dest),
+    .tag(tag),
+    .arg(arg),
+    .launch_data(launch_data),
+    .launch(launch),
+    .step(step),
+    .pred(pred),
+    .beat(beat),
+    .issue(issue),
+    .room(room),
+    .advance(advance),
+    .last(last)
+  );
 
   always @(posedge clk) {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <= {next_state[112:63],frame_count,next_state[57:0]};
 endmodule
@@ -119,7 +168,26 @@ module temporal_transition(
   input          rx_ready,
   input  [112:0] current,
   input  [7:0]   classes,
-  output [189:0] result
+  output [112:0] next_state,
+  output         tx_ready,
+                 serial,
+                 near_limit,
+  output [3:0]   frame_events,
+  output         final_high,
+  output [19:0]  ins,
+  output [2:0]   op,
+  output [1:0]   dest,
+  output [3:0]   tag,
+  output [15:0]  arg,
+                 launch_data,
+  output         launch,
+                 step,
+                 pred,
+                 beat,
+                 issue,
+                 room,
+                 advance,
+                 last
 );
 
   wire        _GEN = rst_n & run;
@@ -254,34 +322,8 @@ module temporal_transition(
           : _GEN_16 & ~(current[88])
               ? current[112]
               : ~(_GEN_77 & current[18]) | current[17];
-  assign result =
-    {_GEN_77 & current[62:58] == 5'h1 & _GEN_78,
-     _GEN_64 & _GEN_65,
-     _GEN_19 & _GEN_49 & ~_GEN_67,
-     _GEN_19 & _GEN_49 & _GEN_67,
-     _GEN_51,
-     _GEN_18,
-     _GEN_17,
-     _GEN_49,
-     _GEN_48,
-     _GEN_12,
-     _GEN_2,
-     _GEN_10,
-     _GEN_6,
-     _GEN_40,
-     _GEN_26,
-     &(_GEN_1[1:0]),
-     _GEN_63,
-     _GEN_62,
-     _GEN_61,
-     _GEN_4,
-     _GEN_3,
-     _GEN_1[19:17],
-     _GEN_1,
-     _GEN_76[0] & (current[19] | current[18] & current[17:2] == 16'h1),
-     _GEN_78,
-     _GEN_42 & (&(_GEN_1[19:17])) & _GEN_48 & _GEN_49,
-     ~(_GEN_8 & current[18]) | current[17],
+  assign next_state =
+    {~(_GEN_8 & current[18]) | current[17],
      rst_n ? (param_we ? param_data : current[111:96]) : constants[15:0],
      _GEN_5 & _GEN_67 & _GEN_18 & _GEN_49,
      _GEN_5 & _GEN_8 & current[18] & _GEN_67 & _GEN_17 & ~_GEN_18,
@@ -376,6 +418,29 @@ module temporal_transition(
                : _GEN_19
                    ? {_GEN_4, _GEN_3}
                    : _GEN_7 ? {_GEN_4, _GEN_3} : _GEN_0 | ~_GEN ? 2'h0 : current[1:0]};
+  assign tx_ready = _GEN_42 & (&(_GEN_1[19:17])) & _GEN_48 & _GEN_49;
+  assign serial = _GEN_78;
+  assign near_limit = _GEN_76[0] & (current[19] | current[18] & current[17:2] == 16'h1);
+  assign frame_events =
+    {_GEN_64 & _GEN_65,
+     _GEN_19 & _GEN_49 & ~_GEN_67,
+     _GEN_19 & _GEN_49 & _GEN_67,
+     _GEN_51};
+  assign final_high = _GEN_77 & current[62:58] == 5'h1 & _GEN_78;
+  assign ins = _GEN_1;
+  assign op = _GEN_1[19:17];
+  assign dest = {_GEN_4, _GEN_3};
+  assign tag = {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61};
+  assign arg = _GEN_26;
+  assign launch_data = _GEN_40;
+  assign launch = _GEN_6;
+  assign step = _GEN_10;
+  assign pred = _GEN_2;
+  assign beat = _GEN_12;
+  assign issue = _GEN_48;
+  assign room = _GEN_49;
+  assign advance = _GEN_17;
+  assign last = _GEN_18;
 endmodule
 
 module temporal_line_step(

@@ -10,15 +10,35 @@ sys.path.insert(0, str(HERE.parent))
 
 from architecture.blocks import ARRAY_MUXES, BLOCKS, module
 from architecture.peak_lower import lower
-from architecture.primitives.wrappers import wrapper
+from architecture.primitives.wrappers import expand, instance
+from architecture.crc.wrapper import stream
+from architecture.io.wrapper import host
+from architecture.logic_pe.tile import paired_step
+from architecture.memory.wrapper import channel
+from architecture.mesh.fabric import TILES
+from architecture.mesh.wrapper import array
+from architecture.sequencer.wrapper import sequencer
 from architecture.sg13g2.cells import SRAM, bindings
 from architecture.sg13g2.kernels import OVERRIDES, verified_kernel
 
 SRC = HERE.parent / 'src'
 
 
+WRAPPERS = {
+    "mesh/array.v.in": array,
+    "temporal_soc.v.in": lambda: dict(ROLES=TILES),
+    "sequencer/control.v.in": sequencer,
+    "logic_pe/control.v.in": lambda: dict(STEP=instance(paired_step, "paired_step", "step",
+                                                      pins="in", outputs="loc")),
+    "crc/stream.v.in": stream,
+    "io/host_interface.v.in": host,
+    "memory/reader.v.in": lambda: channel(True),
+    "memory/writer.v.in": lambda: channel(False),
+}
+
+
 def render(template, kernels):
-    parts = [wrapper(template)] if template else []
+    parts = [expand(template, WRAPPERS.get(template, dict)())] if template else []
     sources = [template] if template else []
     with tempfile.TemporaryDirectory() as tmp:
         for name, model in kernels:

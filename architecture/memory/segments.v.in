@@ -17,8 +17,11 @@ module temporal_segments(
     wire a=active[0] && cursor[0][10]==b;
     wire z=active[1] && cursor[1][10]==b;
     wire [2:0] next_bank;
-    temporal_arbitrate issue(rst_n,b!=0,a,z,occupied[b],owner[b],prefer[b],finished[b],
-      {next_bank,connect[2*b+:2],launch[b],selected[b]});
+    temporal_arbitrate issue (
+      .rst_n(rst_n), .island(b!=0), .first(a), .second(z), .occupied(occupied[b]),
+      .owner(owner[b]), .prefer(prefer[b]), .finished(finished[b]),
+      .result({next_bank,connect[2*b+:2],launch[b],selected[b]})
+    );
     assign row[10*b+:10]=cursor[selected[b]][9:0];
     assign size[11*b+:11]=chunk[selected[b]];
     always @(posedge clk) {prefer[b],owner[b],occupied[b]}<=next_bank;
@@ -27,8 +30,11 @@ module temporal_segments(
     wire [10:0] origin=base[11*i+:11], count=length[11*i+:11];
     wire retired=(connect[i] && finished[0]) || (connect[2+i] && finished[1]);
     wire [24:0] next_stream;
-    temporal_segment step(rst_n,start[i],origin,count,active[i],error[i],
-      cursor[i],remaining[i],retired,{next_stream,chunk[i]});
+    temporal_segment step (
+      .rst_n(rst_n), .start(start[i]), .origin(origin), .count(count), .active(active[i]),
+      .error(error[i]), .cursor(cursor[i]), .remaining(remaining[i]), .retired(retired),
+      .result({next_stream,chunk[i]})
+    );
     always @(posedge clk)
       {remaining[i],cursor[i],error[i],done[i],active[i]}<=next_stream;
   end
@@ -101,9 +107,12 @@ module temporal_memory(
     assign wr_count[11*i+:11]=written;
     assign rd_last[i]=rd_valid[i] && left==1;
     wire [21:0] next_counts;
-    temporal_accounting counters(rst_n,rd_start[i] && !rd_active[i],wr_start[i] && !wr_active[i],
-      rd_length[11*i+:11],rd_valid[i] && rd_ready[i],committed,
-      left,written,next_counts);
+    temporal_accounting counters (
+      .rst_n(rst_n), .read_start(rd_start[i] && !rd_active[i]),
+      .write_start(wr_start[i] && !wr_active[i]), .length(rd_length[11*i+:11]),
+      .take(rd_valid[i] && rd_ready[i]), .store(committed), .left(left), .written(written),
+      .result(next_counts)
+    );
     always @(posedge clk) {written,left}<=next_counts;
   end
   for (genvar b=0;b<2;b=b+1) begin: island

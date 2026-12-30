@@ -39,11 +39,33 @@ module stream_writer #(
   wire [PW-1:0] slot;
   wire store;
   if (DEPTH == 2) begin: pair
-    temporal_writer_channel control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,valid,1'b0,current,{slot,store,accept_ready,req,next_state});
+  temporal_writer_channel control (
+    .rst_n(rst_n),
+    .enable(enable),
+    .start(start),
+    .base(base),
+    .length(length),
+    .depth(CW'(DEPTH)),
+    .ready(ready),
+    .valid(valid),
+    .consume(1'b0),
+    .current(current),
+    .result({slot,store,accept_ready,req,next_state})
+  );
   end else begin: ring
-    temporal_writer_ring control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,valid,1'b0,current,{slot,store,accept_ready,req,next_state});
+  temporal_writer_ring control (
+    .rst_n(rst_n),
+    .enable(enable),
+    .start(start),
+    .base(base),
+    .length(length),
+    .depth(CW'(DEPTH)),
+    .ready(ready),
+    .valid(valid),
+    .consume(1'b0),
+    .current(current),
+    .result({slot,store,accept_ready,req,next_state})
+  );
   end
 
   assign addr = next_addr;

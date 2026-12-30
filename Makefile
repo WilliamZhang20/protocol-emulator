@@ -154,6 +154,7 @@ prove-reader-events:
 .PHONY: temporal-safety
 temporal-safety:
 	YOSYS="$(YOSYS)" $(PYTHON) -m architecture.verification.check_lowering
+	$(PEAK_PYTHON) -m architecture.verification.check_interfaces
 	$(PEAK_PYTHON) -m architecture.verification.check_cycles
 	$(PEAK_PYTHON) -m architecture.verification.check_controllers
 	$(PEAK_PYTHON) -m architecture.verification.check_logic

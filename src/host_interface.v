@@ -121,11 +121,20 @@ module host_interface (
   wire [7:0] payload [0:1], info [0:1];
   wire running = run_req && ready;
   assign code_wait = |waiting;
-  temporal_pageaddress address(pick_east,cursor_fields[0],cursor_fields[1],code_addr);
-  temporal_pageissue issue(rst_n,ctl_wr,turn,owed,request[0],request[1],code_wait,
-    mem_req,mem_wait || cfg_busy || command || pend,{pick_east,code_req});
-  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,owed,code_req,pick_east,
-    mem_ready,|request,mem_req,code_wait,{grant,write_bank,next_owed,next_turn,next_focus});
+  temporal_pageaddress address (
+    .pick_east(pick_east), .west(cursor_fields[0]), .east(cursor_fields[1]), .result(code_addr)
+  );
+  temporal_pageissue issue (
+    .rst_n(rst_n), .write(ctl_wr), .turn(turn), .owed(owed), .west_req(request[0]),
+    .east_req(request[1]), .waiting(code_wait), .user(mem_req),
+    .busy(mem_wait || cfg_busy || command || pend), .result({pick_east,code_req})
+  );
+  temporal_pageport port_step (
+    .rst_n(rst_n), .write(ctl_wr), .offset(reg_a), .east(c_data[1]), .focus(focus), .turn(turn),
+    .owed(owed), .issue(code_req), .pick(pick_east), .ready(mem_ready), .demand(|request),
+    .user(mem_req), .waiting(code_wait),
+    .result({grant,write_bank,next_owed,next_turn,next_focus})
+  );
 
   reg [15:0] param_data;
   wire [51:0] next_mailbox;
@@ -133,8 +142,10 @@ module host_interface (
     // Commit on the same edge as param_we. Only one island changes.
     reg [15:0] params;
     wire [15:0] next_params;
-    temporal_paramstage stage(rst_n,bank==1,param_cell[1],next_mailbox[12],
-      next_mailbox[35:20],params,next_params);
+    temporal_paramstage stage (
+      .rst_n(rst_n), .bank(bank==1), .target(param_cell[1]), .commit(next_mailbox[12]),
+      .data(next_mailbox[35:20]), .held(params), .result(next_params)
+    );
     always @(posedge clk) params<=next_params;
     assign island_params[16*bank+:16]=params;
 
@@ -146,30 +157,43 @@ module host_interface (
     wire idle, advance, start_read, invalid, finished, draining;
     reg [4:0] pipe;
     wire [4:0] next_pipe;
-    temporal_delivery delivery(running,publish[bank],advance,pipe,
-      {draining,staging[bank],next_pipe});
+    temporal_delivery delivery (
+      .running(running), .store(publish[bank]), .last_byte(advance), .pipe(pipe),
+      .result({draining,staging[bank],next_pipe})
+    );
     assign page_link[16*bank+:16] = {publish[bank],site[3:2],site[0],
                                      dest[bank][3:0],payload[bank]};
     wire [42:0] next_range;
     wire [10:0] next_writer;
     assign waiting[bank] = pending;
     assign cursor_fields[bank] = {site[1],dense,index,slot};
-    temporal_pagerequest reader(running,status[0],status[2] || staging[bank] || draining,
-      filling,request[bank]);
-    temporal_pagerange cursor(write_bank[bank] && reg_a==8'h60,write_bank[bank],
-      reg_a,c_data,site[1],idle,advance,slot,limit,first,stop,repeats,dense,based,bounded,
-      {finished,invalid,start_read,next_range});
-    temporal_pagewriter writer(rst_n,running,write_bank[bank],reg_a,c_data,status,
-      site,index,filling,pending,fault,armed,grant && pick_east==bank,mem_rvalid,
-      mem_rdata,start_read,invalid,finished,
-      {idle,advance,publish[bank],payload[bank],dest[bank],info[bank],next_writer});
+    temporal_pagerequest reader (
+      .running(running), .enabled(status[0]), .full(status[2] || staging[bank] || draining),
+      .autofill(filling), .result(request[bank])
+    );
+    temporal_pagerange cursor (
+      .select(write_bank[bank] && reg_a==8'h60), .write(write_bank[bank]), .offset(reg_a),
+      .data(c_data), .east(site[1]), .idle(idle), .advance(advance), .slot(slot), .limit(limit),
+      .first(first), .stop(stop), .repeats(repeats), .dense(dense), .based(based),
+      .bounded(bounded), .result({finished,invalid,start_read,next_range})
+    );
+    temporal_pagewriter writer (
+      .rst_n(rst_n), .running(running), .write(write_bank[bank]), .offset(reg_a), .data(c_data),
+      .status(status), .site(site), .index(index), .autofill(filling), .waiting(pending),
+      .fault(fault), .armed(armed), .grant(grant && pick_east==bank), .response(mem_rvalid),
+      .payload(mem_rdata), .start_read(start_read), .bad_range(invalid), .done(finished),
+      .result({idle,advance,publish[bank],payload[bank],dest[bank],info[bank],next_writer})
+    );
     always @(posedge clk) begin
       pipe <= next_pipe;
       {bounded,based,dense,repeats,stop,first,limit,slot} <= next_range;
       {armed,fault,pending,filling,index,site} <= next_writer;
     end
   end
-  temporal_pagesession session(rst_n,cfg_clear,run,hold,|publish,dirty,stale,next_session);
+  temporal_pagesession session (
+    .rst_n(rst_n), .clear(cfg_clear), .run(run), .held(hold), .changed(|publish), .dirty(dirty),
+    .stale(stale), .result(next_session)
+  );
   always @(posedge clk) begin
     {focus,turn,owed} <= {next_focus,next_turn,next_owed};
     {stale,dirty} <= next_session;
@@ -205,32 +229,87 @@ module host_interface (
   reg [7:0] pin_s1, pin_s2;
   wire [7:0] ctl_base;
   wire [7:0] ctl_q=reg_a==8'h60 ? info[focus] : ctl_base;
-  temporal_readback registers(reg_a,{4'd0,narrow,1'b0,hold,run},
-    {ready,rd_active,rd_done_s,wr_active,wr_done_s,3'd0},
-    {1'b0,rd2_active,rd2_done_s,wr2_active,wr2_done_s,3'd0},
-    {pk_err,pk_overflow,3'd0,pk_count},rd_base,rd_length,wr_base,wr_length,wr_count,
-    rd2_base,rd2_length,wr2_base,wr2_length,wr2_count,pk_end,page_counts,seen,
-    {4'd0,param_cell},{5'd0,param_addr},param_data,{1'b0,held_full},{1'b0,rx_full},
-    {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_base);
+  temporal_readback registers (
+    .offset(reg_a), .ctrl({4'd0,narrow,1'b0,hold,run}),
+    .status({ready,rd_active,rd_done_s,wr_active,wr_done_s,3'd0}),
+    .status2({1'b0,rd2_active,rd2_done_s,wr2_active,wr2_done_s,3'd0}),
+    .packets({pk_err,pk_overflow,3'd0,pk_count}), .reader(rd_base), .length(rd_length),
+    .writer(wr_base), .capacity(wr_length), .written(wr_count), .reader2(rd2_base),
+    .length2(rd2_length), .writer2(wr2_base), .capacity2(wr2_length), .written2(wr2_count),
+    .pk_end(pk_end), .pages(page_counts), .seen(seen), .cell_id({4'd0,param_cell}),
+    .index({5'd0,param_addr}), .value(param_data), .held({1'b0,held_full}), .full({1'b0,rx_full}),
+    .over({1'b0,rx_over}), .oe(bb_oe), .od(bb_od), .pins(pin_s2), .pads(bb_val), .rx(rx_byte),
+    .result(ctl_base)
+  );
 
   wire [61:0] next_link;
   wire [18:0] next_sync;
   wire [132:0] current = {{pin_s2,pin_s1,s_prev,s2,s1},{bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend},{bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,mem_wait,mem_we,mem_req,addr}};
-  temporal_linkstep link(rst_n,strobe,pins,op,data,cfg_busy,|staging,cfg_we,
-    rd_locked,rd_base,rd_length,code_req,code_wait,mem_ready,mem_rvalid,mem_rdata,
-    ctl_q,current,{c_data,c_op,ctl_wr,go,command,next_sync,next_mailbox,next_link});
+  temporal_linkstep link (
+    .rst_n(rst_n),
+    .strobe(strobe),
+    .pins(pins),
+    .op(op),
+    .data(data),
+    .cfg_busy(cfg_busy),
+    .staging(|staging),
+    .cfg_we(cfg_we),
+    .locked(rd_locked),
+    .base(rd_base),
+    .length(rd_length),
+    .code_req(code_req),
+    .code_wait(code_wait),
+    .ready(mem_ready),
+    .valid(mem_rvalid),
+    .response(mem_rdata),
+    .ctl(ctl_q),
+    .current(current),
+    .result({c_data,c_op,ctl_wr,go,command,next_sync,next_mailbox,next_link})
+  );
   wire [22:0] next_rd;
-  temporal_descriptorstep rd_step(rst_n,ctl_wr && !rd_locked,reg_a,c_data,
-    {rd_done_s,rd_length,rd_base},rd_done,8'h06,next_rd);
+  temporal_descriptorstep rd_step (
+    .rst_n(rst_n),
+    .write(ctl_wr && !rd_locked),
+    .offset(reg_a),
+    .data(c_data),
+    .current({rd_done_s,rd_length,rd_base}),
+    .done(rd_done),
+    .start_offset(8'h06),
+    .result(next_rd)
+  );
   wire [22:0] next_wr;
-  temporal_descriptorstep wr_step(rst_n,ctl_wr,reg_a,c_data,
-    {wr_done_s,wr_length,wr_base},wr_done,8'h0c,next_wr);
+  temporal_descriptorstep wr_step (
+    .rst_n(rst_n),
+    .write(ctl_wr),
+    .offset(reg_a),
+    .data(c_data),
+    .current({wr_done_s,wr_length,wr_base}),
+    .done(wr_done),
+    .start_offset(8'h0c),
+    .result(next_wr)
+  );
   wire [22:0] next_rd2;
-  temporal_descriptorstep rd2_step(rst_n,ctl_wr,reg_a,c_data,
-    {rd2_done_s,rd2_length,rd2_base},rd2_done,8'h44,next_rd2);
+  temporal_descriptorstep rd2_step (
+    .rst_n(rst_n),
+    .write(ctl_wr),
+    .offset(reg_a),
+    .data(c_data),
+    .current({rd2_done_s,rd2_length,rd2_base}),
+    .done(rd2_done),
+    .start_offset(8'h44),
+    .result(next_rd2)
+  );
   wire [22:0] next_wr2;
-  temporal_descriptorstep wr2_step(rst_n,ctl_wr,reg_a,c_data,
-    {wr2_done_s,wr2_length,wr2_base},wr2_done,8'h4c,next_wr2);
+  temporal_descriptorstep wr2_step (
+    .rst_n(rst_n),
+    .write(ctl_wr),
+    .offset(reg_a),
+    .data(c_data),
+    .current({wr2_done_s,wr2_length,wr2_base}),
+    .done(wr2_done),
+    .start_offset(8'h4c),
+    .result(next_wr2)
+  );
 
   always @(posedge clk) begin
     {pin_s2,pin_s1,s_prev,s2,s1} <= next_sync;

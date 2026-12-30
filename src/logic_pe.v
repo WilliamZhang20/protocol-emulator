@@ -15,7 +15,20 @@ module logic_pe (
   reg [3:0] h;
   wire [7:0] next_q;
   wire [3:0] next_h;
-  paired_step step(cfg, in, q, h, hmask, hdata, rst_n, run, hw, next_q, loc, next_h);
+  paired_step step (
+    .cfg(cfg),
+    .pins(in),
+    .q(q),
+    .h(h),
+    .hmask(hmask),
+    .hdata(hdata),
+    .rst_n(rst_n),
+    .run(run),
+    .hw(hw),
+    .next_q(next_q),
+    .outputs(loc),
+    .next_h(next_h)
+  );
   always @(posedge clk) {h, q} <= {next_h, next_q};
 endmodule
 `default_nettype wire

@@ -43,11 +43,33 @@ module stream_reader #(
   wire [PW-1:0] slot;
   wire store;
   if (DEPTH == 2) begin: pair
-    temporal_reader_channel control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,rvalid,consume,current,{slot,store,valid,req,next_state});
+  temporal_reader_channel control (
+    .rst_n(rst_n),
+    .enable(enable),
+    .start(start),
+    .base(base),
+    .length(length),
+    .depth(CW'(DEPTH)),
+    .ready(ready),
+    .valid(rvalid),
+    .consume(consume),
+    .current(current),
+    .result({slot,store,valid,req,next_state})
+  );
   end else begin: ring
-    temporal_reader_ring control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,rvalid,consume,current,{slot,store,valid,req,next_state});
+  temporal_reader_ring control (
+    .rst_n(rst_n),
+    .enable(enable),
+    .start(start),
+    .base(base),
+    .length(length),
+    .depth(CW'(DEPTH)),
+    .ready(ready),
+    .valid(rvalid),
+    .consume(consume),
+    .current(current),
+    .result({slot,store,valid,req,next_state})
+  );
   end
 
   assign addr = next_addr;

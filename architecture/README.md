@@ -57,6 +57,31 @@ Only the synthesis and proof adapters inject an arbitrary current value.
 The wrappers connect the physical clock, storage arrays and configuration
 latches. A combinational kernel has no clock of its own.
 
+[Transition adapters](primitives/transition.py) derive their input ports from
+the model's PEak signature. Use `state_step` for a single state word or
+`adapter` to expose multiple registers. The [lowerer](peak_lower.py) preserves
+`@name_outputs` ports. The logic tile exposes `next_q`, `outputs` and `next_h`.
+The sequencer exports `next_state`, handoff signals and individual observation
+ports. Its [observation list](sequencer/execute.py) also generates the local
+probe wires. Only the adapter touches PEak signature internals.
+
+Define register fields once in a [Layout](primitives/registers.py), low bit
+first. The [wrapper generator](primitives/wrappers.py) uses those names and
+widths to emit the register wiring. Each block owns its `wrapper.py` for
+specialized wiring. See [sequencer](sequencer/wrapper.py), [DMA](memory/wrapper.py),
+[host](io/wrapper.py), [mesh](mesh/wrapper.py) and [CRC](crc/wrapper.py).
+The generator binds kernels by port name. Keep SRAM ports, configuration latches
+and the SG13G2 serial counter reset mask in their structural templates.
+The DMA [reader](memory/reader.v.in) and [writer](memory/writer.v.in) share
+[control wiring](memory/channel.v.in). Their FIFO ports and assertions stay
+in the individual templates. Generation rejects missing or unused template fields.
+
+The optional [kernel registry](sg13g2/kernels.py) is empty by default.
+An entry maps a module name to an architecture-relative SV file. Generation
+lowers the override to Verilog, checks positional ports and proves every
+output against the PEak-generated reference with Yosys SAT. A failed check
+stops generation. Only generated `.v` files enter the submission manifest.
+
 ## GRID12 hardware blocks
 
 | Hardware | Design source | RTL integration |
@@ -80,9 +105,9 @@ Change the PEak models listed in the [block index](#grid12-hardware-blocks), the
 `make temporal-rtl` to regenerate the chip. [The generator](generate.py) and [block registry](blocks.py)
 pair the kernels with their wrappers. Never edit generated files under `src/`.
 
-A protocol change normally needs only a new compiler image. A new hardware
-operation can also require changes to the register or interface templates.
-These still describe wiring, storage, FIFO pointers and handshake logic.
+Protocol changes normally need only a new compiler image. Register layout
+changes propagate through the generated wrappers. Change the templates
+when physical connections or macro interfaces change.
 The chip shell and [physical bindings](sg13g2/cells.py) are also generated.
 `make temporal-generated-check` rejects changed or extra RTL in `src/` and
 checks the submission manifest. The SRAM black box is simulation and

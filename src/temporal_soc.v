@@ -98,7 +98,10 @@ module temporal_soc (
 `ifdef GRID12_LOCAL
   assign read_lengths=read_sizes;
   assign write_lengths=write_sizes;
-  temporal_takebyte west_pop(1'b0,tx_want[0],equal_run,consume,tail_valid,take[0]);
+  temporal_takebyte west_pop (
+    .direct(1'b0), .pop(tx_want[0]), .packed_mode(equal_run), .consume(consume),
+    .trailer(tail_valid), .result(take[0])
+  );
   wire [23:0] memory_in;
   wire [17:0] memory_out;
   wire [31:0] service;
@@ -121,7 +124,10 @@ module temporal_soc (
   wire [27:0] dma_pool;
   wire [15:0] integrity_pool;
   wire [1:0] direct_tx, direct_rx;
-  temporal_takebyte west_pop(direct_tx[0],tx_want[0],equal_run,consume,tail_valid,take[0]);
+  temporal_takebyte west_pop (
+    .direct(direct_tx[0]), .pop(tx_want[0]), .packed_mode(equal_run), .consume(consume),
+    .trailer(tail_valid), .result(take[0])
+  );
   wire [41:0] events={3'b0,crc_serial,secondary_match,primary_match,io_all[15:12],mismatch,match,write_error,read_error,wr2_done,wr_done,rd2_done,rd_done,
                       space,last,available,host_ev,io_events};
   temporal_array array(.page_status(page_status),.page_link(page_link),.link_reset_n(rst_n),.edge_inputs(edge_inputs),.dma_pool(dma_pool),
@@ -133,7 +139,9 @@ module temporal_soc (
     .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.frame_events(frame_events),.fault(fault));
 `endif
   wire [7:0] boot_data;
-  temporal_staticbyte isolate(run,cfg_data,boot_data);
+  temporal_staticbyte isolate (
+    .running(run), .data(cfg_data), .result(boot_data)
+  );
   assign seen[59:48]=fault;
 
   // Four I/O units serve all eight pins. Three units retain sticky event bits.
@@ -182,8 +190,12 @@ module temporal_soc (
   wire [1:0] accept={space[1],gated ? !pending : space[0]};
   wire transfer=offer[0] && accept[0];
   wire [20:0] next_filter;
-  temporal_ingress filter_step(run,transfer,learn,gated,gate_open,space[0],incoming[7:0],
-    filter_cfg[15:8],filter_cfg[7:0],pending,learned,capture,rx_sample,reference,next_filter);
+  temporal_ingress filter_step (
+    .run(run), .transfer(transfer), .learn(learn), .gated(gated), .gate_open(gate_open),
+    .space(space[0]), .data(incoming[7:0]), .mask(filter_cfg[15:8]), .expected(filter_cfg[7:0]),
+    .pending(pending), .learned(learned), .capture(capture), .sample(rx_sample),
+    .reference(reference), .result(next_filter)
+  );
   always @(posedge clk)
     {reference,rx_sample,learned,pending,capture,mismatch,match}<=next_filter;
   wire [7:0] policy;
@@ -224,13 +236,19 @@ module temporal_soc (
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(reader_route));
   reg [3:0] reader_history;
   wire [3:0] next_history;
-  temporal_reader_events decisions(run,reader_route[4:0],taps[3:0],reserved,
-    rd_start,read_error[0],reader_busy,available[0],packet_commit,packet_retry,
-    reader_history,{retry,commit_packet,next_history});
+  temporal_reader_events decisions (
+    .run(run), .route(reader_route[4:0]), .taps(taps[3:0]), .reserved(reserved), .start(rd_start),
+    .error(read_error[0]), .busy(reader_busy), .available(available[0]),
+    .packet_commit(packet_commit), .packet_retry(packet_retry), .current(reader_history),
+    .result({retry,commit_packet,next_history})
+  );
   always @(posedge clk) reader_history<=next_history;
-  temporal_ownership ownership(enabled,commit_packet,read_error[0],policy[2],reserved,
-    rd_start,retry,reader_busy,available[0],page_mode,wr2_start,armed,wr2_base,wr2_length,
-    {next_owner,launch});
+  temporal_ownership ownership (
+    .enabled(enabled), .commit(commit_packet), .error(read_error[0]), .lock(policy[2]),
+    .reserved(reserved), .start(rd_start), .retry(retry), .busy(reader_busy),
+    .available(available[0]), .page_mode(page_mode), .arm(wr2_start), .armed(armed),
+    .base(wr2_base), .length(wr2_length), .result({next_owner,launch})
+  );
   always @(posedge clk) {armed,reserved}<=next_owner;
   wire [1:0] page_grant;
   wire [11:0] sending, receiving;
@@ -296,8 +314,12 @@ module temporal_soc (
   wire [8:0] east_mid={rx_valid[7],rx_bytes[7]};
   wire [8:0] east_bot={rx_valid[11],rx_bytes[11]};
   wire [8:0] first_page,second_page;
-  temporal_edgereturn page_a(1'b1,page0,east_mid,east_bot,first_page);
-  temporal_edgereturn page_b(1'b1,page1,east_mid,east_bot,second_page);
+  temporal_edgereturn page_a (
+    .east(1'b1), .site(page0), .middle(east_mid), .bottom(east_bot), .result(first_page)
+  );
+  temporal_edgereturn page_b (
+    .east(1'b1), .site(page1), .middle(east_mid), .bottom(east_bot), .result(second_page)
+  );
   page_rx pages(.clk(clk),.run(armed && enabled),
     .request({second_page[8],first_page[8]}),
     .bytes({second_page[7:0],first_page[7:0]}),.grant(page_grant),.counts(page_counts),
@@ -337,9 +359,12 @@ module temporal_soc (
       wire mailbox_take=!from_dma && tx_ready[p];
       wire host_rx=!paged && !to_dma && !fmt[6];
 `endif
-      temporal_endpoint host_step(enabled,put,param_we && param_cell==p && param_addr==0,
-        mailbox_take,param_data[16*SIDE+:8],full,tx_latch,alignment,
-        handoff,active_shift,pending_shift,rx_shift,next_endpoint);
+      temporal_endpoint host_step (
+        .enabled(enabled), .put(put), .align(param_we && param_cell==p && param_addr==0),
+        .take(mailbox_take), .data(param_data[16*SIDE+:8]), .full(full), .tx_latch(tx_latch),
+        .alignment(alignment), .events(handoff), .active(active_shift), .pending(pending_shift),
+        .received(rx_shift), .result(next_endpoint)
+      );
       always @(posedge clk) {rx_shift,pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint;
 `ifdef GRID12_LOCAL
       assign tx_bytes[8*p+:8]=tx_latch;
@@ -352,9 +377,12 @@ module temporal_soc (
       wire [15:0] fields;
       config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hff3f)) frame_fields(
         .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(fields));
-      temporal_payload format_byte(byte_in,fmt,rx_shift,rx_data[16*p+:16],
-        SIDE==0 && from_dma && equal_run,packed_width,from_dma && !last[SIDE],
-        fields[7:0],fields[15:8],alignment,{rx_bytes[p],tx_data[16*p+:16]});
+      temporal_payload format_byte (
+        .data(byte_in), .fmt(fmt), .shift(rx_shift), .raw(rx_data[16*p+:16]),
+        .coded_mode(SIDE==0 && from_dma && equal_run), .width(packed_width),
+        .more(from_dma && !last[SIDE]), .framing(fields[7:0]), .parity_map(fields[15:8]),
+        .tx_shift(alignment), .result({rx_bytes[p],tx_data[16*p+:16]})
+      );
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
@@ -362,8 +390,10 @@ module temporal_soc (
       reg held;
       reg [7:0] front;
       wire front_ready, capture, next_held;
-      temporal_hostcapture queue(enabled,host_rx,held,rx_valid[p],rx_pop[p],
-                                  {next_held,capture,front_ready});
+      temporal_hostcapture queue (
+        .enabled(enabled), .host(host_rx), .held(held), .valid(rx_valid[p]), .pop(rx_pop[p]),
+        .result({next_held,capture,front_ready})
+      );
       always @(posedge clk) begin
         held<=next_held;
         if (capture) front<=rx_bytes[p];
@@ -394,9 +424,10 @@ module temporal_soc (
   // writer and page zero share their physical byte selector.
   wire [15:0] edge_data;
   wire [1:0] edge_take,edge_offer;
-  temporal_edgereturn west_rx(1'b0,bindings[11:8],
-    {rx_match[4],rx_bytes[4]},{rx_match[8],rx_bytes[8]},
-    {edge_offer[0],edge_data[7:0]});
+  temporal_edgereturn west_rx (
+    .east(1'b0), .site(bindings[11:8]), .middle({rx_match[4],rx_bytes[4]}),
+    .bottom({rx_match[8],rx_bytes[8]}), .result({edge_offer[0],edge_data[7:0]})
+  );
   assign edge_data[15:8]=first_page[7:0];
   assign edge_offer[1]=rx_match[7] | rx_match[11];
   assign edge_take={tx_match[7] | tx_match[11],tx_match[4] | tx_match[8]};
@@ -407,10 +438,14 @@ module temporal_soc (
   wire [1:0] dma_valid={offer[1],gated ? pending : offer[0]};
   for (genvar b=0;b<2;b=b+1) begin: integrity
     localparam integer BASE=64*(8+3*b);
-    temporal_locallength read_limit(direct_tx[b],b!=0,read_bases[11*b+:11],
-      read_sizes[11*b+:11],read_lengths[11*b+:11]);
-    temporal_locallength write_limit(direct_rx[b],b!=0,write_bases[11*b+:11],
-      write_sizes[11*b+:11],write_lengths[11*b+:11]);
+    temporal_locallength read_limit (
+      .direct(direct_tx[b]), .east(b!=0), .base(read_bases[11*b+:11]),
+      .length(read_sizes[11*b+:11]), .result(read_lengths[11*b+:11])
+    );
+    temporal_locallength write_limit (
+      .direct(direct_rx[b]), .east(b!=0), .base(write_bases[11*b+:11]),
+      .length(write_sizes[11*b+:11]), .result(write_lengths[11*b+:11])
+    );
     wire [79:0] cfg;
     wire [15:0] routes;
     config_block #(.BASE(BASE+38),.BYTES(10)) program_bits(
@@ -418,20 +453,32 @@ module temporal_soc (
     config_block #(.BASE(BASE+54),.BYTES(2),.MASK(16'h0fff)) dma_routes(
       .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(routes));
     wire [2:0] ctrl;
-    temporal_route select_dma(dma_pool[14*b+:14],routes[11:0],ctrl);
+    temporal_route select_dma (
+      .pool(dma_pool[14*b+:14]), .code(routes[11:0]), .result(ctrl)
+    );
     wire pop,valid,serial,room;
     reg [2:0] pos;
     wire [2:0] next_pos;
     reg [11:0] rx;
     wire [11:0] next_rx;
-    temporal_transmit send(enabled && direct_tx[b],run,start_tx[b] && !(b==0 ? reader_busy : rd2_active),
-      available[b],ctrl[0],outgoing[8*b+:8],4'd8,pos,{valid,serial,pop,next_pos});
-    temporal_receive capture_bit(writing[b] && direct_rx[b],run,start_rx[b] && !writing[b],
-      ctrl[1],ctrl[2],accept[b],rx[2:0],rx[10:3],rx[11],{room,next_rx});
+    temporal_transmit send (
+      .enabled(enabled && direct_tx[b]), .run(run),
+      .start(start_tx[b] && !(b==0 ? reader_busy : rd2_active)), .valid(available[b]),
+      .advance(ctrl[0]), .data(outgoing[8*b+:8]), .width(4'd8), .pos(pos),
+      .result({valid,serial,pop,next_pos})
+    );
+    temporal_receive capture_bit (
+      .enabled(writing[b] && direct_rx[b]), .run(run), .start(start_rx[b] && !writing[b]),
+      .advance(ctrl[1]), .data(ctrl[2]), .ready(accept[b]), .pos(rx[2:0]), .partial(rx[10:3]),
+      .full(rx[11]), .result({room,next_rx})
+    );
     assign edge_inputs[3*b+:3]={room,valid,serial};
-    temporal_boundary owner(cfg[78],cfg[79],b==1 && page_mode,edge_take[b],edge_offer[b],
-      edge_data[8*b+:8],pop,rx[11],rx[10:3],
-      {incoming[8*b+:8],offer[b],tx_want[b],direct_rx[b],direct_tx[b]});
+    temporal_boundary owner (
+      .direct_tx(cfg[78]), .direct_rx(cfg[79]), .pages(b==1 && page_mode),
+      .legacy_take(edge_take[b]), .legacy_offer(edge_offer[b]), .legacy_byte(edge_data[8*b+:8]),
+      .pop(pop), .full(rx[11]), .payload(rx[10:3]),
+      .result({incoming[8*b+:8],offer[b],tx_want[b],direct_rx[b],direct_tx[b]})
+    );
 
     wire active=run && cfg[76];
     reg [34:0] state;
@@ -442,14 +489,22 @@ module temporal_soc (
     wire [4:0] next_index;
     wire [10:0] stream,mesh;
     wire committed,source;
-    temporal_observe tap(active,cfg[77],available[b] && take[b],outgoing[8*b+:8],
-      last[b],dma_valid[b] && space[b],dma_write[8*b+:8],finished[b],
-      cfg[43:0],state[33:32],state[34],history,{stream,next_history});
-    temporal_integrityport port_signals(active,integrity_pool[8*b+:8],cfg[75:48],cfg[43:0],
-      state,index,history[12],{edge_inputs[6+3*b+:3],ack[b],mesh,next_index});
-    temporal_integrity_step sequencer(!active,ack[b],{pair_fail[1-b],ack[1-b],pair_wait[1-b]},
-      cfg[43:0],cfg[47:44],stream,mesh,state,
-      {committed,source,pair_fail[b],pair_wait[b],next_state});
+    temporal_observe tap (
+      .run(active), .receive(cfg[77]), .tx(available[b] && take[b]), .tx_data(outgoing[8*b+:8]),
+      .last(last[b]), .rx(dma_valid[b] && space[b]), .rx_data(dma_write[8*b+:8]),
+      .done(finished[b]), .code(cfg[43:0]), .pc(state[33:32]), .pending(state[34]),
+      .current(history), .result({stream,next_history})
+    );
+    temporal_integrityport port_signals (
+      .run(active), .pool(integrity_pool[8*b+:8]), .routes(cfg[75:48]), .code(cfg[43:0]),
+      .current(state), .index(index), .lost(history[12]),
+      .result({edge_inputs[6+3*b+:3],ack[b],mesh,next_index})
+    );
+    temporal_integrity_step sequencer (
+      .reset(!active), .ack(ack[b]), .peer({pair_fail[1-b],ack[1-b],pair_wait[1-b]}),
+      .code(cfg[43:0]), .polynomial(cfg[47:44]), .source0(stream), .source1(mesh),
+      .current(state), .result({committed,source,pair_fail[b],pair_wait[b],next_state})
+    );
     always @(posedge clk) begin
       pos<=next_pos;
       rx<=next_rx;
@@ -485,9 +540,10 @@ module temporal_soc (
   wire [1:0] trailer;
   wire rx_active;
   wire [5:0] unused_metadata;
-  temporal_edgereturn west_metadata(1'b0,bindings[11:8],
-    {6'd0,taps[19],rx_data[64+:2]}, {6'd0,taps[35],rx_data[128+:2]},
-    {unused_metadata,rx_active,trailer});
+  temporal_edgereturn west_metadata (
+    .east(1'b0), .site(bindings[11:8]), .middle({6'd0,taps[19],rx_data[64+:2]}),
+    .bottom({6'd0,taps[35],rx_data[128+:2]}), .result({unused_metadata,rx_active,trailer})
+  );
   wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
     (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
 `endif
@@ -514,9 +570,13 @@ module temporal_soc (
   reg [2:0] position;
   reg different, header_ok, check_ok;
   wire [7:0] next_header;
-  temporal_header header_step(run,wr_start,enabled,boundary,transfer,delimiter_high,checking,
-    wait_end,pending_end,buffered_valid,incoming[7:0],header,position,different,
-    header_ok,check_ok,policy[5],checksum[70],failed,next_header);
+  temporal_header header_step (
+    .run(run), .start(wr_start), .enabled(enabled), .boundary(boundary), .transfer(transfer),
+    .delimiter(delimiter_high), .checking(checking), .wait_end(wait_end), .pending(pending_end),
+    .valid(buffered_valid), .data(incoming[7:0]), .pattern(header), .position(position),
+    .different(different), .header_ok(header_ok), .check_ok(check_ok), .compare(policy[5]),
+    .verify(checksum[70]), .failed(failed), .result(next_header)
+  );
   always @(posedge clk)
     {pending_end,buffered_valid,check_ok,header_ok,different,position}<=next_header;
   assign primary_match=!reject && (checksum[71] ? check_ok : header_ok);
@@ -558,8 +618,12 @@ module temporal_packets(
   reg [11:0] queue [0:3];
   assign {error,last}=queue[0];
   wire [65:0] next_queue;
-  temporal_queue step(reset,accepted,boundary,blocked,bad,pop,count,overflow,
-    bytes,nonempty,closing,damaged,{queue[3],queue[2],queue[1],queue[0]},next_queue);
+  temporal_queue step (
+    .reset(reset), .accepted(accepted), .boundary(boundary), .blocked(blocked), .bad(bad),
+    .pop(pop), .count(count), .overflow(overflow), .total(bytes), .nonempty(nonempty),
+    .closing(closing), .damaged(damaged), .queue({queue[3],queue[2],queue[1],queue[0]}),
+    .result(next_queue)
+  );
   always @(posedge clk)
     {queue[3],queue[2],queue[1],queue[0],damaged,closing,nonempty,overflow,bytes,count}<=next_queue;
 endmodule

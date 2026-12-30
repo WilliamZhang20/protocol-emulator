@@ -31,7 +31,9 @@ module tile_logic (
 `ifdef GRID12_LOCAL
   sink_mux #(.SINKS(8)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
 `else
-  tile_logic_pins pins({source[17:0],2'b10}, cc[192+:48], s);
+  tile_logic_pins pins (
+    .pool({source[17:0],2'b10}), .code(cc[192+:48]), .result(s)
+  );
 `endif
 
   logic_pe core(
@@ -41,7 +43,9 @@ module tile_logic (
     .loc(locals));
 
   wire [3:0] next_seen;
-  temporal_tile_logic_flags history(run,seen_clear,locals,seen,next_seen);
+  temporal_tile_logic_flags history (
+    .run(run), .clear(seen_clear), .events(locals), .seen(seen), .result(next_seen)
+  );
   always @(posedge clk) seen<=next_seen;
 endmodule
 `default_nettype wire

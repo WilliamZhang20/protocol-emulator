@@ -14,7 +14,18 @@ from architecture.sequencer.registers import STATE, WIDTH, Updates
 
 
 Phase = namedtuple("Phase", "launch step pred dest tag operand op source arg same")
-Outputs = namedtuple("Outputs", "tx_ready serial near_limit rx_data rx_valid fault pulse level active pc trace frame_events final_high")
+
+
+def boundary_ports(family):
+    bit = family.Bit
+    return dict(tx_ready=bit, serial=bit, near_limit=bit, frame_events=family.BitVector[4],
+                final_high=bit, **observations(family))
+
+
+def observations(family):
+    bit, bv = family.Bit, family.BitVector
+    return dict(ins=bv[ROW_BITS], op=bv[3], dest=bv[2], tag=bv[4], arg=bv[16], launch_data=bv[16],
+                launch=bit, step=bit, pred=bit, beat=bit, issue=bit, room=bit, advance=bit, last=bit)
 
 
 def select_row(kind, index, words):
@@ -31,7 +42,9 @@ def sequencer(family):
     PC, Op, Tag, Length, Events, Byte, Word, Instruction, Constants, Program = [
         family.BitVector[n] for n in (2, 3, 4, 5, 6, 8, 16, 20, 48, 80)]
     State = family.BitVector[WIDTH]
-    Trace = family.BitVector[69]
+    ports = dict(rx_data=Word, rx_valid=Bit, fault=Bit, pulse=Tag, level=Bit,
+                 active=Bit, pc=PC, **boundary_ports(family))
+    Outputs = namedtuple("Outputs", ports)
 
     class Sequencer(Peak):
         def __init__(self, state=None, classes=None):
@@ -57,9 +70,7 @@ def sequencer(family):
             arg = select_row(Word, operand, [constants[:16], constants[16:32], constants[32:], q.live])
             return ins, Phase(launch, step, pred, dest, tag, operand, op, source, arg, dest == q.pc)
 
-        @name_outputs(tx_ready=Bit, serial=Bit, near_limit=Bit, rx_data=Word, rx_valid=Bit,
-                      fault=Bit, pulse=Tag, level=Bit, active=Bit, pc=PC, trace=Trace,
-                      frame_events=Tag, final_high=Bit)
+        @name_outputs(**ports)
         def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
                      code: Program, constants: Constants, events: Events,
                      clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
@@ -106,14 +117,14 @@ def sequencer(family):
             # Reset wins even if the stored count and all frame inputs are unknown.
             write(~enabled, bits_left=Length(0))
             self.state = State(updates.bits())
-            trace = Trace(list(ins) + list(op) + list(phase.dest) + list(phase.tag)
-                          + list(arg) + list(link.launch_data)
-                          + [phase.launch, phase.step, phase.pred, link.beat, link.issue,
-                             link.room, link.advance, link.last])
-            frame_events = Tag([link.load, link.defer, link.publish, pending & room])
-            final_high = tap_frame & (q.bits_left == 1) & link.pin
-            return Outputs(link.tx_ready, link.pin, near_limit, q.rx_data, q.rx_valid, q.fault,
-                           q.pulse, q.level, q.active, q.pc, trace, frame_events, final_high)
+            return Outputs(
+                rx_data=q.rx_data, rx_valid=q.rx_valid, fault=q.fault, pulse=q.pulse,
+                level=q.level, active=q.active, pc=q.pc, tx_ready=link.tx_ready, serial=link.pin,
+                near_limit=near_limit, frame_events=Tag([link.load, link.defer, link.publish, pending & room]),
+                final_high=tap_frame & (q.bits_left == 1) & link.pin,
+                ins=ins, op=op, dest=phase.dest, tag=phase.tag, arg=arg, launch_data=link.launch_data,
+                launch=phase.launch, step=phase.step, pred=phase.pred, beat=link.beat,
+                issue=link.issue, room=link.room, advance=link.advance, last=link.last)
 
     return Sequencer
 
@@ -122,9 +133,11 @@ def sequencer(family):
 def transition(family):
     registers = {"current": family.BitVector[WIDTH], "classes": family.BitVector[2 * DEPTH]}
 
+    ports = boundary_ports(family)
+    Result = namedtuple("Result", ["next_state", *ports])
+
     @adapter(sequencer(family), registers)
-    def Transition(pe, signals) -> family.BitVector[WIDTH + 77]:
-        pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])
-        sideband = signals.frame_events.concat(family.BitVector[1]([signals.final_high]))
-        return pe.state.concat(pins).concat(signals.trace).concat(sideband)
+    @name_outputs(next_state=registers["current"], **ports)
+    def Transition(pe, signals):
+        return Result(pe.state, *(getattr(signals, name) for name in ports))
     return Transition
