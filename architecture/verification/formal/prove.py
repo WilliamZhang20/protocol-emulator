@@ -74,8 +74,12 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
     step = model(f)
     inputs = {name: kind(name=f"{module}_input_{name}") for name, kind in step.input_t.field_dict.items()}
     value = step()(*inputs.values())
-    with Solver(name='z3') as bridge:
-        expected = bridge.converter.convert(value.value)
+    ports = list(step.output_t.field_dict)
+    if ports == [0]:
+        ports = ["result"]
+    values = value if isinstance(value, tuple) else (value,)
+    if len(ports) != len(values) or tuple(ports) != getattr(value, "_fields", tuple(ports)):
+        raise ValueError(f"{module}: inconsistent result ports")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work) / 'kernel.smt2'
         subprocess.run([yosys, '-q', '-p',
@@ -87,9 +91,17 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
         sort = 'Bool' if isinstance(arg, f.Bit) else f'(_ BitVec {len(arg)})'
         source += f'(declare-const {module}_input_{name} {sort})\n'
         source += f'(assert (= {module}_input_{name} (|{module}_n {name}| dut_state)))\n'
+    for port, value in zip(ports, values):
+        prove_port(f, module, source, port, value, per_bit)
+    print(f'PASS PEak SMT matches emitted {module}')
+
+
+def prove_port(f, module, source, port, value, per_bit):
+    with Solver(name='z3') as bridge:
+        expected = bridge.converter.convert(value.value)
     output = z.Bool('emitted') if isinstance(value, f.Bit) else z.BitVec('emitted', len(value))
     source += f'(declare-const emitted {output.sort().sexpr()})\n'
-    wire = f'(|{module}_n result| dut_state)'
+    wire = f'(|{module}_n {port}| dut_state)'
     # Yosys emits a Boolean even for a single-bit vector port.
     if not isinstance(value, f.Bit) and len(value) == 1:
         wire = f'(ite {wire} #b1 #b0)'
@@ -106,9 +118,8 @@ def lowered(f, model, module, yosys, rtl='src/temporal_pe.v', *, per_bit=False):
         solver.add(mismatch)
         status = solver.check()
         if status != z.unsat:
-            raise AssertionError((module, i, solver.model() if status == z.sat else status))
+            raise AssertionError((module, port, i, solver.model() if status == z.sat else status))
         solver.pop()
-    print(f'PASS PEak SMT matches emitted {module}')
 
 
 if __name__ == '__main__':

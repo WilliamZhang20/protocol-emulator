@@ -4,6 +4,7 @@ from peak import Peak, family_closure
 
 from architecture.primitives.mux import select
 from architecture.primitives.registers import register
+from architecture.primitives.transition import state_step
 from architecture.crc.isa import DEPTH, OPS, TABLE_OPS, WIDTH, STORE
 
 
@@ -118,38 +119,4 @@ def integrity_engine(pairs, table=False):
 
 def endpoint(pairs, table=False):
     """Expose the accumulator and PC to synthesis and the single-edge proof."""
-    engine = integrity_engine(pairs, table)
-
-    @family_closure
-    def kernel(family):
-        Bit = family.Bit
-        size = pairs * 32
-        Peer = family.BitVector[3]
-        State = family.BitVector[size + 3]
-        Program = family.BitVector[STORE]
-        Profile = family.BitVector[DEPTH] if table else family.BitVector[32]
-        # Data byte (low bits carry simultaneous serial inputs), advance mask, end.
-        Input = family.BitVector[9 + 2 * pairs]
-        Result = family.BitVector[size + 7]
-
-        Engine = engine(family)
-
-        class EndpointStep(Peak):
-            def __call__(
-                self,
-                reset: Bit,
-                ack: Bit,
-                peer: Peer,
-                code: Program,
-                polynomial: Profile,
-                source0: Input,
-                source1: Input,
-                current: State,
-            ) -> Result:
-                unit = Engine(current)
-                flags = unit(reset, ack, peer, code, polynomial, source0, source1)
-                return unit.state.concat(flags)
-
-        return EndpointStep
-
-    return kernel
+    return state_step(integrity_engine(pairs, table), pairs * 32 + 3)

@@ -22,28 +22,19 @@ module temporal_pe #(parameter integer ROLE=1)(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
-  reg [1:0] pc;
-  reg [15:0] work, receive, format, live;
-  reg [4:0] bits_left;
-  reg [7:0] divider;
-  reg [2:0] ones;
-  reg lead, started, line, entering, late_bit, late_end, serial_q;
+@REGISTERS@
   assign pc_out = {2'b0,pc};
-
-  wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,
-    lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
-  wire [112:0] next_state;
-  wire [4:0] frame_count;
+  wire [@COUNT_WIDTH@-1:0] frame_count;
   // Preserve the PEak synchronous clear through technology mapping.
 `ifdef SYNTHESIS
   if (ROLE != 0) begin: serial_count
     wire enabled = rst_n && run;
-    for (genvar i=0; i<5; i=i+1) begin: bit_clear
-      (* keep *) sg13cmos5l_and2_1 mask(.A(next_state[58+i]),.B(enabled),.X(frame_count[i]));
+    for (genvar i=0; i<@COUNT_WIDTH@; i=i+1) begin: bit_clear
+      (* keep *) sg13cmos5l_and2_1 mask(.A(next_state[@COUNT_LO@+i]),.B(enabled),.X(frame_count[i]));
     end
-  end else assign frame_count = next_state[62:58];
+  end else assign frame_count = next_state[@COUNT_HI@:@COUNT_LO@];
 `else
-  assign frame_count = next_state[62:58];
+  assign frame_count = next_state[@COUNT_HI@:@COUNT_LO@];
 `endif
   // Local observation points for arbitrary-state proofs.
   wire [19:0] ins;
@@ -57,9 +48,6 @@ module temporal_pe #(parameter integer ROLE=1)(
     {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
      near_limit,serial,tx_ready,next_state});
 
-  always @(posedge clk)
-    {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,
-     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <=
-      {next_state[112:63],frame_count,next_state[57:0]};
+@COMMIT@
 endmodule
 `default_nettype wire

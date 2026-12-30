@@ -1,11 +1,12 @@
 """One edge of a production paired logic tile, including its visible outputs."""
 from typing import NamedTuple
 
-from peak import Peak, family, family_closure
+from peak import Peak, family, family_closure, name_outputs
 
+from architecture.primitives.transition import adapter
 from architecture.logic_pe.datapath import evaluate, write_enable
 from architecture.logic_pe.isa import (ADJACENT_BASE, ALT_ENABLE, LUT_BITS, LUT_COUNT,
-                                    OUTPUT_BASE, WIDE_BIT, decode)
+                                       OUTPUT_BASE, WIDE_BIT, decode)
 
 
 def local_pool(k, pins, q, host):
@@ -65,30 +66,21 @@ def paired_tile(family):
     return PairedTile
 
 
-@family_closure
-def paired_step(family):
-    """Expose Q and D to Magma and the arbitrary-state proof."""
-    Bit = family.Bit
-    Config, Byte, Nibble, Result = [family.BitVector[n] for n in (344, 8, 4, 16)]
-    Tile = paired_tile(family)
-
-    class PairedStep(Peak):
-        def __call__(self, cfg: Config, pins: Byte, q: Byte, h: Nibble,
-                     hmask: Nibble, hdata: Nibble, rst_n: Bit, run: Bit, hw: Bit) -> Result:
-            tile = Tile(q, h)
-            outputs = tile(cfg, pins, hmask, hdata, rst_n, run, hw)
-            return tile.q.concat(outputs).concat(tile.h)
-    return PairedStep
-
-
 class Step(NamedTuple):
     next_q: object
-    outputs: object  # visible before the edge
+    outputs: object
     next_h: object
 
 
-def unpack(result):
-    return Step(result[:8], result[8:12], result[12:16])
+@family_closure
+def paired_step(family):
+    byte, nibble = family.BitVector[8], family.BitVector[4]
+
+    @adapter(paired_tile(family), {"q": byte, "h": nibble}, before="hmask")
+    @name_outputs(next_q=byte, outputs=nibble, next_h=nibble)
+    def PairedStep(tile, outputs):
+        return Step(tile.q, outputs, tile.h)
+    return PairedStep
 
 
 def cycle(cfg, pins, *, q=0, h=0, rst_n=True, run=True, hw=False, hmask=0, hdata=0):
@@ -97,4 +89,4 @@ def cycle(cfg, pins, *, q=0, h=0, rst_n=True, run=True, hw=False, hmask=0, hdata
     bits = py.BitVector
     result = paired_step(py)()(bits[344](cfg), bits[8](pins), bits[8](q), bits[4](h),
                                bits[4](hmask), bits[4](hdata), py.Bit(rst_n), py.Bit(run), py.Bit(hw))
-    return Step(*map(int, unpack(result)))
+    return Step(*map(int, result))

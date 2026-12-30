@@ -11,19 +11,10 @@ module temporal_fcs(
   output wire tail_valid, output wire [7:0] tail_byte,
   output wire checking, failed
 );
-  reg [31:0] state;
-  reg [7:0] pending, encoded;
-  reg [3:0] count, filled;
-  reg [4:0] skip;
-  reg [2:0] tail, streak;
-  reg overrun, previous, final_input, finished;
-  wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,
-                         overrun,tail,skip,count,pending,state};
-  wire [70:0] next_state;
+@REGISTERS@
   temporal_checksum step(enabled,rd_start,wr_start,cfg,control,tx_valid,tx_take,tx_last,
     rx_take,boundary,tx_byte,rx_byte,current,
     {failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state});
-  always @(posedge clk)
-    {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state}<=next_state;
+@COMMIT@
 endmodule
 `default_nettype wire

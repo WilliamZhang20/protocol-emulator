@@ -1,12 +1,7 @@
 """Shared inventory for RTL emission and symbolic kernel verification."""
 
 from architecture.crc.island import (
-    boundary,
-    integrity_port,
-    integrity_step,
-    local_length,
-    observe,
-    take_byte,
+    boundary, integrity_port, integrity_step, local_length, observe, take_byte,
 )
 from architecture.crc.stream import checksum
 from architecture.io.capture import host_capture
@@ -44,6 +39,8 @@ ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
 KERNEL_NAMES = {
     loader: "grid12_loader",
     checksum: "temporal_checksum",
+    link_step: "temporal_linkstep",
+    descriptor_step: "temporal_descriptorstep",
     reader_step: "temporal_reader_channel",
     reader_ring: "temporal_reader_ring",
     writer_ring: "temporal_writer_ring",
@@ -79,28 +76,11 @@ BLOCKS = {
     "page_rx": ("memory/page.v.in", [page]),
     "stream_reader": ("memory/reader.v.in", [reader_step, reader_ring]),
     "stream_writer": ("memory/writer.v.in", [writer_step, writer_ring]),
-    "temporal_soc": (
-        "temporal_soc.v.in",
-        [
-            payload,
-            host_capture,
-            local_length,
-            take_byte,
-            boundary,
-            transmit,
-            receive,
-            route,
-            observe,
-            integrity_port,
-            integrity_step,
-            edge_return,
-            ingress,
-            endpoint,
-            ownership,
-            header,
-            packets,
-        ],
-    ),
+    "temporal_soc": ("temporal_soc.v.in", [
+        payload, host_capture, local_length, take_byte, boundary,
+        transmit, receive, route, observe, integrity_port, integrity_step,
+        edge_return, ingress, endpoint, ownership, header, packets,
+    ]),
     "host_interface": ("io/host_interface.v.in", [
         delivery, page_address, page_issue, page_port, page_range, page_request, page_session, page_writer,
         link_step, descriptor_step, param_stage, readback,

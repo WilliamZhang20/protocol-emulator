@@ -1,0 +1,17 @@
+  localparam PW = @PW@;
+  localparam CW = @CW@;
+  localparam W = @WIDTH@;
+  wire [W-1:0] current = @CURRENT@;
+  wire [W-1:0] next_state;
+  wire [PW-1:0] slot;
+  wire store;
+  if (DEPTH == 2) begin: pair
+    temporal_@DIRECTION@_channel control(rst_n,enable,start,base,length,CW'(DEPTH),
+      ready,@HANDSHAKE@,current,{slot,store,@AVAILABLE@,req,next_state});
+  end else begin: ring
+    temporal_@DIRECTION@_ring control(rst_n,enable,start,base,length,CW'(DEPTH),
+      ready,@HANDSHAKE@,current,{slot,store,@AVAILABLE@,req,next_state});
+  end
+
+  assign addr = next_addr;
+  assign queued = count;

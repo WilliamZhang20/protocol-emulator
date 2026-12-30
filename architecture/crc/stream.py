@@ -1,6 +1,7 @@
 """Shared bit-serial CRC, equal-run packing and trailer sequencing."""
 from peak import Peak, family_closure
 
+from architecture.primitives.transition import state_step
 from architecture.primitives.registers import Layout, register
 
 
@@ -94,19 +95,4 @@ def stream_engine(family):
     return StreamEngine
 
 
-@family_closure
-def checksum(family):
-    Bit = family.Bit
-    Four, Byte, Config, State, Result = [family.BitVector[n] for n in (4, 8, 72, STREAM.width, STREAM.width + 17)]
-    Engine = stream_engine(family)
-
-    class ChecksumStep(Peak):
-        def __call__(self, enabled: Bit, rd_start: Bit, wr_start: Bit, cfg: Config,
-                     control: Four, tx_valid: Bit, tx_take: Bit, tx_last: Bit,
-                     rx_take: Bit, boundary: Bit, tx_byte: Byte, rx_byte: Byte,
-                     current: State) -> Result:
-            unit = Engine(current)
-            pins = unit(enabled, rd_start, wr_start, cfg, control, tx_valid, tx_take,
-                        tx_last, rx_take, boundary, tx_byte, rx_byte)
-            return unit.state.concat(pins)
-    return ChecksumStep
+checksum = state_step(stream_engine, STREAM.width)

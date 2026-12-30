@@ -9,23 +9,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from architecture.blocks import ARRAY_MUXES, BLOCKS, module
-from architecture.mesh.fabric import TILES
-from architecture.mesh.pins import SERVICES
 from architecture.peak_lower import lower
+from architecture.primitives.wrappers import wrapper
 from architecture.sg13g2.cells import SRAM, bindings
+from architecture.sg13g2.kernels import OVERRIDES, verified_kernel
 
 SRC = HERE.parent / 'src'
-
-
-def wrapper(template):
-    text = (HERE / template).read_text().replace('@ROLES@', TILES)
-    if template == 'mesh/array.v.in':
-        for name, (a, b) in SERVICES.items():
-            # Short banks repeat their four inputs. Their high select bit is masked.
-            wires = a + b * (8 // len(b))
-            bundle = ','.join(f'events[{x-20}]' for x in reversed(wires))
-            text = text.replace('@'+name+'@', '{'+bundle+'}')
-    return text.rstrip()
 
 
 def render(template, kernels):
@@ -35,7 +24,12 @@ def render(template, kernels):
         for name, model in kernels:
             path = Path(tmp) / name
             lower(model, name, path, scalar=model not in ARRAY_MUXES)
-            parts.append(path.with_suffix('.v').read_text().strip())
+            rtl = path.with_suffix(".v").read_text().strip()
+            if name in OVERRIDES:
+                kernel = HERE / OVERRIDES[name]
+                rtl = verified_kernel(name, rtl, kernel.read_text())
+                sources.append(OVERRIDES[name])
+            parts.append(rtl)
             source = Path(inspect.getfile(model.Py)).relative_to(HERE).as_posix()
             if source not in sources:
                 sources.append(source)
@@ -44,6 +38,9 @@ def render(template, kernels):
 
 
 def outputs():
+    names = {module(m, name) for name, (_, models) in BLOCKS.items() for m in models}
+    if OVERRIDES.keys() - names:
+        raise ValueError(f"unknown kernel overrides: {OVERRIDES.keys() - names}")
     for name, (template, models) in BLOCKS.items():
         yield name, render(template, [(module(model, name), model) for model in models])
     for name, source in bindings():
@@ -67,6 +64,10 @@ def main():
             sys.exit(f'stale {path.name} RTL')
         path.write_text(source)
 
+    check_manifest(generated)
+
+
+def check_manifest(generated):
     # Read the manifest after generation so a clean tree can bootstrap.
     from architecture.sources import FILES
     rtl = {p.relative_to(SRC).as_posix() for p in SRC.rglob('*')

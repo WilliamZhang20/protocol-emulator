@@ -13,19 +13,23 @@ module temporal_fcs(
   output wire checking, failed
 );
   reg [31:0] state;
-  reg [7:0] pending, encoded;
-  reg [3:0] count, filled;
+  reg [7:0] pending;
+  reg [3:0] count;
   reg [4:0] skip;
-  reg [2:0] tail, streak;
-  reg overrun, previous, final_input, finished;
-  wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,
-                         overrun,tail,skip,count,pending,state};
+  reg [2:0] tail;
+  reg overrun;
+  reg [7:0] encoded;
+  reg [3:0] filled;
+  reg [2:0] streak;
+  reg previous;
+  reg final_input;
+  reg finished;
+  wire [70:0] current = {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state};
   wire [70:0] next_state;
   temporal_checksum step(enabled,rd_start,wr_start,cfg,control,tx_valid,tx_take,tx_last,
     rx_take,boundary,tx_byte,rx_byte,current,
     {failed,checking,tail_byte,tail_valid,packed_width,consume,serial,next_state});
-  always @(posedge clk)
-    {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state}<=next_state;
+  always @(posedge clk) {finished,final_input,previous,streak,filled,encoded,overrun,tail,skip,count,pending,state} <= next_state;
 endmodule
 `default_nettype wire
 

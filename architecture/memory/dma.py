@@ -1,11 +1,16 @@
 """Bank-facing transfer and FIFO control, shared by both fabrics."""
 from peak import Peak, family_closure
 
+from architecture.primitives.registers import Layout
+
+
+TRANSFER = Layout("TransferState", address=11, remaining=11, active=1, done=1, error=1)
+
 
 @family_closure
 def transfer(family):
     Bit = family.Bit
-    Addr, Wide, Result = [family.BitVector[n] for n in (11, 12, 26)]
+    Addr, Wide, Result = [family.BitVector[n] for n in (11, 12, TRANSFER.width + 1)]
 
     class Transfer(Peak):
         def __call__(self, rst_n: Bit, enable: Bit, start: Bit, base: Addr, length: Addr,
@@ -21,8 +26,9 @@ def transfer(family):
             done = finish | (begin & invalid)
             pos = issue.ite(address + Addr(1), accept.ite(base, address))
             left = reserve.ite(remaining - Addr(1), accept.ite(length, remaining))
-            normal = Result(list(pos) + list(left) + [busy, done, begin.ite(invalid, error),
-                            begin])
+            fields = TRANSFER.pack(address=pos, remaining=left, active=busy, done=done,
+                                   error=begin.ite(invalid, error))
+            normal = Result(fields + [begin])
             return enabled.ite(normal, Result(0))
     return Transfer
 

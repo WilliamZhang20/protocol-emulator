@@ -23,21 +23,34 @@ def scalar_muxes(lines):
             yield line
 
 
+def wire_model(step, io, outputs, module_name):
+    values = step()(*(getattr(io, key) for key in step.input_t.field_dict))
+    if not isinstance(values, tuple):
+        values = (values,)
+    if len(values) != len(outputs):
+        raise ValueError(f"{module_name}: result arity does not match declared ports")
+    if hasattr(values, "_fields") and tuple(outputs) != values._fields:
+        raise ValueError(f"{module_name}: named results differ from declared ports")
+    for key, value in zip(outputs, values):
+        m.wire(value, getattr(io, key))
+
+
 def lower(model, module_name, path, *, output_port='result', scalar=False):
     """Preserve port order and widths from the PEak call signature."""
     step = model(family.MagmaFamily())
     inputs = step.input_t.field_dict
-    result, = step.output_t.field_dict.values()
+    outputs = dict(step.output_t.field_dict)
+    if list(outputs) == [0]:
+        outputs = {output_port: outputs[0]}
+    if not all(isinstance(name, str) for name in outputs) or outputs.keys() & inputs.keys():
+        raise ValueError(f"{module_name}: expected distinct named ports")
     ports = {key: m.In(kind) for key, kind in inputs.items()}
-    ports[output_port] = m.Out(result)
+    ports.update({key: m.Out(kind) for key, kind in outputs.items()})
 
     class Circuit(m.Circuit):
         name = module_name
         io = m.IO(**ports)
-        args = []
-        for key in inputs:
-            args.append(getattr(io, key))
-        m.wire(step()(*args), getattr(io, output_port))
+        wire_model(step, io, outputs, module_name)
 
     if not scalar:
         m.compile(str(path), Circuit, output='mlir-verilog')

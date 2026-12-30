@@ -33,10 +33,8 @@ module stream_writer #(
 
   localparam PW = DEPTH == 2 ? 1 : 11;
   localparam CW = DEPTH == 2 ? 2 : 12;
-  localparam W = 26 + 2*PW + 2*CW;
-  wire [W-1:0] current = {
-    {(CW+1){1'b0}},
-    CW'(count), PW'(wr), PW'(rd), error, done, active, remaining, next_addr};
+  localparam W = DEPTH == 2 ? 32 : 72;
+  wire [W-1:0] current = {1'b0,{CW{1'b0}},CW'(count),PW'(wr),PW'(rd),error,done,active,remaining,next_addr};
   wire [W-1:0] next_state;
   wire [PW-1:0] slot;
   wire store;
@@ -53,10 +51,14 @@ module stream_writer #(
   assign wdata = fifo[rd];
 
   always @(posedge clk) begin
-    {error,done,active,remaining,next_addr} <= next_state[24:0];
-    rd <= next_state[25+:PTR_W];
-    wr <= next_state[25+PW+:PTR_W];
-    count <= next_state[25+2*PW+:COUNT_W];
+    next_addr <= next_state[0 +: 11];
+    remaining <= next_state[11 +: 11];
+    active <= next_state[22];
+    done <= next_state[23];
+    error <= next_state[24];
+    rd <= next_state[25 +: PTR_W];
+    wr <= next_state[(DEPTH == 2 ? 26 : 36) +: PTR_W];
+    count <= next_state[(DEPTH == 2 ? 27 : 47) +: COUNT_W];
     if (store) fifo[slot[PTR_W-1:0]] <= data;
   end
 

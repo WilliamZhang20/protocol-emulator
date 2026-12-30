@@ -24,17 +24,24 @@ module temporal_pe #(parameter integer ROLE=1)(
   config_block #(.BASE(48),.BYTES(6)) operands(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
   reg [1:0] pc;
-  reg [15:0] work, receive, format, live;
+  reg [15:0] work;
+  reg [15:0] receive;
   reg [4:0] bits_left;
   reg [7:0] divider;
+  reg [15:0] format;
+  reg lead;
+  reg started;
+  reg line;
   reg [2:0] ones;
-  reg lead, started, line, entering, late_bit, late_end, serial_q;
-  assign pc_out = {2'b0,pc};
-
-  wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,
-    lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
+  reg entering;
+  reg late_bit;
+  reg late_end;
+  reg [15:0] live;
+  reg serial_q;
+  wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
   wire [112:0] next_state;
-  wire [4:0] frame_count;
+  assign pc_out = {2'b0,pc};
+  wire [5-1:0] frame_count;
   // Preserve the PEak synchronous clear through technology mapping.
 `ifdef SYNTHESIS
   if (ROLE != 0) begin: serial_count
@@ -58,10 +65,7 @@ module temporal_pe #(parameter integer ROLE=1)(
     {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
      near_limit,serial,tx_ready,next_state});
 
-  always @(posedge clk)
-    {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,
-     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <=
-      {next_state[112:63],frame_count,next_state[57:0]};
+  always @(posedge clk) {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <= {next_state[112:63],frame_count,next_state[57:0]};
 endmodule
 `default_nettype wire
 

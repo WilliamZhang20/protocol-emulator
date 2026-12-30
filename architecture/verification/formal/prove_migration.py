@@ -61,18 +61,28 @@ def compare(yosys, reference, candidate, top, files, cuts, params=''):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--yosys', default='yosys')
-    parser.add_argument('--controllers-from', metavar='COMMIT',
-                        help='compare host, CRC and DMA controllers only')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--controllers-from', metavar='COMMIT',
+                      help='compare host, CRC and DMA controllers only')
+    mode.add_argument('--registers-from', type=Path, metavar='DIR',
+                      help='compare PE and controller register boundaries with a saved src directory')
     args = parser.parse_args()
     cases = CASES
-    if args.controllers_from:
+    if args.controllers_from or args.registers_from:
         controllers = {'host_interface', 'temporal_fcs', 'stream_reader', 'stream_writer'}
         cases = [case for case in CASES if case[0] in controllers]
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         names = {n for _, files, _ in cases for n in files.split()}
-        if args.controllers_from:
-            extract(root, args.controllers_from, names)
+        if args.controllers_from or args.registers_from:
+            if args.registers_from:
+                root = args.registers_from
+                compare(args.yosys, root, Path('src'), 'logic_pe', 'logic_pe', '')
+                for role in (0, 1):
+                    compare(args.yosys, root, Path('src'), 'temporal_pe', 'temporal_pe config_block',
+                            'config_block', f'ROLE {role}')
+            else:
+                extract(root, args.controllers_from, names)
             for top, files, cuts in cases:
                 if top == 'host_interface':
                     compare_host(args.yosys, root, Path('src'))

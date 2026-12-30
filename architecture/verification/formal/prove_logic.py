@@ -12,7 +12,7 @@ from peak import family
 ROOT = Path(__file__).resolve().parents[3]
 from architecture.logic_pe.isa import ADJACENT_BASE, ALT_ENABLE
 from architecture.verification.lut_vectors import assemble
-from architecture.logic_pe.tile import paired_step, unpack
+from architecture.logic_pe.tile import paired_step
 
 bv = z.BitVecVal
 ite = z.If
@@ -41,7 +41,7 @@ def tile():
     fields = [('cfg', 344), ('pins', 8), ('q', 8), ('h', 4), ('hmask', 4), ('hdata', 4)]
     inputs = [f.BitVector[w](name=name) for name, w in fields]
     controls = [f.Bit(name=n) for n in ('rst_n', 'run', 'hw')]
-    result = unpack(paired_step(f)()(*inputs, *controls))
+    result = paired_step(f)()(*inputs, *controls)
     with Solver(name='z3') as solver:
         return tuple(solver.converter.convert(x.value) for x in result)
 

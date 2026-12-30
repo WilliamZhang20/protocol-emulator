@@ -3,13 +3,14 @@ from collections import namedtuple
 
 from peak import Peak, family_closure, name_outputs
 
+from architecture.primitives.transition import adapter
 from architecture.serial_pe.execute import Serializer
 from architecture.serial_pe.format import SerialMode
 from architecture.timer_pe.execute import Timer
 from architecture.sequencer.decode import phase_control
 from architecture.sequencer.isa import COUNT, DEPTH, SHIFT, START, STREAK, WAIT, WIDTH as ROW_BITS, XFER
 from architecture.sequencer.paging import fetch_guard
-from architecture.sequencer.registers import WIDTH, Updates, unpack
+from architecture.sequencer.registers import STATE, WIDTH, Updates
 
 
 Phase = namedtuple("Phase", "launch step pred dest tag operand op source arg same")
@@ -43,7 +44,7 @@ def sequencer(family):
 
         @property
         def registers(self):
-            return unpack(self.state)
+            return STATE.unpack(self.state)
 
         def _fetch(self, q, parked, code, constants, events):
             rows = [code[i*ROW_BITS:(i+1)*ROW_BITS] for i in range(DEPTH)]
@@ -112,21 +113,10 @@ def sequencer(family):
 
 @family_closure
 def transition(family):
-    """Expose the register boundary to Magma and the one-step SMT proof."""
-    Bit = family.Bit
-    Events, Word, Constants, Program, State, Result = [
-        family.BitVector[n] for n in (6, 16, 48, 80, WIDTH, WIDTH+72)]
-    Classes = family.BitVector[2 * DEPTH]
-    PE = sequencer(family)
+    registers = {"current": family.BitVector[WIDTH], "classes": family.BitVector[2 * DEPTH]}
 
-    class Transition(Peak):
-        def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
-                     code: Program, constants: Constants, events: Events,
-                     clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
-                     tx_valid: Bit, tx_data: Word, rx_ready: Bit, current: State, classes: Classes) -> Result:
-            pe = PE(current, classes)
-            signals = pe(serial_site, rst_n, run, parked, code, constants, events, clear,
-                         din, sample, param_we, param_data, tx_valid, tx_data, rx_ready)
-            pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])
-            return pe.state.concat(pins).concat(signals.trace)
+    @adapter(sequencer(family), registers)
+    def Transition(pe, signals) -> family.BitVector[WIDTH + 72]:
+        pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])
+        return pe.state.concat(pins).concat(signals.trace)
     return Transition

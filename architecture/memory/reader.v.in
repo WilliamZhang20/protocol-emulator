@@ -34,35 +34,12 @@ module stream_reader #(
   reg               inflight_bank;      // the bank they went to
   reg [10:0]        next_addr, remaining;
 
-  localparam PW = DEPTH == 2 ? 1 : 11;
-  localparam CW = DEPTH == 2 ? 2 : 12;
-  localparam W = 26 + 2*PW + 2*CW;
-  wire [W-1:0] current = {
-    inflight_bank, CW'(inflight),
-    CW'(count), PW'(wr), PW'(rd), error, done, active, remaining, next_addr};
-  wire [W-1:0] next_state;
-  wire [PW-1:0] slot;
-  wire store;
-  if (DEPTH == 2) begin: pair
-    temporal_reader_channel control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,rvalid,consume,current,{slot,store,valid,req,next_state});
-  end else begin: ring
-    temporal_reader_ring control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,rvalid,consume,current,{slot,store,valid,req,next_state});
-  end
-
-  assign addr = next_addr;
-  assign queued = count;
+@CONTROL@
   assign data = fifo[rd];
   assign outstanding = inflight;
 
   always @(posedge clk) begin
-    {error,done,active,remaining,next_addr} <= next_state[24:0];
-    rd <= next_state[25+:PTR_W];
-    wr <= next_state[25+PW+:PTR_W];
-    count <= next_state[25+2*PW+:COUNT_W];
-    inflight <= next_state[25+2*PW+CW+:COUNT_W];
-    inflight_bank <= next_state[W-1];
+@WRITES@
     if (store) fifo[slot[PTR_W-1:0]] <= rdata;
   end
 

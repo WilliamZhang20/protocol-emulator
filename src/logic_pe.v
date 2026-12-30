@@ -15,7 +15,7 @@ module logic_pe (
   reg [3:0] h;
   wire [7:0] next_q;
   wire [3:0] next_h;
-  paired_step step(cfg, in, q, h, hmask, hdata, rst_n, run, hw, {next_h, loc, next_q});
+  paired_step step(cfg, in, q, h, hmask, hdata, rst_n, run, hw, next_q, loc, next_h);
   always @(posedge clk) {h, q} <= {next_h, next_q};
 endmodule
 `default_nettype wire
@@ -30,7 +30,9 @@ module paired_step(
   input          rst_n,
                  run,
                  hw,
-  output [15:0]  result
+  output [7:0]   next_q,
+  output [3:0]   outputs,
+                 next_h
 );
 
   wire [1:0] _GEN = {{q[4]}, {pins[1]}};
@@ -438,16 +440,8 @@ module paired_step(
   wire [1:0] _GEN_401 = {{_GEN_399[1]}, {h[1]}};
   wire [1:0] _GEN_402 = {{_GEN_399[2]}, {h[2]}};
   wire [1:0] _GEN_403 = {{_GEN_399[3]}, {h[3]}};
-  assign result =
-    {rst_n & run & _GEN_403[hw],
-     rst_n & run & _GEN_402[hw],
-     rst_n & run & _GEN_401[hw],
-     rst_n & run & _GEN_400[hw],
-     _GEN_398[cfg[243]],
-     _GEN_396[cfg[242]],
-     _GEN_394[cfg[241]],
-     _GEN_392[cfg[240]],
-     _GEN_390[rst_n & run],
+  assign next_q =
+    {_GEN_390[rst_n & run],
      _GEN_381[rst_n & run],
      _GEN_372[rst_n & run],
      _GEN_285[rst_n & run],
@@ -455,4 +449,11 @@ module paired_step(
      _GEN_149[cfg[343]],
      _GEN_100[cfg[343]],
      _GEN_51[cfg[343]]};
+  assign outputs =
+    {_GEN_398[cfg[243]], _GEN_396[cfg[242]], _GEN_394[cfg[241]], _GEN_392[cfg[240]]};
+  assign next_h =
+    {rst_n & run & _GEN_403[hw],
+     rst_n & run & _GEN_402[hw],
+     rst_n & run & _GEN_401[hw],
+     rst_n & run & _GEN_400[hw]};
 endmodule

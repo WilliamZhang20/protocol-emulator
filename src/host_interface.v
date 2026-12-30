@@ -214,12 +214,8 @@ module host_interface (
     {1'b0,rx_over},bb_oe,bb_od,pin_s2,bb_val,rx_byte,ctl_base);
 
   wire [61:0] next_link;
-
   wire [18:0] next_sync;
-  wire [132:0] current = {
-    pin_s2,pin_s1,s_prev,s2,s1,
-    bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend,
-    bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,mem_wait,mem_we,mem_req,addr};
+  wire [132:0] current = {{pin_s2,pin_s1,s_prev,s2,s1},{bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend},{bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,mem_wait,mem_we,mem_req,addr}};
   temporal_linkstep link(rst_n,strobe,pins,op,data,cfg_busy,|staging,cfg_we,
     rd_locked,rd_base,rd_length,code_req,code_wait,mem_ready,mem_rvalid,mem_rdata,
     ctl_q,current,{c_data,c_op,ctl_wr,go,command,next_sync,next_mailbox,next_link});
@@ -238,8 +234,7 @@ module host_interface (
 
   always @(posedge clk) begin
     {pin_s2,pin_s1,s_prev,s2,s1} <= next_sync;
-    {bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,
-     mem_wait,mem_we,mem_req,addr} <= next_link;
+    {bb_val,narrow,hold,run,view_hi,hi,read_data,mem_wdata,mem_addr,mem_wait,mem_we,mem_req,addr} <= next_link;
     {bb_od,bb_oe,param_data,param_addr,param_cell,param_we,p_data,p_op,pend} <= next_mailbox;
     {rd_done_s,rd_length,rd_base} <= next_rd;
     {wr_done_s,wr_length,wr_base} <= next_wr;

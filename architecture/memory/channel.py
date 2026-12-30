@@ -1,14 +1,15 @@
 """Clocked DMA control. The byte RAM connects at the head and tail ports."""
 from peak import Peak, family_closure
 
-from architecture.memory.dma import transfer
+from architecture.memory.dma import TRANSFER, transfer
 from architecture.primitives.registers import Layout, register
+from architecture.primitives.transition import state_step
 
 
 def layout(compact):
     ptr, count = (1, 2) if compact else (11, 12)
-    return Layout("ChannelState", address=11, remaining=11, active=1, done=1,
-                  error=1, head=ptr, tail=ptr, count=count, inflight=count, bank=1)
+    return Layout("ChannelState", **TRANSFER.widths, head=ptr, tail=ptr,
+                  count=count, inflight=count, bank=1)
 
 
 def channel(read, compact=True):
@@ -57,7 +58,8 @@ def channel(read, compact=True):
                 desc = self.descriptor(rst_n, enable, start, base, length, active,
                                        q.error, address, remaining, count == 0,
                                        waiting if read else Bit(0), issue if read else push, issue)
-                clear = ~rst_n | ~enable | desc[25]
+                update = TRANSFER.unpack(desc[:TRANSFER.width])
+                clear = ~rst_n | ~enable | desc[TRANSFER.width]
 
                 def balance(old, add, remove):
                     return (add ^ remove).ite(add.ite(old + Count(1), old - Count(1)), old)
@@ -65,7 +67,7 @@ def channel(read, compact=True):
                 if compact:
                     # With two entries occupancy parity selects the other slot.
                     slot = [head ^ count[0]]
-                    pointers = [~clear & (head ^ pop), ~clear & (tail ^ push)]
+                    next_head, next_tail = ~clear & (head ^ pop), ~clear & (tail ^ push)
                 else:
                     last = Addr((depth - Count(1))[:11])
 
@@ -74,7 +76,7 @@ def channel(read, compact=True):
                         return clear.ite(Addr(0), step.ite(moved, ptr))
 
                     slot = list(tail)
-                    pointers = list(advance(head, pop)) + list(advance(tail, push))
+                    next_head, next_tail = advance(head, pop), advance(tail, push)
                 count_next = clear.ite(Count(0), balance(count, push, pop))
                 if read:
                     # Responses may still arrive after software disarms a reader.
@@ -84,34 +86,16 @@ def channel(read, compact=True):
                 else:
                     inflight, bank = Count(0), Bit(0)
 
-                self.state = State(list(desc[:25]) + pointers + list(count_next) +
-                                   list(inflight) + [bank])
+                self.state = State(fields.pack(
+                    **update._asdict(), head=next_head, tail=next_tail,
+                    count=count_next, inflight=inflight, bank=bank))
                 return Pins([request, stream, push & ~clear] + slot)
         return Channel
     return engine
 
 
 def channel_step(read, compact=True):
-    model = channel(read, compact)
-    width = layout(compact).width
-
-    @family_closure
-    def boundary(family):
-        Bit = family.Bit
-        Addr, Count = family.BitVector[11], family.BitVector[2 if compact else 12]
-        State = family.BitVector[width]
-        Result = family.BitVector[width + (4 if compact else 14)]
-        Engine = model(family)
-
-        class ChannelStep(Peak):
-            def __call__(self, rst_n: Bit, enable: Bit, start: Bit, base: Addr,
-                         length: Addr, depth: Count, ready: Bit, valid: Bit,
-                         consume: Bit, current: State) -> Result:
-                unit = Engine(current)
-                pins = unit(rst_n, enable, start, base, length, depth, ready, valid, consume)
-                return unit.state.concat(pins)
-        return ChannelStep
-    return boundary
+    return state_step(channel(read, compact), layout(compact).width)
 
 
 reader_step = channel_step(True)

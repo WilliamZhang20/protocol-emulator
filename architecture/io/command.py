@@ -1,12 +1,22 @@
 """Host link. All operations use the address before post-increment."""
 from peak import Peak, family_closure
 
+from architecture.primitives.registers import Layout
+
+
+LINK = Layout("Link", addr=16, req=1, we=1, wait=1, mem_addr=11, mem_data=8,
+              read_data=8, hi=4, view=1, run=1, hold=1, narrow=1, pads=8)
+BOX = Layout("Mailbox", pending=1, op=3, data=8, commit=1, cell=4, index=3,
+             value=16, oe=8, od=8)
+SYNC = Layout("Sync", first=1, second=1, previous=1, sample=8, pins=8)
+DESCRIPTOR = Layout("Descriptor", base=11, length=11, done_s=1)
+
 
 @family_closure
 def command(family):
     Bit = family.Bit
     Op, Nibble, Byte, Addr, Wide, Word, Result = [
-        family.BitVector[n] for n in (3, 4, 8, 11, 12, 16, 62)]
+        family.BitVector[n] for n in (3, 4, 8, 11, 12, 16, LINK.width)]
 
     class Command(Peak):
         def __call__(self, rst_n: Bit, go: Bit, opcode: Op, data: Byte, addr: Word,
@@ -47,17 +57,19 @@ def command(family):
             value = reply.ite(mem_rdata, read_data)
             value = (read & ~access).ite((region == 2).ite(ctl_q, Byte(0)), value)
             value = bitbang.ite(pins, value)
-            normal = Result(list(pos) + [requested, store, waiting] + list(bus_addr) +
-                            list(bus_data) + list(value) + list(upper) +
-                            [go.ite(nibble, view)] + ctrl + list(pads))
-            return rst_n.ite(normal, Result((1 << 52) | (255 << 54)))
+            normal = Result(LINK.pack(
+                addr=pos, req=requested, we=store, wait=waiting, mem_addr=bus_addr,
+                mem_data=bus_data, read_data=value, hi=upper, view=go.ite(nibble, view),
+                run=ctrl[0], hold=ctrl[1], narrow=ctrl[2], pads=pads))
+            reset = (1 << LINK.offsets["hold"]) | (255 << LINK.offsets["pads"])
+            return rst_n.ite(normal, Result(reset))
     return Command
 
 
 @family_closure
 def descriptor(family):
     Bit = family.Bit
-    Byte, Addr, Result = [family.BitVector[n] for n in (8, 11, 23)]
+    Byte, Addr, Result = [family.BitVector[n] for n in (8, 11, DESCRIPTOR.width)]
 
     class Descriptor(Peak):
         def __call__(self, rst_n: Bit, write: Bit, offset: Byte, data: Byte,
@@ -71,14 +83,14 @@ def descriptor(family):
             addr = update(base, start_offset - Byte(4))
             size = update(length, start_offset - Byte(2))
             flag = (sticky | done) & ~(write & (offset == start_offset))
-            return rst_n.ite(Result(list(addr)+list(size)+[flag]), Result(0))
+            return rst_n.ite(Result(DESCRIPTOR.pack(base=addr, length=size, done_s=flag)), Result(0))
     return Descriptor
 
 
 @family_closure
 def mailbox(family):
     Bit = family.Bit
-    Op, Cell, Byte, Word, Result = [family.BitVector[n] for n in (3, 4, 8, 16, 52)]
+    Op, Cell, Byte, Word, Result = [family.BitVector[n] for n in (3, 4, 8, 16, BOX.width)]
 
     class Mailbox(Peak):
         def __call__(self, rst_n: Bit, stall: Bit, go: Bit, pend: Bit, op: Op,
@@ -91,10 +103,10 @@ def mailbox(family):
             port = hit(25).ite(Op(data[:3]), index)
             lo = hit(26).ite(data, Byte(value[:8]))
             hi = hit(27).ite(data, Byte(value[8:]))
-            normal = Result([stall | (pend & ~go)] + list(stall.ite(op, p_op)) +
-                            list(stall.ite(incoming, p_data)) + [hit(27)] +
-                            list(ident) + list(port) + list(lo) + list(hi) +
-                            list(hit(40).ite(data, oe)) + list(hit(41).ite(data, od)))
+            normal = Result(BOX.pack(
+                pending=stall | (pend & ~go), op=stall.ite(op, p_op), data=stall.ite(incoming, p_data),
+                commit=hit(27), cell=ident, index=port, value=lo.concat(hi),
+                oe=hit(40).ite(data, oe), od=hit(41).ite(data, od)))
             return rst_n.ite(normal, Result(0))
     return Mailbox
 

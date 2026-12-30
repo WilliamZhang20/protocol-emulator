@@ -30,32 +30,11 @@ module stream_writer #(
   reg [COUNT_W-1:0] count;
   reg [10:0]        next_addr, remaining;
 
-  localparam PW = DEPTH == 2 ? 1 : 11;
-  localparam CW = DEPTH == 2 ? 2 : 12;
-  localparam W = 26 + 2*PW + 2*CW;
-  wire [W-1:0] current = {
-    {(CW+1){1'b0}},
-    CW'(count), PW'(wr), PW'(rd), error, done, active, remaining, next_addr};
-  wire [W-1:0] next_state;
-  wire [PW-1:0] slot;
-  wire store;
-  if (DEPTH == 2) begin: pair
-    temporal_writer_channel control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,valid,1'b0,current,{slot,store,accept_ready,req,next_state});
-  end else begin: ring
-    temporal_writer_ring control(rst_n,enable,start,base,length,CW'(DEPTH),
-      ready,valid,1'b0,current,{slot,store,accept_ready,req,next_state});
-  end
-
-  assign addr = next_addr;
-  assign queued = count;
+@CONTROL@
   assign wdata = fifo[rd];
 
   always @(posedge clk) begin
-    {error,done,active,remaining,next_addr} <= next_state[24:0];
-    rd <= next_state[25+:PTR_W];
-    wr <= next_state[25+PW+:PTR_W];
-    count <= next_state[25+2*PW+:COUNT_W];
+@WRITES@
     if (store) fifo[slot[PTR_W-1:0]] <= data;
   end
 
