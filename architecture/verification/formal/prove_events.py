@@ -72,6 +72,55 @@ def local(yosys, role):
     print('PASS conditional operation progress and event priority','TS'[role],flush=True)
 
 
+def handoff_contract(r, pc, tap, event):
+    """Refine the configured producer and consumer to a one-slot channel."""
+    def state(t, armed=False, pending=False, ack=False):
+        return z.And(r.wire(t, pc(9)) == 0, r.wire(t, pc(1)) == int(armed),
+                     tap(t, 9) == pending, tap(t, 1) == ack)
+
+    def inputs(t, arm, launch):
+        return z.And(event(t, 1) == arm, event(t, 0) == launch)
+
+    def running(t):
+        return z.And(r.step(t), r.wire(t, 'rst_n'), r.wire(t, 'run'))
+
+    # Induction includes rearming on the edge that observes completion.
+    s = z.Solver()
+    s.add(r.step(0))
+    prove(s, z.Not(r.wire(0, 'rst_n')), state(1), 'reset cancels in-flight delivery')
+    s.add(r.wire(0, 'rst_n'), r.wire(0, 'run'))
+    ready = z.Or(state(0), state(0, ack=True))
+    wait = state(0, armed=True)
+    flight = state(0, armed=True, pending=True)
+    for launch in (False, True):
+        target = state(1, armed=True, pending=launch)
+        prove(s, z.And(ready, inputs(0, True, launch)), target, 'arm and optional launch')
+        prove(s, z.And(wait, inputs(0, False, launch)), target, 'wait for service')
+    prove(s, z.And(ready, inputs(0, False, False)), state(1), 'retire acknowledgement')
+    prove(s, z.And(flight, inputs(0, False, False)), state(1, ack=True), 'deliver once')
+
+    # Start at any legal transaction boundary. Other array inputs stay symbolic.
+    s = z.Solver()
+    s.add(ready)
+    bound = 3
+    delay = z.Int('service_delay')
+    for t in range(bound + 2):
+        s.add(running(t), inputs(t, t == 0, delay == t))
+    deadline = bound + 2
+    for d in range(bound + 1):
+        trace = [state(t, armed=t < d + 2, pending=t == d + 1, ack=t == d + 2)
+                 for t in range(1, deadline + 1)]
+        prove(s, delay == d, z.And(*trace), f'unique acknowledgement at edge {d + 2}')
+
+    # An extra cycle of service latency misses the deadline. Without service,
+    # the wait self-loop above extends the stalled prefix indefinitely.
+    for d in (bound + 1, deadline):
+        stalled = [z.Not(tap(t, 1)) for t in range(1, deadline + 1)]
+        prove(s, delay == d, z.And(*stalled, state(deadline, armed=True, pending=d < deadline)),
+              'deadline miss without bounded service')
+    print('PASS inductive one-slot handoff, service 0..3, ACK 2..5 and two deadline misses')
+
+
 def network(yosys):
     # Site 9 fires toward site 1. Site 7 spins until event 2.
     from architecture.verification.fixtures import vector
@@ -80,7 +129,7 @@ def network(yosys):
         def pc(p):
             return f'cell_block[{p}].programmable.tile.core.pc'
         r = FrozenArray(yosys,wd).specialize(image,
-            ['rst_n','run','taps','events',pc(1),pc(7)])
+            ['rst_n','run','taps','events',pc(1),pc(7),pc(9)])
         w = r.wire
 
         def tap(t,p,k=0):
@@ -89,6 +138,7 @@ def network(yosys):
         def event(t,k):
             return z.Extract(k,k,w(t,'events'))==1
 
+        handoff_contract(r, pc, tap, event)
         s = z.Solver()
         s.add(r.step(0),z.Not(w(0,'rst_n')))
         for t in (1,2,3):

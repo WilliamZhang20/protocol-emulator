@@ -46,6 +46,22 @@ The late case is a reachable RTL counterexample. The receiver waits forever
 if the sender never retries. Another negative control alternates PCs forever
 when the exit event stays low. Neither case is an observed fixture failure.
 
+### Repeated handoffs
+
+The [event proof](verification/formal/prove_events.py) specializes the
+generated array to the `events` image. It checks the PCs and registered
+taps of sites 9 and 1 against an idle, armed, in-flight and acknowledged
+state machine. Reset cancels any transfer. The receiver may rearm on
+the edge that observes its acknowledgement.
+
+For each transaction, assume continuous run after reset, one arm at edge
+0 and one sender launch at edge 0, 1, 2 or 3. No other arm or launch may
+overlap the transfer. The receiver acknowledges exactly once, two edges
+after launch. The launch deadline is an environment assumption. Launch
+at edge 4 misses the edge 5 deadline, and no launch leaves the receiver
+armed indefinitely. The proof checks the array event inputs and PE taps,
+excluding pad and host latency.
+
 ## Checks and assumptions
 
 | Check | Scope |
