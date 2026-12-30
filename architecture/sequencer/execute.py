@@ -85,7 +85,7 @@ def sequencer(family):
             write(~enabled, pc=PC(0), work=Word(0), active=zero,
                   level=rst_n & counter & (arg == 0), rx_valid=zero, fault=zero,
                   line=zero, ones=Op(0), receive=Word(0), rx_data=Word(0),
-                  bits_left=Length(0), divider=Byte(0), fmt=Word(0), lead=zero)
+                  divider=Byte(0), fmt=Word(0), lead=zero)
             write(enabled & rx_ready, rx_valid=zero)
             write(enabled & q.late_end, rx_data=Word([din] + list(q.rx_data[:15])), rx_valid=one)
             write(enabled & clear, pulse=(nrzi & active).ite(Tag(2), Tag(0)),
@@ -97,6 +97,8 @@ def sequencer(family):
                                         sample, tx_valid, tx_data, rx_ready)
             near_limit = self.timer.step(q, phase, write, tick, counter, tap_counter, serial_site, sample,
                                          param_we, param_data, din, constants)
+            # Reset wins even if the stored count and all frame inputs are unknown.
+            write(~enabled, bits_left=Length(0))
             self.state = State(updates.bits())
             trace = Trace(list(ins) + list(op) + list(phase.dest) + list(phase.tag)
                           + list(arg) + list(link.launch_data)

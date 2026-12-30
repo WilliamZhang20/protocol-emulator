@@ -158,3 +158,33 @@ and must drive equal child inputs. This checks the parent independently of
 the child. Physical cells, timing and untested parameter choices are outside
 this comparison. Shallow checkouts can run `make temporal-generated-check`
 without the historical sources.
+
+## Power-up and unknown values
+
+The ASIC has no guaranteed initial register contents. Apply reset with
+the clock running. The two release flops isolate outputs during reset
+and release. The host must load the entire image before starting a PE.
+A PEak model's initial register value cannot replace those steps.
+
+The serial frame count clears synchronously whenever reset is asserted
+or execution stops. Each serial PE keeps five AND gates at the counter
+D inputs. These prevent mapping from expressing clear through a bit and
+its complement. With an unknown power-up value, both paths can remain
+unknown in a four-state simulation even when both binary cases clear.
+
+Run `make temporal-prove` for three complementary checks.
+
+* Yosys SAT checks pad isolation with unknown internal inputs. It starts
+  both execution PE types with undefined registers and checks 96 bits
+  after one reset edge. The live parameter loads from configuration and
+  the serial history samples the old line, so those fields are excluded.
+* Z3 checks that the SG13 count masks preserve the PEak transition for
+  every binary state, including parked rows.
+* The PEak SMT model is compared with the emitted transition RTL.
+
+Run `make gl-local NETLIST=... PDK_ROOT=...` on the mapped and final
+netlists. Set `CHIP_PROGRAM=dma2_rx TESTS=cocotb_tests.test_chip
+FILTER=chip_compiled_programs` for the isolated cold-start reproduction.
+The full suite also exercises this transfer after a previous program.
+Neither check establishes electrical reset timing or that every internal
+signal is known. Inspect extracted timing separately.

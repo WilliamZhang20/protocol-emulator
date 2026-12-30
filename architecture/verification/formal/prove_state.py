@@ -14,11 +14,13 @@ def transition(yosys, role, fields):
         # Preserve internal observations even when ROLE makes some bits unused.
         probes = ' '.join('w:' + name for name in fields if not name.startswith('next_'))
         subprocess.run([yosys, '-q', '-p',
-                        'read_verilog -formal -sv src/temporal_pe.v src/config_block.v src/config_latch.v; '
+                        'read_verilog -formal -DSYNTHESIS -sv tools/equiv/models.v src/temporal_pe.v src/config_block.v src/config_latch.v; '
                         f'chparam -set ROLE {role} temporal_pe; hierarchy -top temporal_pe; proc; '
                         f'blackbox *config_block*; setattr -set keep 1 {probes}; '
                         'flatten; expose -evert c:instructions c:operands; '
-                        f'opt_clean; dffunmap; write_smt2 -wires "{path}"'], check=True)
+                        f'opt_clean; dffunmap; write_smt2 -wires "{path}"; '
+                        'sat -verify -seq 2 -set-init-undef -set-at 1 rst_n 0 '
+                        '-prove-skip 1 -prove current[95:0] 0'], check=True)
         source = path.read_text()
     source += '(declare-const now |temporal_pe_s|)\n(declare-const after |temporal_pe_s|)\n'
     source += '(assert (|temporal_pe_t| now after))\n'
@@ -46,6 +48,17 @@ def transition(yosys, role, fields):
                   (|temporal_pe_n tx_ready| now)))''')
     if check.check() != z.unsat:
         raise AssertionError('blocked row must not retire or consume TX')
+    if role == 1:
+        # Include parked rows. The SG13 clear must preserve the PEak D input.
+        reset = z.Solver()
+        reset.from_string(source + """
+          (define-fun count () (_ BitVec 5) (|temporal_pe_n bits_left| after))
+          (assert (or
+            (distinct count ((_ extract 62 58) (|temporal_pe_n next_state| now)))
+            (and (not (and (|temporal_pe_n rst_n| now) (|temporal_pe_n run| now)))
+                 (distinct count #b00000))))""")
+        if reset.check() != z.unsat:
+            raise AssertionError('serial frame count reset or update mismatch')
     solver.add(z.Not(signals['parked']))
     return solver, signals
 

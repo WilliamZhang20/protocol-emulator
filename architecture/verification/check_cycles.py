@@ -3,6 +3,7 @@ from peak import family
 
 from architecture.logic_pe.tile import paired_tile
 from architecture.sequencer.execute import sequencer
+from architecture.sequencer.registers import WIDTH
 
 
 def edge(pe, **inputs):
@@ -28,6 +29,11 @@ def logic(f):
 
 
 def temporal(f):
+    for reset, run in ((0, 1), (1, 0)):
+        dirty = sequencer(f)(f.BitVector[WIDTH]((1 << WIDTH) - 1))
+        edge(dirty, serial_site=1, rst_n=reset, run=run, parked=1, tx_valid=1)
+        assert value(dirty.registers.bits_left) == value(dirty.registers.active) == 0
+
     timer, serial = sequencer(f)(), sequencer(f)()
     # Start and step are always true. Both operations branch to row 1.
     start_step = (1 << 14) | (1 << 11) | (1 << 4)

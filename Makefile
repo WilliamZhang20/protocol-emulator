@@ -100,7 +100,7 @@ temporal-memory-test:
 	$(EDA_BIN)/iverilog -g2012 -DFUNCTIONAL -s memory_tb -o $(BUILD_DIR)/grid12/mem architecture/verification/rtl/memory_tb.sv $(RTL_SOURCES) $(SRAM_MODELS)
 	$(EDA_BIN)/vvp $(BUILD_DIR)/grid12/mem
 temporal-synth-check:
-	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; scc -expect 0; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell'
+	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; scc -expect 0; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell; select -assert-count 20 c:*serial_count*mask'
 
 .PHONY: temporal-area temporal-loader-area
 temporal-loader-area:

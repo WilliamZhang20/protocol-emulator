@@ -109,7 +109,9 @@ class ChipBus:
             return int(out), True
         bit = PAD_PINS[pad]
         oe, out = str(self.dut.uio_oe.value)[7 - bit], str(self.dut.uio_out.value)[7 - bit]
-        if oe == '1':                       # an unknown enable (before reset) drives nothing
+        if oe not in '01' and self.dut.rst_n.value == 1 and self.dut.ena.value == 1:
+            raise Failure(f'pad {pad} (uio[{bit}]) has an unknown output enable after reset')
+        if oe == '1':
             if out not in '01':
                 raise Failure(f'pad {pad} (uio[{bit}]) is driven with an unknown value')
             return int(out), True

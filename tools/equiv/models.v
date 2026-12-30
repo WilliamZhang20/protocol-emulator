@@ -1,4 +1,5 @@
 // Behavioural models used identically on both sides of tools/equiv/chip_sec.sh.
+module sg13cmos5l_and2_1(input A, B, output X); assign X = A & B; endmodule
 module sg13cmos5l_buf_1(input A, output X); assign X = A; endmodule
 module sg13cmos5l_buf_4(input A, output X); assign X = A; endmodule
 module sg13cmos5l_dlygate4sd3_1(input A, output X); assign X = A; endmodule

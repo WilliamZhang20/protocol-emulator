@@ -34,6 +34,18 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,
     lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
   wire [112:0] next_state;
+  wire [4:0] frame_count;
+  // Preserve the PEak synchronous clear through technology mapping.
+`ifdef SYNTHESIS
+  if (ROLE != 0) begin: serial_count
+    wire enabled = rst_n && run;
+    for (genvar i=0; i<5; i=i+1) begin: bit_clear
+      (* keep *) sg13cmos5l_and2_1 mask(.A(next_state[58+i]),.B(enabled),.X(frame_count[i]));
+    end
+  end else assign frame_count = next_state[62:58];
+`else
+  assign frame_count = next_state[62:58];
+`endif
   // Local observation points for arbitrary-state proofs.
   wire [19:0] ins;
   wire [2:0] op;
@@ -48,7 +60,8 @@ module temporal_pe #(parameter integer ROLE=1)(
 
   always @(posedge clk)
     {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,
-     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <= next_state;
+     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <=
+      {next_state[112:63],frame_count,next_state[57:0]};
 endmodule
 `default_nettype wire
 
@@ -277,9 +290,11 @@ module temporal_transition(
        : _GEN_9 & (|(current[86:79]))
            ? (_GEN_11 ? current[86:79] : current[70:63] - 8'h1)
            : ~_GEN ? 8'h0 : current[70:63],
-     _GEN_44
-       ? ((&(_GEN_1[19:17])) & constants[40] ? {1'h0, tx_data[3:0]} : _GEN_25[4:0])
-       : _GEN_37 ? current[62:58] - 5'h1 : ~_GEN ? 5'h0 : current[62:58],
+     ~_GEN
+       ? 5'h0
+       : _GEN_44
+           ? ((&(_GEN_1[19:17])) & constants[40] ? {1'h0, tx_data[3:0]} : _GEN_25[4:0])
+           : _GEN_37 ? current[62:58] - 5'h1 : current[62:58],
      _GEN_44 ? 16'h0 : _GEN_9 ? _GEN_59 : ~_GEN ? 16'h0 : current[57:42],
      _GEN_18 & ~_GEN_43 | _GEN_9 & _GEN_11 & _GEN_12 & _GEN_61 & _GEN_13 & _GEN_62 | _GEN
        & current[41],

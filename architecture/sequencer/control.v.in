@@ -33,6 +33,18 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,
     lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
   wire [112:0] next_state;
+  wire [4:0] frame_count;
+  // Preserve the PEak synchronous clear through technology mapping.
+`ifdef SYNTHESIS
+  if (ROLE != 0) begin: serial_count
+    wire enabled = rst_n && run;
+    for (genvar i=0; i<5; i=i+1) begin: bit_clear
+      (* keep *) sg13cmos5l_and2_1 mask(.A(next_state[58+i]),.B(enabled),.X(frame_count[i]));
+    end
+  end else assign frame_count = next_state[62:58];
+`else
+  assign frame_count = next_state[62:58];
+`endif
   // Local observation points for arbitrary-state proofs.
   wire [19:0] ins;
   wire [2:0] op;
@@ -47,6 +59,7 @@ module temporal_pe #(parameter integer ROLE=1)(
 
   always @(posedge clk)
     {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,
-     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <= next_state;
+     bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc} <=
+      {next_state[112:63],frame_count,next_state[57:0]};
 endmodule
 `default_nettype wire
