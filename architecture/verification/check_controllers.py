@@ -41,6 +41,14 @@ def arbitration(f):
         assert value(edge(port, **contenders, ready=1)) >> 3 == 2 + east
         assert value(edge(port, **contenders, ready=1, waiting=1)) & 16 == 0
 
+    # A host transfer earns the refill the next contested grant, even after stalls.
+    edge(port, rst_n=0)
+    for island in (0, 1, 0, 1):
+        assert value(edge(port, **contenders, user=1, ready=1)) & 16 == 0
+        assert value(edge(port, **contenders, user=1, waiting=1, ready=1)) & 16 == 0
+        assert value(edge(port, **contenders, user=1)) & 16 == 0
+        assert value(edge(port, **contenders, user=1, ready=1)) >> 3 == 2 + island
+
     session = refill_session(f)()
     edge(session, rst_n=1, run=1, changed=1)
     edge(session, rst_n=1, held=1)

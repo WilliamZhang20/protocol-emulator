@@ -113,8 +113,8 @@ module host_interface (
   assign cfg_data   = c_data;
   assign cfg_clear  = ctl_wr && reg_a == 8'h00 && c_data[2] && c_data[1];
   // Per-island cursors, one outstanding SRAM read and separate row links.
-  reg focus, turn, dirty, stale;
-  wire next_focus, next_turn, pick_east, grant;
+  reg focus, turn, owed, dirty, stale;
+  wire next_focus, next_turn, next_owed, pick_east, grant;
   wire [1:0] request, waiting, write_bank, publish, next_session;
   wire [10:0] dest [0:1];
   wire [12:0] cursor_fields [0:1];
@@ -122,10 +122,10 @@ module host_interface (
   wire running = run_req && ready;
   assign code_wait = |waiting;
   temporal_pageaddress address(pick_east,cursor_fields[0],cursor_fields[1],code_addr);
-  temporal_pageissue issue(rst_n,ctl_wr,turn,request[0],request[1],code_wait,
-    mem_req || mem_wait || command || pend,cfg_busy,{pick_east,code_req});
-  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,code_req,pick_east,
-    mem_ready,{grant,write_bank,next_turn,next_focus});
+  temporal_pageissue issue(rst_n,ctl_wr,turn,owed,request[0],request[1],code_wait,
+    mem_req,mem_wait || cfg_busy || command || pend,{pick_east,code_req});
+  temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,owed,code_req,pick_east,
+    mem_ready,|request,mem_req,code_wait,{grant,write_bank,next_owed,next_turn,next_focus});
 
   reg [15:0] param_data;
   wire [51:0] next_mailbox;
@@ -171,7 +171,7 @@ module host_interface (
   end
   temporal_pagesession session(rst_n,cfg_clear,run,hold,|publish,dirty,stale,next_session);
   always @(posedge clk) begin
-    {focus,turn} <= {next_focus,next_turn};
+    {focus,turn,owed} <= {next_focus,next_turn,next_owed};
     {stale,dirty} <= next_session;
   end
   assign mesh_hold  = hold || !image_valid || stale;
@@ -280,6 +280,7 @@ module temporal_pageissue(
   input        rst_n,
                write,
                turn,
+               owed,
                west_req,
                east_req,
                waiting,
@@ -290,7 +291,7 @@ module temporal_pageissue(
 
   assign result =
     {east_req & (~west_req | turn),
-     rst_n & (west_req | east_req) & ~(waiting | user | busy | write)};
+     rst_n & (west_req | east_req) & ~(waiting | user & ~owed | busy | write)};
 endmodule
 
 module temporal_pageport(
@@ -300,10 +301,14 @@ module temporal_pageport(
   input        east,
                focus,
                turn,
+               owed,
                issue,
                pick,
                ready,
-  output [4:0] result
+               demand,
+               user,
+               waiting,
+  output [5:0] result
 );
 
   wire _GEN = write & offset == 8'h60 | write & offset == 8'h69 ? east : focus;
@@ -313,6 +318,7 @@ module temporal_pageport(
     {_GEN_0,
      _GEN_1 & _GEN,
      _GEN_1 & ~_GEN,
+     rst_n & demand & ~_GEN_0 & (owed | user & ~waiting & ~issue & ready),
      rst_n & (_GEN_0 ? ~pick : turn),
      rst_n & _GEN};
 endmodule

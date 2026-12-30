@@ -139,25 +139,28 @@ def check_port():
     f = family.PyFamily()
     Port = refill_port(f)
 
-    def port(reset, write, offset, east, focus, turn, west, right, wait, user, busy, ready):
-        unit = Port(f.BitVector[2](focus | turn << 1))
+    def port(reset, write, offset, east, focus, turn, west, right, wait, user, busy, ready, owed=0):
+        unit = Port(f.BitVector[3](focus | turn << 1 | owed << 2))
         args = (reset, write, offset, east, west, right, wait, user, busy, ready)
         pins = unit(*(kind(arg) for kind, arg in zip(Port.input_t.field_dict.values(), args)))
-        return int(unit.state) | int(pins) << 2
+        return int(unit.state) | int(pins) << 3
 
-    for turn, west, east, waiting, user, busy, ready, write in product(range(2), repeat=8):
-        out = port(1,write,0x61,0,0,turn,west,east,waiting,user,busy,ready)
-        issue = (west or east) and not (waiting or user or busy or write)
+    for turn, west, east, waiting, user, busy, ready, write, owed in product(range(2), repeat=9):
+        out = port(1,write,0x61,0,0,turn,west,east,waiting,user,busy,ready,owed)
+        demand = west or east
+        issue = demand and not (waiting or (user and not owed) or busy or write)
         bank = east and (turn or not west)
-        assert out >> 4 & 1 == issue
-        assert out >> 5 & 1 == bank
-        assert out >> 6 == (issue and ready)
+        assert out >> 5 & 1 == issue
+        assert out >> 6 & 1 == bank
+        assert out >> 7 == (issue and ready)
         assert out >> 1 & 1 == (1-bank if issue and ready else turn)
+        assert out >> 2 & 1 == (demand and not (issue and ready) and
+                               (owed or (user and ready and not waiting)))
     for focus, bank, offset in product(range(2),range(2),(0x60,0x61,0x69)):
         out = port(1,1,offset,bank,focus,0,1,1,0,0,0,1)
         target = focus if offset == 0x61 else bank
         assert out & 1 == target
-        assert out >> 2 & 3 == (0 if offset == 0x69 else 1 << target)
+        assert out >> 3 & 3 == (0 if offset == 0x69 else 1 << target)
 
 
 def check_ranges():

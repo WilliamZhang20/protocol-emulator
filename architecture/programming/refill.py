@@ -10,10 +10,10 @@ def page_issue(family):
     Bit, Request = family.Bit, family.BitVector[2]
 
     class PageIssue(Peak):
-        def __call__(self, rst_n: Bit, write: Bit, turn: Bit, west_req: Bit,
+        def __call__(self, rst_n: Bit, write: Bit, turn: Bit, owed: Bit, west_req: Bit,
                      east_req: Bit, waiting: Bit, user: Bit, busy: Bit) -> Request:
             east = east_req & (~west_req | turn)
-            issue = rst_n & (west_req | east_req) & ~(waiting | user | busy | write)
+            issue = rst_n & (west_req | east_req) & ~(waiting | (user & ~owed) | busy | write)
             return Request([issue, east])
     return PageIssue
 
@@ -22,7 +22,7 @@ def page_issue(family):
 def refill_port(family):
     """Reserve the return port and rotate priority only on acceptance."""
     Bit = family.Bit
-    State, Byte, Pins = [family.BitVector[n] for n in (2, 8, 5)]
+    State, Byte, Pins = [family.BitVector[n] for n in (3, 8, 5)]
 
     class RefillPort(Peak):
         def __init__(self, current=None):
@@ -32,19 +32,26 @@ def refill_port(family):
         def __call__(self, rst_n: Bit, write: Bit, offset: Byte, east: Bit,
                      west_req: Bit, east_req: Bit, waiting: Bit, user: Bit,
                      busy: Bit, ready: Bit) -> Pins:
-            request, pick = self.issue(rst_n, write, self.state[1], west_req,
+            request, pick = self.issue(rst_n, write, self.state[1], self.state[2], west_req,
                                        east_req, waiting, user, busy)
-            west, east_write, grant = self.commit(rst_n, write, offset, east, request, pick, ready)
+            west, east_write, grant = self.commit(
+                rst_n, write, offset, east, request, pick, ready, west_req | east_req,
+                user, waiting)
             return Pins([west, east_write, request, pick, grant])
 
-        def commit(self, rst_n, write, offset, east, issue, take_east, ready):
-            focus, turn = self.state
+        def commit(self, rst_n, write, offset, east, issue, take_east, ready, demand,
+                   user, waiting):
+            focus, turn, owed = self.state
             select = write & (offset == 0x60)
             change = select | (write & (offset == 0x69))
             bank = change.ite(east, focus)
             command = write & (offset != 0x69)
             grant = issue & ready
-            self.state = State([rst_n & bank, rst_n & grant.ite(~take_east, turn)])
+            # After a contested host transfer, hold priority until a refill wins.
+            host_grant = user & ~waiting & ~issue & ready
+            reserve = demand & ~grant & (owed | host_grant)
+            self.state = State([rst_n & bank, rst_n & grant.ite(~take_east, turn),
+                                rst_n & reserve])
             return command & ~bank, command & bank, grant
     return RefillPort
 
@@ -211,14 +218,16 @@ def refill_session(family):
 @family_closure
 def page_port(family):
     Bit = family.Bit
-    State, Byte, Result = [family.BitVector[n] for n in (2, 8, 5)]
+    State, Byte, Result = [family.BitVector[n] for n in (3, 8, 6)]
     Port = refill_port(family)
 
     class PagePort(Peak):
         def __call__(self, rst_n: Bit, write: Bit, offset: Byte, east: Bit,
-                     focus: Bit, turn: Bit, issue: Bit, pick: Bit, ready: Bit) -> Result:
-            port = Port(State([focus, turn]))
-            pins = port.commit(rst_n, write, offset, east, issue, pick, ready)
+                     focus: Bit, turn: Bit, owed: Bit, issue: Bit, pick: Bit, ready: Bit,
+                     demand: Bit, user: Bit, waiting: Bit) -> Result:
+            port = Port(State([focus, turn, owed]))
+            pins = port.commit(rst_n, write, offset, east, issue, pick, ready,
+                               demand, user, waiting)
             return Result(list(port.state) + list(pins))
     return PagePort
 

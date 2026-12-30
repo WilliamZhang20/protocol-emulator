@@ -66,7 +66,12 @@ and east covers 2–3. A completed page remains at its PE when the cursor
 moves. The cursors share one SRAM return path. Each has its own write link.
 At most one read is outstanding. Contending cursors alternate by accepted
 byte. The selected cursor feeds one address calculator for both slot formats.
-Host commands take priority, so sustained host activity can delay refill.
+Incoming and queued pin commands, configuration busy and outstanding read
+responses block issue. When an SRAM transaction wins while a refill is
+pending, one priority bit reserves the next eligible contested transfer for
+refill. The reservation survives backpressure and clears on grant, reset or
+withdrawal of demand. The host retains its address, data and write enable
+across a refill. The pin interface still holds only one queued command.
 
 | Register | Operation |
 |---|---|
@@ -101,7 +106,8 @@ A full 1 KiB payload leaves no room for instructions.
 Select, write the first slot, optionally set the repeat boundary and count,
 then start with the appropriate last-slot register. A repeated prefix must
 contain an even number of pages so each pass starts in the same physical
-half. The program must branch to the intended entry row on each pass.
+half. The branch retains its low PC bit when the first record replaces the
+exit record. That row must exist on both pages.
 After the extra passes the cursor continues through the remaining records.
 There is no arbitrary SRAM jump. A local branch inside a pair can loop
 without consuming a record.
@@ -109,13 +115,13 @@ without consuming a record.
 ## Native compiler and verification
 
 From the compiler checkout, build the C++ MLIR tool as described in
-`backend/grid12/README.md`. For example, run
+`src/fabric/README.md`. For example, run
 
 ```sh
 mkdir -p build
-build/protocol-opt backend/grid12/examples/grid12/pages.mlir --pages build/host
-build/protocol-opt backend/grid12/examples/grid12/replay.mlir --pages build/replay
-bash backend/grid12/test-stream.sh
+build/protocol-opt tests/grid12/programs/pages/pages.mlir --pages build/host
+build/protocol-opt tests/grid12/programs/pages/replay.mlir --pages build/replay
+bash tests/grid12/test-stream.sh
 ```
 
 `grid12.auto_pages` keeps up to four rows resident. Longer sequences are
@@ -131,3 +137,42 @@ The hardware checkout replays fixed artifacts with `bash test/stream/run.sh`.
 The [driver](../../test/stream/Program.h) shows host transactions and
 [the cocotb scoreboards](../../test/cocotb_tests/test_refill.py) check
 arbitration, faults and recovery through the pins.
+
+## Refill timing and verification boundary
+
+The [host and delivery proofs](../verification/formal/prove_refill.py) run with
+`python -m architecture.verification.formal.prove_loader` in the PEak environment.
+The flattened host RTL checks launch order, abort, cooldown and exclusive
+SRAM response ownership. The PEak link proof starts with empty valid bits,
+a valid destination, a free inactive half and an uninterrupted run.
+It checks the target, byte, strobe, publication and parked fetch. With stable
+selection, returned status is zero, one or two clocks old by row.
+These separate proofs do not establish status freshness across an arbitrary
+site change, a reset in flight or a clear that redirects the PC.
+
+For a running cursor the three quiet cycles between launches put the first
+five possible launch edges at 0, 4, 8, 12 and 16. Adding the last byte's
+latch close gives the following **earliest possible** completion edges.
+
+| Row | Close edge | At 50 MHz |
+|---|---:|---:|
+| Top | 18 | 360 ns |
+| Middle | 19 | 380 ns |
+| Bottom | 20 | 400 ns |
+
+These are lower bounds from the first launch. They exclude startup, host
+traffic, SRAM request and response delays, and subsequent status polling.
+The [memory proof](../verification/formal/prove_memory.py) shows a persistent
+request to one bank gets service within three clocks despite DMA contention.
+An accepted read returns exactly two edges later. This bound starts at the
+bank interface. Command traffic and changes of selection can still delay
+issue upstream, so it is unsafe to use this bound as a page deadline.
+
+Keep uninterrupted sampling loops resident. For a paged phase, require a
+peer that permits a pause or a separately established worst-case refill
+budget. A single sticky pending bit can retain one wakeup. It merges repeated
+edges and cannot reconstruct sampled data or timing. A FIFO would need to
+capture the required data and timing with a bounded stall and an overflow
+policy. Reserving SRAM service could bound one source of delay at the cost
+of host and payload bandwidth. An extra two-row buffer costs 40 data bits
+per site plus control and only absorbs finite bursts.

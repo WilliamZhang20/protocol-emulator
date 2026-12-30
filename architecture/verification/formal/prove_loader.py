@@ -8,9 +8,12 @@ import z3 as z
 from peak import family
 
 from architecture.programming.loader import image_loader, loader
+from architecture.programming.stage import byte_enable
+from architecture.verification.formal.smt import check
 from architecture.verification.formal.array_model import Relation
 from architecture.verification.formal.prove import lowered
 from architecture.verification.formal.prove_state import prove
+from architecture.verification.formal import prove_refill
 
 
 def host(yosys):
@@ -20,11 +23,12 @@ def host(yosys):
             'read_verilog -sv -DGRID12 src/grid12_loader.v src/host_interface.v; '
             'prep -flatten -top host_interface; dffunmap; '
             f'write_smt2 -wires "{out}"'], check=True)
-        rel = Relation(out.read_text(), 'rst_n addr cfg_we cfg_busy cfg_clear hold go c_op '
-                       'mesh_hold run_req load_state mem_addr mem_wdata cfg_data'.split(),
-                       'host_interface')
+        signals = ('rst_n addr cfg_we cfg_busy cfg_clear hold go c_op mesh_hold run_req '
+                   'load_state cfg_data narrow hi data p_data').split()
+        rel = Relation(out.read_text(), signals + prove_refill.signals(), 'host_interface')
     s = z.Solver()
     s.add(rel.step(0))
+    prove_refill.check_host(rel, s)
     def now(name):
         return rel.wire(0,name)
     def after(name):
@@ -43,6 +47,13 @@ def host(yosys):
                                  after('mem_wdata')==now('mem_wdata')), 'busy freezes payload')
     prove(s,z.And(state==2,held,z.UGE(addr,0x1001),z.ULE(addr,0x137f),
                   now('go'),now('c_op')==2,now('rst_n')),write,'accept next byte')
+    incoming = z.If(now('narrow'), z.Concat(now('hi'), z.Extract(3, 0, now('data'))),
+                    now('data'))
+    prove(s, write, now('cfg_data') == z.If(now('pend'), now('p_data'), incoming),
+          'little-endian byte and nibble assembly including mailbox')
+    prove(s, z.And(now('rst_n'), now('go'), now('c_op') == 6),
+          z.And(after('addr') == addr, after('hi') == z.Extract(3, 0,
+                z.If(now('pend'), now('p_data'), now('data')))), 'high nibble holds cursor')
     # Invariant: in SHIFT the staged prefix starts at 0x1000 and addr
     # points just past it. No other entry into SHIFT or SEALED exists.
     prove(s,z.And(state!=2,result==2),z.And(state==1,addr==0x1000,write),
@@ -66,6 +77,11 @@ if __name__ == '__main__':
     args = parser.parse_args()
     lowered(family.SMTFamily(),loader,'grid12_loader',args.yosys,'src/grid12_loader.v')
     f = family.PyFamily()
+    smt = family.SMTFamily()
+    address = smt.BitVector[11]
+    enabled = byte_enable(smt)()(smt.Bit(name='strobe'), address(name='addr'), address(name='target'))
+    check(enabled, z.And(z.Bool('strobe'), z.BitVec('addr', 11) == z.BitVec('target', 11)),
+          'all byte enables')
     unit = image_loader(f)()
 
     def cycle(address, command, go, clear=False):
@@ -80,3 +96,4 @@ if __name__ == '__main__':
         assert cycle(address, 6, True) == state
         assert cycle(address, 2, True) == (7 if address == 0x137f else 6)
     host(args.yosys)
+    prove_refill.check_delivery()
