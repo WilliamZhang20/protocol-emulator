@@ -65,11 +65,14 @@ def packets(family):
             remove = pop & (count != 0)
             kept = remove.ite(count - Count(1), count)
             size = accepted.ite(total + Addr(1), total)
-            finish = (boundary | closing) & ~blocked & (accepted | nonempty)
+            ending = boundary | closing
+            finish = ending & ~blocked & (accepted | nonempty)
+            # A delimiter can carry a one-cycle CRC error while DMA stalls.
+            damaged_next = (damaged | (bad & (accepted | ending))) & ~(ending & ~blocked)
             push = finish & ~kept[2]
             used = push.ite(kept + Count(1), kept)
             flags = [overflow | (finish & ~push), (nonempty | accepted) & ~finish,
-                     (boundary | closing) & blocked, (damaged | (bad & accepted)) & ~finish]
+                     ending & blocked, damaged_next]
             entry = Entry(list(size) + [damaged | bad])
             words = [Entry(queue[12*i:12*i+12]) for i in range(4)]
             slots = []

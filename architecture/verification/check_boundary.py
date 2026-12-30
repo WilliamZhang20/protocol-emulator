@@ -5,6 +5,7 @@ from random import Random
 from architecture.programming.stage import byte_enable, static_byte
 from architecture.io.pads import chip_pads, reset_control
 from architecture.memory.arbiter import access
+from architecture.memory.descriptors import packets as packet_queue
 from architecture.io.packet_policy import header, ingress, verdict
 from architecture.verification.check_paging import call
 
@@ -63,6 +64,26 @@ def received_byte():
         assert (result >> 6) & 1 == (run and not boundary and (transfer or valid))
 
 
+def stalled_boundary():
+    step = call(packet_queue)
+    for delay in (1, 2, 9):
+        for fault in range(delay + 1):
+            state = 0
+            def cycle(accepted=0, boundary=0, blocked=0, bad=0, pop=0):
+                nonlocal state
+                flags = [(state >> i) & 1 for i in range(15, 18)]
+                state = step(0, accepted, boundary, blocked, bad, pop, state & 7,
+                             state >> 14 & 1, state >> 3 & 2047, *flags, state >> 18)
+            cycle(accepted=1)
+            for i in range(delay):
+                cycle(boundary=i == 0, blocked=1, bad=i == fault)
+                assert state & 7 == 0
+            cycle(accepted=1, bad=fault == delay)
+            assert state & 7 == 1 and state >> 18 & 4095 == 2048 + 2
+            cycle(accepted=1, boundary=1, pop=1)
+            assert state & 7 == 1 and state >> 18 & 4095 == 3
+
+
 def packets():
     step = call(verdict)
     for prefix, reply, minimum, early, idle, classes, bounds, fixed in (
@@ -88,4 +109,5 @@ if __name__ == '__main__':
     ports()
     received_byte()
     packets()
+    stalled_boundary()
     print('PASS pad ownership, host return isolation and two independent packet formats')

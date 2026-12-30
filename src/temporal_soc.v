@@ -1211,42 +1211,43 @@ module temporal_queue(
 
   wire        _GEN = pop & (|count);
   wire [2:0]  _GEN_0 = _GEN ? count - 3'h1 : count;
-  wire        _GEN_1 = (boundary | closing) & ~blocked & (accepted | nonempty);
-  wire        _GEN_2 = _GEN_1 & ~(_GEN_0[2]);
-  wire [2:0]  _GEN_3 = _GEN_2 ? _GEN_0 + 3'h1 : _GEN_0;
-  wire [10:0] _GEN_4 = accepted ? total + 11'h1 : total;
-  wire        _GEN_5 = damaged | bad;
+  wire        _GEN_1 = boundary | closing;
+  wire        _GEN_2 = _GEN_1 & ~blocked & (accepted | nonempty);
+  wire        _GEN_3 = _GEN_2 & ~(_GEN_0[2]);
+  wire [2:0]  _GEN_4 = _GEN_3 ? _GEN_0 + 3'h1 : _GEN_0;
+  wire [10:0] _GEN_5 = accepted ? total + 11'h1 : total;
+  wire        _GEN_6 = damaged | bad;
   assign result =
     {reset
        ? queue[47:36]
-       : _GEN_2 & _GEN_0 == 3'h3 ? {_GEN_5, _GEN_4} : _GEN ? queue[47:36] : queue[47:36],
+       : _GEN_3 & _GEN_0 == 3'h3 ? {_GEN_6, _GEN_5} : _GEN ? queue[47:36] : queue[47:36],
      reset
        ? queue[35:24]
-       : _GEN_2 & _GEN_0 == 3'h2 ? {_GEN_5, _GEN_4} : _GEN ? queue[47:36] : queue[35:24],
+       : _GEN_3 & _GEN_0 == 3'h2 ? {_GEN_6, _GEN_5} : _GEN ? queue[47:36] : queue[35:24],
      reset
        ? queue[23:12]
-       : _GEN_2 & _GEN_0 == 3'h1 ? {_GEN_5, _GEN_4} : _GEN ? queue[35:24] : queue[23:12],
+       : _GEN_3 & _GEN_0 == 3'h1 ? {_GEN_6, _GEN_5} : _GEN ? queue[35:24] : queue[23:12],
      reset
        ? 12'h0
-       : _GEN_2 & _GEN_0 == 3'h0
-           ? {_GEN_5, _GEN_4}
+       : _GEN_3 & _GEN_0 == 3'h0
+           ? {_GEN_6, _GEN_5}
            : _GEN ? (count == 3'h1 ? 12'h0 : queue[23:12]) : queue[11:0],
-     (damaged | bad & accepted) & ~_GEN_1 & ~reset,
-     (boundary | closing) & blocked & ~reset,
-     (nonempty | accepted) & ~_GEN_1 & ~reset,
-     (overflow | _GEN_1 & ~_GEN_2) & ~reset,
-     _GEN_4[10] & ~reset,
-     _GEN_4[9] & ~reset,
-     _GEN_4[8] & ~reset,
-     _GEN_4[7] & ~reset,
-     _GEN_4[6] & ~reset,
-     _GEN_4[5] & ~reset,
-     _GEN_4[4] & ~reset,
-     _GEN_4[3] & ~reset,
+     (damaged | bad & (accepted | _GEN_1)) & ~(_GEN_1 & ~blocked) & ~reset,
+     _GEN_1 & blocked & ~reset,
+     (nonempty | accepted) & ~_GEN_2 & ~reset,
+     (overflow | _GEN_2 & ~_GEN_3) & ~reset,
+     _GEN_5[10] & ~reset,
+     _GEN_5[9] & ~reset,
+     _GEN_5[8] & ~reset,
+     _GEN_5[7] & ~reset,
+     _GEN_5[6] & ~reset,
+     _GEN_5[5] & ~reset,
+     _GEN_5[4] & ~reset,
+     _GEN_5[3] & ~reset,
+     _GEN_5[2] & ~reset,
+     _GEN_5[1] & ~reset,
+     _GEN_5[0] & ~reset,
      _GEN_4[2] & ~reset,
      _GEN_4[1] & ~reset,
-     _GEN_4[0] & ~reset,
-     _GEN_3[2] & ~reset,
-     _GEN_3[1] & ~reset,
-     _GEN_3[0] & ~reset};
+     _GEN_4[0] & ~reset};
 endmodule
