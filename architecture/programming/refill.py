@@ -51,21 +51,33 @@ def refill_port(family):
 
 @family_closure
 def page_request(family):
+    """Keep each island's request independent of the shared address adder."""
     Bit = family.Bit
-    Index, Slot, Addr, Result = [family.BitVector[n] for n in (3, 8, 10, 12)]
 
     class PageRequest(Peak):
-        def __call__(self, running: Bit, enabled: Bit, full: Bit, autofill: Bit,
-                     slot: Slot, index: Index, dense: Bit, east: Bit) -> Result:
+        def __call__(self, running: Bit, enabled: Bit, full: Bit, autofill: Bit) -> Bit:
+            return running & enabled & autofill & ~full
+    return PageRequest
+
+
+@family_closure
+def page_address(family):
+    """The single SRAM port translates only the selected cursor."""
+    Bit = family.Bit
+    Cursor, Addr, Result = [family.BitVector[n] for n in (13, 10, 11)]
+
+    class PageAddress(Peak):
+        def __call__(self, pick_east: Bit, west: Cursor, east: Cursor) -> Result:
+            cursor = pick_east.ite(east, west)
+            slot, index, dense, bank = cursor[:8], cursor[8:11], cursor[11], cursor[12]
             # Compact slots occupy bytes 4..1023. Legacy slots include a bank bit.
             local = Addr(list(slot) + [Bit(0)]*2)
             scaled = Addr([Bit(0)]*2 + list(slot))
             offset = Addr(list(index) + [Bit(0)]*7)
             compact = scaled + local + Addr(4) + offset
             legacy = Addr(list(index) + list(slot[:7]))
-            issue = running & enabled & autofill & ~full
-            return Result(list(dense.ite(compact, legacy)) + [east, issue])
-    return PageRequest
+            return Result(list(dense.ite(compact, legacy)) + [bank])
+    return PageAddress
 
 
 @family_closure
@@ -155,7 +167,7 @@ def refill_writer(family):
 def return_pipeline(family):
     """The far row closes at +4. Its status reaches the cursor two edges later."""
     Bit = family.Bit
-    Pipe, Pins = family.BitVector[9], family.BitVector[2]
+    Pipe, Pins = family.BitVector[5], family.BitVector[2]
 
     class ReturnPipeline(Peak):
         def __init__(self, current=None):
@@ -163,13 +175,17 @@ def return_pipeline(family):
 
         def __call__(self, running: Bit, store: Bit, last_byte: Bit) -> Pins:
             pipe = self.state
-            accepted = store & running
-            first = [accepted] + [running & b for b in pipe[:2]]
-            tail = [accepted & last_byte] + [running & b for b in pipe[3:8]]
-            # Keep the three-cycle writer spacing. A final byte also drains
-            # the status path before the same reader may issue again.
-            self.state = Pipe(first + tail)
-            return Pins([pipe[:3] != 0, pipe[3:] != 0])
+
+            def cooldown(count, restart, length):
+                Ticks = family.BitVector[len(count)]
+                left = (count != 0).ite(count - Ticks(1), Ticks(0))
+                return running.ite(restart.ite(Ticks(length), left), Ticks(0))
+
+            # Only the most recent write to each guard sets its release edge.
+            stage = cooldown(pipe[:2], store, 3)
+            drain = cooldown(pipe[2:], store & last_byte, 6)
+            self.state = stage.concat(drain)
+            return Pins([pipe[:2] != 0, pipe[2:] != 0])
     return ReturnPipeline
 
 
@@ -245,7 +261,7 @@ def page_writer(family):
 @family_closure
 def delivery(family):
     Bit = family.Bit
-    Pipe, Result = family.BitVector[9], family.BitVector[11]
+    Pipe, Result = family.BitVector[5], family.BitVector[7]
     Pipeline = return_pipeline(family)
 
     class Delivery(Peak):

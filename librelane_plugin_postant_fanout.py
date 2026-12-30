@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from librelane.steps import Step
-from librelane.steps.openroad import DetailedRouting, RepairDesignPostGRT
+from librelane.steps.openroad import DetailedRouting, RepairDesignPostGRT, ResizerTimingPostCTS
 
 
 @Step.factory.register()
@@ -37,3 +37,14 @@ class LateRoute(DetailedRouting):
         # while skipping a second create_ndr for the same rule.
         env.pop("NON_DEFAULT_RULES", None)
         return env
+
+
+@Step.factory.register()
+class CompactHoldCells(ResizerTimingPostCTS):
+    """Use smaller delay cells where all timing corners have headroom."""
+
+    id = "Project.CompactHoldCells"
+    name = "Compact Post-CTS Hold Cells"
+
+    def get_script_path(self):
+        return str(Path(__file__).resolve().with_name("compact_hold.tcl"))

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from architecture.sources import FILES, ROOT
+from architecture.placement.connectivity import audit_fanout, audit_hold, audit_reset_chain, audit_ties
 
 
 def profile(template):
@@ -221,6 +222,15 @@ def audit_anchors(run):
     print(f'Verified GPL anchors and release for 12 PEs, 12 switches and {len(islands)} integrity units')
     for path in run.glob('*-openroad-detailedplacement/*.def'):
         audit_reset(path)
+    for stage, verify in [('prunefanout', audit_fanout), ('compactholdcells', audit_hold),
+                          ('localresetties', audit_ties)]:
+        for after in run.glob(f'*-project-{stage}/*.def'):
+            step = int(after.parent.name.split('-', 1)[0])
+            before, = run.glob(f'{step-1:02d}-*/*.def')
+            verify(before, after)
+    for stage in ('*-openroad-resizertimingpostcts', '*-openroad-resizertimingpostgrt', 'final/def'):
+        for path in run.glob(f'{stage}/*.def'):
+            audit_reset_chain(path)
 
 
 if __name__=='__main__':

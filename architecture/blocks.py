@@ -28,7 +28,8 @@ from architecture.mesh.ports import connections, logic_pins, phase_data, service
 from architecture.mesh.switch import switch
 from architecture.programming.links import inject, row_hop, row_return, row_tap, switch_tap
 from architecture.programming.loader import loader
-from architecture.programming.refill import delivery, page_issue, page_port, page_range, page_request, page_session, page_writer
+from architecture.programming.refill import (delivery, page_address, page_issue, page_port,
+                                             page_range, page_request, page_session, page_writer)
 from architecture.programming.stage import byte_enable, stage, static_byte
 from architecture.serial_pe.datapath import frame_admission, line_step
 from architecture.timer_pe.datapath import timer_step
@@ -101,7 +102,7 @@ BLOCKS = {
         ],
     ),
     "host_interface": ("io/host_interface.v.in", [
-        delivery, page_issue, page_port, page_range, page_request, page_session, page_writer,
+        delivery, page_address, page_issue, page_port, page_range, page_request, page_session, page_writer,
         link_step, descriptor_step, param_stage, readback,
     ]),
     "temporal_fcs": ("crc/stream.v.in", [checksum]),

@@ -61,6 +61,9 @@ margin. Detailed routing and extracted timing remain to be checked.
 
 ### Repair area at 72% placement density
 
+See [post-CTS hold and reset tie compaction](physical-repair.md) for
+the current optimization and connectivity checks.
+
 These runs start from the same placement before design repair. Area excludes
 both SRAM macros and includes clock and timing repair. Wirelength and
 overflow are from the first global route, before antenna and post-route repair.

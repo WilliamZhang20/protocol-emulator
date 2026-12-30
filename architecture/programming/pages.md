@@ -54,6 +54,8 @@ Count the top register load as edge 0. The selected row loads at edge 0,
 1 or 2, opens its latch one edge later and closes it on the following edge.
 The writer holds off the next launch for three cycles. After the fifth SRAM
 byte it also waits through edge 6 for the bottom row's status to return.
+Two local countdowns enforce these intervals. A new store restarts the
+three-cycle guard. Only a final SRAM byte restarts the six-cycle guard.
 Host reads can observe status in transit. Poll for the required state.
 
 ## Host commands
@@ -63,7 +65,8 @@ cursors. Each bank can serve one site at a time. West covers columns 0–1
 and east covers 2–3. A completed page remains at its PE when the cursor
 moves. The cursors share one SRAM return path. Each has its own write link.
 At most one read is outstanding. Contending cursors alternate by accepted
-byte. Host commands take priority, so sustained host activity can delay refill.
+byte. The selected cursor feeds one address calculator for both slot formats.
+Host commands take priority, so sustained host activity can delay refill.
 
 | Register | Operation |
 |---|---|

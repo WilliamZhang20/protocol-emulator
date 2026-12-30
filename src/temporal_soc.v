@@ -176,14 +176,15 @@ module temporal_soc (
   wire gate_open=tap_pool[filter_cfg[21:16]];
   wire learn=filter_cfg[30] && tap_pool[filter_cfg[29:24]];
   reg pending, learned, capture;
-  reg [7:0] buffered, captured, reference;
+  // The DMA gate, learning delay and packet policy consume the same accepted byte.
+  reg [7:0] rx_sample, reference;
   wire [1:0] accept={space[1],gated ? !pending : space[0]};
   wire transfer=offer[0] && accept[0];
-  wire [28:0] next_filter;
+  wire [20:0] next_filter;
   temporal_ingress filter_step(run,transfer,learn,gated,gate_open,space[0],incoming[7:0],
-    filter_cfg[15:8],filter_cfg[7:0],pending,learned,capture,buffered,captured,reference,next_filter);
+    filter_cfg[15:8],filter_cfg[7:0],pending,learned,capture,rx_sample,reference,next_filter);
   always @(posedge clk)
-    {reference,captured,buffered,learned,pending,capture,mismatch,match}<=next_filter;
+    {reference,rx_sample,learned,pending,capture,mismatch,match}<=next_filter;
   wire [7:0] policy;
   wire packet_fault, reject, wait_end, skip_crc, retry, commit_packet;
   // Keep the descriptor and its SRAM range locked through acknowledgement.
@@ -204,7 +205,7 @@ module temporal_soc (
     .wr_active({linear_active,wr_active}),.wr_done({linear_done,wr_done}),.wr_error(write_error),
     .rd_valid(available),.rd_ready(take),.rd_data(outgoing),.rd_last(last),
     .wr_valid({offer[1],gated ? pending : offer[0]}),.wr_ready(space),
-    .wr_data({incoming[15:8],gated ? buffered : incoming[7:0]}),.wr_count({linear_count,wr_count}));
+    .wr_data({incoming[15:8],gated ? rx_sample : incoming[7:0]}),.wr_count({linear_count,wr_count}));
   assign rd_locked=rd_active;
   // Each bank binds one reader and one writer. Local builds select edge rows.
   // A zero endpoint disables the stream. Other values are one-based site IDs.
@@ -388,7 +389,7 @@ module temporal_soc (
   wire [1:0] pair_wait, pair_fail, ack;
   wire [1:0] start_tx={rd2_start,launch}, start_rx={wr2_start,wr_start};
   wire [1:0] writing={linear_active,wr_active}, finished={linear_done,wr_done};
-  wire [15:0] dma_write={incoming[15:8],gated ? buffered : incoming[7:0]};
+  wire [15:0] dma_write={incoming[15:8],gated ? rx_sample : incoming[7:0]};
   wire [1:0] dma_valid={offer[1],gated ? pending : offer[0]};
   for (genvar b=0;b<2;b=b+1) begin: integrity
     localparam integer BASE=64*(8+3*b);
@@ -489,7 +490,6 @@ module temporal_soc (
   config_block #(.BASE(310),.MASK(8'h3f)) packet_rules(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(policy));
   reg buffered_valid;
-  reg [7:0] buffered_byte;
   wire at_end=(delimiter_high || pending_end) && !checking;
   wire boundary=at_end && !wait_end;
   // Compare exactly three bytes after a one-byte prefix. End-of-packet
@@ -499,12 +499,12 @@ module temporal_soc (
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(header));
   reg [2:0] position;
   reg different, header_ok, check_ok;
-  wire [15:0] next_header;
+  wire [7:0] next_header;
   temporal_header header_step(run,wr_start,enabled,boundary,transfer,delimiter_high,checking,
-    wait_end,pending_end,buffered_valid,buffered_byte,incoming[7:0],header,position,different,
+    wait_end,pending_end,buffered_valid,incoming[7:0],header,position,different,
     header_ok,check_ok,policy[5],checksum[70],failed,next_header);
   always @(posedge clk)
-    {buffered_byte,pending_end,buffered_valid,check_ok,header_ok,different,position}<=next_header;
+    {pending_end,buffered_valid,check_ok,header_ok,different,position}<=next_header;
   assign primary_match=!reject && (checksum[71] ? check_ok : header_ok);
   assign secondary_match=!reject && (checksum[71] ? header_ok : check_ok);
   wire [63:0] packet_fields;
@@ -512,7 +512,7 @@ module temporal_soc (
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(packet_fields));
   packet_policy monitor(.rules(packet_fields),.clk(clk),.run(run),.policy(policy[4:0]),.pins(pins),
     .rx_active(rx_active),.valid(buffered_valid && (transfer || at_end)),
-    .ready(1'b1),.word({1'b0,at_end,buffered_byte}),
+    .ready(1'b1),.word({1'b0,at_end,rx_sample}),
     .tx_last(take[0] && last[0]),.fault(packet_fault),.wait_eop(wait_end),
     .skip_crc(skip_crc),.reject(reject),.retry(retry),.commit(commit_packet));
   wire [23:0] crc_route;
@@ -1042,23 +1042,19 @@ module temporal_ingress(
   input         pending,
                 learned,
                 capture,
-  input  [7:0]  buffered,
-                captured,
+  input  [7:0]  sample,
                 reference,
-  output [28:0] result
+  output [20:0] result
 );
 
   wire _GEN = transfer & run;
   wire _GEN_0 = ((data ^ (learned ? reference : expected)) & mask) == 8'h0;
-  wire _GEN_1 = _GEN & learn;
-  wire _GEN_2 = _GEN & gated & gate_open;
   assign result =
-    {run & capture ? captured : reference,
-     _GEN_1 ? data : captured,
-     _GEN_2 ? data : buffered,
+    {run & capture ? sample : reference,
+     _GEN ? data : sample,
      run & (learned | capture),
-     _GEN_2 | run & pending & ~space,
-     _GEN_1,
+     _GEN & gated & gate_open | run & pending & ~space,
+     _GEN & learn,
      _GEN & ~_GEN_0,
      _GEN & _GEN_0};
 endmodule
@@ -1116,8 +1112,7 @@ module temporal_header(
                 wait_end,
                 pending,
                 valid,
-  input  [7:0]  buffered,
-                data,
+  input  [7:0]  data,
   input  [23:0] pattern,
   input  [2:0]  position,
   input         different,
@@ -1126,14 +1121,13 @@ module temporal_header(
                 compare,
                 verify,
                 failed,
-  output [15:0] result
+  output [7:0]  result
 );
 
   wire _GEN = run & ~start;
   wire _GEN_0 = boundary & valid;
   assign result =
-    {run & ~boundary & transfer ? data : buffered,
-     enabled & ~start & (delimiter | pending) & (checking | wait_end),
+    {enabled & ~start & (delimiter | pending) & (checking | wait_end),
      run & ~boundary & (transfer | valid),
      _GEN & (_GEN_0 ? verify & ~failed : check_ok),
      _GEN & (_GEN_0 ? compare & position == 3'h4 & ~different : header_ok),

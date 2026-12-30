@@ -116,11 +116,12 @@ module host_interface (
   reg focus, turn, dirty, stale;
   wire next_focus, next_turn, pick_east, grant;
   wire [1:0] request, waiting, write_bank, publish, next_session;
-  wire [10:0] read_addr [0:1], dest [0:1];
+  wire [10:0] dest [0:1];
+  wire [12:0] cursor_fields [0:1];
   wire [7:0] payload [0:1], info [0:1];
   wire running = run_req && ready;
   assign code_wait = |waiting;
-  assign code_addr = read_addr[pick_east];
+  temporal_pageaddress address(pick_east,cursor_fields[0],cursor_fields[1],code_addr);
   temporal_pageissue issue(rst_n,ctl_wr,turn,request[0],request[1],code_wait,
     mem_req || mem_wait || command || pend,cfg_busy,{pick_east,code_req});
   temporal_pageport port_step(rst_n,ctl_wr,reg_a,c_data[1],focus,turn,code_req,pick_east,
@@ -143,8 +144,8 @@ module host_interface (
     reg [7:0] slot, limit, first, stop, repeats;
     wire [3:0] status = page_status[4*bank+:4];
     wire idle, advance, start_read, invalid, finished, draining;
-    reg [8:0] pipe;
-    wire [8:0] next_pipe;
+    reg [4:0] pipe;
+    wire [4:0] next_pipe;
     temporal_delivery delivery(running,publish[bank],advance,pipe,
       {draining,staging[bank],next_pipe});
     assign page_link[16*bank+:16] = {publish[bank],site[3:2],site[0],
@@ -152,8 +153,9 @@ module host_interface (
     wire [42:0] next_range;
     wire [10:0] next_writer;
     assign waiting[bank] = pending;
-    temporal_pagerequest reader(running,status[0],status[2] || staging[bank] || draining,filling,
-      slot,index,dense,site[1],{request[bank],read_addr[bank]});
+    assign cursor_fields[bank] = {site[1],dense,index,slot};
+    temporal_pagerequest reader(running,status[0],status[2] || staging[bank] || draining,
+      filling,request[bank]);
     temporal_pagerange cursor(write_bank[bank] && reg_a==8'h60,write_bank[bank],
       reg_a,c_data,site[1],idle,advance,slot,limit,first,stop,repeats,dense,based,bounded,
       {finished,invalid,start_read,next_range});
@@ -248,26 +250,35 @@ endmodule
 `default_nettype wire
 
 module temporal_delivery(
-  input         running,
-                store,
-                last_byte,
-  input  [8:0]  pipe,
+  input        running,
+               store,
+               last_byte,
+  input  [4:0] pipe,
+  output [6:0] result
+);
+
+  assign result =
+    {|(pipe[4:2]),
+     |(pipe[1:0]),
+     running
+       ? (store & last_byte ? 3'h6 : (|(pipe[4:2])) ? pipe[4:2] - 3'h1 : 3'h0)
+       : 3'h0,
+     running ? (store ? 2'h3 : (|(pipe[1:0])) ? pipe[1:0] - 2'h1 : 2'h0) : 2'h0};
+endmodule
+
+module temporal_pageaddress(
+  input         pick_east,
+  input  [12:0] west,
+                east,
   output [10:0] result
 );
 
-  wire _GEN = store & running;
+  wire [12:0] _GEN = pick_east ? east : west;
   assign result =
-    {|(pipe[8:3]),
-     |(pipe[2:0]),
-     running & pipe[7],
-     running & pipe[6],
-     running & pipe[5],
-     running & pipe[4],
-     running & pipe[3],
-     _GEN & last_byte,
-     running & pipe[1],
-     running & pipe[0],
-     _GEN};
+    {_GEN[12],
+     _GEN[11]
+       ? {_GEN[7:0], 2'h0} + {2'h0, _GEN[7:0]} + {7'h0, _GEN[10:8]} + 10'h4
+       : {_GEN[6:0], _GEN[10:8]}};
 endmodule
 
 module temporal_pageissue(
@@ -355,21 +366,14 @@ module temporal_pagerange(
 endmodule
 
 module temporal_pagerequest(
-  input         running,
-                enabled,
-                full,
-                autofill,
-  input  [7:0]  slot,
-  input  [2:0]  index,
-  input         dense,
-                east,
-  output [11:0] result
+  input  running,
+         enabled,
+         full,
+         autofill,
+  output result
 );
 
-  assign result =
-    {running & enabled & autofill & ~full,
-     east,
-     dense ? {slot, 2'h0} + {2'h0, slot} + {7'h0, index} + 10'h4 : {slot[6:0], index}};
+  assign result = running & enabled & autofill & ~full;
 endmodule
 
 module temporal_pagesession(

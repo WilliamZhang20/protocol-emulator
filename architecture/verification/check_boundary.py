@@ -5,7 +5,7 @@ from random import Random
 from architecture.programming.stage import byte_enable, static_byte
 from architecture.io.pads import chip_pads, reset_control
 from architecture.memory.arbiter import access
-from architecture.io.packet_policy import verdict
+from architecture.io.packet_policy import header, ingress, verdict
 from architecture.verification.check_paging import call
 
 
@@ -41,6 +41,28 @@ def ports():
         assert got >> 2 == (1833 if code else 876)
 
 
+def received_byte():
+    """Drive every combination of transfer, gate, backpressure and delimiter."""
+    receive, classify = call(ingress), call(header)
+    for run, offered, gated, opened, space, learn, pending, capture, valid, boundary in product(
+            range(2), repeat=10):
+        transfer = offered and (not pending if gated else space)
+        take = run and transfer
+        sample = 0xa6
+        data = 0x59
+        rx = receive(run, transfer, learn, gated, opened, space, data, 255, data,
+                     pending, 0, capture, sample, 0x45)
+        assert rx & 3 == take
+        assert (rx >> 2) & 1 == (take and learn)
+        assert (rx >> 3) & 1 == ((take and gated and opened) or (run and pending and not space))
+        assert (rx >> 4) & 1 == (run and capture)
+        assert (rx >> 5) & 255 == (data if take else sample)
+        assert rx >> 13 == (sample if run and capture else 0x45)
+        result = classify(run, 0, 1, boundary, transfer, boundary, 0, 0, 0, valid,
+                          data, 0, 0, 0, 0, 0, 0, 0, 0)
+        assert (result >> 6) & 1 == (run and not boundary and (transfer or valid))
+
+
 def packets():
     step = call(verdict)
     for prefix, reply, minimum, early, idle, classes, bounds, fixed in (
@@ -64,5 +86,6 @@ def packets():
 
 if __name__ == '__main__':
     ports()
+    received_byte()
     packets()
     print('PASS pad ownership, host return isolation and two independent packet formats')

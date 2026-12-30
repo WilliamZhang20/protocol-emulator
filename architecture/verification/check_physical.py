@@ -4,6 +4,124 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from architecture.placement.profile import ROOT, audit_anchors, audit_reset, profile
+from architecture.placement.connectivity import audit_fanout, audit_hold, audit_reset_chain, audit_ties
+
+
+def check_ties(run):
+    before, after = run/'before.def', run/'after.def'
+    template = """
+COMPONENTS 4 ;
+    - a sg13cmos5l_dlhrq_1 + PLACED ( 1200 3780 ) N ;
+    - b sg13cmos5l_dfrbpq_1 ;
+    - hi sg13cmos5l_tiehi ;
+    - spare sg13cmos5l_tiehi ;
+END COMPONENTS
+NETS 3 ;
+    - data ( a Q ) ( b D ) ;
+    - one ( hi L_HI ) ( a RESET_B ) ;
+    - two ( spare L_HI ) ( b RESET_B ) ;
+END NETS
+"""
+    before.write_text(template)
+    paired = template.replace('COMPONENTS 4', 'COMPONENTS 3').replace('NETS 3', 'NETS 2')
+    paired = paired.replace('    - spare sg13cmos5l_tiehi ;\n', '')
+    paired = paired.replace(' ;\n    - two ( spare L_HI )', '')
+    after.write_text(paired)
+    audit_ties(before, after)
+    for bad in (paired.replace('b RESET_B', 'a RESET_B'),
+                paired.replace('b D', 'b CLK'),
+                paired.replace('1200 3780', '2400 3780'),
+                paired.replace('b RESET_B', 'b RESET_B ) ( c RESET_B'),
+                paired.replace('sg13cmos5l_tiehi', 'sg13cmos5l_tielo'),
+                paired.replace('dfrbpq_1', 'dfrbpq_2')):
+        after.write_text(bad)
+        try:
+            audit_ties(before, after)
+        except ValueError:
+            continue
+        raise AssertionError('unsafe tie edit accepted')
+
+
+def check_fanout(run):
+    before, after = run/'before.def', run/'after.def'
+    base = """
+COMPONENTS 4 ;
+    - src sg13cmos5l_dfrbpq_1 ;
+    - fanout0 sg13cmos5l_buf_1 ;
+    - fanout1 sg13cmos5l_buf_1 ;
+    - target sg13cmos5l_and2_1 ;
+END COMPONENTS
+NETS 3 ;
+    - launch ( src Q ) ( fanout0 A ) ;
+    - mid ( fanout0 X ) ( fanout1 A ) ( target A ) ;
+    - sink ( fanout1 X ) ( target B ) ;
+END NETS
+"""
+    merged = """
+COMPONENTS 2 ;
+    - src sg13cmos5l_dfrbpq_1 ;
+    - target sg13cmos5l_and2_1 ;
+END COMPONENTS
+NETS 1 ;
+    - launch ( src Q ) ( target A ) ( target B ) ;
+END NETS
+"""
+    before.write_text(base)
+    after.write_text(merged)
+    audit_fanout(before, after)
+    for old, new, limit in [(base, merged, 1), (base, merged.replace("target A", "target B"), 8),
+                            (base.replace("buf_1", "inv_1"), merged, 8)]:
+        before.write_text(old)
+        after.write_text(new)
+        try:
+            audit_fanout(before, after, limit)
+        except ValueError:
+            continue
+        raise AssertionError("unsafe fanout edit accepted")
+
+
+def check_hold(run):
+    before, after = run/'before.def', run/'after.def'
+    base = """
+COMPONENTS 3 ;
+    - src sg13cmos5l_dfrbpq_1 ;
+    - sink sg13cmos5l_dfrbpq_1 ;
+    - hold1 sg13cmos5l_dlygate4sd3_1 ;
+END COMPONENTS
+NETS 2 ;
+    - launch ( src Q ) ( hold1 A ) ;
+    - capture ( hold1 X ) ( sink D ) ;
+END NETS
+"""
+    before.write_text(base)
+    private = base.replace('src', 'reset_meta').replace('sink', 'reset_sync')
+    routed = private.replace('( hold1 A ) ;', '( hold1 A ) + ROUTED Metal2 ( 1000 2000 ) ( * 3000 ) ;')
+    after.write_text(routed)
+    audit_reset_chain(after)
+    for bad in (private.replace('hold1 A', 'hold1 A ) ( other D'),
+                private.replace('hold1 X', 'hold1 X ) ( other D'),
+                private.replace('dlygate4sd3_1', 'inv_1'),
+                private.replace('reset_sync D', 'reset_sync RESET_B'),
+                private.replace('hold1 X', 'hold1 A')):
+        after.write_text(bad)
+        try:
+            audit_reset_chain(after)
+        except ValueError:
+            continue
+        raise AssertionError('unsafe reset path accepted')
+    small = base.replace('dlygate4sd3_1', 'buf_1')
+    after.write_text(small)
+    audit_hold(before, after)
+    for bad in (small.replace('buf_1', 'inv_1'),
+                small.replace('sink D', 'sink RESET_B'),
+                small.replace('( hold1 A )', ''),
+                small.replace('hold1 X', 'hold1 A')):
+        after.write_text(bad)
+        try:
+            audit_hold(before, after)
+        except ValueError:
+            continue
+        raise AssertionError('unsafe hold edit accepted')
 
 
 def check():
@@ -32,6 +150,9 @@ def check():
 
     with TemporaryDirectory() as temp:
         run = Path(temp)
+        check_ties(run)
+        check_fanout(run)
+        check_hold(run)
         pair = run/'reset.def'
         sample = ('- reset_meta sg13cmos5l_dfrbpq_1 + PLACED ( 850000 660000 ) N ;\n'
                   '- reset_sync sg13cmos5l_dfrbpq_1 + PLACED ( 850000 656220 ) FS ;\n'

@@ -150,7 +150,10 @@ Run `make temporal-migration-check` with Git history available. The
 stream CRC and DMA controllers against `ed6d111`. It separately replays the
 original PEak migration from `f8994dc` to `3706472`, including the three PE
 roles that existed then. Each comparison uses shared arbitrary register state
-and inputs to check next state and outputs. At a cut instance both sides get the same child outputs
+and inputs to check next state and outputs. The [host proof](verification/formal/prove_host.py)
+relates each delivery counter to the newest event in the old shift history.
+It checks all current outputs and the relation on the next edge.
+At a cut instance both sides get the same child outputs
 and must drive equal child inputs. This checks the parent independently of
 the child. Physical cells, timing and untested parameter choices are outside
 this comparison. Shallow checkouts can run `make temporal-generated-check`

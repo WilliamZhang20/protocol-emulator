@@ -3,7 +3,8 @@ from itertools import product
 from peak import family
 from architecture.programming.links import inject, row_hop, row_tap, row_return, switch_tap
 from architecture.io.command import param_stage
-from architecture.programming.refill import delivery, refill_port, page_range, page_writer, page_request, page_session
+from architecture.programming.refill import (delivery, page_address, page_range, page_request,
+                                             page_session, page_writer, refill_port)
 from architecture.sequencer.paging import page_fence, fetch_guard
 
 
@@ -34,6 +35,7 @@ def check():
             assert fetch(blocked, 0xfffff) == (0 if blocked else 0xfffff)
 
     check_links()
+    check_guards()
     check_delivery_timing()
     check_port()
     check_ranges()
@@ -81,14 +83,29 @@ def check_links():
     for bank, target, commit in product(range(2), repeat=3):
         assert stage(1, bank, target, commit, 0xabcd, 123) == (
             0xabcd if bank == target and commit else 123)
+
+
+def check_guards():
+    """Compare all states, even overlapping writes, to independent event histories."""
     interlock = call(delivery)
-    for last in range(2):
-        pipe = interlock(1, 1, last, 0) & 511
-        for tick in range(1, 8):
-            out = interlock(1, 0, 0, pipe)
-            assert out >> 9 & 1 == (tick <= 3)
-            assert out >> 10 == (last and tick <= 6)
-            pipe = out & 511
+
+    def encode(history):
+        def remaining(bits, length):
+            return next((length-i for i in range(length) if bits & (1 << i)), 0)
+        return remaining(history, 3) | remaining(history >> 3, 6) << 2
+
+    for history in range(512):
+        active = int(bool(history & 7)) | int(bool(history >> 3)) << 1
+        for run, store, final in product(range(2), repeat=3):
+            shifted = (history << 1) & 0x1f6
+            expected = (shifted | store | (store & final) << 3) if run else 0
+            out = interlock(run, store, final, encode(history))
+            assert out >> 5 == active and out & 31 == encode(expected)
+    # The only unused drain count, 7, also recovers or restarts in one edge.
+    for stage, run, store, final in product(range(4), range(2), range(2), range(2)):
+        out = interlock(run, store, final, 28 | stage)
+        assert out >> 5 == (2 | int(stage != 0))
+        assert out >> 2 & 7 == (6 if run else 0)
 
 
 def check_delivery_timing():
@@ -144,13 +161,18 @@ def check_port():
 
 
 def check_ranges():
-    reader, cursor = call(page_request), call(page_range)
+    reader, address, cursor = call(page_request), call(page_address), call(page_range)
+    for run, enabled, full, active in product(range(2), repeat=4):
+        assert reader(run, enabled, full, active) == (run and enabled and not full and active)
     for bank, dense in product(range(2), repeat=2):
         slots = range(204) if dense else range(bank*128,bank*128+128)
         for slot in slots:
             for i in range(5):
                 addr = 1024*bank + 4 + slot*5 if dense else slot*8
-                assert reader(1,1,0,1,slot,i,dense,bank) == 2048 + addr + i
+                fields = slot | i << 8 | dense << 11 | bank << 12
+                other = fields ^ 0x1fff
+                west, east = (other, fields) if bank else (fields, other)
+                assert address(bank, west, east) == addr + i
         for base in (0,1,126,127,128,129,202,203,204,255):
             for end in range(256):
                 state = cursor(0,1,0x6a if dense else 0x67,end,bank,1,0,

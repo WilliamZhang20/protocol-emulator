@@ -7,11 +7,14 @@
       "+OpenROAD.GlobalPlacement": "Project.RestoreObstructions",
       "-OpenROAD.RepairDesignPostGPL": "Odb.ManualGlobalPlacement",
       "-OpenROAD.DetailedPlacement": "Project.FirmManualPlacements",
+      "-Project.FirmManualPlacements": "Project.PruneFanout",
       "-OpenROAD.GlobalPlacementSkipIO": "Project.AddGplBlockages",
       "+Project.RestoreObstructions": "Project.DropGplBlockages",
       "+OpenROAD.RepairAntennas": "Project.PostAntennaDesignRepair",
       "+OpenROAD.DetailedRouting": "Project.LateRepair",
-      "+Project.LateRepair": "Project.LateRoute"
+      "+Project.LateRepair": "Project.LateRoute",
+      "+OpenROAD.ResizerTimingPostCTS": "Project.CompactHoldCells",
+      "+Project.CompactHoldCells": "Project.LocalResetTies"
     }
   },
   "VERILOG_DEFINES": [
@@ -2811,6 +2814,8 @@
   "SIGNOFF_SDC_FILE": "dir::mesh_chip.sdc",
   "MESH_REGIONS": true,
   "CLOCK_PERIOD": 20,
+  "LOCAL_RESET_TIE_SPAN": 20.0,
+  "LOCAL_FANOUT_SPAN": 320.0,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.08,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
   "OPENROAD_THREADS": 4,

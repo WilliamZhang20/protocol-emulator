@@ -9,6 +9,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from architecture.verification.formal.prove_host import compare_host
+
 BASELINE = 'f8994dcf53503a151111782064ab2e3de0cfb2e6'
 MIGRATED = '3706472195308121e215b2c5f99e99a324b4bbec'
 # top, files, child boundaries
@@ -72,6 +74,9 @@ def main():
         if args.controllers_from:
             extract(root, args.controllers_from, names)
             for top, files, cuts in cases:
+                if top == 'host_interface':
+                    compare_host(args.yosys, root, Path('src'))
+                    continue
                 compare(args.yosys, root, Path('src'), top, files, cuts)
                 if top in ('stream_reader', 'stream_writer'):
                     for depth in (1, 3, 4, 8):

@@ -156,3 +156,37 @@ class ClusteredGlobalPlacement(_OpenRoadGlobalPlacement):
 
     def get_script_path(self):
         return os.path.join(HERE, "gpl_clusters.tcl")
+
+
+@Step.factory.register()
+class LocalResetTies(OdbpyStep):
+    """Share dedicated constant reset drivers only between nearby placed sinks."""
+
+    id = "Project.LocalResetTies"
+    name = "Pair Local Inactive Reset Ties"
+    config_vars = [
+        Variable("LOCAL_RESET_TIE_SPAN", float, "Maximum paired reset net pin HPWL in microns.", default=12.0),
+    ]
+
+    def get_script_path(self):
+        return os.path.join(HERE, "odb_local_ties.py")
+
+    def get_command(self):
+        return super().get_command() + ["--distance", str(self.config["LOCAL_RESET_TIE_SPAN"])]
+
+
+@Step.factory.register()
+class PruneFanout(OdbpyStep):
+    """Combine short branches before legalization, clock synthesis and timing repair."""
+
+    id = "Project.PruneFanout"
+    name = "Remove Redundant Local Fanout Buffers"
+    config_vars = [
+        Variable("LOCAL_FANOUT_SPAN", float, "Maximum merged data net pin HPWL in microns.", default=160.0),
+    ]
+
+    def get_script_path(self):
+        return os.path.join(HERE, "odb_fanout.py")
+
+    def get_command(self):
+        return super().get_command() + ["--distance", str(self.config["LOCAL_FANOUT_SPAN"])]

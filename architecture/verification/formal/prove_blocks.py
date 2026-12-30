@@ -3,12 +3,14 @@ import argparse
 from peak import family
 from architecture.blocks import BLOCKS, module
 from architecture.verification.formal.prove import lowered
+from architecture.verification.formal.prove_rx import prove_rx
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--yosys', default='yosys')
     args = parser.parse_args()
+    prove_rx()
     for output, (_, models) in BLOCKS.items():
         # These targets run the same comparison alongside dedicated proofs.
         if output in {"grid12_loader", "temporal_grid", "temporal_pe"}:

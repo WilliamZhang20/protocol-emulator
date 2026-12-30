@@ -37,7 +37,7 @@ contracts and counterexamples. The entire 14-output switch function is one
 PEak closure with twelve physical instances.
 
 Run `python3 -m architecture.verification.formal.prove_migration --controllers-from ed6d111`
-with Yosys on PATH to compare the host link, stream CRC and both DMA directions
+with Yosys and Z3 on PATH to compare the host link, stream CRC and both DMA directions
 against the design before the controller refactor. The check compares outputs
 and next state from arbitrary shared register values at FIFO depths 1, 2, 3,
 4 and 8. It requires the reference commit in your Git history.
