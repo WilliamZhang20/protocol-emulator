@@ -102,27 +102,76 @@ def prove_handoff(solver, s, enabled):
                     s['next_pulse'] == 0), f'phase {pc} countdown')
 
 
+def prove_isa(solver, s, role):
+    """Decode directly from ten little-endian bytes, independent of PEak slices."""
+    code = s['instructions.q']
+    events = z.Concat(s['events'], z.BitVecVal(2, 2))
+    operands = z.Concat(s['live'], s['constants'])
+    for pc in range(4):
+        base = 20 * pc
+        def field(start, width):
+            return z.Extract(base + start + width - 1, base + start, code)
+
+        def event(start):
+            index = z.ZeroExt(5, field(start, 3))
+            return z.Extract(0, 0, z.LShR(events, index)) == 1
+
+        predicate = event(8)
+        dest = z.If(predicate, field(6, 2), field(4, 2))
+        tag = z.BitVecVal(1, 4) << z.ZeroExt(2, field(0, 2))
+        shift = z.ZeroExt(62, field(2, 2)) << 4
+        arg = z.Extract(15, 0, z.LShR(operands, shift))
+        decode = z.And(s['ins'] == field(0, 20), s['op'] == field(17, 3),
+                       s['launch'] == event(14), s['step'] == event(11),
+                       s['pred'] == predicate, s['dest'] == dest,
+                       s['tag'] == tag, s['arg'] == arg)
+        prove(solver, s['pc'] == pc, decode, f'role {role} ISA row {pc}')
+    enabled = z.And(s['rst_n'], s['run'], z.Not(s['clear']))
+    prove(solver, z.And(enabled, s['op'] == 0),
+          z.And(s['next_pc'] == z.If(s['launch'], s['dest'], s['pc']),
+                s['next_pulse'] == z.If(s['launch'], s['tag'], 0)),
+          'WAIT retirement and tag')
+    advancing = z.And(enabled, s['active'], z.Not(s['entering']), s['step'])
+    retire = z.And(s['next_pc'] == s['dest'], s['next_pulse'] == s['tag'])
+    for opcode, name in enumerate(('DELAY', 'COUNT', 'STREAK', 'CLOCK', 'TIMEOUT'), 1):
+        expiry = z.And(advancing, s['op'] == opcode, s['work'] == 1, s['dest'] != s['pc'],
+                       z.Not(s['param_we']), z.Not(s['sample']), z.Not(s['din']))
+        if opcode == 3:
+            expiry = z.And(expiry, z.Extract(31, 31, s['constants']) == 1)
+        prove(solver, expiry, z.And(retire, z.Not(s['next_active'])), name + ' expiry')
+    prove(solver, z.And(enabled, s['op'] == 5, s['pred'], s['active']),
+          z.And(retire, z.Not(s['next_active'])), 'TIMEOUT event priority')
+    prove(solver, z.And(advancing, s['op'] == 3, z.Not(s['param_we']),
+                        s['din'] == (z.Extract(31, 31, s['constants']) == 1)),
+          z.And(s['next_work'] == s['arg'], s['next_pulse'] == 0, s['next_pc'] == s['pc']),
+          'STREAK restart')
+    if role == 1:
+        for opcode, name in ((6, 'SHIFT'), (7, 'XFER')):
+            done = z.And(enabled, s['op'] == opcode, s['last'])
+            prove(solver, done, z.And(s['next_pc'] == s['dest'],
+                  s['next_pulse'] & s['tag'] == s['tag']), name + ' completion')
+            prove(solver, z.And(done, z.Not(s['room'])), s['next_fault'], name + ' overrun')
+    print('PASS all 20-bit decodes, event vectors, operands and opcode retirement checks', 'TS'[role])
+
+
 def check_role(yosys, role):
     fields = {'instructions.q': 80, 'pc': 2, 'ins': 20, 'op': 3, 'constants': 48,
               'work': 16, 'next_work': 16}
-    flags = 'rst_n run clear active step sample'
+    fields.update(events=6, dest=2, tag=4, arg=16, live=16, next_pc=2, next_pulse=4)
+    flags = 'rst_n run clear active step sample launch pred next_active param_we'
     flags += ' entering din'
     if role != 0:
         flags += ' beat issue room tx_valid last line next_line din next_late_end'
-        fields.update(ones=3, next_ones=3, dest=2, launch_data=16)
+        fields.update(ones=3, next_ones=3, launch_data=16)
     if role == 1:
-        flags += ' next_active tx_ready'
-        fields.update(events=6, next_pc=2, next_pulse=4)
+        flags += ' next_fault tx_ready'
     fields.update(dict.fromkeys(flags.split(), 1))
     solver, s = transition(yosys, role, fields)
 
     def b(value, index):
         return z.Extract(index, index, value) == 1
 
-    for pc in range(4):
-        word = z.Extract(20*pc+19, 20*pc, s['instructions.q'])
-        prove(solver, s['pc'] == pc, s['ins'] == word, f'role {role} row {pc}')
-
+    prove_isa(solver, s, role)
     enabled = z.And(s['rst_n'], s['run'], z.Not(s['clear']))
     if role == 1:
         prove_handoff(solver, s, enabled)

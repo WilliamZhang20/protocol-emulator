@@ -14,7 +14,7 @@ from architecture.io.pads import chip_pads, reset_control
 from architecture.logic_pe.tile import paired_step
 from architecture.memory.arbiter import access, arbiter
 from architecture.memory.channel import reader_ring, reader_step, writer_ring, writer_step
-from architecture.memory.descriptors import ownership, packets
+from architecture.memory.descriptors import ownership, packets, reader_event_step
 from architecture.memory.dma import page
 from architecture.memory.ports import edge_return, receive, route, transmit
 from architecture.memory.segments import accounting, arbitrate, segment
@@ -37,6 +37,7 @@ from architecture.sequencer.paging import fetch_guard, page_fence, tap_classes
 ARRAY_MUXES = {loader, switch, paired_step, event, arbiter}
 
 KERNEL_NAMES = {
+    reader_event_step: "temporal_reader_events",
     loader: "grid12_loader",
     checksum: "temporal_checksum",
     link_step: "temporal_linkstep",
@@ -79,7 +80,7 @@ BLOCKS = {
     "temporal_soc": ("temporal_soc.v.in", [
         payload, host_capture, local_length, take_byte, boundary,
         transmit, receive, route, observe, integrity_port, integrity_step,
-        edge_return, ingress, endpoint, ownership, header, packets,
+        edge_return, ingress, endpoint, ownership, reader_event_step, header, packets,
     ]),
     "host_interface": ("io/host_interface.v.in", [
         delivery, page_address, page_issue, page_port, page_range, page_request, page_session, page_writer,

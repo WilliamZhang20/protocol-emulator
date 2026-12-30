@@ -32,7 +32,7 @@ def check():
         if mode & 1:
             rx = int(f'{rx:08b}'[::-1],2) >> (shift if mode & 128 else 0)
         value = frame(bv[8](data),bv[8](mode),bv[3](shift),bv[16](raw),
-                      f.Bit(0),bv[4](8),f.Bit(1),bv[8](prefix),bv[8](mask))
+                      f.Bit(0),bv[4](8),f.Bit(1),bv[8](prefix),bv[8](mask),bv[3](shift))
         assert int(value) == (rx<<16 | expected)
     print('PASS host capture and configurable framing')
 

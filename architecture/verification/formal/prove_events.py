@@ -16,7 +16,8 @@ def local(yosys, role):
     flags += ' sample entering param_we'
     if role != 0:
         flags += ' issue room tx_valid tx_ready advance last fault next_fault rx_valid rx_ready late_end next_rx_valid'
-        fields.update(bits_left=5, next_bits_left=5, rx_data=16, next_rx_data=16)
+        fields.update(bits_left=5, next_bits_left=5, receive=16, rx_data=16, next_rx_data=16,
+                      format=16, frame_events=4)
     fields.update(dict.fromkeys(flags.split(),1))
     solver, s = transition(yosys,role,fields)
     run = z.And(s['rst_n'],s['run'],z.Not(s['clear']))
@@ -51,6 +52,14 @@ def local(yosys, role):
     if role!=0:
         serial = z.And(run,z.Or(s['op']==6,s['op']==7))
         active = z.And(serial,s['active'])
+        fixed = z.Or(s['op']==6,z.Extract(40,40,s['constants'])==0)
+        length = z.Extract(4,0,s['arg'])
+        invalid = z.Or(z.Extract(46,45,s['constants'])==3,
+                       z.And(fixed,z.Or(length==0,z.UGT(length,16))))
+        attempt = z.And(serial,z.Not(s['active']),s['launch'],s['room'],s['tx_valid'])
+        prove(solver,z.And(attempt,invalid),
+              z.And(s['next_fault'],z.Not(s['next_active']),z.Not(s['tx_ready'])),
+              'invalid serial format never consumes a word')
         for advance in (False,True):
             rank = s['bits_left']
             prove(solver,z.And(active,z.UGT(rank,1),s['advance']==advance),
@@ -61,12 +70,28 @@ def local(yosys, role):
               'frame completion')
         prove(solver,z.And(active,s['last'],s['dest']!=s['pc']),
               z.And(z.Not(s['tx_ready']),z.Not(s['next_active'])),'no false reload')
-        prove(solver,z.And(serial,s['rx_valid'],z.Not(s['rx_ready']),z.Not(s['late_end'])),
-              z.And(s['next_rx_valid'],s['next_rx_data']==s['rx_data']),'preserve unread byte')
+        final_sample = z.And(active,rank==1,z.Extract(7,7,s['format'])==1)
+        prove(solver,z.And(final_sample,z.Not(s['sample'])),
+              z.And(s['next_active'],s['next_bits_left']==1,s['next_work']==s['work']),
+              'wait for final sample without underflow')
+        prove(solver,z.And(final_sample,s['op']==6,s['last'],s['room'],
+                           z.Extract(45,45,s['constants'])==0),
+              z.And(s['next_rx_valid'],(z.Extract(0,0,s['next_rx_data'])==1)==s['din']),
+              'SHIFT captures the terminating sample')
+        prove(solver,z.And(run,s['rx_valid'],z.Not(s['rx_ready'])),
+              z.And(s['next_rx_valid'],s['next_rx_data']==s['rx_data'],
+                    z.Extract(3,2,s['frame_events'])==0),'preserve unread byte and alignment')
+        delayed = z.And(s['op']==7, z.Extract(42,42,s['constants'])==1)
+        pending = z.And(run,s['late_end'])
+        result = (s['receive'] << 1) | z.If(s['din'], z.BitVecVal(1,16), z.BitVecVal(0,16))
+        prove(solver,z.And(pending,s['room'],z.Or(delayed,z.Not(s['last']))),
+              z.And(s['next_rx_valid'],s['next_rx_data']==result),
+              'commit delayed input even on consecutive XFER completions')
+        prove(solver,z.And(pending,z.Not(s['room'])),s['next_fault'],'delayed overrun')
         prove(solver,z.And(serial,s['op']==6,z.Not(s['active']),s['issue'],
                            z.Not(s['room']),z.Not(s['fault'])),
-              z.And(s['next_active'],z.Not(s['next_fault'])),
-              'capture next frame while the previous result is held')
+              z.And(s['next_active'],s['next_fault']==s['late_end']),
+              'SHIFT may start while blocked, only a pending result can overflow')
         prove(solver,z.And(active,s['last'],z.Not(s['room'])),s['next_fault'],
               'overflow is observable')
     print('PASS conditional operation progress and event priority','TS'[role],flush=True)

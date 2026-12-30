@@ -77,6 +77,7 @@ module temporal_soc (
   wire [13:0] edge_pool;
 `else
   wire [191:0] tx_data, rx_data;
+  wire [47:0] frame_events;
 `endif
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
@@ -129,7 +130,7 @@ module temporal_soc (
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
     .events(events),.seen_clear(seen_clear),.taps(taps),.seen(seen[47:0]),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
-    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.fault(fault));
+    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.frame_events(frame_events),.fault(fault));
 `endif
   wire [7:0] boot_data;
   temporal_staticbyte isolate(run,cfg_data,boot_data);
@@ -217,6 +218,16 @@ module temporal_soc (
   assign page_mode=|page1;
   reg armed;
   wire [1:0] next_owner;
+  wire packet_commit, packet_retry;
+  wire [7:0] reader_route;
+  config_block #(.BASE(317),.MASK(8'h1f)) reader_select(
+    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(reader_route));
+  reg [3:0] reader_history;
+  wire [3:0] next_history;
+  temporal_reader_events decisions(run,reader_route[4:0],taps[3:0],reserved,
+    rd_start,read_error[0],reader_busy,available[0],packet_commit,packet_retry,
+    reader_history,{retry,commit_packet,next_history});
+  always @(posedge clk) reader_history<=next_history;
   temporal_ownership ownership(enabled,commit_packet,read_error[0],policy[2],reserved,
     rd_start,retry,reader_busy,available[0],page_mode,wr2_start,armed,wr2_base,wr2_length,
     {next_owner,launch});
@@ -315,18 +326,21 @@ module temporal_soc (
       reg full;
       reg [7:0] tx_latch;
       wire put=param_we && param_cell==p && param_addr==7;
-      reg [2:0] alignment;
-      wire [11:0] next_endpoint;
+      reg [2:0] alignment, active_shift, pending_shift, rx_shift;
+      wire [20:0] next_endpoint;
 `ifdef GRID12_LOCAL
+      wire [3:0] handoff=0;
       wire mailbox_take=tx_ready[p];
       wire host_rx=!fmt[6];
 `else
+      wire [3:0] handoff=frame_events[4*p+:4];
       wire mailbox_take=!from_dma && tx_ready[p];
       wire host_rx=!paged && !to_dma && !fmt[6];
 `endif
       temporal_endpoint host_step(enabled,put,param_we && param_cell==p && param_addr==0,
-        mailbox_take,param_data[16*SIDE+:8],full,tx_latch,alignment,next_endpoint);
-      always @(posedge clk) {alignment,tx_latch,full}<=next_endpoint;
+        mailbox_take,param_data[16*SIDE+:8],full,tx_latch,alignment,
+        handoff,active_shift,pending_shift,rx_shift,next_endpoint);
+      always @(posedge clk) {rx_shift,pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint;
 `ifdef GRID12_LOCAL
       assign tx_bytes[8*p+:8]=tx_latch;
       assign shifts[3*p+:3]=alignment;
@@ -336,11 +350,11 @@ module temporal_soc (
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
       wire [7:0] byte_in=from_dma ? stream_byte : tx_latch;
       wire [15:0] fields;
-      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hff07)) frame_fields(
+      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hff3f)) frame_fields(
         .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(fields));
-      temporal_payload format_byte(byte_in,fmt,alignment,rx_data[16*p+:16],
+      temporal_payload format_byte(byte_in,fmt,rx_shift,rx_data[16*p+:16],
         SIDE==0 && from_dma && equal_run,packed_width,from_dma && !last[SIDE],
-        fields[7:0],fields[15:8],{rx_bytes[p],tx_data[16*p+:16]});
+        fields[7:0],fields[15:8],alignment,{rx_bytes[p],tx_data[16*p+:16]});
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
@@ -514,7 +528,7 @@ module temporal_soc (
     .rx_active(rx_active),.valid(buffered_valid && (transfer || at_end)),
     .ready(1'b1),.word({1'b0,at_end,rx_sample}),
     .tx_last(take[0] && last[0]),.fault(packet_fault),.wait_eop(wait_end),
-    .skip_crc(skip_crc),.reject(reject),.retry(retry),.commit(commit_packet));
+    .skip_crc(skip_crc),.reject(reject),.retry(packet_retry),.commit(packet_commit));
   wire [23:0] crc_route;
   wire [3:0] crc_control;
   config_block #(.BASE(314),.BYTES(3)) direct_routes(
@@ -561,27 +575,29 @@ module temporal_payload(
   input         more,
   input  [7:0]  framing,
                 parity_map,
+  input  [2:0]  tx_shift,
   output [23:0] result
 );
 
-  wire [7:0] _GEN =
+  wire [7:0]  _GEN =
     fmt[0]
       ? {data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7]}
       : data;
-  wire       _GEN_0 =
-    (fmt[7] & (|shift)
-       ? (shift[2]
-            ? (shift[1]
-                 ? (shift[0] ? parity_map[7] : parity_map[6])
-                 : shift[0] ? parity_map[5] : parity_map[4])
-            : shift[1]
-                ? (shift[0] ? parity_map[3] : parity_map[2])
-                : shift[0] ? parity_map[1] : parity_map[0])
+  wire        _GEN_0 =
+    (fmt[7] & (|tx_shift)
+       ? (tx_shift[2]
+            ? (tx_shift[1]
+                 ? (tx_shift[0] ? parity_map[7] : parity_map[6])
+                 : tx_shift[0] ? parity_map[5] : parity_map[4])
+            : tx_shift[1]
+                ? (tx_shift[0] ? parity_map[3] : parity_map[2])
+                : tx_shift[0] ? parity_map[1] : parity_map[0])
        : fmt[4])
       ? fmt[5] ^ _GEN[0] ^ _GEN[1] ^ _GEN[2] ^ _GEN[3] ^ _GEN[4] ^ _GEN[5] ^ _GEN[6]
         ^ _GEN[7]
       : ~(framing[2]);
-  wire [7:0] _GEN_1 = fmt[3] ? raw[9:2] : fmt[2] ? raw[8:1] : raw[7:0];
+  wire [15:0] _GEN_1 =
+    raw >> {12'h0, framing[5:4], fmt[3], fmt[2] & (~(fmt[3]) | framing[3])};
   assign result =
     {fmt[0]
        ? (fmt[7]
@@ -601,7 +617,7 @@ module temporal_payload(
                _GEN_1[5],
                _GEN_1[6],
                _GEN_1[7]})
-       : _GEN_1,
+       : _GEN_1[7:0],
      fmt[1]
        ? {fmt[3]
             ? {framing[1:0], _GEN, _GEN_0}
@@ -1068,11 +1084,18 @@ module temporal_endpoint(
   input         full,
   input  [7:0]  tx_latch,
   input  [2:0]  alignment,
-  output [11:0] result
+  input  [3:0]  events,
+  input  [2:0]  active,
+                pending,
+                received,
+  output [20:0] result
 );
 
   assign result =
-    {enabled ? (align ? 3'h0 - data[2:0] : alignment) : 3'h0,
+    {enabled ? (events[2] ? active : events[3] ? pending : received) : 3'h0,
+     enabled ? (events[1] ? active : pending) : 3'h0,
+     enabled ? (events[0] ? alignment : active) : 3'h0,
+     enabled ? (align ? 3'h0 - data[2:0] : alignment) : 3'h0,
      enabled ? (put ? data : tx_latch) : 8'h0,
      enabled & (put | full & ~take)};
 endmodule
@@ -1099,6 +1122,36 @@ module temporal_ownership(
     {enabled & page_mode & (arm ? base == 11'h600 & length == 11'h200 : armed),
      enabled & ~commit & ~error & (reserved | lock & start),
      start | retry & reserved & ~busy & ~available};
+endmodule
+
+module temporal_reader_events(
+  input        run,
+  input  [4:0] route,
+  input  [3:0] taps,
+  input        reserved,
+               start,
+               error,
+               busy,
+               available,
+               packet_commit,
+               packet_retry,
+  input  [3:0] current,
+  output [5:0] result
+);
+
+  wire _GEN = run & route[4];
+  wire _GEN_0 = route[1] ? (route[0] ? taps[3] : taps[2]) : route[0] ? taps[1] : taps[0];
+  wire _GEN_1 = route[3] ? (route[2] ? taps[3] : taps[2]) : route[2] ? taps[1] : taps[0];
+  wire _GEN_2 = busy | available;
+  wire _GEN_3 = _GEN & reserved & ~start & ~error;
+  wire _GEN_4 = _GEN_3 & (current[2] | _GEN_0 & ~(current[0]));
+  wire _GEN_5 = _GEN_3 & ~_GEN_4 & (current[3] | _GEN_1 & ~(current[1]));
+  assign result =
+    {route[4] ? {_GEN_5 & ~_GEN_2, _GEN_4 & ~_GEN_2} : {packet_retry, packet_commit},
+     _GEN_2 & _GEN_5,
+     _GEN_2 & _GEN_4,
+     _GEN & _GEN_1,
+     _GEN & _GEN_0};
 endmodule
 
 module temporal_header(

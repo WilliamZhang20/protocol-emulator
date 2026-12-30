@@ -85,3 +85,16 @@ Regenerate older packet profiles before using this layout.
 Serial site byte 17 selects the two-bit prefix and inverted fill (bit 2).
 Byte 18 holds alignment parity choices. Byte 299 of the image selects the
 equal-run threshold in bits 2–0 and tail width in bits 7–3.
+A zero threshold disables insertion. A threshold of one inserts a complement
+after each source bit once the first zero arms packing. Larger thresholds
+include inserted bits in the next run. A zero tail ends at the last payload
+bit, including any required final insertion.
+
+Serial site byte 16 bit 1 selects an alternate result 15 for output enable.
+It follows busy except when the final bit is high. Leave this bit clear
+for the original falling clock pulse. Use the alternate only with a line
+that can rise on release.
+
+Byte 53 (P2 high) controls the serializer across all instruction pages.
+On a serial site with frame operations, put timer intervals above 255 in
+P0, P1 or the live operand. The page encoder rejects conflicting P2 uses.

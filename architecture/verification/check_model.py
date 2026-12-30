@@ -139,7 +139,7 @@ def check_traces(work, role):
     path.write_text(''.join(f'{v:016x}\n' for v in vectors))
     bench = work/'trace_tb.sv'
     bench.write_text((REF/'trace_tb.sv').read_text().replace('phase_pe','temporal_pe')
-                     .replace('dut(.*)', "dut(.operand_data(cfg_data),.refill(1'b0),.parked(1'b0),.paging(1'b0),.next_owner(1'b0),.next_full(1'b0),.*)")
+                     .replace('dut(.*)', "dut(.final_high(),.frame_events(),.operand_data(cfg_data),.refill(1'b0),.parked(1'b0),.paging(1'b0),.next_owner(1'b0),.next_full(1'b0),.*)")
                      .replace(',.DEPTH(`DEPTH),.SPLIT(`SPLIT)',''))
     subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TS".index(role)}',
                     '-o',work/'sim',bench,ROOT/'src/temporal_pe.v', ROOT/'src/config_latch.v',

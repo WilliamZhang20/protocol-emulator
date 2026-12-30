@@ -14,7 +14,7 @@ from architecture.sequencer.registers import STATE, WIDTH, Updates
 
 
 Phase = namedtuple("Phase", "launch step pred dest tag operand op source arg same")
-Outputs = namedtuple("Outputs", "tx_ready serial near_limit rx_data rx_valid fault pulse level active pc trace")
+Outputs = namedtuple("Outputs", "tx_ready serial near_limit rx_data rx_valid fault pulse level active pc trace frame_events final_high")
 
 
 def select_row(kind, index, words):
@@ -58,7 +58,8 @@ def sequencer(family):
             return ins, Phase(launch, step, pred, dest, tag, operand, op, source, arg, dest == q.pc)
 
         @name_outputs(tx_ready=Bit, serial=Bit, near_limit=Bit, rx_data=Word, rx_valid=Bit,
-                      fault=Bit, pulse=Tag, level=Bit, active=Bit, pc=PC, trace=Trace)
+                      fault=Bit, pulse=Tag, level=Bit, active=Bit, pc=PC, trace=Trace,
+                      frame_events=Tag, final_high=Bit)
         def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
                      code: Program, constants: Constants, events: Events,
                      clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
@@ -88,7 +89,11 @@ def sequencer(family):
                   line=zero, ones=Op(0), receive=Word(0), rx_data=Word(0),
                   divider=Byte(0), fmt=Word(0), lead=zero)
             write(enabled & rx_ready, rx_valid=zero)
-            write(enabled & q.late_end, rx_data=Word([din] + list(q.rx_data[:15])), rx_valid=one)
+            # A delayed sample uses the current row's data binding after a branch.
+            pending = enabled & q.late_end
+            room = ~q.rx_valid | rx_ready
+            write(pending & room, rx_data=Word([din] + list(q.receive[:15])), rx_valid=one)
+            write(pending & ~room, fault=one)
             write(enabled & clear, pulse=(nrzi & active).ite(Tag(2), Tag(0)),
                   line=zero, ones=Op(0), active=zero, level=counter & (arg == 0),
                   work=Word(0), pc=PC(0))
@@ -105,8 +110,10 @@ def sequencer(family):
                           + list(arg) + list(link.launch_data)
                           + [phase.launch, phase.step, phase.pred, link.beat, link.issue,
                              link.room, link.advance, link.last])
+            frame_events = Tag([link.load, link.defer, link.publish, pending & room])
+            final_high = tap_frame & (q.bits_left == 1) & link.pin
             return Outputs(link.tx_ready, link.pin, near_limit, q.rx_data, q.rx_valid, q.fault,
-                           q.pulse, q.level, q.active, q.pc, trace)
+                           q.pulse, q.level, q.active, q.pc, trace, frame_events, final_high)
 
     return Sequencer
 
@@ -116,7 +123,8 @@ def transition(family):
     registers = {"current": family.BitVector[WIDTH], "classes": family.BitVector[2 * DEPTH]}
 
     @adapter(sequencer(family), registers)
-    def Transition(pe, signals) -> family.BitVector[WIDTH + 72]:
+    def Transition(pe, signals) -> family.BitVector[WIDTH + 77]:
         pins = family.BitVector[3]([signals.tx_ready, signals.serial, signals.near_limit])
-        return pe.state.concat(pins).concat(signals.trace)
+        sideband = signals.frame_events.concat(family.BitVector[1]([signals.final_high]))
+        return pe.state.concat(pins).concat(signals.trace).concat(sideband)
     return Transition

@@ -35,6 +35,7 @@ def prove_taps():
             writable = z.And(expr(fence[2]), z.UDiv(expr(offset), 5) == half)
             solver.add(z.Or(same, writable))
         solver.add(z.Or(expr(reference.serial) != expr(actual.serial),
+                        expr(reference.final_high) != expr(actual.final_high),
                         expr(reference.near_limit) != expr(actual.near_limit),
                         expr(direct.state) != expr(cached.state)))
         if solver.check() != z.unsat:

@@ -1,6 +1,41 @@
 """DMA range ownership, retries and the completed packet queue."""
 from peak import Peak, family_closure
 
+from architecture.primitives.mux import select
+from architecture.primitives.registers import register
+from architecture.primitives.transition import state_step
+
+
+@family_closure
+def reader_events(family):
+    """Capture local rising edges while a west reader descriptor is reserved."""
+    Bit = family.Bit
+    Pair, State, Route = [family.BitVector[n] for n in (2, 4, 5)]
+
+    class ReaderEvents(Peak):
+        def __init__(self, current=None):
+            self.state = register(family, State, current)
+
+        def __call__(self, run: Bit, route: Route, taps: State, reserved: Bit,
+                     start: Bit, error: Bit, busy: Bit, available: Bit,
+                     packet_commit: Bit, packet_retry: Bit) -> Pair:
+            old_commit, old_retry, pending_commit, pending_retry = self.state
+            commit = select(taps, route[:2])
+            retry = select(taps, route[2:4])
+            live = run & route[4]
+            active = live & reserved & ~start & ~error
+            accept = active & (pending_commit | (commit & ~old_commit))
+            repeat = active & ~accept & (pending_retry | (retry & ~old_retry))
+            wait = busy | available
+            self.state = State([live & commit, live & retry, wait & accept, wait & repeat])
+            local = Pair([accept & ~wait, repeat & ~wait])
+            return route[4].ite(local, Pair([packet_commit, packet_retry]))
+
+    return ReaderEvents
+
+
+reader_event_step = state_step(reader_events, 4)
+
 
 @family_closure
 def ownership(family):

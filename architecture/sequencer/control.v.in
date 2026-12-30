@@ -7,7 +7,7 @@ module temporal_pe #(parameter integer ROLE=1)(
   input wire param_we, input wire [15:0] param_data,
   input wire [5:0] events, input wire clear, din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
-  output wire tx_ready, serial,
+  output wire tx_ready, serial, final_high, output wire [3:0] frame_events,
   output reg [15:0] rx_data, output reg rx_valid, fault,
   output reg [3:0] pulse, output reg level, active,
   output wire near_limit, output wire [3:0] pc_out
@@ -45,7 +45,7 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire launch, step, pred, beat, issue, room, advance, last;
   temporal_transition step_pe(ROLE!=0,rst_n,run,parked,code,constants,events,
     clear,din,sample,param_we,param_data,tx_valid,tx_data,rx_ready,current,classes,
-    {last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
+    {final_high,frame_events,last,advance,room,issue,beat,pred,step,launch,launch_data,arg,tag,dest,op,ins,
      near_limit,serial,tx_ready,next_state});
 
 @COMMIT@

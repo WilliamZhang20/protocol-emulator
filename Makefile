@@ -147,13 +147,19 @@ rows-test: rows-prove
 rows-area: rows-prove
 	YOSYS="$(YOSYS)" LIBERTY="$(LIBERTY)" bash experiments/row_memory/area.sh
 
+.PHONY: prove-reader-events
+prove-reader-events:
+	YOSYS="$(YOSYS)" $(PYTHON) formal/reader_events/check.py
+
 .PHONY: temporal-safety
 temporal-safety:
+	YOSYS="$(YOSYS)" $(PYTHON) -m architecture.verification.check_lowering
 	$(PEAK_PYTHON) -m architecture.verification.check_cycles
 	$(PEAK_PYTHON) -m architecture.verification.check_controllers
 	$(PEAK_PYTHON) -m architecture.verification.check_logic
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_logic --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
+	$(PYTHON) -m architecture.verification.check_bitstream --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_boundary
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_blocks --yosys "$(YOSYS)"
 	$(PYTHON) -m architecture.verification.check_dependencies
@@ -161,11 +167,13 @@ temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_outputs
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_switch --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_events --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_parallel --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_memory --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_contracts --yosys "$(YOSYS)"
 
 .PHONY: stream-test
 stream-test:
+	$(PEAK_PYTHON) -m architecture.verification.check_packing
 	@set -eu; out=$$(mktemp); trap 'unlink "$$out"' EXIT; \
 	for f in test/stream/*_tb.sv; do \
 		iverilog -g2012 -DFUNCTIONAL -s "$$(basename "$$f" .sv)" -o "$$out" "$$f" $(RTL_SOURCES) $(SRAM_MODELS); \

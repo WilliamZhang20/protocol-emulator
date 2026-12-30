@@ -31,6 +31,26 @@ host or SRAM.
    One assignment commits the complete next state. The returned pins describe
    the cycle before that edge. Inspect `pe.registers` for the new state.
 
+With delayed XFER sampling, the final input arrives one edge after the
+completion tag. The PC already selects the destination row. Bind both
+rows to the same DIN source to finish sampling the original wire. The
+partial word stays in the receive register until that edge, so one-bit
+frames can complete on consecutive clocks. An overrun preserves the
+unread word and raises the sticky fault.
+
+With `END_ON_SAMPLE`, the last symbol stays on the wire until the sample
+strobe. SHIFT also captures that last bit when the step strobe is low.
+RX alignment is captured on admission and follows the word through delayed
+sampling and output stalls. Updating the live length affects later words.
+Fixed widths must be 1–16 bits and variable widths 1–15 bits. Invalid widths
+or simultaneous NRZI and Manchester selection raise a fault on attempted
+admission and leave the TX word unconsumed.
+
+On serial sites, setting bit 1 of configuration byte 16 changes tap 15
+from `pulse[0] && !level` to an output enable. It follows busy and releases
+a high final symbol. A low final symbol remains driven. Route this tap to
+pad OE when the receiver may take over during the last bit.
+
 ## Physical boundary
 
 The `transition` adapter supplies arbitrary register contents to the same PE

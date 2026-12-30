@@ -10,6 +10,7 @@ module temporal_tile #(parameter integer ROLE=1)(
   output wire [3:0] locals, output reg [3:0] seen, input wire seen_clear,
   input wire tx_valid, input wire [15:0] tx_data, output wire tx_ready,
   output wire rx_valid, output wire [15:0] rx_data, input wire rx_ready,
+  output wire [3:0] frame_events,
   input wire page_strobe, output wire [3:0] page_status,
   output wire fault
 );
@@ -29,7 +30,7 @@ module temporal_tile #(parameter integer ROLE=1)(
   temporal_array_pins pins({source[17:0],2'b10}, bindings[53:0], s);
 `endif
   wire [3:0] pulse, pc;
-  wire level,active,near_limit,serial;
+  wire level,active,near_limit,serial,final_high,tap15;
   wire [7:0] data_rows;
   wire phase_din;
   config_block #(.BASE(13)) data_config(
@@ -39,7 +40,7 @@ module temporal_tile #(parameter integer ROLE=1)(
 `ifdef GRID12_LOCAL
   assign mode=0; // The experimental local routing table occupies byte 16.
 `else
-  config_block #(.BASE(16),.MASK(8'h01)) paging(
+  config_block #(.BASE(16),.MASK(ROLE==1 ? 8'h03 : 8'h01)) paging(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(mode));
 `endif
   reg owner, full;
@@ -54,13 +55,15 @@ module temporal_tile #(parameter integer ROLE=1)(
     .events(s[5:0]),.clear(s[6]),.din(phase_din),.sample(s[8]),
     .tx_valid(tx_valid),.tx_data(tx_data),.tx_ready(tx_ready),
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
+    .final_high(final_high),.frame_events(frame_events),
     .serial(serial),.pulse(pulse),.level(level),.active(active),.near_limit(near_limit),.pc_out(pc));
   // Only registered state may feed back into the event network.
   wire busy;
   wire [3:0] next_seen;
   temporal_feedback feedback(rst_n && run,seen_clear,ROLE==1 && bindings[54],
-    ROLE==1 && bindings[55],active,pc[1:0],pulse,locals,seen,{next_seen,busy});
-  wire [15:0] results={pulse[0] && !level,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
+    ROLE==1 && bindings[55],active,pc[1:0],pulse,locals,seen,
+    ROLE==1 && mode[1],final_high,level,{tap15,next_seen,busy});
+  wire [15:0] results={tap15,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
                        near_limit,busy,level,pulse,1'b0};
   for (genvar k=0;k<4;k=k+1) begin: output_tap
     fabric_tap tap(.a(results[bindings[56+4*k+:4]]),.x(locals[k]));
@@ -77,7 +80,8 @@ module temporal_array(
   output wire [27:0] dma_pool, output wire [15:0] integrity_pool,
   output wire [47:0] taps, seen,
   input wire [11:0] tx_valid, rx_ready, input wire [191:0] tx_data,
-  output wire [11:0] tx_ready, rx_valid, fault, output wire [191:0] rx_data
+  output wire [11:0] tx_ready, rx_valid, fault, output wire [191:0] rx_data,
+  output wire [47:0] frame_events
 );
   // Row-major physical roles. Each island has two L sites and four programmable sites.
   localparam [95:0] ROLES="LTLTSLTSSTLS";
@@ -189,6 +193,7 @@ module temporal_array(
         .source(pe_source),.narrow(1'b0),.locals(taps[4*p+:4]),
         .seen_clear(seen_clear),.seen(seen[4*p+:4]));
       assign tile_status[4*p+:4]=4'd0;
+      assign frame_events[4*p+:4]=4'd0;
       assign {tx_ready[p],rx_valid[p],fault[p],rx_data[16*p+:16]}=19'd0;
     end else begin: programmable
       temporal_tile #(.ROLE(KIND=="T" ? 0 : 1)) tile(
@@ -199,6 +204,7 @@ module temporal_array(
         .param_we(here),.param_data(param_data[16*((p%4)/2)+:16]),.source(pe_source),
         .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),
         .tx_valid(tx_valid[p]),.tx_data(tx_data[16*p+:16]),.tx_ready(tx_ready[p]),
+        .frame_events(frame_events[4*p+:4]),
         .rx_valid(rx_valid[p]),.rx_data(rx_data[16*p+:16]),.rx_ready(rx_ready[p]),.fault(fault[p]));
     end
   end
@@ -544,10 +550,15 @@ module temporal_feedback(
   input  [3:0] pulse,
                taps,
                seen,
-  output [4:0] result
+  input        release_high,
+               final_high,
+               level,
+  output [5:0] result
 );
 
+  wire _GEN = active & (~entry_only | pc == 2'h0);
   assign result =
-    {enabled & ~clear ? seen | (use_tags ? pulse : taps) : 4'h0,
-     active & (~entry_only | pc == 2'h0)};
+    {release_high ? _GEN & ~final_high : pulse[0] & ~level,
+     enabled & ~clear ? seen | (use_tags ? pulse : taps) : 4'h0,
+     _GEN};
 endmodule

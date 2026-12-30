@@ -23,6 +23,7 @@ def relation(yosys):
             f'write_smt2 -wires "{path}"'],check=True)
         text = path.read_text()
     names = re.findall(r'^; yosys-smt2-wire (\S+) \d+$',text,re.M)
+    names += ['host_req','host_we','host_addr','host_ready','host_rvalid','rst_n']
     return Relation(text,names,'temporal_memory')
 
 
@@ -32,6 +33,24 @@ def bit(v,k):
 
 def count(flag):
     return z.If(flag,z.BitVecVal(1,2),z.BitVecVal(0,2))
+
+
+def host_service(m):
+    """A persistent request to one bank survives arbitrary DMA contention."""
+    s = z.Solver()
+    for t in range(3):
+        s.add(m.step(t), m.wire(t, 'rst_n'))
+    def w(t, name):
+        return m.wire(t, 'host_' + name)
+
+    for bank in (0, 1):
+        held = z.And(*(z.And(w(t, 'req'), bit(w(t, 'addr'), 10) == bool(bank))
+                       for t in range(3)))
+        prove(s, held, z.Or(*(w(t, 'ready') for t in range(3))),
+              f'bank {bank} shared host/refill service within three clocks')
+    prove(s, True, w(2, 'rvalid') == z.And(w(0, 'ready'), z.Not(w(0, 'we'))),
+          'read response exactly two edges after admission')
+    print('PASS bank service in three clocks and exact two-edge read response')
 
 
 def fifo(m,b,read):
@@ -127,6 +146,7 @@ if __name__=='__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--yosys',default='yosys')
     m = relation(p.parse_args().yosys)
+    host_service(m)
     for b in range(2):
         for read in (False,True):
             fifo(m,b,read)
