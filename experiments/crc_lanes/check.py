@@ -97,9 +97,13 @@ def comparison(shared):
     rtl = Path("src/temporal_fcs.v").read_text()
     if not shared:
         return rtl
-    fields = re.search(r"\{([^{}]+)\}<=next_state;", rtl)
-    if not fields:
-        raise ValueError("checksum register boundary changed")
+    # Match the register update independent of generated whitespace.
+    updates = list(re.finditer(
+        r"always\s*@\(posedge clk\)\s*\{([^{}]+)\}\s*<=\s*next_state;", rtl
+    ))
+    if len(updates) != 1 or rtl.count("module temporal_fcs(") != 1:
+        raise ValueError("unexpected FCS register boundary")
+    fields = updates[0]
     ports = """input wire lane_mode, clear, tick, capture, ready, input wire [3:0] data,
   output wire [7:0] packed_byte, output wire packed_valid, loss, crc_bad,"""
     extra = """
@@ -116,14 +120,9 @@ def comparison(shared):
   assign loss=lane_state[78];
   assign crc_bad=|lane_state[63:0];
   always @(posedge clk) {extra,REGS}<=selected;"""
-    if (
-        rtl.count("module temporal_fcs(") != 1
-        or rtl.count("always @(posedge clk)\n    " + fields[0]) != 1
-    ):
-        raise ValueError("unexpected FCS wrapper")
     rtl = rtl.replace("module temporal_fcs(", "module temporal_fcs(" + ports, 1)
     return rtl.replace(
-        "always @(posedge clk)\n    " + fields[0],
+        fields[0],
         extra.replace("REGS", fields[1]).replace("POLY", shared),
         1,
     )
