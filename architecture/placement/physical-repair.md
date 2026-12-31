@@ -3,8 +3,10 @@
 Project.CompactHoldCells considers only automatically inserted SG13
 hold delay cells. It selects a smaller delay or buffer using minimum
 slack across the loaded corners. Several edits can consume the same
-path slack. Each pass recomputes parasitics and restores cells on
-paths within 25 ps of the hold margin. If this fails to converge,
+path slack. Each pass recomputes parasitics and checks the 25 ps guard above
+the hold margin. In the first two passes, a buffer that falls inside
+the guard can use an intermediate delay cell. A failing delay cell
+reverts to its original size. If this fails to converge,
 the last pass restores every remaining candidate. Standard hold repair
 and legalization run again with the original constraints.
 
@@ -12,7 +14,14 @@ Project.LocalResetTies then pairs dedicated high ties driving inactive
 RESET_B pins on configuration latches and flip-flops. Each pair must
 share VDD and VSS. Pin half-perimeter at pairing time must fit within
 20 µm and the combined lengths of the original two nets. Later
-placement repairs can change that distance.
+placement repairs can change that distance. After greedy pairing, two
+unused ties can each pair with one member of an existing pair if this
+does not increase the four loads’ total pin half-perimeter.
+
+On the tapslean4 post-CTS snapshot, the intermediate delay step compacted
+1,450 cells instead of 1,135. Timing repair buffer area fell from 64,553
+to 63,981 µm². Estimated worst hold and setup slack stayed at +0.08017
+and +1.47830 ns before global routing.
 
 Check the actual OpenROAD DEF snapshots with this command.
 

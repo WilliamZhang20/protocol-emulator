@@ -51,6 +51,37 @@ def reset_ties(block):
         yield inst, load
 
 
+def select_pairs(edges):
+    """Replace one pair by two when the four pins need no more total wire."""
+    used = set()
+    pairs = []
+    spare = defaultdict(list)
+    for edge in sorted(edges):
+        _, _, a, b = edge
+        if a not in used and b not in used:
+            pairs.append(edge)
+            used.update((a, b))
+        elif a not in used:
+            spare[b].append((a, edge))
+        elif b not in used:
+            spare[a].append((b, edge))
+
+    for original in pairs:
+        cost, _, a, b = original
+        choices = (
+            (left[0] + right[0], left, right)
+            for x, left in spare[a] if x not in used
+            for y, right in spare[b] if y not in used and x != y
+        )
+        best = min(choices, default=None)
+        if best is None or best[0] > cost:
+            yield original
+        else:
+            for edge in best[1:]:
+                used.update(edge[2:])
+                yield edge
+
+
 def pair(block, distance):
     limit = round(distance * block.getDefUnits())
     if limit < 1:
@@ -74,11 +105,8 @@ def pair(block, distance):
                             edges.append((after - before, after, keep, drop))
         bins[domain, a, b].append(i)
 
-    used = set()
-    saved = 0
-    for delta, _, keep, drop in sorted(edges):
-        if keep in used or drop in used:
-            continue
+    count = saved = 0
+    for delta, _, keep, drop in select_pairs(edges):
         retained = candidates[keep][0].findITerm("L_HI").getNet()
         obsolete, pin = candidates[drop]
         old = pin.getNet()
@@ -91,10 +119,10 @@ def pair(block, distance):
             or pin.getNet().getName() != retained.getName()
         ):
             raise RuntimeError("Invalid reset tie connection")
-        used.update((keep, drop))
+        count += 1
         saved -= delta
     print(
-        f"Paired {len(used) // 2} of {len(candidates)} dedicated ties, "
+        f"Paired {count} of {len(candidates)} dedicated ties, "
         f"saved {saved / block.getDefUnits():.1f} um of pin HPWL"
     )
 

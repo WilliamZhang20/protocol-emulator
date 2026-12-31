@@ -23,7 +23,7 @@ proc compact_hold {margin} {
     dict for {name type} $candidates {replace_cell $name sg13cmos5l_$type}
 
     # Two edits on one path can consume the same slack. Recompute after
-    # each batch and restore any candidates inside the 25 ps guard band.
+    # each batch. Try an intermediate delay before full rollback.
     for {set pass 0} {$pass < 4} {incr pass} {
         estimate_parasitics -placement
         set undo {}
@@ -35,8 +35,13 @@ proc compact_hold {margin} {
         if {![llength $undo]} break
         if {$pass == 3} {set undo [dict keys $candidates]}
         foreach name $undo {
-            replace_cell $name $original
-            dict unset candidates $name
+            if {$pass < 2 && [dict get $candidates $name] eq "buf_1"} {
+                replace_cell $name sg13cmos5l_dlygate4sd2_1
+                dict set candidates $name dlygate4sd2_1
+            } else {
+                replace_cell $name $original
+                dict unset candidates $name
+            }
         }
     }
     puts "Compacted [dict size $candidates] inserted delay cells"

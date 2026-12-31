@@ -126,13 +126,20 @@ placement. Actual region occupancy and timing require the physical flow.
 
 ## Detailed routing
 
-The global router reserves 44% of Metal2 and 5% of Metal3 capacity via
+The global router reserves 48% of Metal2 and 2% of Metal3 capacity via
 `GRT_LAYER_ADJUSTMENTS`. This steers vertical wires toward Metal4 and
 leaves room for local pin access on Metal2. Keep the global overflow
 report and detailed short and spacing counts separate. A zero-overflow
 global route can still contain detailed violations.
 
-The layer sweep used the same post-CTS database and the 650 µm repair
+Changing the reserves from 44% and 5% to 48% and 2% reduced Metal2 demand
+by 9.5–9.9% in three paired global-route replays. Via counts rose by
+1.3–1.7%. Overflow changed from 23 to 19 on tapslean4, stayed at zero on
+compact4 and rose from 8 to 11 on prune320. These replays isolate the
+routing settings on archived placements. They do not measure runtime
+or violations in detailed routing.
+
+The earlier layer sweep used the same post-CTS database and the 650 µm repair
 threshold on the pre-refactor netlist. Both runs entered detailed routing
 with five tracks of global overflow. Reserving more Metal2 reduced shorts
 and total vias. Typical post-global-route hold slack fell from 0.161 ns
