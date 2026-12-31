@@ -157,6 +157,7 @@ temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_interfaces
 	$(PEAK_PYTHON) -m architecture.verification.check_cycles
 	$(PEAK_PYTHON) -m architecture.verification.check_controllers
+	$(PEAK_PYTHON) -m architecture.verification.check_packing
 	$(PEAK_PYTHON) -m architecture.verification.check_logic
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_logic --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
@@ -174,7 +175,6 @@ temporal-safety:
 
 .PHONY: stream-test
 stream-test:
-	$(PEAK_PYTHON) -m architecture.verification.check_packing
 	@set -eu; out=$$(mktemp); trap 'unlink "$$out"' EXIT; \
 	for f in test/stream/*_tb.sv; do \
 		iverilog -g2012 -DFUNCTIONAL -s "$$(basename "$$f" .sv)" -o "$$out" "$$f" $(RTL_SOURCES) $(SRAM_MODELS); \
