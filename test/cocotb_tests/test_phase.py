@@ -188,3 +188,49 @@ async def branch_scoreboard(dut):
                 pending[site] = (site, pc, pred, taken)
                 expected[site] = ring[(ring.index(pc) + (1 - 2*taken)) % 4]
     assert len(checked) == 2 * 4 * (2 + 6*2)
+
+
+@cocotb.test()
+async def serial_boundary_scoreboard(dut):
+    """Check offset sampling and threshold-one packing through the host and pads."""
+    port, pins = await start(dut)
+    data = image(0)
+    data[4*64 + 48] |= 1 << 5  # Hold the previous symbol across the first step.
+    await program(port, data)
+    pins.pattern = 1
+    for expected in (0, 1, 0, 0):
+        await port.fire(0)
+        assert await port.read(CTL + 0x22) & 16
+        assert await port.read(CTL + 0x34) == expected
+
+    # T1 clocks S4 through switch 0. West DMA feeds the variable-width shifter.
+    data = bytearray(896)
+    period = 16
+    data[64:67] = ((4 << 17) | (1 << 14) | (1 << 11) | (1 << 8)).to_bytes(3, 'little')
+    data[95:97] = bytes([0x51, 0xfe])
+    data[112:116] = bytes([period, 0, period, 0])
+    data[773], data[776] = 8, 0x10  # Switch 1 west, switch 0 south.
+    data[256:259] = ((7 << 17) | (5 << 14) | (6 << 11) | (1 << 8)).to_bytes(3, 'little')
+    data[282:284] = (8 | (8 << 6)).to_bytes(2, 'little')
+    data[287:290] = bytes([0x11, 0x68, 64])
+    data[299], data[303] = 1, 32  # One-bit runs, no CRC trailer.
+    data[304], data[309], data[852] = 8, 0x81, 5
+    # Drive pad 0 from the third tap of S4.
+    data[861:864] = (17 | (20 << 12) | (1 << 18)).to_bytes(3, 'little')
+    await program(port, data)
+    payload = 0x35
+    await port.mem(0, payload)
+    await port.send(0, 1)
+    for _ in range(4 * period):
+        await FallingEdge(dut.clk)
+        if not (int(dut.uio_out.value[0])):
+            break
+    else:
+        raise AssertionError("packed transmission never started")
+    await ClockCycles(dut.clk, period // 2)
+    for bit in f'{payload:08b}':
+        for expected in (int(bit), 1 - int(bit)):
+            assert int(dut.uio_oe.value[0])
+            assert int(dut.uio_out.value[0]) == expected
+            await ClockCycles(dut.clk, period)
+    assert await port.reader_finished()

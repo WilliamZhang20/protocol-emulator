@@ -4,11 +4,11 @@ on:
   push:
   workflow_dispatch:
 
-# A GDS build takes hours: a newer push to the same branch supersedes an
-# older build still running, so CI always reports on the latest version.
+# Keep the running signoff job across incremental pushes. The newest push
+# replaces the pending build. Dispatch manually to supersede an active run.
 concurrency:
   group: gds-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 jobs:
   gds:
