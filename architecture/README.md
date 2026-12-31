@@ -124,9 +124,4 @@ Run `make temporal-regression` for the cocotb pin tests. The
 [verification guide](verification/README.md) explains the test inputs
 and [proof boundaries](SAFETY.md).
 
-## Experiments
-
-The [loader](../experiments/loader/README.md),
-[row-memory](../experiments/row_memory/README.md),
-[CRC lane](../experiments/crc_lanes/README.md) and
-[local routing](../experiments/local_routing/README.md) trials live outside the production generator.
+See the [hardware studies](../experiments/README.md) for active checks and historical measurements.

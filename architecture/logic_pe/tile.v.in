@@ -27,13 +27,9 @@ module tile_logic (
     .rn(cfg_rn),.q(cc));
 
   wire [7:0] s;
-`ifdef GRID12_LOCAL
-  sink_mux #(.SINKS(8)) sinks(.sel(cc[192 +: 48]), .narrow(narrow), .source(source), .sinks(s));
-`else
   tile_logic_pins pins (
     .pool({source[17:0],2'b10}), .code(cc[192+:48]), .result(s)
   );
-`endif
 
   logic_pe core(
     .clk(clk), .rst_n(rst_n), .run(run),

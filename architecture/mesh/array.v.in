@@ -24,14 +24,9 @@ module temporal_tile #(parameter integer ROLE=1)(
   config_block #(.BASE(24),.BYTES(9),.MASK(MASK)) selectors(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(bindings));
   wire [8:0] s;
-`ifdef GRID12_LOCAL
-  sink_mux #(.SINKS(9)) sinks(.sel(bindings[53:0]),.narrow(1'b0),
-    .source(source),.sinks(s));
-`else
   temporal_array_pins pins (
     .pool({source[17:0],2'b10}), .code(bindings[53:0]), .result(s)
   );
-`endif
   wire [3:0] pulse, pc;
   wire level,active,near_limit,serial,final_high,tap15;
   wire [7:0] data_rows;
@@ -42,12 +37,8 @@ module temporal_tile #(parameter integer ROLE=1)(
     .pc(pc[1:0]), .code(data_rows), .data(s[7]), .events(s[2:0]), .result(phase_din)
   );
   wire [7:0] mode;
-`ifdef GRID12_LOCAL
-  assign mode=0; // The experimental local routing table occupies byte 16.
-`else
   config_block #(.BASE(16),.MASK(ROLE==1 ? 8'h03 : 8'h01)) paging(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(mode));
-`endif
   reg owner, full;
   wire refill, next_owner, next_full;
   temporal_pagefence fence (

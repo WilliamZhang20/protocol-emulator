@@ -48,7 +48,6 @@ Production GRID12 instantiates two table controllers in
 [the SoC](../temporal_soc.v.in). [PEak port logic](island.py) connects
 each one to a DMA byte tap and its own switch. The existing west FCS block
 still handles older images with framing, stuffing and trailer insertion.
-The separate GRID12_LOCAL experiment uses its original switch interface.
 
 ```text
                           S0 ---- S1 ---- S2 ---- S3

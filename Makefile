@@ -5,7 +5,6 @@ export PATH := $(VENV_BIN):$(EDA_BIN):$(PATH)
 VERILATOR ?= verilator
 PYTHON ?= python3
 YOSYS ?= $(if $(wildcard $(EDA_BIN)/yosys),$(EDA_BIN)/yosys,yosys)
-ROUTING_YOSYS ?= $(YOSYS)
 unexport VERILATOR_ROOT
 SIM ?= verilator
 
@@ -102,16 +101,11 @@ temporal-memory-test:
 temporal-synth-check:
 	$(YOSYS) -Q -p 'read_verilog -sv -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten; check -assert; scc -expect 0; select -assert-count 2 t:RM_IHPSG13_1P_1024x8_c2_bm_bist; select -assert-count 118 c:*switch_track_cell; select -assert-count 20 c:*serial_count*mask'
 
-.PHONY: temporal-area temporal-loader-area
-temporal-loader-area:
-	YOSYS="$(YOSYS)" PEAK_PYTHON="$(PEAK_PYTHON)" LIBERTY="$(LIBERTY)" bash experiments/loader/area.sh
-
-# Keep the trial netlist on the production mapping recipe.
-AREA_SOURCES = $(foreach file,$(RTL_SOURCES),$(if $(filter $(file),$(AREA_REPLACE)),$(BUILD_DIR)/$(notdir $(file)),$(file)))
+.PHONY: temporal-area
 temporal-area:
 	test -f "$(LIBERTY)"
 	mkdir -p $(BUILD_DIR)/grid12
-	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS -DGRID12 -DLUT_CASCADE $(AREA_SOURCES) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY); write_verilog -noattr -noexpr $(BUILD_DIR)/grid12/mapped.v'
+	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS -DGRID12 -DLUT_CASCADE $(RTL_SOURCES) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY); write_verilog -noattr -noexpr $(BUILD_DIR)/grid12/mapped.v'
 
 .PHONY: temporal-regression temporal-full
 temporal-full: TEMPORAL_SIM_ARGS := --skip=
@@ -180,25 +174,6 @@ stream-test:
 		iverilog -g2012 -DFUNCTIONAL -s "$$(basename "$$f" .sv)" -o "$$out" "$$f" $(RTL_SOURCES) $(SRAM_MODELS); \
 		vvp "$$out"; \
 	done
-
-# Keep the new image ABI separate until the compiler can emit it.
-LOCAL_RTL = $(BUILD_DIR)/local/fabric.v $(filter-out src/temporal_grid.v,$(RTL_SOURCES))
-LOCAL_OPTIONS ?= --topology column --sparse 1
-LOCAL_FLAGS = -DGRID12 -DLUT_CASCADE -DGRID12_LOCAL
-.PHONY: local-rtl local-check local-area local-sweep
-local-rtl:
-	$(PEAK_PYTHON) -m experiments.local_routing.build --output $(BUILD_DIR)/local/fabric.v $(LOCAL_OPTIONS)
-local-check: local-rtl
-	$(PEAK_PYTHON) -m experiments.local_routing.check --yosys "$(YOSYS)" --build $(BUILD_DIR)/local $(LOCAL_OPTIONS)
-	$(YOSYS) -Q -p 'read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX) $(CELL_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; check -assert; scc -expect 0'
-local-area: local-rtl
-	test -f "$(LIBERTY)"
-	$(YOSYS) -Q -p 'read_liberty -lib -ignore_miss_func $(LIBERTY); read_verilog -sv -DSYNTHESIS $(LOCAL_FLAGS) $(LOCAL_RTL) $(SRAM_BLACKBOX); hierarchy -check -top tt_um_protocol_emulator; synth -top tt_um_protocol_emulator -flatten -noabc; dfflibmap -liberty $(LIBERTY); abc -liberty $(LIBERTY); clean; check -assert; stat -liberty $(LIBERTY)'
-local-sweep:
-	$(PYTHON) -m experiments.local_routing.sweep --directory $(BUILD_DIR)/local-sweep --liberty "$(LIBERTY)" $(CASES)
-.PHONY: local-matrix
-local-matrix:
-	$(PEAK_PYTHON) -m experiments.local_routing.check --matrix --yosys "$(YOSYS)" --build $(BUILD_DIR)/local-matrix
 
 .PHONY: temporal-islands
 temporal-check: temporal-islands

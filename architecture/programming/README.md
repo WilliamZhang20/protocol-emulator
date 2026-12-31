@@ -48,7 +48,7 @@ reset tied inactive. Mesh outputs stay held until release. Explicit host
 bit-bang ownership remains available.
 
 See the [byte map](address_map.md) for field assignments and the
-[loader experiment](../../experiments/loader/README.md) for area comparisons.
+[loader measurements](../../experiments/README.md#retired-studies) for area comparisons.
 
 `make temporal-safety` includes the [loader proof](../verification/formal/prove_loader.py).
 The chip_configuration_interlock cocotb test uses only the host and pins.

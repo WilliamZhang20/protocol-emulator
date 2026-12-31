@@ -26,9 +26,6 @@ module edge_io #(
 
     wire [3:0] s;
     for (k = 0; k < 4; k = k + 1) begin: sink
-`ifdef GRID12_LOCAL
-      local_pad pick(grid_locals[13:0],c[52+6*k+:4],s[k]);
-`else
       // Select one of four 16-bit banks, then one bit within that bank.
       localparam LO = 4;
       localparam WIDTH = 1 << LO;
@@ -41,7 +38,6 @@ module edge_io #(
           word = word | ({WIDTH{sel[5:LO] == i[5-LO:0]}} & value[i*WIDTH +: WIDTH]);
       end
       assign s[k] = word[sel[LO-1:0]];
-`endif
     end
 
     temporal_pads drivers (

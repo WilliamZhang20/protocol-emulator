@@ -70,14 +70,8 @@ module temporal_soc (
   wire run=run_req && ready;
   wire [47:0] taps;
   wire [11:0] io_events, fault, tx_valid, tx_ready, rx_valid, rx_ready;
-`ifdef GRID12_LOCAL
-  wire [95:0] tx_bytes, local_bytes, formats;
-  wire [35:0] shifts;
-  wire [13:0] edge_pool;
-`else
   wire [191:0] tx_data, rx_data;
   wire [47:0] frame_events;
-`endif
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
   wire [1:0] tx_want;
@@ -94,31 +88,6 @@ module temporal_soc (
   wire [15:0] io_all;
   reg match, mismatch;
   wire primary_match, secondary_match, crc_serial;
-`ifdef GRID12_LOCAL
-  assign read_lengths=read_sizes;
-  assign write_lengths=write_sizes;
-  temporal_takebyte west_pop (
-    .direct(1'b0), .pop(tx_want[0]), .packed_mode(equal_run), .consume(consume),
-    .trailer(tail_valid), .result(take[0])
-  );
-  wire [23:0] memory_in;
-  wire [17:0] memory_out;
-  wire [31:0] service;
-  // Host pulses are shared. DMA events stay on the outer columns. Packet events
-  // enter on the primary side. The secondary side uses reserved zero slots.
-  assign service[15:0]={crc_serial,secondary_match,primary_match,mismatch,match,
-    write_error[0],read_error[0],wr_done,rd_done,space[0],last[0],available[0],host_ev};
-  assign service[31:16]={5'b0,write_error[1],read_error[1],wr2_done,rd2_done,
-    space[1],last[1],available[1],host_ev};
-  assign page_status=8'd0;
-  local_array array(.memory_in(memory_in),.memory_out(memory_out),.clk(clk),.rst_n(enabled),.run(run),.cfg_reset_n(rst_n),.cfg_rn(cfg_rn),
-    .cfg_strobe(cfg_strobe),.cfg_addr(cfg_addr),.cfg_data(cfg_data),
-    .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
-    .service(service),.io_events(io_all),.edge_pool(edge_pool),.seen_clear(seen_clear),
-    .taps(taps),.seen(seen[47:0]),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_bytes(tx_bytes),
-    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_bytes(local_bytes),.fault(fault),
-    .formats(formats),.shifts(shifts));
-`else
   wire [11:0] edge_inputs;
   wire [27:0] dma_pool;
   wire [15:0] integrity_pool;
@@ -136,7 +105,6 @@ module temporal_soc (
     .events(events),.seen_clear(seen_clear),.taps(taps),.seen(seen[47:0]),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
     .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.frame_events(frame_events),.fault(fault));
-`endif
   wire [7:0] boot_data;
   temporal_staticbyte isolate (
     .running(run), .data(cfg_data), .result(boot_data)
@@ -145,19 +113,11 @@ module temporal_soc (
 
   // Four I/O units serve all eight pins. Three units retain sticky event bits.
   wire [319:0] io_cfg;
-`ifdef GRID12_LOCAL
-  wire [15:0] io_seen;
-  config_block #(.BASE(856),.BYTES(40),.MASK({4{4'h0,{4{6'h0f}},52'hfffffffffffff}})) pads(
-    .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(io_cfg));
-  edge_io #(.UNITS(4)) edge_units(.clk(clk),.run(run),.cfg(io_cfg),
-    .grid_locals({46'd0,edge_pool}),
-`else
   wire [15:0] io_seen;
   config_block #(.BASE(856),.BYTES(40),.MASK({4{4'b0,{76{1'b1}}}})) pads(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(io_cfg));
   edge_io #(.UNITS(4)) edge_units(.clk(clk),.run(run),.cfg(io_cfg),
     .grid_locals({12'd0,taps}),
-`endif
     .locals(io_all),.seen_clear(seen_clear),.seen(io_seen),
     .pins(pins),.host_ev(host_ev),.pad_oe(pad_oe),.pad_out(pad_out));
   assign io_events=io_all[11:0];
@@ -174,12 +134,7 @@ module temporal_soc (
   wire [31:0] filter_cfg;
   config_block #(.BASE(290),.BYTES(4),.MASK(32'h7f7fffff)) filter_config(
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(filter_cfg));
-`ifdef GRID12_LOCAL
-  // Packet and CRC controls terminate at the same corner as the pads.
-  wire [63:0] tap_pool={50'b0,edge_pool};
-`else
   wire [63:0] tap_pool={16'd0,taps};
-`endif
   wire gated=filter_cfg[22];
   wire gate_open=tap_pool[filter_cfg[21:16]];
   wire learn=filter_cfg[30] && tap_pool[filter_cfg[29:24]];
@@ -251,64 +206,8 @@ module temporal_soc (
   always @(posedge clk) {armed,reserved}<=next_owner;
   wire [1:0] page_grant;
   wire [11:0] sending, receiving;
-`ifndef GRID12_LOCAL
   wire [11:0] tx_match, rx_match;
-`endif
   wire [7:0] rx_bytes [0:11];
-`ifdef GRID12_LOCAL
-  // TX/RX bytes terminate here. Only one-bit tracks enter or leave a switch.
-  wire [7:0] west_data;
-  wire [3:0] west_width;
-  wire west_valid;
-  local_feed feed(available[0],outgoing[7:0],equal_run,tail_valid,tail_byte,packed_width,
-    {west_valid,west_width,west_data});
-  wire [1:0] page_full;
-  wire [15:0] page_data_in;
-  wire [2:0] second_rows, second_ctrl;
-  local_row second(1'b1,page1,memory_out[17:9],{second_rows,second_ctrl});
-  reg [11:0] second_state;
-  wire [11:0] second_next;
-  wire second_room;
-  local_receive extra_rx(armed,run,wr2_start,second_ctrl[1],second_ctrl[2],page_grant[1],
-    second_state[2:0],second_state[10:3],second_state[11],{second_room,second_next});
-  always @(posedge clk) second_state<=second_next;
-  assign page_full[1]=second_state[11];
-  assign page_data_in[15:8]=second_state[10:3];
-  for (genvar b=0;b<2;b=b+1) begin: edge_dma
-    wire [2:0] tx_rows,rx_rows,tx_ctrl,rx_ctrl;
-    local_row tx_select(b!=0,bindings[16*b+:4],memory_out[9*b+:9],{tx_rows,tx_ctrl});
-    local_row rx_select(b!=0,bindings[16*b+8+:4],memory_out[9*b+:9],{rx_rows,rx_ctrl});
-    reg [2:0] position;
-    wire [2:0] next_position;
-    wire bit_out,live,room;
-    local_transmit tx(enabled,run,b==0 ? launch : rd2_start,b==0 ? west_valid : available[1],
-      tx_ctrl[0],b==0 ? west_data : outgoing[15:8],b==0 ? west_width : 4'd8,position,
-      {live,bit_out,tx_want[b],next_position});
-    always @(posedge clk) position<=next_position;
-    reg [11:0] state;
-    wire [11:0] next_state;
-    wire rx_enable,rx_accept;
-    if (b==0) begin: west
-      assign rx_enable=wr_active;
-      assign rx_accept=accept[0];
-    end else begin: east
-      assign rx_enable=page_mode ? armed : linear_active;
-      assign rx_accept=page_mode ? page_grant[0] : accept[1];
-      assign page_full[0]=state[11];
-      assign page_data_in[7:0]=state[10:3];
-    end
-    local_receive rx(rx_enable,run,b==0 ? wr_start : wr2_start,rx_ctrl[1],rx_ctrl[2],rx_accept,
-      state[2:0],state[10:3],state[11],{room,next_state});
-    always @(posedge clk) state<=next_state;
-    assign incoming[8*b+:8]=state[10:3];
-    assign offer[b]=state[11];
-    local_expose boundary_ports(tx_rows,bit_out,live,last[b],rx_rows,room,
-      b==0 ? 3'b0 : second_rows,b==0 ? 1'b0 : second_room,memory_in[12*b+:12]);
-  end
-  page_rx pages(.clk(clk),.run(armed && enabled),.request(page_full),.bytes(page_data_in),
-    .grant(page_grant),.counts(page_counts),.valid(page_valid),.ready(page_ready),
-    .data(page_data),.offset(page_offset));
-`else
   // Both independently backpressured pages terminate on the east edge.
   wire [8:0] east_mid={rx_valid[7],rx_bytes[7]};
   wire [8:0] east_bot={rx_valid[11],rx_bytes[11]};
@@ -323,7 +222,6 @@ module temporal_soc (
     .request({second_page[8],first_page[8]}),
     .bytes({second_page[7:0],first_page[7:0]}),.grant(page_grant),.counts(page_counts),
     .valid(page_valid),.ready(page_ready),.data(page_data),.offset(page_offset));
-`endif
   assign wr2_done=page_mode ? armed && page_counts[8] && page_counts[17] : linear_done;
   assign wr2_active=page_mode ? armed && !wr2_done : linear_active;
   assign wr2_count=page_mode ? {2'b0,page_counts[8:0]}+{2'b0,page_counts[17:9]} : linear_count;
@@ -334,30 +232,20 @@ module temporal_soc (
     if (ROLE=="S") begin: serial
       // Byte format belongs to the site, including host-fed streams.
       wire [7:0] fmt;
-`ifdef GRID12_LOCAL
-      assign fmt=formats[8*p+:8];
-`else
       config_block #(.BASE(64*p+33)) framing(.strobe(cfg_strobe && !run),
         .addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(fmt));
       wire [7:0] tx_cfg=bindings[16*SIDE+:8], rx_cfg=bindings[16*SIDE+8+:8];
       wire from_dma=!direct_tx[SIDE] && tx_cfg[3:0]==p+1;
       wire paged=SIDE==1 && page_mode && (page0==p+1 || page1==p+1);
       wire to_dma=!direct_rx[SIDE] && rx_cfg[3:0]==p+1 && !paged;
-`endif
       reg full;
       reg [7:0] tx_latch;
       wire put=param_we && param_cell==p && param_addr==7;
       reg [2:0] alignment, active_shift, pending_shift, rx_shift;
       wire [20:0] next_endpoint;
-`ifdef GRID12_LOCAL
-      wire [3:0] handoff=0;
-      wire mailbox_take=tx_ready[p];
-      wire host_rx=!fmt[6];
-`else
       wire [3:0] handoff=frame_events[4*p+:4];
       wire mailbox_take=!from_dma && tx_ready[p];
       wire host_rx=!paged && !to_dma && !fmt[6];
-`endif
       temporal_endpoint host_step (
         .enabled(enabled), .put(put), .align(param_we && param_cell==p && param_addr==0),
         .take(mailbox_take), .data(param_data[16*SIDE+:8]), .full(full), .tx_latch(tx_latch),
@@ -365,12 +253,6 @@ module temporal_soc (
         .received(rx_shift), .result(next_endpoint)
       );
       always @(posedge clk) {rx_shift,pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint;
-`ifdef GRID12_LOCAL
-      assign tx_bytes[8*p+:8]=tx_latch;
-      assign shifts[3*p+:3]=alignment;
-      assign tx_valid[p]=full;
-      assign rx_bytes[p]=local_bytes[8*p+:8];
-`else
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
       wire [7:0] byte_in=from_dma ? stream_byte : tx_latch;
       wire [15:0] fields;
@@ -385,7 +267,6 @@ module temporal_soc (
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
-`endif
       reg held;
       reg [7:0] front;
       wire front_ready, capture, next_held;
@@ -398,27 +279,17 @@ module temporal_soc (
         if (capture) front<=rx_bytes[p];
       end
       assign rx_hold[8*p+:8]=held ? front : rx_bytes[p];
-`ifdef GRID12_LOCAL
-      assign rx_ready[p]=fmt[6] || front_ready;
-`else
       assign rx_ready[p]=paged ? page_grant[page1==p+1] : to_dma ? accept[SIDE] : fmt[6] || front_ready;
       assign rx_match[p]=to_dma && rx_valid[p];
-`endif
       assign sending[p]=full;
       assign receiving[p]=host_rx && (held || rx_valid[p]);
     end else begin: unused
       assign rx_hold[8*p+:8]=0;
-`ifdef GRID12_LOCAL
-      assign {tx_bytes[8*p+:8],shifts[3*p+:3],tx_valid[p],
-              rx_ready[p],rx_bytes[p],sending[p],receiving[p]}=23'b0;
-`else
       assign {tx_data[16*p+:16],tx_valid[p],rx_ready[p],tx_match[p],rx_match[p],
               rx_bytes[p],sending[p],receiving[p]}=30'b0;
-`endif
     end
 
   end
-`ifndef GRID12_LOCAL
   // Serial-capable PEs live only on columns 0 and 3. The regular east
   // writer and page zero share their physical byte selector.
   wire [15:0] edge_data;
@@ -512,7 +383,6 @@ module temporal_soc (
       index<=next_index;
     end
   end
-`endif
   assign held_full={3'd0,sending};
   assign rx_full={3'd0,receiving};
   assign rx_hold[119:96]=0;
@@ -527,15 +397,6 @@ module temporal_soc (
     .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(delimiter));
   // 01xxxxxx selects per-transfer packet metadata. Check the original
   // trailer before it is stripped from the primary writer's byte.
-`ifdef GRID12_LOCAL
-  wire [1:0] trailer;
-  wire rx_active;
-  wire [2:0] meta_rows;
-  wire rx_error;
-  local_rx_error check_rx(meta_rows,{fault[8],fault[4],fault[0]},transfer,rx_error);
-  local_row metadata(1'b0,bindings[11:8],{taps[35],taps[33:32],taps[19],taps[17:16],
-    taps[3],taps[1:0]},{meta_rows,rx_active,trailer});
-`else
   wire [1:0] trailer;
   wire rx_active;
   wire [5:0] unused_metadata;
@@ -545,7 +406,6 @@ module temporal_soc (
   );
   wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
     (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
-`endif
   wire tagged_word=delimiter[7:6]==2'b01;
   wire word_error=tagged_word && transfer && !delimiter[1] &&
     (delimiter[0] ? !(^incoming[7:0] ^ trailer[0]) :
