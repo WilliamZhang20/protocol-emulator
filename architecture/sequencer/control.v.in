@@ -3,26 +3,27 @@
 module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
   input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data, operand_data,
+  input wire [9:0] policy,
   input wire paging, next_owner, next_full,
   input wire param_we, input wire [15:0] param_data,
-  input wire [5:0] events, input wire clear, din, sample,
+  input wire [5:0] events, input wire clear, din, late_din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
-  output wire tx_ready, serial, final_high, output wire [3:0] frame_events,
+  output wire [15:0] capture_word, output wire tx_ready, serial, final_high, last, output wire [3:0] frame_events,
   output reg [15:0] rx_data, output reg rx_valid, fault,
   output reg [3:0] pulse, output reg level, active,
-  output wire near_limit, output wire [3:0] pc_out
+  output wire [4:0] remaining, output wire near_limit, output wire [3:0] pc_out
 );
   wire [79:0] code;
   wire [47:0] constants;
-  wire [7:0] next_classes;
-  reg [7:0] classes;
+  wire [1:0] next_classes;
+  reg [1:0] classes;
+@REGISTERS@
 @TAPS@
   always @(posedge clk) classes <= next_classes;
   config_block #(.BYTES(10)) instructions(
     .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
   config_block #(.BASE(48),.BYTES(6)) operands(
     .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
-@REGISTERS@
   assign pc_out = {2'b0,pc};
   wire [@COUNT_WIDTH@-1:0] frame_count;
   // Preserve the PEak synchronous clear through technology mapping.

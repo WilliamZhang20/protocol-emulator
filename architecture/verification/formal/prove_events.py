@@ -6,7 +6,7 @@ import z3 as z
 
 from architecture.mesh.fabric import TILES
 from architecture.verification.formal.array_model import FrozenArray
-from architecture.verification.formal.prove_state import transition, prove
+from architecture.verification.formal.prove_state import transition, prove, serial_config
 
 
 def local(yosys, role):
@@ -15,8 +15,8 @@ def local(yosys, role):
     flags = 'rst_n run clear active next_active launch step pred din'
     flags += ' sample entering param_we'
     if role != 0:
-        flags += ' issue room tx_valid tx_ready advance last fault next_fault rx_valid rx_ready late_end next_rx_valid'
-        fields.update(bits_left=5, next_bits_left=5, receive=16, rx_data=16, next_rx_data=16,
+        flags += ' late_din issue room tx_valid tx_ready advance last fault next_fault rx_valid rx_ready late_end next_rx_valid'
+        fields.update(policy=10, bits_left=5, next_bits_left=5, receive=16, rx_data=16, next_rx_data=16,
                       format=16, frame_events=4)
     fields.update(dict.fromkeys(flags.split(),1))
     solver, s = transition(yosys,role,fields)
@@ -52,11 +52,18 @@ def local(yosys, role):
     if role!=0:
         serial = z.And(run,z.Or(s['op']==6,s['op']==7))
         active = z.And(serial,s['active'])
-        fixed = z.Or(s['op']==6,z.Extract(40,40,s['constants'])==0)
+        cfg = serial_config(s)
+        fixed = z.Or(s['op']==6,z.Extract(40,40,cfg)==0)
         length = z.Extract(4,0,s['arg'])
-        invalid = z.Or(z.Extract(46,45,s['constants'])==3,
+        invalid = z.Or(z.Extract(46,45,cfg)==3,
                        z.And(fixed,z.Or(length==0,z.UGT(length,16))))
-        attempt = z.And(serial,z.Not(s['active']),s['launch'],s['room'],s['tx_valid'])
+        strict = z.Extract(9,9,s['policy']) == 1
+        blocked = z.Or(s['active'], s['late_end'], z.Not(s['room']))
+        prove(solver, z.And(serial, strict, blocked),
+              z.And(z.Extract(0,0,s['frame_events']) == 0, z.Not(s['tx_ready'])),
+              'occupied receive slot blocks frame admission')
+        attempt = z.And(serial,z.Not(s['active']),s['launch'],s['room'],s['tx_valid'],
+                        z.Not(z.And(strict,s['late_end'])))
         prove(solver,z.And(attempt,invalid),
               z.And(s['next_fault'],z.Not(s['next_active']),z.Not(s['tx_ready'])),
               'invalid serial format never consumes a word')
@@ -75,15 +82,15 @@ def local(yosys, role):
               z.And(s['next_active'],s['next_bits_left']==1,s['next_work']==s['work']),
               'wait for final sample without underflow')
         prove(solver,z.And(final_sample,s['op']==6,s['last'],s['room'],
-                           z.Extract(45,45,s['constants'])==0),
+                           z.Extract(45,45,cfg)==0),
               z.And(s['next_rx_valid'],(z.Extract(0,0,s['next_rx_data'])==1)==s['din']),
               'SHIFT captures the terminating sample')
         prove(solver,z.And(run,s['rx_valid'],z.Not(s['rx_ready'])),
               z.And(s['next_rx_valid'],s['next_rx_data']==s['rx_data'],
                     z.Extract(3,2,s['frame_events'])==0),'preserve unread byte and alignment')
-        delayed = z.And(s['op']==7, z.Extract(42,42,s['constants'])==1)
+        delayed = z.And(s['op']==7, z.Extract(42,42,cfg)==1)
         pending = z.And(run,s['late_end'])
-        result = (s['receive'] << 1) | z.If(s['din'], z.BitVecVal(1,16), z.BitVecVal(0,16))
+        result = (s['receive'] << 1) | z.If(s['late_din'], z.BitVecVal(1,16), z.BitVecVal(0,16))
         prove(solver,z.And(pending,s['room'],z.Or(delayed,z.Not(s['last']))),
               z.And(s['next_rx_valid'],s['next_rx_data']==result),
               'commit delayed input even on consecutive XFER completions')

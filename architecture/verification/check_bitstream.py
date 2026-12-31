@@ -34,11 +34,12 @@ def layout():
             add(pe+'core.instructions', 0, 10)
             add(pe+'core.operands', 48, 6)
             add(pe+'data_config', 13, 1)
-            add(pe+'paging', 16, 1, 3 if role == 'S' else 1)
+            add(pe+'paging', 16, 1, 0xff if role == 'S' else 1)
             add(pe+'selectors', 24, 9, ones(72) if role == 'S' else ones(72) ^ (3 << 54))
         if role == 'S':
+            add(pe+'serial_config.policy', 19, 2, 0x7ff)
             add(f'port[{i}].serial.framing', 64*i+33, 1)
-            add(f'port[{i}].serial.frame_fields', 64*i+17, 2, 0xff3f)
+            add(f'port[{i}].serial.frame_fields', 64*i+17, 2, 0xffff)
         y, x = divmod(i, 4)
         mask = (0x777 if x < 3 else 0) | (0x777000 if x else 0)
         mask |= (0xffff << 24 if y else 0) | (0xffff << 40 if y < 2 else 0)
@@ -95,6 +96,10 @@ def check_locality(soc):
     def pins(name):
         return cells[name]['connections']
 
+    trailers = pins('array')['west_trailers']
+    assert len(trailers) == 4
+    assert pins('west_metadata')['middle'][:2] == trailers[:2]
+    assert pins('west_metadata')['bottom'][:2] == trailers[2:]
     decision = pins('decisions')
     assert decision['taps'] == pins('array')['taps'][:4]
     assert decision['route'] == pins('reader_select')['q'][:5]
@@ -109,7 +114,32 @@ def check_locality(soc):
         prefix = f'port[{site}].serial.'
         formatter = pins(prefix+'format_byte')
         assert formatter['framing'] == pins(prefix+'frame_fields')['q'][:8]
-        assert formatter['raw'] == pins('array')['rx_data'][16*site:16*site+16]
+        assert formatter['raw'] == pins('array')['capture_words'][16*site:16*site+16]
+        assert formatter['shift'] == pins(prefix+'host_step')['result'][18:21]
+        publication = pins(prefix+'publish_byte')
+        assert publication['events'] == pins('array')['frame_events'][4*site:4*site+4]
+        assert publication['data'] == formatter['result'][16:]
+        assert any(c['type'] == '$dff' and c['connections']['D'] == publication['result']
+                   and c['connections']['Q'] == publication['current']
+                   and c['connections']['CLK'] == soc['ports']['clk']['bits'] for c in cells.values())
+
+
+def check_frame_wiring(tile):
+    cells = tile['cells']
+    core = cells['core']['connections']
+    policy = cells['serial_config.policy']['connections']['q']
+    fifo = cells['ownership']['connections']
+    data = cells['select_data']['connections']
+    assert core['policy'] == policy[:10] and fifo['auto_commit'] == policy[10:11]
+    assert fifo['last'] == core['last'] and fifo['admit'] == core['tx_ready']
+    assert fifo['result'][:1] == core['tx_valid']
+    assert fifo['result'][1:2] == tile['ports']['tx_ready']['bits']
+    assert data['result'][:2] == core['din'] + core['late_din']
+    assert data['pc'] == core['pc_out'][:2]
+    for before, after in ((data['result'][2:], data['previous']), (fifo['result'][2:], fifo['held'])):
+        assert any(c['type'] == '$dff' and c['connections']['D'] == before
+                   and c['connections']['Q'] == after and c['connections']['CLK'] == core['clk']
+                   for c in cells.values())
 
 
 def audit(modules):
@@ -120,6 +150,8 @@ def audit(modules):
     def visit(name, path):
         nonlocal image
         mod = modules[name]
+        if 'serial_config.policy' in mod['cells']:
+            check_frame_wiring(mod)
         if mod.get('attributes', {}).get('hdlname') == 'config_block' or name == 'config_block':
             actual = inspect_block(mod)
             assert expected.pop(path) == actual, (path, actual)
@@ -153,6 +185,10 @@ def validate(data, mask):
         for pc in range(4):
             if (words >> (20*pc+17)) & 7 >= 6:
                 raise ValueError(f'serial opcode on timer {site} row {pc}')
+    for site in (4, 7, 8, 11):
+        base = 64 * site
+        if data[base + 16] & data[base + 20] & 4:
+            raise ValueError(f'conflicting TX commit sources at site {site}')
     tx0, rx0, tx1, rx1 = data[852:856]
     if tx0 not in (0,5,9) or rx0 not in (0,5,9) or tx1 not in (0,8,12):
         raise ValueError('invalid DMA endpoint')
@@ -163,8 +199,10 @@ def validate(data, mask):
 def reject_corruption(mask):
     for addr, value, error in [(895, 128, 'unstored'), (66, 12, 'serial opcode'),
                                (852, 8, 'DMA endpoint'), (855, 0x88, 'receive pair'),
-                               (896, 0, '896 bytes')]:
+                               (276, 4, 'TX commit'), (896, 0, '896 bytes')]:
         data = bytearray(896)
+        if error == 'TX commit':
+            data[272] = 4
         data[addr:addr+1] = bytes([value])
         try:
             validate(data, mask)
@@ -202,7 +240,7 @@ def run(yosys, images):
             validate(path.read_bytes(), mask)
         except ValueError as exc:
             raise ValueError(f'{path}: {exc}') from exc
-    print(f'PASS {count} host streams, {len(binaries)} raw images and five rejected mutations')
+    print(f'PASS {count} host streams, {len(binaries)} raw images and six rejected mutations')
 
 
 if __name__ == '__main__':

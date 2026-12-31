@@ -19,6 +19,23 @@ class FrozenArray:
         self.run(f'read_verilog -nosynthesis -sv -DGRID12 -DLUT_CASCADE {sources}; '
                  'hierarchy -top temporal_array; proc; flatten; write_json top.json')
         module = json.loads((self.wd/'top.json').read_text())['modules']['temporal_array']
+        # Observe registered history before synthesis prunes unused bits.
+        # Only the two west trailers leave the physical array.
+        history = []
+        for i, role in enumerate(TILES):
+            if role != 'L':
+                core = f'cell_block[{i}].programmable.tile.core.'
+                word = module['netnames'][core+'rx_data']['bits']
+                if role == 'S':
+                    capture = module['netnames'][core+'capture_word']['bits']
+                    assert module['ports']['capture_words']['bits'][16*i:16*i+16] == capture
+                if i in (4, 8):
+                    offset = 0 if i == 4 else 2
+                    assert module['ports']['west_trailers']['bits'][offset:offset+2] == word[:2]
+                history.extend(word)
+            else:
+                history.extend(['0'] * 16)
+        module['netnames']['rx_data'] = dict(bits=history, hide_name=0, attributes={'keep': '1'})
         self.bits = {}
 
         def bind(net, base):
@@ -39,6 +56,8 @@ class FrozenArray:
                 tile = prefix+'programmable.tile.'
                 bind(tile+'core.code', 64*i)
                 bind(tile+'mode', 64*i+16)
+                if role == 'S':
+                    bind(tile+'frame_policy', 64*i+19)
                 bind(tile+"data_rows", 64*i+13)
                 bind(tile+'bindings', 64*i+24)
                 bind(tile+'core.constants', 64*i+48)

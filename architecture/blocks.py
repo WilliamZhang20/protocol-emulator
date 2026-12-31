@@ -19,6 +19,7 @@ from architecture.memory.dma import page
 from architecture.memory.ports import edge_return, receive, route, transmit
 from architecture.memory.segments import accounting, arbitrate, segment
 from architecture.mesh.feedback import feedback
+from architecture.serial_pe.boundary import position, reservation
 from architecture.mesh.ports import connections, logic_pins, phase_data, services, temporal_pins
 from architecture.mesh.switch import switch
 from architecture.programming.links import inject, row_hop, row_return, row_tap, switch_tap
@@ -30,7 +31,7 @@ from architecture.serial_pe.datapath import frame_admission, line_step
 from architecture.timer_pe.datapath import timer_step
 from architecture.sequencer.decode import phase_control
 from architecture.sequencer.execute import transition
-from architecture.serial_pe.framing import endpoint, payload
+from architecture.serial_pe.framing import endpoint, payload, publish_byte
 from architecture.sequencer.paging import fetch_guard, page_fence, tap_classes
 
 # Keep array muxes for these kernels. Scalar muxes are the default elsewhere.
@@ -78,7 +79,7 @@ BLOCKS = {
     "stream_reader": ("memory/reader.v.in", [reader_step, reader_ring]),
     "stream_writer": ("memory/writer.v.in", [writer_step, writer_ring]),
     "temporal_soc": ("temporal_soc.v.in", [
-        payload, host_capture, local_length, take_byte, boundary,
+        payload, publish_byte, host_capture, local_length, take_byte, boundary,
         transmit, receive, route, observe, integrity_port, integrity_step,
         edge_return, ingress, endpoint, ownership, reader_event_step, header, packets,
     ]),
@@ -90,7 +91,7 @@ BLOCKS = {
     "temporal_memory": ("memory/segments.v.in", [arbitrate, segment, accounting]),
     "temporal_array": ("mesh/array.v.in", [
         inject, row_hop, row_tap, switch_tap, row_return, static_byte, page_fence,
-        connections, services, gpio_group, temporal_pins, phase_data, feedback,
+        connections, services, gpio_group, temporal_pins, phase_data, feedback, position, reservation,
     ]),
 }
 

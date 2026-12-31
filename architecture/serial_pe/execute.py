@@ -5,7 +5,7 @@ from architecture.sequencer.isa import SHIFT, XFER
 from architecture.serial_pe.datapath import frame_admission, line_step
 from architecture.serial_pe.format import FrameFormat, SerialMode
 
-Frame = namedtuple("Frame", "tx_ready pin launch_data beat issue room advance last load defer publish")
+Frame = namedtuple("Frame", "tx_ready pin launch_data beat issue room advance last load defer publish capture_word")
 
 
 class Serializer:
@@ -15,7 +15,7 @@ class Serializer:
         self.admit = frame_admission(family)()
 
     def step(self, q, phase, updates, tick, frame, tap_frame, nrzi, constants, din,
-             sample, tx_valid, tx_data, rx_ready):
+             sample, tx_valid, tx_data, rx_ready, frame_rx):
         Bit = self.family.Bit
         Op, Tag, Length, Byte, Word = [self.family.BitVector[n] for n in (3, 4, 5, 8, 16)]
         op, arg, tag = phase.op, phase.arg, phase.tag
@@ -39,7 +39,8 @@ class Serializer:
         delayed = (op == XFER) & constants[SerialMode.DELAY_SAMPLE]
         capture = (op == XFER).ite(delayed.ite(q.late_bit, sample), advance | (at_end & sample))
         data = nrzi.ite(line == din, din)
-        sampled = capture.ite(Word([data] + list(q.receive[:15])), q.receive)
+        shifted = Word([data] + list(q.receive[:15]))
+        sampled = capture.ite(shifted, q.receive)
         end_word = constants[SerialMode.END_WORD] & (op == XFER).ite(~work[14], sample)
         terminal = end_on_sample.ite(sample & ~q.lead, advance)
         last = frame & active & terminal & (q.bits_left == 1)
@@ -48,8 +49,12 @@ class Serializer:
         width = variable.ite(Length(list(tx_data[:4]) + [zero]), Length(arg[FrameFormat.LENGTH]))
         bad_width = (width == 0) | width.bvugt(Length(16))
         invalid = (nrzi & manchester) | (bad_width & (~variable | tx_valid))
-        issue = request & ~invalid
         room = ~q.rx_valid | rx_ready
+        # Reserve the receive slot before launch. A completing or delayed
+        # frame still owns it until publication and downstream acceptance.
+        vacant = room & ~active & ~q.late_end
+        request = request & (~frame_rx | vacant)
+        issue = request & ~invalid
         admit = self.admit(op == SHIFT, tx_valid, room)
         can_load = tick & frame & (~active | (last & same))
         tx_ready = can_load & (op == XFER) & issue & room
@@ -65,7 +70,7 @@ class Serializer:
         write = updates.write
         # Completing a frame and admitting the next one can share an edge.
         moving = tick & frame & active
-        write(moving, receive=sampled)
+        write(moving & capture, receive=shifted)
         write(moving & beat, lead=zero)
         write(moving & beat & manchester, line=~line)
         write(moving & beat & nrzi, line=next_line, ones=next_ones)
@@ -75,7 +80,6 @@ class Serializer:
         done = moving & last
         stop = end_word | (manchester & ~tx_valid)
         write(done, active=zero, pc=dest, pulse=stop.ite(tag | Tag(2), tag))
-        write(done & room & ~delayed, rx_data=sampled, rx_valid=one)
         write(done & ~room, fault=one)
         write(can_load & request & invalid & admit, fault=one)
         load = can_load & issue & admit
@@ -91,4 +95,4 @@ class Serializer:
               ones=launch_data[15].ite(active.ite(q.ones + Op(1), Op(1)), Op(0)))
 
         return Frame(tx_ready, serial, launch_data, beat, issue, room, advance, last,
-                     load, done & room & delayed, done & room & ~delayed)
+                     load, done & room & delayed, done & room & ~delayed, sampled)

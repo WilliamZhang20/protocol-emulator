@@ -27,10 +27,17 @@ def prove_powerup(yosys):
         ('-set rst_n 0', 'tx_ready'),
     ])
     # Empty queues may keep stale payloads. Check their validity and ownership.
+    check('temporal_soc', 'temporal_publishbyte', [
+        ('-set enabled 0 -set-all-undef current -set-all-undef data -set-all-undef events', 'result')])
     check('temporal_soc', 'temporal_endpoint', [('-set enabled 0', 'result')])
     check('temporal_soc', 'temporal_queue', [('-set reset 1', 'result[29:0]')])
     check('temporal_soc', 'temporal_reader_events', [('-set run 0', 'result[3:0]')])
     check('temporal_soc', 'temporal_ownership', [('-set enabled 0', 'result[2:1]')])
+    check('temporal_array', 'temporal_reservation', [
+        ('-set enabled 0 -set-all-undef held', 'result[2]'),
+        ('-set enabled 0 -set admit 0', 'result[1]'),
+        ('-set clear 1', 'result[2]'),
+    ])
     check('temporal_array', 'temporal_pagefence', [('-set run 0', 'result[3:0]')])
     check('temporal_array', 'temporal_feedback', [('-set enabled 0', 'result[4:1]')])
     for role in ('reader', 'writer'):

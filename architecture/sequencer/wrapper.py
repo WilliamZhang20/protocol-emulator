@@ -19,8 +19,8 @@ def sequencer():
     probes = observations(py)
     fields["PROBES"] = "\n".join(
         f"  wire {name};" if kind is py.Bit else f"  wire [{kind.size - 1}:0] {name};"
-        for name, kind in probes.items())
-    fields["TAPS"] = instance(tap_classes, "temporal_tapclasses", "taps", mode="paging",
+        for name, kind in probes.items() if name != "last")
+    fields["TAPS"] = instance(tap_classes, "temporal_tapclasses", "taps", mode="paging", pc="next_state[1:0]",
                               owner="next_owner", full="next_full", result="next_classes")
     fields["STEP"] = instance(transition, "temporal_transition", "step_pe", serial_site="ROLE!=0")
     return fields

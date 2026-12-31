@@ -57,17 +57,18 @@ def fetch_guard(family):
 
 @family_closure
 def tap_classes(family):
-    """Predecode the next visible rows before the PC selects a mesh output."""
+    """Register the two mesh predicates alongside the destination PC."""
     Bit = family.Bit
-    Program, Classes = family.BitVector[DEPTH * WIDTH], family.BitVector[2 * DEPTH]
+    Program = family.BitVector[DEPTH * WIDTH]
+    PC = Classes = family.BitVector[2]
 
     class TapClasses(Peak):
-        def __call__(self, code: Program, mode: Bit, owner: Bit, full: Bit) -> Classes:
-            rows = []
-            for i in range(DEPTH):
-                op = code[i * WIDTH:(i + 1) * WIDTH][OP]
-                visible = ~mode | full | (owner == Bit(i // 2))
-                rows.extend([visible & ((op == COUNT) | (op == STREAK)),
-                             visible & ((op == SHIFT) | (op == XFER))])
-            return Classes(rows)
+        def __call__(self, code: Program, mode: Bit, owner: Bit, full: Bit, pc: PC) -> Classes:
+            visible = ~mode | full | (owner == pc[1])
+            ops = [code[i * WIDTH:(i + 1) * WIDTH][OP] for i in range(DEPTH)]
+            hi = pc[0].ite(ops[3], ops[2])
+            lo = pc[0].ite(ops[1], ops[0])
+            op = pc[1].ite(hi, lo)
+            return Classes([visible & ((op == COUNT) | (op == STREAK)),
+                            visible & ((op == SHIFT) | (op == XFER))])
     return TapClasses

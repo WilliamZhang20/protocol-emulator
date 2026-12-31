@@ -21,7 +21,7 @@ def prove_taps():
     fence = page_fence(f)()(f.Bit(1), mode, pc_half, owner, full, strobe, offset)
     ports["parked"] = fence[6]
     prior = f.BitVector[80](name="prior")
-    classes = tap_classes(f)()(prior, mode, owner, full)
+    classes = tap_classes(f)()(prior, mode, owner, full, state[:2])
     direct, cached = pe(state), pe(state, classes)
     reference, actual = direct(*ports.values()), cached(*ports.values())
     with Solver(name="z3") as bridge:
@@ -36,6 +36,7 @@ def prove_taps():
             solver.add(z.Or(same, writable))
         solver.add(z.Or(expr(reference.serial) != expr(actual.serial),
                         expr(reference.final_high) != expr(actual.final_high),
+                        expr(reference.remaining) != expr(actual.remaining),
                         expr(reference.near_limit) != expr(actual.near_limit),
                         expr(direct.state) != expr(cached.state)))
         if solver.check() != z.unsat:

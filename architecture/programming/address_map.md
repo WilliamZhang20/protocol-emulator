@@ -83,6 +83,9 @@ Regenerate older packet profiles before using this layout.
 | 109 | Prefix comparison mask |
 
 Serial site byte 17 selects the two-bit prefix and inverted fill (bit 2).
+Bits 7–6 give the number of data bits omitted before framed TX parity and
+fill. Zero selects the full byte. LSB-first RX right-aligns by the same
+count unless dynamic alignment is enabled. Raw TX is unchanged.
 Byte 18 holds alignment parity choices. Byte 299 of the image selects the
 equal-run threshold in bits 2–0 and tail width in bits 7–3.
 A zero threshold disables insertion. A threshold of one inserts a complement
@@ -90,11 +93,43 @@ after each source bit once the first zero arms packing. Larger thresholds
 include inserted bits in the next run. A zero tail ends at the last payload
 bit, including any required final insertion.
 
-Serial site byte 16 bit 1 selects an alternate result 15 for output enable.
-It follows busy except when the final bit is high. Leave this bit clear
-for the original falling clock pulse. Use the alternate only with a line
-that can rise on release.
+Serial site byte 16 controls the following local functions. Timers store only bit 0.
 
-Byte 53 (P2 high) controls the serializer across all instruction pages.
-On a serial site with frame operations, put timer intervals above 255 in
-P0, P1 or the live operand. The page encoder rejects conflicting P2 uses.
+| Bits | Meaning |
+| --- | --- |
+| 0 | Enable two-half instruction refill |
+| 1 | Select drive instead of event on result 15 |
+| 2 | Reserve a TX FIFO word until the sample input acknowledges it |
+| 7–3 | Remaining symbol count, 1–16. Keep zero for the original result 15 |
+
+With count zero, result 15 is the falling clock pulse or busy with a high
+final bit released. With count N, event mode is high throughout symbol N
+counting from the end. Drive mode is high while more than N remain.
+Both use the registered frame state and the existing busy qualification.
+
+Use reservation with a stable ready/valid source and a single commit pulse
+after admission, before the next launch. An acknowledged word pops once.
+Clear cancels a pending reservation without popping. A simultaneous commit
+wins over clear. Stopping or resetting drops the reservation. Sample also
+controls XFER capture, so dedicate it to commit on a TX-only site.
+
+Serial bytes 19 and 20 are local to S4, S7, S8 and S11. The default
+value of zero retains the original admission rules and selects byte 53
+as the mode byte. These controls stay fixed across instruction refills.
+
+| Byte 20 bit | Effect when set |
+| --- | --- |
+| 0 | Take serial modes from byte 19. P2 remains a full 16-bit operand. |
+| 1 | Require a free receive slot before starting SHIFT or XFER. |
+| 2 | Hold the FIFO head through XFER and pop on the final symbol. |
+
+With bit 1, an unread word may be consumed on the launch edge. A frame
+in flight or awaiting a delayed sample still owns the slot. A blocked
+launch must remain asserted or be retried. The PE cannot pause a remote
+sender. With bit 2, clear cancels the transmission without consuming the
+word, including on the last edge. The sample input stays available for
+RX. Use either bit 2 or external commit (byte 16 bit 2) on a site.
+
+Both policies prevent same-edge reload of the affected frame. Leave
+them disabled for uninterrupted back-to-back streams. DMA can prefetch
+into its FIFO independently of serial consumption.

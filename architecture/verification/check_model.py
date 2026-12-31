@@ -34,8 +34,12 @@ def check_connections():
         for pc in range(4):
             chosen = code >> (pc*2) & 3
             for source in range(4):
-                bit = data(bv[2](pc), bv[8](code), f.Bit(source == 0), bv[3]((1 << source) >> 1))
-                assert int(bit) == (source == chosen)
+                previous = (pc + 1) % 4
+                bits = data(bv[2](pc), bv[8](code), f.Bit(source == 0), bv[3]((1 << source) >> 1),
+                            bv[2](previous), f.Bit(1))
+                assert int(bits[0]) == (source == chosen)
+                assert int(bits[1]) == (source == previous)
+                assert int(bits[2:]) == chosen
     group = gpio_group(f)()
     for i in range(16):
         for lane in range(16):
@@ -139,7 +143,7 @@ def check_traces(work, role):
     path.write_text(''.join(f'{v:016x}\n' for v in vectors))
     bench = work/'trace_tb.sv'
     bench.write_text((REF/'trace_tb.sv').read_text().replace('phase_pe','temporal_pe')
-                     .replace('dut(.*)', "dut(.final_high(),.frame_events(),.operand_data(cfg_data),.refill(1'b0),.parked(1'b0),.paging(1'b0),.next_owner(1'b0),.next_full(1'b0),.*)")
+                     .replace('dut(.*)', "dut(.late_din(din),.policy(10'd0),.last(),.capture_word(),.remaining(),.final_high(),.frame_events(),.operand_data(cfg_data),.refill(1'b0),.parked(1'b0),.paging(1'b0),.next_owner(1'b0),.next_full(1'b0),.*)")
                      .replace(',.DEPTH(`DEPTH),.SPLIT(`SPLIT)',''))
     subprocess.run([TOOLS/'iverilog','-g2012','-s','trace_tb',f'-DROLE={"TS".index(role)}',
                     '-o',work/'sim',bench,ROOT/'src/temporal_pe.v', ROOT/'src/config_latch.v',

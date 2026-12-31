@@ -70,7 +70,8 @@ module temporal_soc (
   wire run=run_req && ready;
   wire [47:0] taps;
   wire [11:0] io_events, fault, tx_valid, tx_ready, rx_valid, rx_ready;
-  wire [191:0] tx_data, rx_data;
+  wire [191:0] tx_data, capture_words;
+  wire [3:0] west_trailers;
   wire [47:0] frame_events;
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
@@ -104,7 +105,7 @@ module temporal_soc (
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
     .events(events),.seen_clear(seen_clear),.taps(taps),.seen(seen[47:0]),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
-    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.frame_events(frame_events),.fault(fault));
+    .rx_valid(rx_valid),.rx_ready(rx_ready),.west_trailers(west_trailers),.frame_events(frame_events),.capture_words(capture_words),.fault(fault));
   wire [7:0] boot_data;
   temporal_staticbyte isolate (
     .running(run), .data(cfg_data), .result(boot_data)
@@ -241,7 +242,7 @@ module temporal_soc (
       reg full;
       reg [7:0] tx_latch;
       wire put=param_we && param_cell==p && param_addr==7;
-      reg [2:0] alignment, active_shift, pending_shift, rx_shift;
+      reg [2:0] alignment, active_shift, pending_shift;
       wire [20:0] next_endpoint;
       wire [3:0] handoff=frame_events[4*p+:4];
       wire mailbox_take=!from_dma && tx_ready[p];
@@ -250,20 +251,28 @@ module temporal_soc (
         .enabled(enabled), .put(put), .align(param_we && param_cell==p && param_addr==0),
         .take(mailbox_take), .data(param_data[16*SIDE+:8]), .full(full), .tx_latch(tx_latch),
         .alignment(alignment), .events(handoff), .active(active_shift), .pending(pending_shift),
-        .received(rx_shift), .result(next_endpoint)
+        .result(next_endpoint)
       );
-      always @(posedge clk) {rx_shift,pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint;
+      always @(posedge clk) {pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint[17:0];
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
       wire [7:0] byte_in=from_dma ? stream_byte : tx_latch;
       wire [15:0] fields;
-      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hff3f)) frame_fields(
+      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hffff)) frame_fields(
         .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(fields));
+      wire [7:0] formatted, next_byte;
+      reg [7:0] published;
       temporal_payload format_byte (
-        .data(byte_in), .fmt(fmt), .shift(rx_shift), .raw(rx_data[16*p+:16]),
+        .data(byte_in), .fmt(fmt), .shift(next_endpoint[20:18]), .raw(capture_words[16*p+:16]),
         .coded_mode(SIDE==0 && from_dma && equal_run), .width(packed_width),
         .more(from_dma && !last[SIDE]), .framing(fields[7:0]), .parity_map(fields[15:8]),
-        .tx_shift(alignment), .result({rx_bytes[p],tx_data[16*p+:16]})
+        .tx_shift(alignment), .result({formatted,tx_data[16*p+:16]})
       );
+      temporal_publishbyte publish_byte (
+        .enabled(enabled && run), .events(handoff), .data(formatted),
+        .current(published), .result(next_byte)
+      );
+      always @(posedge clk) published<=next_byte;
+      assign rx_bytes[p]=published;
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
@@ -401,8 +410,8 @@ module temporal_soc (
   wire rx_active;
   wire [5:0] unused_metadata;
   temporal_edgereturn west_metadata (
-    .east(1'b0), .site(bindings[11:8]), .middle({6'd0,taps[19],rx_data[64+:2]}),
-    .bottom({6'd0,taps[35],rx_data[128+:2]}), .result({unused_metadata,rx_active,trailer})
+    .east(1'b0), .site(bindings[11:8]), .middle({6'd0,taps[19],west_trailers[1:0]}),
+    .bottom({6'd0,taps[35],west_trailers[3:2]}), .result({unused_metadata,rx_active,trailer})
   );
   wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
     (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);

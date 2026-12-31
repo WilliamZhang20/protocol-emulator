@@ -25,13 +25,12 @@ class Timer:
 
         count = tick & timed & counter
         override = param_we & (phase.operand == 3)
-        write(count & override, active=one, work=param_data, level=param_data == 0)
+        write(count & override, active=one, level=param_data == 0)
         counting = count & ~override & (active | launch)
         restart = step & (op == STREAK) & (din == constants[31])
         write(counting, active=one)
-        write(counting & (~active | restart), work=arg, level=arg == 0)
+        write(counting & (~active | restart), level=arg == 0)
         decrement = counting & ~restart & step & (count_from != 0)
-        write(decrement, work=dec)
         write(decrement & (count_from == 1), level=same, active=same, pulse=tag, pc=dest)
 
         # A transition between clocks preloads the destination interval.
@@ -41,14 +40,21 @@ class Timer:
         waiting = ~active & ~(q.entering & clock)
         advance_timer = step & ~(clock & din)
         preload = waiting.ite(launch, ~advance_timer & q.entering & clock)
-        write(timer & ~timeout & preload, active=one, work=arg)
+        write(timer & ~timeout & preload, active=one)
         fire = timer & ~timeout & ~waiting & advance_timer
-        write(fire, active=one, work=dec)
+        write(fire, active=one)
         expire = fire & (count_from == 1)
         write(expire, pc=dest, active=zero, pulse=tag)
         write(expire & clock, level=~q.level, entering=~same & ~resync)
         repeat = expire & same & (clock | ((op == DELAY) & launch))
-        write(repeat, active=one, work=arg)
+        write(repeat, active=one)
         write(repeat & (op == DELAY) & (phase.source != 1), pulse=Tag(0))
-        write(fire & resync, work=dec, active=one)
+        write(fire & resync, active=one)
+
+        # Select a single 16-bit source after resolving timer control priority.
+        use_dec = decrement | (fire & (~repeat | resync))
+        reload = (counting & (~active | restart)) | (timer & ~timeout & preload) | repeat
+        write(count & override, work=param_data)
+        write(reload, work=arg)
+        write(use_dec, work=dec)
         return near_limit

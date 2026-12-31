@@ -18,8 +18,8 @@ Phase = namedtuple("Phase", "launch step pred dest tag operand op source arg sam
 
 def boundary_ports(family):
     bit = family.Bit
-    return dict(tx_ready=bit, serial=bit, near_limit=bit, frame_events=family.BitVector[4],
-                final_high=bit, **observations(family))
+    return dict(capture_word=family.BitVector[16], tx_ready=bit, serial=bit, near_limit=bit, frame_events=family.BitVector[4],
+                remaining=family.BitVector[5], final_high=bit, **observations(family))
 
 
 def observations(family):
@@ -42,6 +42,7 @@ def sequencer(family):
     PC, Op, Tag, Length, Events, Byte, Word, Instruction, Constants, Program = [
         family.BitVector[n] for n in (2, 3, 4, 5, 6, 8, 16, 20, 48, 80)]
     State = family.BitVector[WIDTH]
+    Policy = family.BitVector[10]
     ports = dict(rx_data=Word, rx_valid=Bit, fault=Bit, pulse=Tag, level=Bit,
                  active=Bit, pc=PC, **boundary_ports(family))
     Outputs = namedtuple("Outputs", ports)
@@ -71,9 +72,9 @@ def sequencer(family):
             return ins, Phase(launch, step, pred, dest, tag, operand, op, source, arg, dest == q.pc)
 
         @name_outputs(**ports)
-        def __call__(self, serial_site: Bit, rst_n: Bit, run: Bit, parked: Bit,
+        def __call__(self, serial_site: Bit, policy: Policy, rst_n: Bit, run: Bit, parked: Bit,
                      code: Program, constants: Constants, events: Events,
-                     clear: Bit, din: Bit, sample: Bit, param_we: Bit, param_data: Word,
+                     clear: Bit, din: Bit, late_din: Bit, sample: Bit, param_we: Bit, param_data: Word,
                      tx_valid: Bit, tx_data: Word, rx_ready: Bit):
             q = self.registers
             ins, phase = self._fetch(q, parked, code, constants, events)
@@ -84,13 +85,14 @@ def sequencer(family):
             counter = (op == COUNT) | (op == STREAK)
             frame = serial_site & ((op == SHIFT) | (op == XFER))
             # The standalone model has a complete instruction. The tile samples
-            # both predicates for every row at the page publication edge.
+            # both predicates for the row entering the PC on the same edge.
             tap_counter, tap_frame = counter, frame
             if self.classes is not None:
-                rows = [self.classes[2*i:2*i+2] for i in range(DEPTH)]
-                selected = select_row(PC, q.pc, rows)
-                tap_counter, tap_frame = selected[0], serial_site & selected[1]
-            nrzi = frame & constants[SerialMode.NRZI]
+                tap_counter, tap_frame = self.classes[0], serial_site & self.classes[1]
+            # The serializer alone may override P2 high. Operands stay full width.
+            modes = policy[8].ite(Byte(policy[:8]), Byte(constants[40:]))
+            serial_cfg = Constants(list(constants[:40]) + list(modes))
+            nrzi = frame & serial_cfg[SerialMode.NRZI]
             zero, one = Bit(0), Bit(1)
             updates = Updates(q, pulse=Tag(0), started=zero, entering=zero,
                               live=rst_n.ite(param_we.ite(param_data, q.live), Word(constants[:16])))
@@ -100,27 +102,32 @@ def sequencer(family):
                   line=zero, ones=Op(0), receive=Word(0), rx_data=Word(0),
                   divider=Byte(0), fmt=Word(0), lead=zero)
             write(enabled & rx_ready, rx_valid=zero)
-            # A delayed sample uses the current row's data binding after a branch.
             pending = enabled & q.late_end
             room = ~q.rx_valid | rx_ready
-            write(pending & room, rx_data=Word([din] + list(q.receive[:15])), rx_valid=one)
             write(pending & ~room, fault=one)
             write(enabled & clear, pulse=(nrzi & active).ite(Tag(2), Tag(0)),
                   line=zero, ones=Op(0), active=zero, level=counter & (arg == 0),
                   work=Word(0), pc=PC(0))
             write(tick & (op == WAIT) & phase.launch, pc=phase.dest, pulse=phase.tag)
 
-            link = self.serializer.step(q, phase, updates, tick, frame, tap_frame, nrzi, constants, din,
-                                        sample, tx_valid, tx_data, rx_ready)
+            link = self.serializer.step(q, phase, updates, tick, frame, tap_frame, nrzi, serial_cfg, din,
+                                        sample, tx_valid, tx_data, rx_ready, policy[9])
+            # Normal and delayed completions publish through the same word mux.
+            capture_word = link.publish.ite(link.capture_word, Word([late_din] + list(q.receive[:15])))
+            write(link.publish | (pending & room), rx_data=capture_word, rx_valid=one)
             near_limit = self.timer.step(q, phase, write, tick, counter, tap_counter, serial_site, sample,
                                          param_we, param_data, din, constants)
             # Reset wins even if the stored count and all frame inputs are unknown.
             write(~enabled, bits_left=Length(0))
+            # Dedicated timers never admit frames or publish receive data.
+            write(~serial_site, rx_valid=zero, rx_data=Word(0), fault=zero)
             self.state = State(updates.bits())
             return Outputs(
                 rx_data=q.rx_data, rx_valid=q.rx_valid, fault=q.fault, pulse=q.pulse,
                 level=q.level, active=q.active, pc=q.pc, tx_ready=link.tx_ready, serial=link.pin,
                 near_limit=near_limit, frame_events=Tag([link.load, link.defer, link.publish, pending & room]),
+                capture_word=capture_word,
+                remaining=tap_frame.ite(q.bits_left, Length(0)),
                 final_high=tap_frame & (q.bits_left == 1) & link.pin,
                 ins=ins, op=op, dest=phase.dest, tag=phase.tag, arg=arg, launch_data=link.launch_data,
                 launch=phase.launch, step=phase.step, pred=phase.pred, beat=link.beat,
@@ -131,7 +138,7 @@ def sequencer(family):
 
 @family_closure
 def transition(family):
-    registers = {"current": family.BitVector[WIDTH], "classes": family.BitVector[2 * DEPTH]}
+    registers = {"current": family.BitVector[WIDTH], "classes": family.BitVector[2]}
 
     ports = boundary_ports(family)
     Result = namedtuple("Result", ["next_state", *ports])

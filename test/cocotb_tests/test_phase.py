@@ -190,6 +190,20 @@ async def branch_scoreboard(dut):
     assert len(checked) == 2 * 4 * (2 + 6*2)
 
 
+async def check_pad_frame(dut, period, symbols):
+    for _ in range(4 * period):
+        await FallingEdge(dut.clk)
+        if not int(dut.uio_out.value[0]):
+            break
+    else:
+        raise AssertionError('no start on pad 0')
+    await ClockCycles(dut.clk, period // 2)
+    for index, expected in enumerate(symbols):
+        assert int(dut.uio_oe.value[0])
+        assert int(dut.uio_out.value[0]) == expected, (index, symbols)
+        await ClockCycles(dut.clk, period)
+
+
 @cocotb.test()
 async def serial_boundary_scoreboard(dut):
     """Check offset sampling and threshold-one packing through the host and pads."""
@@ -221,16 +235,29 @@ async def serial_boundary_scoreboard(dut):
     payload = 0x35
     await port.mem(0, payload)
     await port.send(0, 1)
-    for _ in range(4 * period):
-        await FallingEdge(dut.clk)
-        if not (int(dut.uio_out.value[0])):
-            break
-    else:
-        raise AssertionError("packed transmission never started")
-    await ClockCycles(dut.clk, period // 2)
-    for bit in f'{payload:08b}':
-        for expected in (int(bit), 1 - int(bit)):
-            assert int(dut.uio_oe.value[0])
-            assert int(dut.uio_out.value[0]) == expected
-            await ClockCycles(dut.clk, period)
+    bits = [int(bit) for bit in f'{payload:08b}']
+    await check_pad_frame(dut, period, [v for bit in bits for v in (bit, 1 - bit)])
     assert await port.reader_finished()
+
+
+@cocotb.test()
+async def serial_parity_scoreboard(dut):
+    """Change alignment between frames and check the selected trailer on pad 0."""
+    port, _ = await start(dut)
+    data = bytearray(896)
+    base, period = 4 * 64, 32
+    data[base:base+3] = ((7 << 17) | (1 << 14)).to_bytes(3, 'little')
+    data[base+31:base+34] = bytes([0x11, 0x68, 0xc3])
+    data[base+48:base+50] = bytes([11, period])
+    data[861:864] = (17 | (20 << 12) | (1 << 18)).to_bytes(3, 'little')
+    # Each map tests one address bit, so all eight selectors are distinguishable.
+    for bit, mask in enumerate((0xaa, 0xcc, 0xf0)):
+        data[base+18] = mask
+        await program(port, data)
+        for shift in range(8):
+            await port.param(4, 0, 8 - shift)
+            for payload in (0x96, 0x97):
+                await port.param(4, 7, payload)
+                bits = [(payload >> i) & 1 for i in range(8)]
+                trailer = sum(bits) % 2 if shift & (1 << bit) else 1
+                await check_pad_frame(dut, period, [0, *bits, trailer, 1])

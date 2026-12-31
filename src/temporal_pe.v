@@ -4,31 +4,20 @@
 module temporal_pe #(parameter integer ROLE=1)(
   input wire clk, rst_n, run,
   input wire cfg_rn, cfg_strobe, refill, parked, input wire [5:0] cfg_addr, input wire [7:0] cfg_data, operand_data,
+  input wire [9:0] policy,
   input wire paging, next_owner, next_full,
   input wire param_we, input wire [15:0] param_data,
-  input wire [5:0] events, input wire clear, din, sample,
+  input wire [5:0] events, input wire clear, din, late_din, sample,
   input wire tx_valid, input wire [15:0] tx_data, input wire rx_ready,
-  output wire tx_ready, serial, final_high, output wire [3:0] frame_events,
+  output wire [15:0] capture_word, output wire tx_ready, serial, final_high, last, output wire [3:0] frame_events,
   output reg [15:0] rx_data, output reg rx_valid, fault,
   output reg [3:0] pulse, output reg level, active,
-  output wire near_limit, output wire [3:0] pc_out
+  output wire [4:0] remaining, output wire near_limit, output wire [3:0] pc_out
 );
   wire [79:0] code;
   wire [47:0] constants;
-  wire [7:0] next_classes;
-  reg [7:0] classes;
-  temporal_tapclasses taps (
-    .code(code),
-    .mode(paging),
-    .owner(next_owner),
-    .full(next_full),
-    .result(next_classes)
-  );
-  always @(posedge clk) classes <= next_classes;
-  config_block #(.BYTES(10)) instructions(
-    .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
-  config_block #(.BASE(48),.BYTES(6)) operands(
-    .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
+  wire [1:0] next_classes;
+  reg [1:0] classes;
   reg [1:0] pc;
   reg [15:0] work;
   reg [15:0] receive;
@@ -46,6 +35,19 @@ module temporal_pe #(parameter integer ROLE=1)(
   reg serial_q;
   wire [112:0] current = {serial_q,live,late_end,late_bit,entering,ones,line,started,lead,format,divider,bits_left,receive,fault,rx_valid,rx_data,pulse,level,active,work,pc};
   wire [112:0] next_state;
+  temporal_tapclasses taps (
+    .code(code),
+    .mode(paging),
+    .owner(next_owner),
+    .full(next_full),
+    .pc(next_state[1:0]),
+    .result(next_classes)
+  );
+  always @(posedge clk) classes <= next_classes;
+  config_block #(.BYTES(10)) instructions(
+    .strobe((cfg_strobe && !run) || refill),.addr({5'd0,cfg_addr}),.data(cfg_data),.rn(cfg_rn),.q(code));
+  config_block #(.BASE(48),.BYTES(6)) operands(
+    .strobe(cfg_strobe && !run),.addr({5'd0,cfg_addr}),.data(operand_data),.rn(cfg_rn),.q(constants));
   assign pc_out = {2'b0,pc};
   wire [5-1:0] frame_count;
   // Preserve the PEak synchronous clear through technology mapping.
@@ -73,9 +75,9 @@ module temporal_pe #(parameter integer ROLE=1)(
   wire issue;
   wire room;
   wire advance;
-  wire last;
   temporal_transition step_pe (
     .serial_site(ROLE!=0),
+    .policy(policy),
     .rst_n(rst_n),
     .run(run),
     .parked(parked),
@@ -84,6 +86,7 @@ module temporal_pe #(parameter integer ROLE=1)(
     .events(events),
     .clear(clear),
     .din(din),
+    .late_din(late_din),
     .sample(sample),
     .param_we(param_we),
     .param_data(param_data),
@@ -93,10 +96,12 @@ module temporal_pe #(parameter integer ROLE=1)(
     .current(current),
     .classes(classes),
     .next_state(next_state),
+    .capture_word(capture_word),
     .tx_ready(tx_ready),
     .serial(serial),
     .near_limit(near_limit),
     .frame_events(frame_events),
+    .remaining(remaining),
     .final_high(final_high),
     .ins(ins),
     .op(op),
@@ -132,27 +137,21 @@ module temporal_tapclasses(
   input         mode,
                 owner,
                 full,
-  output [7:0]  result
+  input  [1:0]  pc,
+  output [1:0]  result
 );
 
-  wire _GEN = ~mode | full | ~owner;
-  wire _GEN_0 = ~mode | full | ~owner;
-  wire _GEN_1 = ~mode | full | owner;
-  wire _GEN_2 = ~mode | full | owner;
+  wire       _GEN = ~mode | full | owner ^ ~(pc[1]);
+  wire [2:0] _GEN_0 =
+    pc[1] ? (pc[0] ? code[79:77] : code[59:57]) : pc[0] ? code[39:37] : code[19:17];
   assign result =
-    {_GEN_2 & (code[79:77] == 3'h6 | (&(code[79:77]))),
-     _GEN_2 & (code[79:77] == 3'h2 | code[79:77] == 3'h3),
-     _GEN_1 & (code[59:57] == 3'h6 | (&(code[59:57]))),
-     _GEN_1 & (code[59:57] == 3'h2 | code[59:57] == 3'h3),
-     _GEN_0 & (code[39:37] == 3'h6 | (&(code[39:37]))),
-     _GEN_0 & (code[39:37] == 3'h2 | code[39:37] == 3'h3),
-     _GEN & (code[19:17] == 3'h6 | (&(code[19:17]))),
-     _GEN & (code[19:17] == 3'h2 | code[19:17] == 3'h3)};
+    {_GEN & (_GEN_0 == 3'h6 | (&_GEN_0)), _GEN & (_GEN_0 == 3'h2 | _GEN_0 == 3'h3)};
 endmodule
 
 module temporal_transition(
   input          serial_site,
-                 rst_n,
+  input  [9:0]   policy,
+  input          rst_n,
                  run,
                  parked,
   input  [79:0]  code,
@@ -160,6 +159,7 @@ module temporal_transition(
   input  [5:0]   events,
   input          clear,
                  din,
+                 late_din,
                  sample,
                  param_we,
   input  [15:0]  param_data,
@@ -167,12 +167,14 @@ module temporal_transition(
   input  [15:0]  tx_data,
   input          rx_ready,
   input  [112:0] current,
-  input  [7:0]   classes,
+  input  [1:0]   classes,
   output [112:0] next_state,
+  output [15:0]  capture_word,
   output         tx_ready,
                  serial,
                  near_limit,
   output [3:0]   frame_events,
+  output [4:0]   remaining,
   output         final_high,
   output [19:0]  ins,
   output [2:0]   op,
@@ -226,221 +228,209 @@ module temporal_transition(
   wire        _GEN_11 = current[78] & ~(current[87]) & current[62:58] == 5'h1;
   wire        _GEN_12 =
     ((|(current[86:79])) ? current[70:63] == 8'h1 : _GEN_10) & ~(_GEN_11 & ~sample);
-  wire        _GEN_13 = _GEN_8 & constants[45];
-  wire        _GEN_14 = _GEN_13 & constants[44] & current[92:90] == 3'h6;
-  wire        _GEN_15 = _GEN_8 & constants[46];
-  wire        _GEN_16 = current[76] & current[86:79] == 8'h0;
-  wire        _GEN_17 =
-    _GEN_12 & ~_GEN_14 & (~_GEN_15 | current[89]) & ~(current[87])
-    & ~(_GEN_16 & current[88]);
+  wire [7:0]  _GEN_13 = policy[8] ? policy[7:0] : constants[47:40];
+  wire        _GEN_14 = _GEN_8 & _GEN_13[5];
+  wire        _GEN_15 = _GEN_14 & _GEN_13[4] & current[92:90] == 3'h6;
+  wire        _GEN_16 = _GEN_8 & _GEN_13[6];
+  wire        _GEN_17 = current[76] & current[86:79] == 8'h0;
   wire        _GEN_18 =
-    _GEN_8 & current[18] & (current[78] ? sample & ~(current[87]) : _GEN_17)
+    _GEN_12 & ~_GEN_15 & (~_GEN_16 | current[89]) & ~(current[87])
+    & ~(_GEN_17 & current[88]);
+  wire        _GEN_19 =
+    _GEN_8 & current[18] & (current[78] ? sample & ~(current[87]) : _GEN_18)
     & current[62:58] == 5'h1;
-  wire        _GEN_19 = _GEN_9 & _GEN_18;
-  wire        _GEN_20 = (|(_GEN_1[19:17])) & _GEN_1[19:18] != 2'h3;
-  wire        _GEN_21 = _GEN_1[19:17] == 3'h2 | _GEN_1[19:17] == 3'h3;
-  wire        _GEN_22 = _GEN_5 & _GEN_20 & _GEN_21;
-  wire        _GEN_23 = param_we & (&(_GEN_1[3:2]));
-  wire        _GEN_24 = _GEN_22 & ~_GEN_23 & (current[18] | _GEN_6);
-  wire        _GEN_25 = _GEN_10 & _GEN_1[19:17] == 3'h3 & (din ^ ~(constants[31]));
-  wire [15:0] _GEN_26 =
+  wire        _GEN_20 = _GEN_9 & _GEN_19;
+  wire        _GEN_21 = (|(_GEN_1[19:17])) & _GEN_1[19:18] != 2'h3;
+  wire        _GEN_22 = _GEN_1[19:17] == 3'h2 | _GEN_1[19:17] == 3'h3;
+  wire        _GEN_23 = _GEN_5 & _GEN_21 & _GEN_22;
+  wire        _GEN_24 = param_we & (&(_GEN_1[3:2]));
+  wire        _GEN_25 = _GEN_23 & ~_GEN_24 & (current[18] | _GEN_6);
+  wire        _GEN_26 = _GEN_10 & _GEN_1[19:17] == 3'h3 & (din ^ ~(constants[31]));
+  wire [15:0] _GEN_27 =
     (_GEN_1[3:2] == 2'h0 ? constants[15:0] : 16'h0)
     | (_GEN_1[3:2] == 2'h1 ? constants[31:16] : 16'h0)
     | (_GEN_1[3:2] == 2'h2 ? constants[47:32] : 16'h0)
     | ((&(_GEN_1[3:2])) ? current[111:96] : 16'h0);
-  wire [15:0] _GEN_27 = current[18] & ~(current[93]) ? current[17:2] : _GEN_26;
-  wire        _GEN_28 = _GEN_24 & ~_GEN_25 & _GEN_10 & (|_GEN_27);
-  wire        _GEN_29 = _GEN_28 & _GEN_27 == 16'h1;
-  wire        _GEN_30 = _GEN_5 & _GEN_20 & ~_GEN_21;
-  wire        _GEN_31 = _GEN_1[19:17] == 3'h5 & _GEN_2 & (current[18] | _GEN_6);
-  wire        _GEN_32 = _GEN_30 & _GEN_31;
-  wire        _GEN_33 = _GEN_1[19:17] == 3'h4;
-  wire        _GEN_34 = ~(current[18]) & ~(current[93] & _GEN_33);
-  wire        _GEN_35 = _GEN_10 & ~(_GEN_33 & din);
-  wire        _GEN_36 = _GEN_30 & ~_GEN_31 & ~_GEN_34 & _GEN_35;
-  wire        _GEN_37 = _GEN_36 & _GEN_27 == 16'h1;
-  wire        _GEN_38 = _GEN_9 & _GEN_17;
-  wire        _GEN_39 = _GEN_13 & constants[43];
-  wire [15:0] _GEN_40 = _GEN_39 ? constants[31:16] : tx_data;
-  wire        _GEN_41 = current[1:0] == {_GEN_4, _GEN_3};
-  wire        _GEN_42 = _GEN_5 & _GEN_8 & (~(current[18]) | _GEN_18 & _GEN_41);
-  wire        _GEN_43 = constants[41] & ((&(_GEN_1[19:17])) ? ~(current[16]) : sample);
-  wire        _GEN_44 =
-    (_GEN_6 | _GEN_18 & (_GEN_16 | constants[47])) & ~(_GEN_18 & _GEN_43);
-  wire        _GEN_45 = (&(_GEN_1[19:17])) & constants[40];
-  wire [4:0]  _GEN_46 = _GEN_45 ? {1'h0, tx_data[3:0]} : _GEN_26[4:0];
-  wire        _GEN_47 =
-    _GEN_13 & _GEN_15 | (_GEN_46 == 5'h0 | _GEN_46 > 5'h10) & (~_GEN_45 | tx_valid);
-  wire        _GEN_48 = _GEN_44 & ~_GEN_47;
-  wire        _GEN_49 = ~(current[40]) | rx_ready;
-  wire        _GEN_50 = _GEN_1[19:17] == 3'h6 | tx_valid & _GEN_49;
-  wire        _GEN_51 = _GEN_42 & _GEN_48 & _GEN_50;
-  wire        _GEN_52 = _GEN_22 & _GEN_23;
-  wire        _GEN_53 = _GEN_24 & (~(current[18]) | _GEN_25);
-  wire        _GEN_54 = ~serial_site & _GEN_33 & sample;
-  wire [16:0] _GEN_55 =
+  wire [15:0] _GEN_28 = current[18] & ~(current[93]) ? current[17:2] : _GEN_27;
+  wire        _GEN_29 = _GEN_25 & ~_GEN_26 & _GEN_10 & (|_GEN_28);
+  wire        _GEN_30 = _GEN_29 & _GEN_28 == 16'h1;
+  wire        _GEN_31 = _GEN_5 & _GEN_21 & ~_GEN_22;
+  wire        _GEN_32 = _GEN_1[19:17] == 3'h5 & _GEN_2 & (current[18] | _GEN_6);
+  wire        _GEN_33 = _GEN_31 & _GEN_32;
+  wire        _GEN_34 = _GEN_1[19:17] == 3'h4;
+  wire        _GEN_35 = ~(current[18]) & ~(current[93] & _GEN_34);
+  wire        _GEN_36 = _GEN_10 & ~(_GEN_34 & din);
+  wire        _GEN_37 = _GEN_31 & ~_GEN_32 & ~_GEN_35 & _GEN_36;
+  wire        _GEN_38 = _GEN_37 & _GEN_28 == 16'h1;
+  wire        _GEN_39 = ~serial_site & _GEN_34 & sample;
+  wire [16:0] _GEN_40 =
     {1'h0, constants[47:32]}
     + ({1'h0, constants[31:16]}
-       & {17{{1'h0, _GEN_27} > {1'h0, constants[47:32]} + {2'h0, constants[31:17]}}});
-  wire [15:0] _GEN_56 =
-    {16{_GEN_54}} & (_GEN_55[15:0] | {16{_GEN_55[16]}} | {15'h0, _GEN_55 == 17'h0})
-    | ~{16{_GEN_54}} & _GEN_27 - 16'h1;
-  wire        _GEN_57 =
-    _GEN_30 & ~_GEN_31 & (_GEN_34 ? _GEN_6 : ~_GEN_35 & current[93] & _GEN_33);
-  wire        _GEN_58 = _GEN_37 & _GEN_41 & (_GEN_33 | _GEN_1[19:17] == 3'h1 & _GEN_6);
-  wire        _GEN_59 = _GEN_36 & _GEN_54;
-  wire        _GEN_60 = _GEN_37 & _GEN_33;
-  wire        _GEN_61 = _GEN_1[1:0] == 2'h0;
-  wire        _GEN_62 = _GEN_1[1:0] == 2'h1;
-  wire        _GEN_63 = _GEN_1[1:0] == 2'h2;
-  wire        _GEN_64 = _GEN & current[95];
-  wire        _GEN_65 = ~(current[40]) | rx_ready;
-  wire        _GEN_66 = _GEN_64 & _GEN_65;
-  wire        _GEN_67 = (&(_GEN_1[19:17])) & constants[42];
-  wire [15:0] _GEN_68 =
-    ((&(_GEN_1[19:17])) ? (_GEN_67 ? current[94] : sample) : _GEN_17 | _GEN_11 & sample)
-      ? {current[56:42], _GEN_13 & ~(current[89]) ^ din}
-      : current[57:42];
-  wire        _GEN_69 = _GEN_19 & _GEN_49 & ~_GEN_67;
-  wire        _GEN_70 = _GEN_1[19:17] == 3'h6 & ~_GEN_39;
-  wire        _GEN_71 = _GEN_70 ? current[89] ^ ~din : current[16];
-  wire        _GEN_72 = _GEN_71 & ~_GEN_14;
-  wire        _GEN_73 = _GEN_9 & _GEN_12 & _GEN_13;
-  wire        _GEN_74 = _GEN_51 & ~(current[18]);
-  wire        _GEN_75 = _GEN_51 & _GEN_13 & ((&(_GEN_1[19:17])) | _GEN_39);
-  wire [1:0]  _GEN_76 =
-    (current[1:0] == 2'h0 ? classes[1:0] : 2'h0)
-    | (current[1:0] == 2'h1 ? classes[3:2] : 2'h0)
-    | (current[1:0] == 2'h2 ? classes[5:4] : 2'h0)
-    | ((&(current[1:0])) ? classes[7:6] : 2'h0);
-  wire        _GEN_77 = serial_site & _GEN_76[1];
-  wire        _GEN_78 =
-    _GEN_77 & constants[45]
+       & {17{{1'h0, _GEN_28} > {1'h0, constants[47:32]} + {2'h0, constants[31:17]}}});
+  wire        _GEN_41 = current[1:0] == {_GEN_4, _GEN_3};
+  wire        _GEN_42 = _GEN_38 & _GEN_41 & (_GEN_34 | _GEN_1[19:17] == 3'h1 & _GEN_6);
+  wire        _GEN_43 = _GEN_29 | _GEN_37 & (~_GEN_42 | _GEN_39);
+  wire        _GEN_44 = _GEN_35 ? _GEN_6 : ~_GEN_36 & current[93] & _GEN_34;
+  wire        _GEN_45 =
+    _GEN_25 & (~(current[18]) | _GEN_26) | _GEN_31 & ~_GEN_32 & _GEN_44 | _GEN_42;
+  wire        _GEN_46 = _GEN_23 & _GEN_24;
+  wire        _GEN_47 = _GEN_43 | _GEN_45;
+  wire        _GEN_48 = _GEN_14 & _GEN_13[3];
+  wire [15:0] _GEN_49 = _GEN_48 ? constants[31:16] : tx_data;
+  wire        _GEN_50 = _GEN_5 & _GEN_8 & (~(current[18]) | _GEN_19 & _GEN_41);
+  wire        _GEN_51 = _GEN_13[1] & ((&(_GEN_1[19:17])) ? ~(current[16]) : sample);
+  wire        _GEN_52 = ~(current[40]) | rx_ready;
+  wire        _GEN_53 =
+    (_GEN_6 | _GEN_19 & (_GEN_17 | _GEN_13[7])) & ~(_GEN_19 & _GEN_51)
+    & (~(policy[9]) | _GEN_52 & ~(current[18]) & ~(current[95]));
+  wire        _GEN_54 = (&(_GEN_1[19:17])) & _GEN_13[0];
+  wire [4:0]  _GEN_55 = _GEN_54 ? {1'h0, tx_data[3:0]} : _GEN_27[4:0];
+  wire        _GEN_56 =
+    _GEN_14 & _GEN_16 | (_GEN_55 == 5'h0 | _GEN_55 > 5'h10) & (~_GEN_54 | tx_valid);
+  wire        _GEN_57 = _GEN_53 & ~_GEN_56;
+  wire        _GEN_58 = _GEN_1[19:17] == 3'h6 | tx_valid & _GEN_52;
+  wire        _GEN_59 = _GEN_50 & _GEN_57 & _GEN_58;
+  wire        _GEN_60 = _GEN_47 | _GEN_46;
+  wire        _GEN_61 = _GEN_9 & _GEN_18;
+  wire        _GEN_62 = _GEN_60 | _GEN_59;
+  wire        _GEN_63 = _GEN_23 & _GEN_24;
+  wire        _GEN_64 = _GEN_38 & _GEN_34;
+  wire        _GEN_65 = _GEN_1[1:0] == 2'h0;
+  wire        _GEN_66 = _GEN_1[1:0] == 2'h1;
+  wire        _GEN_67 = _GEN_1[1:0] == 2'h2;
+  wire        _GEN_68 = _GEN_14 & ~(current[89]) ^ din;
+  wire        _GEN_69 = (&(_GEN_1[19:17])) & _GEN_13[2];
+  wire        _GEN_70 =
+    (&(_GEN_1[19:17])) ? (_GEN_69 ? current[94] : sample) : _GEN_18 | _GEN_11 & sample;
+  wire        _GEN_71 = _GEN_20 & _GEN_52 & ~_GEN_69;
+  wire [15:0] _GEN_72 =
+    _GEN_71
+      ? (_GEN_70 ? {current[56:42], _GEN_68} : current[57:42])
+      : {current[56:42], late_din};
+  wire        _GEN_73 = _GEN & current[95];
+  wire        _GEN_74 = ~(current[40]) | rx_ready;
+  wire        _GEN_75 = _GEN_71 | _GEN_73 & _GEN_74;
+  wire        _GEN_76 = _GEN_1[19:17] == 3'h6 & ~_GEN_48;
+  wire        _GEN_77 = _GEN_76 ? current[89] ^ ~din : current[16];
+  wire        _GEN_78 = _GEN_77 & ~_GEN_15;
+  wire        _GEN_79 = _GEN_9 & _GEN_12 & _GEN_14;
+  wire        _GEN_80 = _GEN_59 & ~(current[18]);
+  wire        _GEN_81 = _GEN_59 & _GEN_14 & ((&(_GEN_1[19:17])) | _GEN_48);
+  wire        _GEN_82 = serial_site & classes[1];
+  wire        _GEN_83 =
+    _GEN_82 & _GEN_13[5]
       ? current[18] & current[89]
-      : _GEN_77 & constants[46]
+      : _GEN_82 & _GEN_13[6]
           ? current[18] & (current[17] ^ ~(current[89]))
-          : _GEN_16 & ~(current[88])
+          : _GEN_17 & ~(current[88])
               ? current[112]
-              : ~(_GEN_77 & current[18]) | current[17];
+              : ~(_GEN_82 & current[18]) | current[17];
   assign next_state =
     {~(_GEN_8 & current[18]) | current[17],
      rst_n ? (param_we ? param_data : current[111:96]) : constants[15:0],
-     _GEN_5 & _GEN_67 & _GEN_18 & _GEN_49,
-     _GEN_5 & _GEN_8 & current[18] & _GEN_67 & _GEN_17 & ~_GEN_18,
-     _GEN_60 & ~_GEN_41 & ~_GEN_54,
-     _GEN_75
-       ? (_GEN_40[15] ? (current[18] ? current[92:90] + 3'h1 : 3'h1) : 3'h0)
-       : _GEN_74
+     _GEN_5 & _GEN_69 & _GEN_19 & _GEN_52,
+     _GEN_5 & _GEN_8 & current[18] & _GEN_69 & _GEN_18 & ~_GEN_19,
+     _GEN_64 & ~_GEN_41 & ~_GEN_39,
+     _GEN_81
+       ? (_GEN_49[15] ? (current[18] ? current[92:90] + 3'h1 : 3'h1) : 3'h0)
+       : _GEN_80
            ? 3'h0
-           : _GEN_73
-               ? current[92:90] + 3'h1 & {3{_GEN_72}}
+           : _GEN_79
+               ? current[92:90] + 3'h1 & {3{_GEN_78}}
                : _GEN_0 | ~_GEN ? 3'h0 : current[92:90],
-     _GEN_75
-       ? current[18] & current[89] ^ ~(_GEN_40[15])
-       : ~_GEN_74
-         & (_GEN_73
-              ? (_GEN_70 ? din : current[89] ^ ~_GEN_72)
-              : _GEN_9 & _GEN_12 & _GEN_15
+     _GEN_81
+       ? current[18] & current[89] ^ ~(_GEN_49[15])
+       : ~_GEN_80
+         & (_GEN_79
+              ? (_GEN_76 ? din : current[89] ^ ~_GEN_78)
+              : _GEN_9 & _GEN_12 & _GEN_16
                   ? ~(current[89])
                   : ~_GEN_0 & _GEN & current[89]),
-     _GEN_51 & ~(current[18]),
-     _GEN_51 ? _GEN_26[6] : ~(_GEN_9 & _GEN_12) & _GEN & current[87],
-     _GEN_51 ? _GEN_26 : ~_GEN ? 16'h0 : current[86:71],
-     _GEN_51
-       ? (_GEN_26[5] ? constants[39:32] : _GEN_26[15:8])
+     _GEN_59 & ~(current[18]),
+     _GEN_59 ? _GEN_27[6] : ~(_GEN_9 & _GEN_12) & _GEN & current[87],
+     _GEN_59 ? _GEN_27 : ~_GEN ? 16'h0 : current[86:71],
+     _GEN_59
+       ? (_GEN_27[5] ? constants[39:32] : _GEN_27[15:8])
        : _GEN_9 & (|(current[86:79]))
            ? (_GEN_12 ? current[86:79] : current[70:63] - 8'h1)
            : ~_GEN ? 8'h0 : current[70:63],
-     ~_GEN ? 5'h0 : _GEN_51 ? _GEN_46 : _GEN_38 ? current[62:58] - 5'h1 : current[62:58],
-     current[95] | _GEN_51 & ~(_GEN_19 & _GEN_67)
+     ~_GEN ? 5'h0 : _GEN_59 ? _GEN_55 : _GEN_61 ? current[62:58] - 5'h1 : current[62:58],
+     current[95] | _GEN_59 & ~(_GEN_20 & _GEN_69)
        ? 16'h0
-       : _GEN_9 ? _GEN_68 : ~_GEN ? 16'h0 : current[57:42],
-     _GEN_42 & _GEN_44 & _GEN_47 & _GEN_50 | _GEN_19 & ~_GEN_49 | _GEN_9 & _GEN_12
-       & _GEN_13 & _GEN_70 & _GEN_14 & _GEN_71 | _GEN_64 & ~_GEN_65 | _GEN & current[41],
-     _GEN_69 | _GEN_66 | ~(_GEN & rx_ready) & _GEN & current[40],
-     _GEN_69 ? _GEN_68 : _GEN_66 ? {current[56:42], din} : ~_GEN ? 16'h0 : current[39:24],
-     _GEN_58 & _GEN_1[19:17] == 3'h1 & _GEN_1[16:14] != 3'h1
+       : _GEN_9 & _GEN_70 ? {current[56:42], _GEN_68} : ~_GEN ? 16'h0 : current[57:42],
+     serial_site
+       & (_GEN_50 & _GEN_53 & _GEN_56 & _GEN_58 | _GEN_20 & ~_GEN_52 | _GEN_9 & _GEN_12
+          & _GEN_14 & _GEN_76 & _GEN_15 & _GEN_77 | _GEN_73 & ~_GEN_74 | _GEN
+          & current[41]),
+     serial_site & (_GEN_75 | ~(_GEN & rx_ready) & _GEN & current[40]),
+     ~serial_site ? 16'h0 : _GEN_75 ? _GEN_72 : ~_GEN ? 16'h0 : current[39:24],
+     _GEN_42 & _GEN_1[19:17] == 3'h1 & _GEN_1[16:14] != 3'h1
        ? 4'h0
-       : _GEN_37
-           ? {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61}
-           : _GEN_32
-               ? {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61}
-               : _GEN_29
-                   ? {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61}
-                   : _GEN_19
-                       ? (_GEN_43 | _GEN_15 & ~tx_valid
-                            ? {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61} | 4'h2
-                            : {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61})
+       : _GEN_38
+           ? {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65}
+           : _GEN_33
+               ? {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65}
+               : _GEN_30
+                   ? {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65}
+                   : _GEN_20
+                       ? (_GEN_51 | _GEN_16 & ~tx_valid
+                            ? {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65} | 4'h2
+                            : {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65})
                        : _GEN_7
-                           ? {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61}
-                           : _GEN_0 ? {2'h0, _GEN_13 & current[18], 1'h0} : 4'h0,
-     _GEN_60
+                           ? {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65}
+                           : _GEN_0 ? {2'h0, _GEN_14 & current[18], 1'h0} : 4'h0,
+     _GEN_64
        ? ~(current[19])
-       : _GEN_29
+       : _GEN_30
            ? _GEN_41
-           : _GEN_53
-               ? _GEN_26 == 16'h0
-               : _GEN_52
+           : _GEN_25 & (~(current[18]) | _GEN_26)
+               ? _GEN_27 == 16'h0
+               : _GEN_63
                    ? param_data == 16'h0
                    : _GEN_0
-                       ? _GEN_21 & _GEN_26 == 16'h0
-                       : ~_GEN ? rst_n & _GEN_21 & _GEN_26 == 16'h0 : current[19],
-     _GEN_59 | _GEN_58 | ~_GEN_37
-       & (_GEN_36 | _GEN_57 | ~_GEN_32
-          & (_GEN_29
+                       ? _GEN_22 & _GEN_27 == 16'h0
+                       : ~_GEN ? rst_n & _GEN_22 & _GEN_27 == 16'h0 : current[19],
+     _GEN_37 & _GEN_39 | _GEN_42 | ~_GEN_38
+       & (_GEN_37 | _GEN_31 & ~_GEN_32 & _GEN_44 | ~_GEN_33
+          & (_GEN_30
                ? _GEN_41
-               : _GEN_24 | _GEN_52 | _GEN_51 | ~_GEN_19 & ~_GEN_0 & _GEN & current[18])),
-     _GEN_59
-       ? _GEN_56
-       : _GEN_58
-           ? _GEN_26
-           : _GEN_36
-               ? _GEN_56
-               : _GEN_57
-                   ? _GEN_26
-                   : _GEN_28
-                       ? _GEN_56
-                       : _GEN_53
-                           ? _GEN_26
-                           : _GEN_52
-                               ? param_data
-                               : _GEN_51
-                                   ? _GEN_40
-                                   : _GEN_38
-                                       ? {current[16:2], 1'h0}
-                                       : _GEN_0 | ~_GEN ? 16'h0 : current[17:2],
-     _GEN_37
+               : _GEN_25 | _GEN_63 | _GEN_59 | ~_GEN_20 & ~_GEN_0 & _GEN & current[18])),
+     ({16{_GEN_39}} & (_GEN_40[15:0] | {16{_GEN_40[16]}} | {15'h0, _GEN_40 == 17'h0})
+      | ~{16{_GEN_39}} & _GEN_28 - 16'h1) & {16{_GEN_43}} | _GEN_27
+       & {16{_GEN_45 & ~_GEN_43}} | param_data & {16{_GEN_46 & ~_GEN_47}} | _GEN_49
+       & {16{_GEN_59 & ~_GEN_60}} | {current[16:2], 1'h0} & {16{_GEN_61 & ~_GEN_62}}
+       | current[17:2] & {16{~(_GEN_62 | _GEN_61 | _GEN_0 | ~_GEN)}},
+     _GEN_38
        ? {_GEN_4, _GEN_3}
-       : _GEN_32
+       : _GEN_33
            ? {_GEN_4, _GEN_3}
-           : _GEN_29
+           : _GEN_30
                ? {_GEN_4, _GEN_3}
-               : _GEN_19
+               : _GEN_20
                    ? {_GEN_4, _GEN_3}
                    : _GEN_7 ? {_GEN_4, _GEN_3} : _GEN_0 | ~_GEN ? 2'h0 : current[1:0]};
-  assign tx_ready = _GEN_42 & (&(_GEN_1[19:17])) & _GEN_48 & _GEN_49;
-  assign serial = _GEN_78;
-  assign near_limit = _GEN_76[0] & (current[19] | current[18] & current[17:2] == 16'h1);
+  assign capture_word = _GEN_72;
+  assign tx_ready = _GEN_50 & (&(_GEN_1[19:17])) & _GEN_57 & _GEN_52;
+  assign serial = _GEN_83;
+  assign near_limit = classes[0] & (current[19] | current[18] & current[17:2] == 16'h1);
   assign frame_events =
-    {_GEN_64 & _GEN_65,
-     _GEN_19 & _GEN_49 & ~_GEN_67,
-     _GEN_19 & _GEN_49 & _GEN_67,
-     _GEN_51};
-  assign final_high = _GEN_77 & current[62:58] == 5'h1 & _GEN_78;
+    {_GEN_73 & _GEN_74, _GEN_71, _GEN_20 & _GEN_52 & _GEN_69, _GEN_59};
+  assign remaining = _GEN_82 ? current[62:58] : 5'h0;
+  assign final_high = _GEN_82 & current[62:58] == 5'h1 & _GEN_83;
   assign ins = _GEN_1;
   assign op = _GEN_1[19:17];
   assign dest = {_GEN_4, _GEN_3};
-  assign tag = {&(_GEN_1[1:0]), _GEN_63, _GEN_62, _GEN_61};
-  assign arg = _GEN_26;
-  assign launch_data = _GEN_40;
+  assign tag = {&(_GEN_1[1:0]), _GEN_67, _GEN_66, _GEN_65};
+  assign arg = _GEN_27;
+  assign launch_data = _GEN_49;
   assign launch = _GEN_6;
   assign step = _GEN_10;
   assign pred = _GEN_2;
   assign beat = _GEN_12;
-  assign issue = _GEN_48;
-  assign room = _GEN_49;
-  assign advance = _GEN_17;
-  assign last = _GEN_18;
+  assign issue = _GEN_57;
+  assign room = _GEN_52;
+  assign advance = _GEN_18;
+  assign last = _GEN_19;
 endmodule
 
 module temporal_line_step(

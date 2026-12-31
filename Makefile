@@ -154,6 +154,8 @@ temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_packing
 	$(PEAK_PYTHON) -m architecture.verification.check_logic
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_logic --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_timer_substitution --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_frame_policy --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_paging
 	$(PYTHON) -m architecture.verification.check_bitstream --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_boundary
@@ -163,6 +165,7 @@ temporal-safety:
 	$(PEAK_PYTHON) -m architecture.verification.check_outputs
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_switch --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_events --yosys "$(YOSYS)"
+	$(PEAK_PYTHON) -m architecture.verification.formal.prove_publication --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_parallel --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.formal.prove_memory --yosys "$(YOSYS)"
 	$(PEAK_PYTHON) -m architecture.verification.check_contracts --yosys "$(YOSYS)"
@@ -208,7 +211,7 @@ rtl-coverage:
 	}; \
 	run_case survey CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/regressions" \
 	  SCENARIO_COVERAGE="$$out/survey.jsonl" COCOTB_TEST_FILTER='chip_compiled_programs\|refill\|chip_configuration_interlock'; \
-	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard\|serial_boundary_scoreboard\|reset_isolation'; \
+	run_case pads COCOTB_TEST_FILTER='chip_eight_outputs\|chip_bitbang_registers\|sram_address_scoreboard\|dma_descriptor_scoreboard\|phase_data_scoreboard\|logic_output_scoreboard\|branch_scoreboard\|serial_boundary_scoreboard\|serial_parity_scoreboard\|reset_isolation'; \
 	for program in $(COVERAGE_PROGRAMS); do \
 	  run_case "$$program" CHIP_PROGRAM="$$program" CHIP_COMPILED="$(CURDIR)/architecture/verification/vectors/compiled_sw" \
 	    COCOTB_TEST_FILTER=chip_compiled_programs; \

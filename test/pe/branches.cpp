@@ -16,9 +16,10 @@ static void tick(Vtemporal_pe &pe) {
 }
 
 static void configure(Vtemporal_pe &pe, int pc, unsigned word, unsigned length) {
+    pe.policy = 0;
     pe.paging = pe.next_owner = pe.next_full = 0;
     pe.run = pe.rst_n = pe.cfg_rn = 0;
-    pe.events = pe.din = pe.sample = pe.parked = pe.tx_valid = pe.rx_ready = 0;
+    pe.events = pe.late_din = pe.din = pe.sample = pe.parked = pe.tx_valid = pe.rx_ready = 0;
     pe.param_we = pe.param_data = pe.clear = pe.refill = pe.cfg_strobe = 0;
     pe.clk = 0;
     pe.eval();
@@ -91,15 +92,15 @@ static void exercise(Vtemporal_pe &pe, std::mt19937 &rng, int op, int pc,
     }
     for (int i = 0; i < length; ++i) {
         bool last = i == length-1;
-        pe.din = 1;
+        pe.late_din = pe.din = 1;
         pe.sample = 0;
         for (int stall = rng()%4; stall > 0; --stall)
             edge(false, op == CLOCK, early, true, false);
         if (op == STREAK && i == 0) {
-            pe.din = 0;
+            pe.late_din = pe.din = 0;
             edge(false, true, early, true, false);
         }
-        pe.din = op >= SHIFT ? rng()%2 : op == STREAK;
+        pe.late_din = pe.din = op >= SHIFT ? rng()%2 : op == STREAK;
         pe.sample = op == XFER;
         if (op >= SHIFT) {
             if (op == XFER) check(pe.serial == ((pe.tx_data >> (15-i)) & 1));

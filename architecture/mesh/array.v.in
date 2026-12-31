@@ -1,15 +1,15 @@
 `default_nettype none
 // GRID12 tile ABI. Bytes 0..9 hold four packed operations, 24..30
 // bind six events, clear, data and sample. Bytes 31..32 export four taps.
-// Byte 16 enables live writes to the inactive instruction pair only.
+// Byte 16 selects paging and local serial boundary policies.
 module temporal_tile #(parameter integer ROLE=1)(
   input wire clk, rst_n, run, cfg_rn, cfg_strobe,
   input wire [5:0] cfg_byte, input wire [7:0] cfg_data,
   input wire param_we, input wire [15:0] param_data, input wire [59:0] source,
   output wire [3:0] locals, output reg [3:0] seen, input wire seen_clear,
   input wire tx_valid, input wire [15:0] tx_data, output wire tx_ready,
-  output wire rx_valid, output wire [15:0] rx_data, input wire rx_ready,
-  output wire [3:0] frame_events,
+  output wire rx_valid, output wire [1:0] rx_tail, input wire rx_ready,
+  output wire [3:0] frame_events, output wire [15:0] capture_word,
   input wire page_strobe, output wire [3:0] page_status,
   output wire fault
 );
@@ -30,15 +30,24 @@ module temporal_tile #(parameter integer ROLE=1)(
   wire [3:0] pulse, pc;
   wire level,active,near_limit,serial,final_high,tap15;
   wire [7:0] data_rows;
-  wire phase_din;
+  wire phase_din, late_din;
+  wire [1:0] next_source;
+  reg [1:0] previous_source;
   config_block #(.BASE(13)) data_config(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(data_rows));
   temporal_phasedata select_data (
-    .pc(pc[1:0]), .code(data_rows), .data(s[7]), .events(s[2:0]), .result(phase_din)
+    .pc(pc[1:0]), .code(data_rows), .data(s[7]), .events(s[2:0]),
+    .previous(previous_source), .enabled(rst_n && run), .result({next_source,late_din,phase_din})
   );
+  always @(posedge clk) previous_source<=next_source;
   wire [7:0] mode;
-  config_block #(.BASE(16),.MASK(ROLE==1 ? 8'h03 : 8'h01)) paging(
+  config_block #(.BASE(16),.MASK(ROLE==1 ? 8'hff : 8'h01)) paging(
     .strobe(cfg_strobe),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(mode));
+  wire [15:0] frame_policy;
+  if (ROLE == 1) begin: serial_config
+    config_block #(.BASE(19),.BYTES(2),.MASK(16'h07ff)) policy(
+      .strobe(cfg_strobe && !run),.addr({5'd0,cfg_byte}),.data(boot_data),.rn(cfg_rn),.q(frame_policy));
+  end else assign frame_policy = 16'd0;
   reg owner, full;
   wire refill, next_owner, next_full;
   temporal_pagefence fence (
@@ -46,14 +55,26 @@ module temporal_tile #(parameter integer ROLE=1)(
     .offset(cfg_byte[3:0]), .result({page_status,refill,next_full,next_owner})
   );
   always @(posedge clk) {full,owner}<={next_full,next_owner};
+  // Full history stays inside the PE. Only the low trailer bits survive publication.
+  wire [15:0] rx_data;
+  assign rx_tail = rx_data[1:0];
+  wire [4:0] remaining;
+  wire raw_tap, present, admit, next_held, last;
+  reg held;
+  temporal_reservation ownership (
+    .enabled(rst_n && run), .defer(mode[2]), .clear(s[6]), .commit(s[8]),
+    .auto_commit(frame_policy[10]), .last(last),
+    .held(held), .valid(tx_valid), .admit(admit), .result({next_held,tx_ready,present})
+  );
+  always @(posedge clk) held <= next_held;
   temporal_pe #(.ROLE(ROLE)) core(
     .clk(clk),.rst_n(rst_n),.run(run),.cfg_rn(cfg_rn),.cfg_strobe(cfg_strobe),
-    .paging(mode[0]),.next_owner(next_owner),.next_full(next_full),
+    .policy(frame_policy[9:0]),.last(last),.paging(mode[0]),.next_owner(next_owner),.next_full(next_full),
     .operand_data(boot_data),.refill(refill),.parked(page_status[3]),.cfg_addr(cfg_byte),.cfg_data(cfg_data),.param_we(param_we),.param_data(param_data),
-    .events(s[5:0]),.clear(s[6]),.din(phase_din),.sample(s[8]),
-    .tx_valid(tx_valid),.tx_data(tx_data),.tx_ready(tx_ready),
+    .events(s[5:0]),.clear(s[6]),.din(phase_din),.late_din(late_din),.sample(s[8]),
+    .tx_valid(present),.tx_data(tx_data),.tx_ready(admit),.remaining(remaining),
     .rx_valid(rx_valid),.rx_data(rx_data),.rx_ready(rx_ready),.fault(fault),
-    .final_high(final_high),.frame_events(frame_events),
+    .final_high(final_high),.frame_events(frame_events),.capture_word(capture_word),
     .serial(serial),.pulse(pulse),.level(level),.active(active),.near_limit(near_limit),.pc_out(pc));
   // Only registered state may feed back into the event network.
   wire busy;
@@ -62,7 +83,11 @@ module temporal_tile #(parameter integer ROLE=1)(
     .enabled(rst_n && run), .clear(seen_clear), .entry_only(ROLE==1 && bindings[54]),
     .use_tags(ROLE==1 && bindings[55]), .active(active), .pc(pc[1:0]), .pulse(pulse),
     .taps(locals), .seen(seen), .release_high(ROLE==1 && mode[1]), .final_high(final_high),
-    .level(level), .result({tap15,next_seen,busy})
+    .level(level), .result({raw_tap,next_seen,busy})
+  );
+  temporal_position symbol (
+    .legacy(raw_tap), .drive(mode[1]), .busy(busy), .remaining(remaining),
+    .boundary(mode[7:3]), .result(tap15)
   );
   wire [15:0] results={tap15,pulse[0] && level,pc[1:0],fault,rx_valid,rx_data[0],serial,
                        near_limit,busy,level,pulse,1'b0};
@@ -81,8 +106,8 @@ module temporal_array(
   output wire [27:0] dma_pool, output wire [15:0] integrity_pool,
   output wire [47:0] taps, seen,
   input wire [11:0] tx_valid, rx_ready, input wire [191:0] tx_data,
-  output wire [11:0] tx_ready, rx_valid, fault, output wire [191:0] rx_data,
-  output wire [47:0] frame_events
+  output wire [11:0] tx_ready, rx_valid, fault, output wire [3:0] west_trailers,
+  output wire [191:0] capture_words, output wire [47:0] frame_events
 );
   // Row-major physical roles. Each island has two L sites and four programmable sites.
   localparam [95:0] ROLES="@ROLES@";
@@ -215,8 +240,12 @@ module temporal_array(
         .seen_clear(seen_clear),.seen(seen[4*p+:4]));
       assign tile_status[4*p+:4]=4'd0;
       assign frame_events[4*p+:4]=4'd0;
-      assign {tx_ready[p],rx_valid[p],fault[p],rx_data[16*p+:16]}=19'd0;
+      assign capture_words[16*p+:16]=16'd0;
+      assign {tx_ready[p],rx_valid[p],fault[p]}=3'd0;
     end else begin: programmable
+      wire [1:0] rx_tail;
+      if (p==4) assign west_trailers[1:0]=rx_tail;
+      if (p==8) assign west_trailers[3:2]=rx_tail;
       temporal_tile #(.ROLE(KIND=="T" ? 0 : 1)) tile(
         .clk(clk),.rst_n(rst_n),.run(run),.cfg_strobe(sel),
         .page_strobe(tile_write[p] && run),
@@ -225,8 +254,8 @@ module temporal_array(
         .param_we(here),.param_data(param_data[16*((p%4)/2)+:16]),.source(pe_source),
         .locals(taps[4*p+:4]),.seen_clear(seen_clear),.seen(seen[4*p+:4]),
         .tx_valid(tx_valid[p]),.tx_data(tx_data[16*p+:16]),.tx_ready(tx_ready[p]),
-        .frame_events(frame_events[4*p+:4]),
-        .rx_valid(rx_valid[p]),.rx_data(rx_data[16*p+:16]),.rx_ready(rx_ready[p]),.fault(fault[p]));
+        .frame_events(frame_events[4*p+:4]),.capture_word(capture_words[16*p+:16]),
+        .rx_valid(rx_valid[p]),.rx_tail(rx_tail),.rx_ready(rx_ready[p]),.fault(fault[p]));
     end
   end
 endmodule

@@ -15,13 +15,26 @@ class Updates:
     def __init__(self, current, **defaults):
         self.values = current._asdict()
         self.values.update(defaults)
+        self.work_writes = []
 
     def write(self, condition, **fields):
         for key, value in fields.items():
-            self.values[key] = condition.ite(value, self.values[key])
+            if key == "work":
+                self.work_writes.append((condition, value))
+            else:
+                self.values[key] = condition.ite(value, self.values[key])
 
     def assign(self, **fields):
         self.values.update(fields)
 
     def bits(self):
-        return STATE.pack(**self.values)
+        # Resolve priority on enables, keeping the 16-bit datapath parallel.
+        word = self.values["work"]
+        Word = type(word)
+        taken = type(self.values["active"])(0)
+        selected = Word(0)
+        for enable, value in reversed(self.work_writes):
+            selected |= value & Word([enable & ~taken] * len(word))
+            taken |= enable
+        work = selected | (word & Word([~taken] * len(word)))
+        return STATE.pack(**dict(self.values, work=work))

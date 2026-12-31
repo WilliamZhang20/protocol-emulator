@@ -1,7 +1,7 @@
 """Bounded response checks on a complete post-configuration GRID12 array.
 
-Each constraint names a top-level port, inclusive clock interval, mask and
-value. Unspecified inputs remain symbolic. Time zero is a reset edge.
+Each constraint names a port or the rx_data history probe, an inclusive
+clock interval, a mask and a value. Unspecified inputs remain symbolic. Time zero is a reset edge.
 """
 import argparse
 import json

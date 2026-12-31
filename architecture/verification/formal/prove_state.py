@@ -35,6 +35,22 @@ def transition(yosys, role, fields):
         signals[name] = z.Bool(name) if width == 1 else z.BitVec(name, width)
     solver = z.Solver()
     solver.from_string(source)
+    # Publication and branch selection must use the same edge, even when parked.
+    taps = z.Solver()
+    taps.from_string(source + """
+      (define-fun target_pc () (_ BitVec 2) (|temporal_pe_n pc| after))
+      (define-fun visible () Bool
+        (or (not (|temporal_pe_n paging| now)) (|temporal_pe_n next_full| now)
+            (= (|temporal_pe_n next_owner| now) (= ((_ extract 1 1) target_pc) #b1))))
+      (define-fun rows () (_ BitVec 80) (|temporal_pe_n instructions.q| now))
+      (define-fun opcode () (_ BitVec 3)
+        ((_ extract 19 17) (bvlshr rows (bvmul ((_ zero_extend 78) target_pc) (_ bv20 80)))))
+      (define-fun expected () (_ BitVec 2)
+        (ite visible (ite (bvuge opcode #b110) #b10
+          (ite (= ((_ extract 2 1) opcode) #b01) #b01 #b00)) #b00))
+      (assert (distinct (|temporal_pe_n classes| after) expected))""")
+    if taps.check() != z.unsat:
+        raise AssertionError('tap cache must describe the committed PC and page')
     # Prove the blocked destination cannot launch, even with arbitrary code.
     pc = lambda state: f'(|temporal_pe_n pc| {state})'
     check = z.Solver()
@@ -75,13 +91,21 @@ def prove(solver, condition, result, name):
     solver.pop()
 
 
+def serial_config(s):
+    """Independent mode byte when selected, preserving all three operand words."""
+    policy = s['policy']
+    modes = z.If(z.Extract(8, 8, policy) == 1, z.Extract(7, 0, policy),
+                 z.Extract(47, 40, s['constants']))
+    return z.Concat(modes, z.Extract(39, 0, s['constants']))
+
+
 def prove_handoff(solver, s, enabled):
     """Check the compiler's actual row encoding against the serial register updates."""
     from architecture.verification.fixtures import vector
     code = vector('transfer')
-    # Same codec exclusion as the scheduler: P2 is a delay of at most 255.
+    # The transfer fixture uses ordinary serial mode, with or without a split operand.
     running = z.And(enabled, s['instructions.q'] == int.from_bytes(code, 'little'),
-                    z.Extract(47, 40, s['constants']) == 0)
+                    z.Extract(47, 40, serial_config(s)) == 0)
     terminal = z.Extract(2, 2, s['events']) == 1
     finish = z.Extract(3, 3, s['events']) == 1
     final = z.And(running, s['pc'] == 0, s['last'])
@@ -162,7 +186,7 @@ def check_role(yosys, role):
     flags += ' entering din'
     if role != 0:
         flags += ' beat issue room tx_valid last line next_line din next_late_end'
-        fields.update(ones=3, next_ones=3, launch_data=16)
+        fields.update(policy=10, ones=3, next_ones=3, launch_data=16)
     if role == 1:
         flags += ' next_fault tx_ready'
     fields.update(dict.fromkeys(flags.split(), 1))
@@ -188,6 +212,7 @@ def check_role(yosys, role):
     prove(solver, z.And(tick, z.Not(s['din']), z.Or(work != 1, sync)),
           s['next_work'] == z.If(sync, corrected, work - 1), 'clock update')
     if role != 0:
+        cfg = serial_config(s)
         shift = s['op'] == 6
         frame = z.Or(shift, s['op'] == 7)
         launch = z.And(s['issue'], z.Or(shift, z.And(s['room'], s['tx_valid'])),

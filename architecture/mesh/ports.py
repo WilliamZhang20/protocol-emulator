@@ -60,8 +60,14 @@ def phase_data(family):
     Bit = family.Bit
     PC, Code, Events = (family.BitVector[n] for n in (2, 8, 3))
 
+    Result = family.BitVector[4]
+
     class PhaseData(Peak):
-        def __call__(self, pc: PC, code: Code, data: Bit, events: Events) -> Bit:
+        def __call__(self, pc: PC, code: Code, data: Bit, events: Events,
+                     previous: PC, enabled: Bit) -> Result:
             choices = [data] + list(events)
-            return select([select(choices, code[i:i+2]) for i in range(0, 8, 2)], pc)
+            selector = select([code[i:i+2] for i in range(0, 8, 2)], pc)
+            # Delay the binding, never the wire sample itself.
+            saved = enabled.ite(selector, PC(0))
+            return Result([select(choices, selector), select(choices, previous)] + list(saved))
     return PhaseData

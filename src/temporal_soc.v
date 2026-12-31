@@ -71,7 +71,8 @@ module temporal_soc (
   wire run=run_req && ready;
   wire [47:0] taps;
   wire [11:0] io_events, fault, tx_valid, tx_ready, rx_valid, rx_ready;
-  wire [191:0] tx_data, rx_data;
+  wire [191:0] tx_data, capture_words;
+  wire [3:0] west_trailers;
   wire [47:0] frame_events;
   wire [1:0] available, take, last, offer, space, read_error, write_error;
   wire [15:0] outgoing, incoming;
@@ -105,7 +106,7 @@ module temporal_soc (
     .param_we(param_we && param_addr==0),.param_cell(param_cell),.param_data(param_data),
     .events(events),.seen_clear(seen_clear),.taps(taps),.seen(seen[47:0]),
     .tx_valid(tx_valid),.tx_ready(tx_ready),.tx_data(tx_data),
-    .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_data(rx_data),.frame_events(frame_events),.fault(fault));
+    .rx_valid(rx_valid),.rx_ready(rx_ready),.west_trailers(west_trailers),.frame_events(frame_events),.capture_words(capture_words),.fault(fault));
   wire [7:0] boot_data;
   temporal_staticbyte isolate (
     .running(run), .data(cfg_data), .result(boot_data)
@@ -242,7 +243,7 @@ module temporal_soc (
       reg full;
       reg [7:0] tx_latch;
       wire put=param_we && param_cell==p && param_addr==7;
-      reg [2:0] alignment, active_shift, pending_shift, rx_shift;
+      reg [2:0] alignment, active_shift, pending_shift;
       wire [20:0] next_endpoint;
       wire [3:0] handoff=frame_events[4*p+:4];
       wire mailbox_take=!from_dma && tx_ready[p];
@@ -251,20 +252,28 @@ module temporal_soc (
         .enabled(enabled), .put(put), .align(param_we && param_cell==p && param_addr==0),
         .take(mailbox_take), .data(param_data[16*SIDE+:8]), .full(full), .tx_latch(tx_latch),
         .alignment(alignment), .events(handoff), .active(active_shift), .pending(pending_shift),
-        .received(rx_shift), .result(next_endpoint)
+        .result(next_endpoint)
       );
-      always @(posedge clk) {rx_shift,pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint;
+      always @(posedge clk) {pending_shift,active_shift,alignment,tx_latch,full}<=next_endpoint[17:0];
       wire [7:0] stream_byte=SIDE==0 && tail_valid ? tail_byte : outgoing[8*SIDE+:8];
       wire [7:0] byte_in=from_dma ? stream_byte : tx_latch;
       wire [15:0] fields;
-      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hff3f)) frame_fields(
+      config_block #(.BASE(64*p+17),.BYTES(2),.MASK(16'hffff)) frame_fields(
         .strobe(cfg_strobe && !run),.addr(cfg_addr),.data(boot_data),.rn(cfg_rn),.q(fields));
+      wire [7:0] formatted, next_byte;
+      reg [7:0] published;
       temporal_payload format_byte (
-        .data(byte_in), .fmt(fmt), .shift(rx_shift), .raw(rx_data[16*p+:16]),
+        .data(byte_in), .fmt(fmt), .shift(next_endpoint[20:18]), .raw(capture_words[16*p+:16]),
         .coded_mode(SIDE==0 && from_dma && equal_run), .width(packed_width),
         .more(from_dma && !last[SIDE]), .framing(fields[7:0]), .parity_map(fields[15:8]),
-        .tx_shift(alignment), .result({rx_bytes[p],tx_data[16*p+:16]})
+        .tx_shift(alignment), .result({formatted,tx_data[16*p+:16]})
       );
+      temporal_publishbyte publish_byte (
+        .enabled(enabled && run), .events(handoff), .data(formatted),
+        .current(published), .result(next_byte)
+      );
+      always @(posedge clk) published<=next_byte;
+      assign rx_bytes[p]=published;
       assign tx_valid[p]=from_dma ? ((SIDE==0 && tail_valid) ||
                        (available[SIDE] && (SIDE!=0 || !equal_run))) : full;
       assign tx_match[p]=from_dma && tx_ready[p];
@@ -402,8 +411,8 @@ module temporal_soc (
   wire rx_active;
   wire [5:0] unused_metadata;
   temporal_edgereturn west_metadata (
-    .east(1'b0), .site(bindings[11:8]), .middle({6'd0,taps[19],rx_data[64+:2]}),
-    .bottom({6'd0,taps[35],rx_data[128+:2]}), .result({unused_metadata,rx_active,trailer})
+    .east(1'b0), .site(bindings[11:8]), .middle({6'd0,taps[19],west_trailers[1:0]}),
+    .bottom({6'd0,taps[35],west_trailers[3:2]}), .result({unused_metadata,rx_active,trailer})
   );
   wire rx_error=(fault[4] && rx_match[4]) || (fault[8] && rx_match[8]) ||
     (fault[7] && rx_match[7]) || (fault[11] && rx_match[11]);
@@ -507,47 +516,68 @@ module temporal_payload(
     fmt[0]
       ? {data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7]}
       : data;
-  wire        _GEN_0 =
-    (fmt[7] & (|tx_shift)
-       ? (tx_shift[2]
-            ? (tx_shift[1]
-                 ? (tx_shift[0] ? parity_map[7] : parity_map[6])
-                 : tx_shift[0] ? parity_map[5] : parity_map[4])
-            : tx_shift[1]
-                ? (tx_shift[0] ? parity_map[3] : parity_map[2])
-                : tx_shift[0] ? parity_map[1] : parity_map[0])
-       : fmt[4])
-      ? fmt[5] ^ _GEN[0] ^ _GEN[1] ^ _GEN[2] ^ _GEN[3] ^ _GEN[4] ^ _GEN[5] ^ _GEN[6]
-        ^ _GEN[7]
-      : ~(framing[2]);
-  wire [15:0] _GEN_1 =
-    raw >> {12'h0, framing[5:4], fmt[3], fmt[2] & (~(fmt[3]) | framing[3])};
+  wire        _GEN_0 = framing[6] | framing[7];
+  wire        _GEN_1 = framing[6] & framing[7];
+  wire        _GEN_2 =
+    fmt[5] ^ _GEN[0] & ~_GEN_0 ^ _GEN[1] & ~(framing[7]) ^ _GEN[2] & ~_GEN_1 ^ _GEN[3]
+    ^ _GEN[4] ^ _GEN[5] ^ _GEN[6] ^ _GEN[7];
+  wire        _GEN_3 =
+    fmt[7] & (|tx_shift)
+      ? (tx_shift[2]
+           ? (tx_shift[1]
+                ? (tx_shift[0] ? parity_map[7] : parity_map[6])
+                : tx_shift[0] ? parity_map[5] : parity_map[4])
+           : tx_shift[1]
+               ? (tx_shift[0] ? parity_map[3] : parity_map[2])
+               : tx_shift[0] ? parity_map[1] : parity_map[0])
+      : fmt[4];
+  wire        _GEN_4 = framing[7:6] == 2'h0 & _GEN_3 ? _GEN_2 : ~(framing[2]);
+  wire        _GEN_5 =
+    ~_GEN_0 ? _GEN[0] : framing[7:6] == 2'h1 & _GEN_3 ? _GEN_2 : ~(framing[2]);
+  wire        _GEN_6 =
+    ~(framing[7]) ? _GEN[1] : framing[7:6] == 2'h2 & _GEN_3 ? _GEN_2 : ~(framing[2]);
+  wire        _GEN_7 =
+    ~_GEN_1 ? _GEN[2] : (&(framing[7:6])) & _GEN_3 ? _GEN_2 : ~(framing[2]);
+  wire [2:0]  _GEN_8 = fmt[7] ? shift : {1'h0, framing[7:6]};
+  wire [22:0] _GEN_9 =
+    {raw, 7'h0} >> {1'h0, framing[5:4], fmt[3], fmt[2] & (~(fmt[3]) | framing[3])}
+    + {2'h0, ~({3{fmt[0]}} & _GEN_8)};
   assign result =
     {fmt[0]
-       ? (fmt[7]
-            ? {_GEN_1[0],
-               _GEN_1[1],
-               _GEN_1[2],
-               _GEN_1[3],
-               _GEN_1[4],
-               _GEN_1[5],
-               _GEN_1[6],
-               _GEN_1[7]} >> shift
-            : {_GEN_1[0],
-               _GEN_1[1],
-               _GEN_1[2],
-               _GEN_1[3],
-               _GEN_1[4],
-               _GEN_1[5],
-               _GEN_1[6],
-               _GEN_1[7]})
-       : _GEN_1[7:0],
+       ? {_GEN_9[0],
+          _GEN_9[1],
+          _GEN_9[2],
+          _GEN_9[3],
+          _GEN_9[4],
+          _GEN_9[5],
+          _GEN_9[6],
+          _GEN_9[7]}
+         & {_GEN_8 == 3'h0,
+            _GEN_8[2:1] == 2'h0,
+            _GEN_8 < 3'h3,
+            ~(_GEN_8[2]),
+            _GEN_8 < 3'h5,
+            _GEN_8[2:1] != 2'h3,
+            _GEN_8 != 3'h7,
+            1'h1}
+       : _GEN_9[7:0],
      fmt[1]
        ? {fmt[3]
-            ? {framing[1:0], _GEN, _GEN_0}
-            : {framing[0], _GEN, _GEN_0, ~(framing[2])},
+            ? {framing[1:0], _GEN[7:3], _GEN_7, _GEN_6, _GEN_5, _GEN_4}
+            : {framing[0], _GEN[7:3], _GEN_7, _GEN_6, _GEN_5, _GEN_4, ~(framing[2])},
           {5{~(framing[2])}}}
        : {_GEN, coded_mode ? {4'h0, width} : {fmt[4] | more, 7'h0}}};
+endmodule
+
+module temporal_publishbyte(
+  input        enabled,
+  input  [3:0] events,
+  input  [7:0] data,
+               current,
+  output [7:0] result
+);
+
+  assign result = enabled ? (events[2] | events[3] ? data : current) : 8'h0;
 endmodule
 
 module temporal_hostcapture(
@@ -1011,12 +1041,11 @@ module temporal_endpoint(
   input  [3:0]  events,
   input  [2:0]  active,
                 pending,
-                received,
   output [20:0] result
 );
 
   assign result =
-    {enabled ? (events[2] ? active : events[3] ? pending : received) : 3'h0,
+    {enabled ? (events[2] ? active : events[3] ? pending : 3'h0) : 3'h0,
      enabled ? (events[1] ? active : pending) : 3'h0,
      enabled ? (events[0] ? alignment : active) : 3'h0,
      enabled ? (align ? 3'h0 - data[2:0] : alignment) : 3'h0,

@@ -7,13 +7,16 @@ from architecture.mesh.feedback import feedback
 from architecture.sequencer.execute import sequencer
 from architecture.sequencer.registers import WIDTH
 from architecture.sequencer.isa import SHIFT, XFER
+from architecture.serial_pe.boundary import position, reservation
 from architecture.serial_pe.format import FrameFormat, SerialMode
-from architecture.serial_pe.framing import endpoint, payload
+from architecture.serial_pe.framing import endpoint, payload, publish_byte
 
 
 def edge(pe, **inputs):
     ports = type(pe).input_t.field_dict
     assert inputs.keys() <= ports.keys()
+    if 'late_din' in ports:
+        inputs.setdefault('late_din', inputs.get('din', 0))
     return pe(*(kind(inputs.get(name, 0)) for name, kind in ports.items()))
 
 
@@ -139,17 +142,23 @@ def receive_alignment(f):
     for delayed in (0, 1):
         pe = sequencer(f)()
         edge(pe)
-        shifts = [0] * 4
+        shifts = [0] * 3
+        byte = 0
         row = (XFER << 17) | (1 << 14) | (1 << 11) | (3 << 2)
 
         def cycle(length=0, tx=0, din=0):
+            nonlocal byte
             pins = edge(pe, run=1, rst_n=1, serial_site=1, code=row, tx_valid=tx,
                         sample=1, din=din, constants=delayed << SerialMode.DELAY_SAMPLE,
                         param_we=bool(length), param_data=length)
             state = edge(endpoint(f)(), enabled=1, data=length, align=bool(length),
                          events=value(pins.frame_events), alignment=shifts[0],
-                         active=shifts[1], pending=shifts[2], received=shifts[3])
-            shifts[:] = [value(state[i:i+3]) for i in range(9, 21, 3)]
+                         active=shifts[1], pending=shifts[2])
+            formatted = edge(payload(f)(), raw=value(pins.capture_word), fmt=0x81,
+                             tx_shift=shifts[0], shift=value(state[18:21]))
+            byte = value(edge(publish_byte(f)(), enabled=1, events=value(pins.frame_events),
+                              data=value(formatted[16:]), current=byte))
+            shifts[:] = [value(state[i:i+3]) for i in range(9, 18, 3)]
 
         cycle(length=7)
         cycle(tx=1)
@@ -158,9 +167,66 @@ def receive_alignment(f):
         for length in (0, 5, 8):
             cycle(length=length)
             assert value(pe.registers.rx_valid) == 1
-            word = edge(payload(f)(), raw=value(pe.registers.rx_data), fmt=0x81,
-                        tx_shift=shifts[0], shift=shifts[3])
-            assert value(word[16:]) == 0x40
+            assert byte == 0x40
+
+
+def frame_policy(f):
+    for delayed in (0, 1):
+        pe = sequencer(f)()
+        edge(pe)
+        inputs = dict(serial_site=1, rst_n=1, run=1, tx_valid=1, sample=1,
+                      code=(XFER << 17) | (1 << 14) | (1 << 11),
+                      constants=(0x6000 << 32) | 1, policy=0x300 | (delayed << 2))
+        assert value(edge(pe, **inputs).tx_ready)
+        assert not value(edge(pe, **inputs, din=1).tx_ready)
+        if delayed:
+            # A different destination binding must not steal the previous input.
+            assert not value(edge(pe, **inputs, din=0, late_din=1).tx_ready)
+        for _ in range(3):
+            pins = edge(pe, **inputs)
+            assert value(pins.rx_valid) and value(pins.rx_data) == 1
+            assert not value(pins.tx_ready) and not value(pins.fault)
+        assert value(edge(pe, **inputs, rx_ready=1).tx_ready)
+        assert not value(pe.registers.rx_valid)
+
+
+def boundaries(f):
+    policy = reservation(f)()
+    for bits in range(128):
+        run, defer, clear, commit, held, valid, admit = [(bits >> i) & 1 for i in range(7)]
+        result = value(edge(policy, enabled=run, defer=defer, clear=clear, commit=commit,
+                            held=held, valid=valid, admit=admit))
+        visible, pop, pending = result & 1, (result >> 1) & 1, result >> 2
+        if not defer:
+            assert (visible, pop, pending) == (valid, admit, 0)
+            continue
+        assert visible == (valid and not held)
+        assert pop == (run and held and commit)
+        if not run or clear:
+            assert not pending
+        elif held:
+            assert pending == (not commit)
+        else:
+            assert pending == (valid and admit)
+
+    for abort in (0, 1):
+        held = 0
+        for admit, last, clear in ((1, 0, 0), (0, 0, 0), (0, 1, abort), (0, 1, 0)):
+            result = value(edge(policy, enabled=1, auto_commit=1, valid=1, held=held,
+                                clear=clear, commit=1, admit=admit, last=last))
+            assert (result >> 1) & 1 == (held and last and not clear)
+            held = result >> 2
+            assert held == (not last)
+
+    tap = position(f)()
+    for count in range(17):
+        for stop in range(17):
+            for flags in range(8):
+                busy, drive, legacy = flags & 1, (flags >> 1) & 1, flags >> 2
+                observed = edge(tap, legacy=legacy, drive=drive, busy=busy,
+                                remaining=count, boundary=stop)
+                expected = count > stop if drive else count == stop
+                assert value(observed) == (busy and expected if stop else legacy)
 
 
 def reader(f):
@@ -180,6 +246,8 @@ def reader(f):
 
 if __name__ == "__main__":
     for backend in (family.PyFamily(), family.SMTFamily()):
+        frame_policy(backend)
+        boundaries(backend)
         reader(backend)
         logic(backend)
         temporal(backend)

@@ -10,7 +10,9 @@ See [check_cycles](../verification/check_cycles.py) for a running example.
 The timer PE supports sample-corrected CLOCK. The serial PE supports
 all eight opcodes and shares one 16-bit register between its timer
 and serializer. Map simultaneous operations to separate sites. Each
-serial site selects one line code per configuration.
+serial site selects one line code per configuration. The shared word has
+one priority decision per source. [Updates](registers.py) masks the data
+sources in parallel, with the last enabled write winning on the edge.
 
 Both types store four 20-bit instructions. [Refill](../programming/pages.md)
 splits the store into two pairs and updates the inactive pair from the
@@ -32,8 +34,8 @@ host or SRAM.
    the cycle before that edge. Inspect `pe.registers` for the new state.
 
 With delayed XFER sampling, the final input arrives one edge after the
-completion tag. The PC already selects the destination row. Bind both
-rows to the same DIN source to finish sampling the original wire. The
+completion tag. The tile remembers the finishing row’s two-bit DIN
+selector and samples that wire while the new row uses its own selector. The
 partial word stays in the receive register until that edge, so one-bit
 frames can complete on consecutive clocks. An overrun preserves the
 unread word and raises the sticky fault.
@@ -41,15 +43,25 @@ unread word and raises the sticky fault.
 With `END_ON_SAMPLE`, the last symbol stays on the wire until the sample
 strobe. SHIFT also captures that last bit when the step strobe is low.
 RX alignment is captured on admission and follows the word through delayed
-sampling and output stalls. Updating the live length affects later words.
+sampling. On the publication edge the [formatter](../serial_pe/framing.py)
+selects a byte from the completing 16-bit word. That byte stays registered
+through stalls. Updating the live length affects later words.
+
+The PE exports a 16-bit completion word to the local formatter. The tile
+retains only two registered trailer bits, with bit zero also feeding the
+local tap. Only S4 and S8 send trailers to the west DMA interface. The
+[formal model](../verification/formal/array_model.py) observes the full
+registered history inside each PE and checks the physical connections.
+The independent 16-bit working shift register remains.
 Fixed widths must be 1–16 bits and variable widths 1–15 bits. Invalid widths
 or simultaneous NRZI and Manchester selection raise a fault on attempted
 admission and leave the TX word unconsumed.
 
-On serial sites, setting bit 1 of configuration byte 16 changes tap 15
-from `pulse[0] && !level` to an output enable. It follows busy and releases
-a high final symbol. A low final symbol remains driven. Route this tap to
-pad OE when the receiver may take over during the last bit.
+[Local frame controls](../serial_pe/boundary.py) expose a symbol position or
+drive window on tap 15 and optionally defer TX consumption until a peer
+confirms the frame or the last symbol leaves the PE. The receive policy
+can reserve a free slot before launch. See [bytes 16 and 19–20](../programming/address_map.md) for timing
+and compatibility with the original falling pulse and final-high release.
 
 ## Physical boundary
 
@@ -64,16 +76,26 @@ tracks completion outside the PE.
 
 ## Mesh outputs during refill
 
-The mesh needs two opcode tests per serial row and one per timer row.
-[TapClasses](paging.py) samples them with the upcoming owner and full bits.
-The PC selects among those local bits. The instruction latches and the host
-run signal can no longer drive those tests through a switch chain in one cycle.
+[TapClasses](paging.py) decodes the instruction at the next PC. Each
+serial PE registers two bits on the same edge as the PC, one for counter
+rows and one for frame rows. Timer PEs only need the counter bit. These
+registers isolate the mesh from instruction latch changes during refill.
 
-The last byte is already visible through its open latch when the clock
-publishes the page. That edge captures the new tests too. An unpublished
-row gives the same tap values as WAIT. No execution or mesh cycle is added.
-The first running edge requires the normal boot settle interval.
+The last byte is visible through its open latch when the clock publishes
+the page. The decoder uses the incoming page owner and full flag. An
+unpublished destination produces the same predicates as WAIT. The first
+running edge requires the normal boot settle interval.
 
-[The symbolic check](../verification/formal/prove_taps.py) compares both
-outputs and the complete next state with direct decode while the inactive
-page changes.
+[The wrapper proof](../verification/formal/prove_state.py) checks the
+registered predicates against the committed PC and publication flags.
+[The refill proof](../verification/formal/prove_taps.py) compares cached
+outputs and next state with direct decode while the inactive page changes.
+
+## Dedicated timers
+
+Timers never admit a frame. Their receive register, valid bit and frame
+fault stay zero after reset, so the implementation ties their updates low.
+[The substitution proof](../verification/formal/prove_timer_substitution.py)
+checks the receive-idle invariant and compares every timing instruction
+with the serial implementation under equal inputs. CLOCK requires phase
+correction to be disabled. A reset-to-divergence trace checks why.
