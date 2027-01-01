@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -166,6 +167,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> None:
+    subprocess.run(["tclsh", ROOT / "test/check_paging_sdc.tcl", ROOT / "src/mesh_chip.sdc"], check=True)
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     require({"GRID12", "LUT_CASCADE"} == set(config["VERILOG_DEFINES"]), "wrong fabric")
     require((config["MESH_ROWS"], config["MESH_COLS"]) == (3, 4), "wrong grid size")

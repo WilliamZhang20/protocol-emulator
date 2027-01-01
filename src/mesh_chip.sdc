@@ -115,11 +115,15 @@ set_propagated_clock [get_clocks {cfg_strobe}]
 # Match actual latch instances, so flattened names with escaped indices work.
 set static_cfg {}
 set paging_modes {}
+set paging_sites {}
 foreach latch [get_cells -hierarchical -filter {ref_name =~ sg13cmos5l_dl*} *] {
     if {![string match {*core.instructions.*} [get_full_name $latch]]} {
         lappend static_cfg $latch
-        if {[string match {*tile.paging.byte_q*} [get_full_name $latch]]} {
+        # Byte 16 bit 0 enables paging. Serial sites also store controls in bits 1..7.
+        set instance [string map [list "\\" ""] [get_full_name $latch]]
+        if {[regexp {cell_block\[([0-9]+)\]\.programmable\.tile\.paging\.byte_q\[0\]\.stored\.bit_\[0\]\.} $instance -> site]} {
             lappend paging_modes $latch
+            lappend paging_sites $site
         }
     }
 }
@@ -129,7 +133,9 @@ if {[llength $static_cfg]} {
 # Byte 16 changes only during boot with RUN low. Its Q qualifies only
 # live instruction writes with RUN high. The same pulse cannot update
 # the mode and open an instruction byte (offsets 0..9).
-if {[llength $paging_modes] != 8} { error "Expected eight paging mode latches" }
+if {[lsort -integer $paging_sites] ne {1 3 4 6 7 8 9 11}} {
+    error "Expected one paging mode latch per programmable site, found sites $paging_sites"
+}
 set_false_path -hold -from [get_clocks cfg_strobe] \
     -through [get_pins -of_objects $paging_modes -filter {name == Q}] -to [get_clocks cfg_strobe]
 # For a row stage, count its local payload capture as clock 0. Its pulse
